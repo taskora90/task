@@ -11,22 +11,43 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
     <style>
+        :root {
+            --bg-top: #eef2ff;
+            --bg-mid: #f8fafc;
+            --bg-bottom: #fff7ed;
+            --card-bg: #ffffff;
+            --ink: #18203a;
+            --muted: #5c6784;
+            --border: #e2e8f0;
+            --indigo: #4f46e5;
+            --purple: #7c3aed;
+            --pink: #db2777;
+            --emerald: #10b981;
+            --emerald-dark: #059669;
+            --blue: #2563eb;
+            --amber: #f59e0b;
+            --rose: #e11d48;
+            --shadow-card: 0 10px 24px -6px rgba(79, 70, 229, 0.14), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+        }
+
         * { box-sizing: border-box; }
         body {
-            font-family: 'Segoe UI', Arial, sans-serif;
-            background-color: #f3f6f4;
+            font-family: system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 48%, var(--bg-bottom) 100%);
             margin: 0;
-            padding: 16px 14px 96px 14px;
-            color: #1e293b;
+            padding: 14px 14px 96px 14px;
+            color: var(--ink);
+            min-height: 100vh;
         }
         .task-container {
-            max-width: 460px;
+            max-width: 480px;
             margin: 0 auto;
-            background: #ffffff;
-            padding: 18px;
-            border-radius: 16px;
-            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
-            border: 1px solid #e2e8f0;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(10px);
+            padding: 16px;
+            border-radius: 18px;
+            box-shadow: var(--shadow-card);
+            border: 1px solid #e0e7ff;
         }
 
         /* Header */
@@ -37,7 +58,7 @@
             gap: 10px;
             margin-bottom: 14px;
             padding-bottom: 12px;
-            border-bottom: 1px solid #edf2f7;
+            border-bottom: 1px solid #eef2ff;
         }
         .header-left {
             display: flex;
@@ -47,34 +68,36 @@
         .header-icon {
             width: 42px;
             height: 42px;
-            border-radius: 12px;
-            background: linear-gradient(135deg, #dcfce7, #bbf7d0);
-            color: #15803d;
+            border-radius: 13px;
+            background: linear-gradient(135deg, var(--indigo), var(--purple));
+            color: #ffffff;
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 18px;
             flex-shrink: 0;
+            box-shadow: 0 6px 14px rgba(79, 70, 229, 0.25);
         }
         .task-header h2 {
             margin: 0;
             font-size: 19px;
-            color: #1e293b;
-            font-weight: 700;
+            color: var(--ink);
+            font-weight: 800;
         }
         .task-header p {
             margin: 2px 0 0 0;
             font-size: 12px;
-            color: #64748b;
+            color: var(--muted);
+            font-weight: 500;
         }
         .pkg-badge-top {
-            background: #ecfdf5;
-            color: #15803d;
-            border: 1px solid #bbf7d0;
-            padding: 6px 10px;
+            background: linear-gradient(135deg, #eef2ff, #fae8ff);
+            color: var(--indigo);
+            border: 1px solid #c7d2fe;
+            padding: 6px 11px;
             border-radius: 999px;
             font-size: 11px;
-            font-weight: 700;
+            font-weight: 800;
             white-space: nowrap;
             max-width: 165px;
             overflow: hidden;
@@ -83,46 +106,48 @@
 
         /* ডায়নামিক স্ট্যাটাস ও নোটিশ বক্স (সবার উপরে) */
         #dynamic-status-box {
-            background: #2a2d32;
-            border: 1px solid #3d4148;
-            border-radius: 12px;
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 58%, #db2777 100%);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 16px;
             padding: 14px 15px;
             margin-bottom: 14px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.16);
+            box-shadow: 0 10px 22px -6px rgba(124, 58, 237, 0.28);
             color: #ffffff;
         }
 
         /* প্রোগ্রেস সামারি কার্ড (মোট, কমপ্লিট, বাকি) */
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 8px;
             margin-bottom: 16px;
         }
         .stat-box {
-            border-radius: 12px;
-            padding: 10px 8px;
+            border-radius: 14px;
+            padding: 11px 8px;
             text-align: center;
             border: 1px solid transparent;
+            box-shadow: 0 6px 14px -4px rgba(15, 23, 42, 0.08);
         }
         .stat-total {
-            background: #f8fafc;
-            border-color: #e2e8f0;
-            color: #334155;
+            background: #ffffff;
+            border-color: #c7d2fe;
+            color: var(--indigo);
         }
         .stat-done {
-            background: #3b4252;
-            border-color: #4c566a;
-            color: #f8fafc;
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-color: transparent;
+            color: #ffffff;
         }
         .stat-left {
-            background: #ecfdf5;
-            border-color: #bbf7d0;
-            color: #166534;
+            background: linear-gradient(135deg, #f59e0b, #ea580c);
+            border-color: transparent;
+            color: #ffffff;
         }
         .stat-label {
             font-size: 11px;
-            opacity: 0.9;
+            font-weight: 700;
+            opacity: 0.94;
             margin-bottom: 3px;
             display: block;
         }
@@ -138,23 +163,24 @@
             justify-content: space-between;
             margin-bottom: 10px;
             font-size: 13px;
-            font-weight: 700;
-            color: #334155;
+            font-weight: 800;
+            color: var(--ink);
         }
         .list-section-header span.rate-pill {
-            background: #f1f5f9;
-            color: #334155;
-            padding: 3px 9px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #ffffff;
+            padding: 4px 10px;
             border-radius: 999px;
             font-size: 11px;
-            font-weight: 700;
+            font-weight: 800;
+            box-shadow: 0 4px 10px rgba(16, 185, 129, 0.22);
         }
 
         /* সিরিয়াল টাস্ক বাটন কার্ড */
         .serial-task-list {
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 11px;
         }
         .serial-task-btn {
             position: relative;
@@ -166,53 +192,53 @@
             justify-content: space-between;
             gap: 10px;
             padding: 16px 14px !important;
-            border-radius: 14px;
-            border: 1.5px solid #86efac;
-            background: linear-gradient(135deg, #ecfdf5 0%, #dcfce7 100%);
-            color: #14532d;
+            border-radius: 16px;
+            border: 1.5px solid #c7d2fe;
+            background: #ffffff;
+            color: var(--ink);
             cursor: pointer;
             text-align: left;
             transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.2s ease;
-            box-shadow: 0 3px 10px rgba(22, 163, 74, 0.08);
+            box-shadow: var(--shadow-card);
             font-family: inherit;
         }
 
         .serial-task-btn:hover:not(:disabled) {
-            transform: translateY(-1px);
-            box-shadow: 0 6px 14px rgba(22, 163, 74, 0.14);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px -6px rgba(79, 70, 229, 0.2);
         }
         .serial-task-btn:active:not(:disabled) {
-            transform: scale(0.99);
+            transform: scale(0.98);
         }
 
-        /* চলমান বা অ্যাক্টিভ টাস্ক (হালকা কলাপাতা সবুজ) */
+        /* চলমান বা অ্যাক্টিভ টাস্ক */
         .serial-task-btn.state-available {
-            background: linear-gradient(135deg, #effdf3 0%, #d9f99d 100%);
-            border-color: #84cc16;
-            color: #1a2e05;
+            background: linear-gradient(135deg, #ffffff 0%, #eef2ff 100%);
+            border-color: #a5b4fc;
+            color: var(--ink);
         }
         .serial-task-btn.state-running {
-            background: linear-gradient(135deg, #fef9c3 0%, #fde68a 100%);
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
             border-color: #f59e0b;
             color: #78350f;
             cursor: wait;
         }
         .serial-task-btn.state-claim {
-            background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
-            border-color: #15803d;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border-color: #047857;
             color: #ffffff;
-            animation: pulseGlow 1.3s infinite;
+            animation: pulseGlow 1.35s infinite;
         }
         @keyframes pulseGlow {
-            0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.45); }
-            50% { box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
+            0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+            50% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
         }
 
-        /* সম্পন্ন হওয়া টাস্ক (অ্যাশ / স্লেট কালার) */
+        /* সম্পন্ন হওয়া টাস্ক */
         .serial-task-btn.state-completed {
-            background: #3b4252;
-            border-color: #4c566a;
-            color: #e2e8f0;
+            background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+            border-color: #cbd5e1;
+            color: #475569;
             box-shadow: none;
             cursor: not-allowed;
             opacity: 0.94;
@@ -220,12 +246,12 @@
 
         /* ছুটির দিন ব্লক বাটন */
         .serial-task-btn.state-holiday {
-            background: #4c566a;
-            border-color: #64748b;
-            color: #f1f5f9;
+            background: linear-gradient(135deg, #ffe4e6 0%, #fecdd3 100%);
+            border-color: #fda4af;
+            color: #9f1239;
             box-shadow: none;
             cursor: not-allowed;
-            opacity: 0.9;
+            opacity: 0.94;
         }
 
         /* উপরের মাঝামাঝি ছোট লাল টাইমার */
@@ -234,16 +260,16 @@
             top: -9px;
             left: 50%;
             transform: translateX(-50%);
-            background: #fef2f2;
-            color: #dc2626;
-            border: 1px solid #fca5a5;
-            padding: 1px 8px;
+            background: linear-gradient(135deg, #f43f5e, #e11d48);
+            color: #ffffff;
+            border: 1px solid #ffe4e6;
+            padding: 1px 9px;
             border-radius: 999px;
             font-size: 10px;
             font-weight: 800;
-            line-height: 1.35;
+            line-height: 1.4;
             white-space: nowrap;
-            box-shadow: 0 2px 5px rgba(220, 38, 38, 0.16);
+            box-shadow: 0 3px 8px rgba(225, 29, 72, 0.28);
             z-index: 2;
         }
 
@@ -255,29 +281,38 @@
             flex: 1;
         }
         .task-num-badge {
-            width: 36px;
-            height: 36px;
-            border-radius: 10px;
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
             display: flex;
             align-items: center;
             justify-content: center;
             font-weight: 800;
             font-size: 14px;
             flex-shrink: 0;
-            background: rgba(255, 255, 255, 0.75);
-            color: #15803d;
-            border: 1px solid rgba(21, 128, 61, 0.2);
+            background: linear-gradient(135deg, var(--indigo), var(--purple));
+            color: #ffffff;
+            box-shadow: 0 5px 12px rgba(79, 70, 229, 0.22);
         }
         .state-claim .task-num-badge {
-            background: rgba(255, 255, 255, 0.22);
+            background: rgba(255, 255, 255, 0.24);
             color: #ffffff;
-            border-color: rgba(255, 255, 255, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            box-shadow: none;
         }
-        .state-completed .task-num-badge,
+        .state-running .task-num-badge {
+            background: linear-gradient(135deg, #f59e0b, #ea580c);
+            color: #ffffff;
+        }
+        .state-completed .task-num-badge {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #ffffff;
+            box-shadow: none;
+        }
         .state-holiday .task-num-badge {
-            background: #2e3440;
-            color: #cbd5e1;
-            border-color: #4c566a;
+            background: linear-gradient(135deg, #f43f5e, #e11d48);
+            color: #ffffff;
+            box-shadow: none;
         }
 
         .task-main-info {
@@ -294,18 +329,18 @@
         .task-sub-status {
             font-size: 12px;
             margin-top: 2px;
-            opacity: 0.9;
+            opacity: 0.92;
             font-weight: 700;
             white-space: nowrap;
         }
         .task-sub-status.claim-red-text {
             display: inline-block;
             opacity: 1;
-            color: #b91c1c;
-            background: #fff1f2;
-            border: 1px solid #fda4af;
-            padding: 1px 6px;
-            border-radius: 6px;
+            color: #9f1239;
+            background: #ffffff;
+            border: 1px solid #fecdd3;
+            padding: 1px 7px;
+            border-radius: 7px;
             font-size: 10.5px;
             font-weight: 800;
             margin-top: 3px;
@@ -323,39 +358,44 @@
         .reward-chip {
             font-size: 12px;
             font-weight: 800;
-            padding: 3px 8px;
-            border-radius: 8px;
-            background: rgba(255, 255, 255, 0.85);
-            color: #15803d;
+            padding: 3px 9px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+            color: #047857;
+            border: 1px solid #a7f3d0;
             white-space: nowrap;
         }
         .state-claim .reward-chip {
             background: #ffffff;
-            color: #15803d;
+            color: #047857;
+            border-color: #ffffff;
         }
         .state-completed .reward-chip,
         .state-holiday .reward-chip {
-            background: #2e3440;
-            color: #a3be8c;
+            background: #ffffff;
+            color: #334155;
+            border-color: #cbd5e1;
         }
         .mini-tag {
             font-size: 10.5px;
             font-weight: 700;
             padding: 2px 7px;
             border-radius: 7px;
-            background: rgba(15, 23, 42, 0.08);
+            background: rgba(79, 70, 229, 0.08);
             color: inherit;
             white-space: nowrap;
         }
-        .state-completed .mini-tag,
-        .state-holiday .mini-tag {
-            background: rgba(255, 255, 255, 0.1);
-            color: #cbd5e1;
+        .state-claim .mini-tag {
+            background: rgba(255, 255, 255, 0.22);
+            color: #ffffff;
         }
 
         .no-package-box {
             text-align: center;
-            padding: 30px 15px;
+            padding: 28px 15px;
+            background: #ffffff;
+            border-radius: 16px;
+            border: 1px solid #fecdd3;
         }
         .ad-banner-container {
             margin-top: 16px;
@@ -367,32 +407,41 @@
         .bottom-nav {
             position: fixed;
             bottom: 0;
-            left: 0;
+            left: 50%;
+            transform: translateX(-50%);
             width: 100%;
-            background: #ffffff;
+            max-width: 480px;
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(10px);
             display: flex;
             justify-content: space-around;
-            padding: 10px 0;
-            border-top: 1px solid #e2e8f0;
-            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+            padding: 7px 6px 9px;
+            border-top: 1px solid var(--border);
+            box-shadow: 0 -6px 20px rgba(79, 70, 229, 0.1);
             z-index: 1000;
         }
         .nav-item {
-            color: #64748b;
+            color: var(--muted);
             text-decoration: none;
-            font-size: 12px;
+            font-size: 11px;
+            font-weight: 700;
             text-align: center;
             display: flex;
             flex-direction: column;
             align-items: center;
+            gap: 3px;
+            padding: 4px 10px;
+            border-radius: 11px;
         }
         .nav-item i {
-            font-size: 18px;
-            margin-bottom: 2px;
+            font-size: 14px;
+            margin-bottom: 0;
         }
         .nav-item.active {
-            color: #2d3748;
+            background: linear-gradient(135deg, var(--indigo), var(--purple));
+            color: #ffffff;
             font-weight: 700;
+            box-shadow: 0 5px 12px rgba(79, 70, 229, 0.28);
         }
     </style>
 </head>
@@ -416,9 +465,9 @@
             <div id="task-ongoing-box" style="display: block;">
                 <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
                     <span style="font-size: 16px;">💡</span>
-                    <span style="font-size: 14px; font-weight: bold; color: #64b5f6;">জরুরি নির্দেশনা</span>
+                    <span style="font-size: 14px; font-weight: 800; color: #fde047;">জরুরি নির্দেশনা</span>
                 </div>
-                <p style="margin: 0; font-size: 12px; color: #cccccc; line-height: 1.5;">
+                <p style="margin: 0; font-size: 12px; color: rgba(255,255,255,0.95); line-height: 1.55;">
                     কাজের নিয়মাবলী বা সতর্কতা বক্স:<br>
                     *সম্পূর্ণ নিয়ম মেনে কাজ করুন।<br>
                     *সঠিক নিয়মে বিজ্ঞাপন দেখে টাস্ক সম্পন্ন করুন⚠️<br>
@@ -429,8 +478,8 @@
 
             <div id="task-finished-box" style="display: none; text-align: center;">
                 <div style="font-size: 22px; margin-bottom: 5px;">🎉</div>
-                <h4 style="margin: 0 0 5px 0; font-size: 14px; color: #4cd137; font-weight: bold;">অভিনন্দন! আজকের সমস্ত টাস্ক সম্পন্ন</h4>
-                <p style="margin: 0; font-size: 11px; color: #aaaaaa; line-height: 1.4;">
+                <h4 style="margin: 0 0 5px 0; font-size: 14px; color: #fde047; font-weight: 800;">অভিনন্দন! আজকের সমস্ত টাস্ক সম্পন্ন</h4>
+                <p style="margin: 0; font-size: 11px; color: rgba(255,255,255,0.92); line-height: 1.45;">
                     আপনার প্যাকেজের আজকের সমস্ত কাজ সফলভাবে শেষ হয়েছে। আগামীকাল নতুন টাস্কের জন্য প্রস্তুত থাকুন!
                 </p>
             </div>
@@ -455,7 +504,7 @@
         <!-- সিরিয়াল টাস্ক বাটন সেকশন -->
         <div id="taskCard" style="display: none;">
             <div class="list-section-header">
-                <span><i class="fa-solid fa-layer-group" style="color: #16a34a;"></i> আজকের টাস্ক তালিকা</span>
+                <span><i class="fa-solid fa-layer-group" style="color: var(--indigo);"></i> আজকের টাস্ক তালিকা</span>
                 <span class="rate-pill">প্রতি টাস্ক: ৳ <span id="rewardText">10</span></span>
             </div>
 
@@ -463,12 +512,12 @@
         </div>
 
         <div id="noPackageMsg" class="no-package-box" style="display: none;">
-            <p style="font-size: 18px; color: #dc3545; font-weight: bold; margin-bottom: 20px;" id="noPackageText">কোনো সক্রিয় প্যাকেজ নেই! কাজ করতে প্যাকেজ কিনুন।</p>
-            <a href="package.html" style="display: inline-block; background-color: #2d3748; color: white; padding: 12px 25px; font-size: 18px; font-weight: bold; text-decoration: none; border-radius: 8px;">প্যাকেজ কিনুন</a>
+            <p style="font-size: 17px; color: #e11d48; font-weight: 800; margin-bottom: 18px;" id="noPackageText">কোনো সক্রিয় প্যাকেজ নেই! কাজ করতে প্যাকেজ কিনুন।</p>
+            <a href="package.html" style="display: inline-block; background: linear-gradient(135deg, #4f46e5, #7c3aed); color: white; padding: 12px 24px; font-size: 16px; font-weight: 700; text-decoration: none; border-radius: 12px; box-shadow: 0 8px 18px rgba(79, 70, 229, 0.25);">প্যাকেজ কিনুন</a>
         </div>
 
         <!-- ৩২০x৫০ ব্যানার স্লট -->
-        <div class="taskora-banner-320x50" style="width: 100%; max-width: 320px; height: 50px; margin: 12px auto; overflow: hidden; display: flex; align-items: center; justify-content: center; border-radius: 6px;">
+        <div class="taskora-banner-320x50" style="width: 100%; max-width: 320px; height: 50px; margin: 14px auto 4px; overflow: hidden; display: flex; align-items: center; justify-content: center; border-radius: 10px;">
           <script>
             atOptions = {
               'key' : 'ef70bb41c6b9c54cf3d9448db4f94f11',
@@ -745,6 +794,7 @@
           persistTaskStatesToSession();
         } catch (_) {}
       }
+
       async function getWorkOpenDays() {
         const defaultOpen = ["sun", "mon", "tue", "wed", "thu", "sat"];
         try {
@@ -965,7 +1015,6 @@
           listEl.appendChild(btn);
         }
       }
-
       onAuthStateChanged(auth, async (user) => {
         if (user) {
           currentUser = user;
@@ -983,7 +1032,7 @@
               currentUserData = userDoc.data();
               let userPackage = currentUserData.package;
 
-                            const prevDayKey = currentUserData.lastTaskDayKey || "";
+              const prevDayKey = currentUserData.lastTaskDayKey || "";
               const prevLegacyDate = currentUserData.lastTaskDate || "";
               let prevLegacyDayKey = "";
 
@@ -1016,7 +1065,6 @@
                 });
                 currentUserData.lastTaskDayKey = trustedDayKey;
               }
-
 
               const savedCount = Number(currentUserData.dailyTaskCount || 0);
               const savedIds = Array.isArray(currentUserData.completedTaskIdsToday)
@@ -1115,14 +1163,14 @@
                   finishedBox.style.display = 'block';
                   finishedBox.innerHTML = `
                     <div style="font-size: 22px; margin-bottom: 5px;">🏖️</div>
-                    <h4 style="margin: 0 0 5px 0; font-size: 14px; color: #dc3545; font-weight: bold;">আজকে (${todayBn}) ছুটির দিন</h4>
-                    <p style="margin: 0; font-size: 11px; color: #aaaaaa; line-height: 1.4;">
+                    <h4 style="margin: 0 0 5px 0; font-size: 14px; color: #fde047; font-weight: 800;">আজকে (${todayBn}) ছুটির দিন</h4>
+                    <p style="margin: 0; font-size: 11px; color: rgba(255,255,255,0.92); line-height: 1.45;">
                       আজ ${todayBn} সাপ্তাহিক ছুটির কারণে কাজ বন্ধ রয়েছে। আগামীকাল নতুন টাস্কের জন্য প্রস্তুত থাকুন!
                     </p>
                   `;
                 }
 
-                                renderSerialTaskButtons();
+                renderSerialTaskButtons();
                 return;
               }
 
@@ -1134,7 +1182,7 @@
               document.getElementById('taskCard').style.display = 'block';
               document.getElementById('noPackageMsg').style.display = 'none';
 
-                            renderSerialTaskButtons();
+              renderSerialTaskButtons();
             }
           } catch (error) {
             console.error("ডাটা আনতে সমস্যা হয়েছে:", error);
@@ -1144,7 +1192,7 @@
         }
       });
 
-            let activePopupTaskIndex = null;
+      let activePopupTaskIndex = null;
       let popupOpenedAt = 0;
 
       function cancelTaskDueToEarlyReturn(taskIndex) {
@@ -1230,7 +1278,6 @@
         renderSerialTaskButtons();
         scheduleTaskCountdown(taskIndex);
       }
-
 
       async function claimReward(clickedTaskIndex) {
         const st = getTaskState(clickedTaskIndex);
@@ -1394,12 +1441,10 @@
     <!-- Adsterra Popunder Script -->
     <script data-cfasync="false" src="https://abscloud.org/1/f949cf1c59ca89a989627ab501475853"></script>
 
-        <!-- Adsterra Popunder Script -->
+    <!-- Adsterra Popunder Script -->
     <script data-cfasync="false" src="https://abscloud.org/1/f949cf1c59ca89a989627ab501475853"></script>
 
     <script src="./live-sync-guard.js?v=2"></script>
     <script type="module" src="./freeze-guard.js?v=2"></script>
-
-
 </body>
 </html>
