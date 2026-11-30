@@ -7,88 +7,204 @@
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
+        :root {
+            --bg-top: #eef2ff;
+            --bg-mid: #f8fafc;
+            --bg-bottom: #fff7ed;
+            --card-bg: #ffffff;
+            --ink: #18203a;
+            --muted: #5c6784;
+            --border: #e2e8f0;
+            --indigo: #4f46e5;
+            --purple: #7c3aed;
+            --pink: #db2777;
+            --emerald: #10b981;
+            --emerald-dark: #059669;
+            --blue: #2563eb;
+            --amber: #f59e0b;
+            --shadow-card: 0 12px 26px -6px rgba(79, 70, 229, 0.14), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            background-color: #f4f5f7;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 48%, var(--bg-bottom) 100%);
+            font-family: system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+            color: var(--ink);
             margin: 0;
             padding: 0;
+            min-height: 100vh;
         }
+
         .work-container {
             max-width: 500px;
             margin: 0 auto;
-            padding: 15px;
+            padding: 16px 14px 36px;
         }
+
         .header-bar {
             display: flex;
             align-items: center;
-            background-color: #3b4252;
-            color: white;
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            background: linear-gradient(135deg, var(--indigo) 0%, var(--purple) 62%, var(--pink) 100%);
+            color: #ffffff;
+            padding: 14px 16px;
+            border-radius: 16px;
+            margin-bottom: 18px;
+            box-shadow: 0 10px 20px -6px rgba(124, 58, 237, 0.34);
         }
+
         .header-bar a {
-            color: white;
-            font-size: 18px;
+            color: #ffffff;
+            font-size: 16px;
             text-decoration: none;
-            margin-right: 15px;
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
+            background: rgba(255, 255, 255, 0.18);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            flex-shrink: 0;
+            transition: background 0.2s ease, transform 0.15s ease;
         }
+
+        .header-bar a:hover {
+            background: rgba(255, 255, 255, 0.28);
+        }
+
+        .header-bar a:active {
+            transform: scale(0.95);
+        }
+
         .header-bar h2 {
             margin: 0;
             font-size: 18px;
+            font-weight: 800;
+            letter-spacing: 0.2px;
+            color: #ffffff;
         }
+
         .task-item {
-            background: #ffffff;
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 10px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 14px;
+            border-radius: 16px;
+            margin-bottom: 12px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-            border-left: 4px solid #6b7280;
+            gap: 10px;
+            box-shadow: var(--shadow-card);
+            border: 1.5px solid #e0e7ff;
+            border-left: 5px solid var(--indigo);
+            transition: transform 0.15s ease;
         }
+
+        .task-item:hover {
+            transform: translateY(-1px);
+        }
+
+        .task-item.cat-task {
+            border-left-color: var(--indigo);
+        }
+
+        .task-item.cat-spin {
+            border-left-color: var(--amber);
+        }
+
+        .task-item.cat-ref {
+            border-left-color: var(--blue);
+        }
+
+        .task-item.cat-bonus {
+            border-left-color: var(--purple);
+        }
+
         .task-info {
             display: flex;
             align-items: center;
+            min-width: 0;
+            flex: 1;
         }
+
         .task-icon {
-            width: 38px;
-            height: 38px;
-            background-color: #e5e9f0;
-            color: #3b4252;
-            border-radius: 50%;
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
+            color: var(--indigo);
+            border: 1px solid #c7d2fe;
+            border-radius: 13px;
             display: flex;
             align-items: center;
             justify-content: center;
             margin-right: 12px;
-            font-size: 15px;
+            font-size: 16px;
             flex-shrink: 0;
         }
+
+        .task-item.cat-spin .task-icon {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            color: #b45309;
+            border-color: #fcd34d;
+        }
+
+        .task-item.cat-ref .task-icon {
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            color: var(--blue);
+            border-color: #93c5fd;
+        }
+
+        .task-item.cat-bonus .task-icon {
+            background: linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%);
+            color: var(--purple);
+            border-color: #d8b4fe;
+        }
+
         .task-info h4 {
             margin: 0 0 3px 0;
-            color: #2e3440;
-            font-size: 15px;
+            color: var(--ink);
+            font-size: 14.5px;
+            font-weight: 800;
         }
+
         .task-info p {
-            margin: 0;
-            color: #4c566a;
+            margin: 2px 0 0;
+            color: var(--muted);
             font-size: 12px;
+            font-weight: 600;
+            line-height: 1.4;
         }
+
         .task-right {
             text-align: right;
+            flex-shrink: 0;
         }
+
         .task-amount {
-            font-weight: bold;
-            color: #10b981;
-            font-size: 15px;
+            font-weight: 800;
+            color: var(--emerald-dark);
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            padding: 5px 10px;
+            border-radius: 10px;
+            font-size: 14px;
+            white-space: nowrap;
         }
+
         .no-data {
             text-align: center;
-            color: #4c566a;
-            margin-top: 30px;
-            font-size: 14px;
+            color: var(--muted);
+            font-weight: 700;
+            margin-top: 28px;
+            font-size: 13.5px;
+            background: rgba(255, 255, 255, 0.92);
+            padding: 20px 16px;
+            border-radius: 16px;
+            border: 1.5px solid #e0e7ff;
+            box-shadow: var(--shadow-card);
         }
     </style>
 </head>
@@ -106,7 +222,6 @@
             <p class="no-data">লোড হচ্ছে...</p>
         </div>
     </div>
-
     <!-- Firebase Logic to Fetch All Earning Histories -->
     <script type="module">
       import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
@@ -140,18 +255,25 @@
               const taskSnap = await getDocs(taskRef);
               taskSnap.forEach((docItem) => {
                 const data = docItem.data();
-                
-                // টাইপের ওপর ভিত্তি করে সঠিক আইকন নির্ধারণ
+
+                // টাইপের ওপর ভিত্তি করে সঠিক আইকন ও কালার ক্যাটাগরি নির্ধারণ
                 let itemIcon = 'fa-tasks';
-                if (data.type === 'package_bonus') itemIcon = 'fa-box';
-                else if (data.type === 'package_refund') itemIcon = 'fa-rotate-left';
+                let itemClass = 'cat-task';
+                if (data.type === 'package_bonus') {
+                  itemIcon = 'fa-box';
+                  itemClass = 'cat-bonus';
+                } else if (data.type === 'package_refund') {
+                  itemIcon = 'fa-rotate-left';
+                  itemClass = 'cat-bonus';
+                }
 
                 allEarnings.push({
                   title: data.title || `টাস্ক #${data.taskNumber || 'কম্প্লিট'}`,
                   desc: data.desc || "ডেইলি ভিডিও টাস্ক সম্পন্ন হয়েছে", // ডাটাবেজ থেকে ডাইনামিক বিবরণ পাবে
                   amount: Number(data.amount || 0),
                   timestamp: data.timestamp,
-                  icon: itemIcon
+                  icon: itemIcon,
+                  cardClass: itemClass
                 });
               });
             } catch (e) {
@@ -172,7 +294,8 @@
                       desc: data.desc || data.description || "স্পিন বোনাস অর্জিত হয়েছে",
                       amount: Number(data.amount || data.winAmount || 0),
                       timestamp: data.timestamp,
-                      icon: 'fa-rotate'
+                      icon: 'fa-rotate',
+                      cardClass: 'cat-spin'
                     });
                   });
                   break;
@@ -196,7 +319,8 @@
                       desc: data.desc || data.description || "টিম রেফারেল বোনাস",
                       amount: Number(data.amount || data.commission || 0),
                       timestamp: data.timestamp,
-                      icon: 'fa-users'
+                      icon: 'fa-users',
+                      cardClass: 'cat-ref'
                     });
                   });
                 }
@@ -228,7 +352,7 @@
               }
 
               const itemHTML = `
-                <div class="task-item">
+                <div class="task-item ${item.cardClass || 'cat-task'}">
                     <div class="task-info">
                         <div class="task-icon"><i class="fa-solid ${item.icon}"></i></div>
                         <div>
