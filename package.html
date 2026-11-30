@@ -248,7 +248,7 @@
     <script type="module">
       import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
       import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-      import { getFirestore, doc, getDoc, updateDoc, increment, collection, query, where, getDocs, orderBy, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+      import { getFirestore, doc, getDoc, updateDoc, increment, collection, query, where, getDocs, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
       const firebaseConfig = {
         apiKey: "AIzaSyBITIN70jLaM8XCXhCjYKbg2uhdG6yFOS4",
@@ -267,6 +267,7 @@
       let currentUser = null;
       let userData = null;
       let allPackages = {};
+      let isBuyingPackage = false;
 
       const BLOCKED_PKG_IDS = new Set([
         "", "none", "free", "free_trial", "freetrial",
@@ -361,6 +362,16 @@
         return defaultConfig;
       }
 
+      function hasAnyExistingPackage(uData) {
+        if (!uData) return false;
+        if (uData.firstPackageRefBonusGiven === true) return true;
+        const pkgNorm = normalizePkgId(uData.package);
+        const prevNorm = normalizePkgId(uData.previousPackage);
+        const hasPkg = Boolean(pkgNorm && !BLOCKED_PKG_IDS.has(pkgNorm));
+        const hasPrev = Boolean(prevNorm && !BLOCKED_PKG_IDS.has(prevNorm));
+        return hasPkg || hasPrev;
+      }
+
       onAuthStateChanged(auth, async (user) => {
         if (user) {
           currentUser = user;
@@ -397,10 +408,8 @@
               allPackages[normalizePkgId(docSnap.id)] = fullPkg;
             });
 
-            // মূল্য বা লেভেল অনুযায়ী ছোট থেকে বড় সাজানো
             packagesArray.sort((a, b) => (a.level || a.price) - (b.level || b.price));
 
-            // সঠিক উপায়ে ইউজারের বর্তমান লেভেল খুঁজে বের করা
             const matchedCurrentPkg = findMatchedPackage(currentPkg);
             if (matchedCurrentPkg) {
               currentPkgLevel = Number(matchedCurrentPkg.level || 0);
@@ -435,11 +444,11 @@
               } else if (currentPkgLevel > -1 && currentPkgLevel > pkgLevel) {
                 btnText = "প্যাকেজ কিনুন";
                 btnClass = "btn-buy btn-blocked";
-                isDisabled = ""; // ছোট প্যাকেজের ক্ষেত্রে disabled রাখা হয়নি যাতে ক্লিক করলে ওয়ার্নিং আসে
+                isDisabled = "";
               }
 
               const displayLuckySpin = Number(pkg.LuckySpinCount || pkg.luckySpin || 0);
-              const displayReward = Number(pkg.reward || 10); // ডাইনামিক রিওয়ার্ড (ডিফল্ট ১০ টাকা)
+              const displayReward = Number(pkg.reward || 10);
 
               const cardHTML = `
                 <div class="card" id="pkg-card-${pkg.packageId}">
@@ -464,14 +473,36 @@
       });
 
       window.buyPackage = async function(packageId, price, targetLevel) {
+        if (isBuyingPackage) {
+          return;
+        }
+        isBuyingPackage = true;
+
+        const clickedBtn = document.getElementById(`btn-${packageId}`);
+        const prevBtnText = clickedBtn ? clickedBtn.innerText : "";
+        if (clickedBtn) {
+          clickedBtn.disabled = true;
+          clickedBtn.innerText = "প্রসেসিং হচ্ছে...";
+        }
+
+        const releaseLock = () => {
+          isBuyingPackage = false;
+          if (clickedBtn) {
+            clickedBtn.disabled = false;
+            if (prevBtnText) clickedBtn.innerText = prevBtnText;
+          }
+        };
+
         if (!currentUser || !userData) {
           alert("দয়া করে অপেক্ষা করুন, ইউজার ডাটা লোড হচ্ছে।");
+          releaseLock();
           return;
         }
 
         const pkgDetails = await resolveVerifiedPkgFromDb(packageId, false);
         if (!pkgDetails) {
           alert("প্যাকেজ তথ্য পাওয়া যায়নি!");
+          releaseLock();
           return;
         }
 
@@ -490,25 +521,29 @@
           matchedCurrentPkg &&
           (matchedCurrentPkg.packageId === canonicalPkgId || matchedCurrentPkg.id === pkgDetails.id)
         );
-        // সিকিউরিটি চেক: যদি টার্গেট প্যাকেজের লেভেল বর্তমান প্যাকেজের কম হয়, তবে ওয়ার্নিং পপ-আপ দেখাবে
         if (currentPkgLevel > -1 && verifiedLevel < currentPkgLevel && !isSameAsCurrent) {
           alert("বড় প্যাকেজ থেকে ছোট প্যাকেজে আসা যাবে না।");
+          releaseLock();
           return;
         }
 
         const currentMyCash = userData.myCash || 0;
         if (currentMyCash < verifiedPrice) {
           alert("আপনার রিচার্জ ক্যাশ' এ পর্যাপ্ত ব্যালেন্স নেই! দয়া করে রিচার্জ করুন।");
+          releaseLock();
           return;
         }
 
         if (!confirm(`আপনি কি নিশ্চিতভাবে ৳ ${verifiedPrice} দিয়ে এই প্যাকেজটি কিনতে চান?`)) {
+          releaseLock();
           return;
         }
 
         try {
           const userDocRef = doc(db, "users", currentUser.uid);
           const { packagePercent, packageRefundPercent } = await getPackageCommissionAndRefundConfig();
+
+          const isFirstTimePackagePurchase = !hasAnyExistingPackage(userData);
 
           const bonusSpins = Number(pkgDetails.LuckySpinCount || pkgDetails.luckySpin || 0);
           const fixedCashBonus = Number(pkgDetails.fixedCashBonus || 0);
@@ -523,12 +558,12 @@
           await updateDoc(userDocRef, {
             previousPackage: currentPkg ? currentPkg : "",
             package: canonicalPkgId,
+            firstPackageRefBonusGiven: true,
             myCash: increment(-verifiedPrice),
             taskCash: increment(totalTaskCashBonus),
             totalEarnings: increment(totalTaskCashBonus),
             luckySpinCount: increment(bonusSpins)
           });
-
           if (fixedCashBonus > 0) {
             try {
               await addDoc(collection(db, "users", currentUser.uid, "taskHistory"), {
@@ -561,7 +596,7 @@
 
           const referrerCode = userData.referredBy ? String(userData.referredBy).trim() : "";
 
-          if (referrerCode && !BLOCKED_PKG_IDS.has(referrerCode.toLowerCase())) {
+          if (isFirstTimePackagePurchase && referrerCode && !BLOCKED_PKG_IDS.has(referrerCode.toLowerCase())) {
             let referrerRef = null;
             let referrerSnap = await getDoc(doc(db, "users", referrerCode));
             let referrerDocId = "";
@@ -594,8 +629,8 @@
                 });
 
                 await addDoc(collection(db, "users", referrerDocId, "referralHistory"), {
-                  title: "রেফার কমিশন (প্যাকেজ ক্রয়)",
-                  desc: `টিম মেম্বার '${pkgDetails.name}' ক্রয় করায় ${packagePercent}% কমিশন (${commissionAmount} টাকা) এবং ${bonusSpins}টি স্পিন অর্জিত হয়েছে`,
+                  title: "রেফার কমিশন (প্রথম প্যাকেজ ক্রয়)",
+                  desc: `টিম মেম্বার প্রথমবার '${pkgDetails.name}' ক্রয় করায় ${packagePercent}% কমিশন (${commissionAmount} টাকা) এবং ${bonusSpins}টি স্পিন অর্জিত হয়েছে`,
                   amount: commissionAmount,
                   timestamp: serverTimestamp()
                 });
@@ -619,6 +654,7 @@
         } catch (error) {
           console.error("প্যাকেজ কিনতে সমস্যা হয়েছে:", error);
           alert("প্যাকেজ কেনা সম্পন্ন হয়নি। আবার চেষ্টা করুন।");
+          releaseLock();
         }
       };
     </script>
