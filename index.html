@@ -1,310 +1,607 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title> TaskOra TasK</title>
+    <title>TaskOra TasK</title>
     <!-- FontAwesome Font for Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<meta name="monetag" content="e09ef95eb2ee1eb8b8c30de364821517">
+    <meta name="monetag" content="e09ef95eb2ee1eb8b8c30de364821517">
     <link rel="stylesheet" href="style.css">
+    <style>
+        :root {
+            --tk-bg-start: #eef2ff;
+            --tk-bg-mid: #f8fafc;
+            --tk-bg-end: #fff7ed;
+            --tk-card: #ffffff;
+            --tk-text: #18203a;
+            --tk-muted: #5c6784;
+            --tk-indigo: #4f46e5;
+            --tk-purple: #7c3aed;
+            --tk-pink: #db2777;
+            --tk-shadow: 0 10px 24px -6px rgba(79, 70, 229, 0.14), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body.tk-home-body {
+            margin: 0;
+            padding: 0 0 88px 0;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            background: linear-gradient(180deg, var(--tk-bg-start) 0%, var(--tk-bg-mid) 48%, var(--tk-bg-end) 100%);
+            color: var(--tk-text);
+            min-height: 100vh;
+        }
+
+        .tk-app-wrap {
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 8px 12px 18px;
+        }
+
+        header.top-banner.tk-banner {
+            width: 100%;
+            text-align: center;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--tk-shadow);
+            border: 2px solid #ffffff;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, var(--tk-indigo), var(--tk-purple));
+        }
+
+        header.top-banner.tk-banner img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .tk-live-ticker {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            background: linear-gradient(90deg, #ffffff 0%, #eef2ff 100%);
+            color: #1e293b;
+            padding: 6px 12px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 700;
+            box-shadow: 0 3px 10px rgba(79, 70, 229, 0.08);
+            border: 1px solid #c7d2fe;
+        }
+
+        .tk-live-ticker i {
+            color: var(--tk-indigo);
+            margin-right: 4px;
+            font-size: 10px;
+        }
+
+        .notice-board.tk-marquee-board {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 58%, #db2777 100%);
+            color: #ffffff;
+            padding: 9px 13px;
+            border-radius: 14px;
+            margin-bottom: 12px;
+            box-shadow: 0 8px 18px rgba(124, 58, 237, 0.22);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .notice-board.tk-marquee-board .notice-icon {
+            background: rgba(255, 255, 255, 0.22);
+            color: #fde047;
+            padding: 7px;
+            border-radius: 10px;
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+
+        section.quick-actions.tk-actions-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        section.quick-actions.tk-actions-grid .tk-quick-link {
+            text-decoration: none;
+            color: var(--tk-text);
+            display: block;
+            min-width: 0;
+        }
+
+        section.quick-actions.tk-actions-grid .action-card,
+        section.quick-actions.tk-actions-grid .menu-card {
+            background: var(--tk-card);
+            border-radius: 15px;
+            padding: 12px 11px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: var(--tk-shadow);
+            border: 1px solid #e2e8f0;
+            min-height: 62px;
+            width: 100%;
+            margin: 0;
+            transition: transform 0.16s ease, box-shadow 0.16s ease;
+        }
+
+        section.quick-actions.tk-actions-grid .action-card:active,
+        section.quick-actions.tk-actions-grid .menu-card:active {
+            transform: scale(0.97);
+        }
+
+        .tk-icon-badge {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 15px;
+            flex-shrink: 0;
+        }
+
+        .tk-badge-recharge { background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 5px 12px rgba(16, 185, 129, 0.28); }
+        .tk-badge-withdraw { background: linear-gradient(135deg, #f97316, #ea580c); box-shadow: 0 5px 12px rgba(249, 115, 22, 0.28); }
+        .tk-badge-download { background: linear-gradient(135deg, #3b82f6, #1d4ed8); box-shadow: 0 5px 12px rgba(59, 130, 246, 0.28); }
+        .tk-badge-spin     { background: linear-gradient(135deg, #a855f7, #ec4899); box-shadow: 0 5px 12px rgba(168, 85, 247, 0.28); }
+        .tk-badge-invite   { background: linear-gradient(135deg, #14b8a6, #0f766e); box-shadow: 0 5px 12px rgba(20, 184, 166, 0.28); }
+        .tk-badge-faq      { background: linear-gradient(135deg, #6366f1, #4338ca); box-shadow: 0 5px 12px rgba(99, 102, 241, 0.28); }
+        .tk-badge-manager  { background: linear-gradient(135deg, #f43f5e, #be123c); box-shadow: 0 5px 12px rgba(244, 63, 94, 0.28); }
+        .tk-badge-loan     { background: linear-gradient(135deg, #f59e0b, #b45309); box-shadow: 0 5px 12px rgba(245, 158, 11, 0.28); }
+
+        .tk-card-title {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: var(--tk-text);
+            line-height: 1.25;
+            white-space: nowrap;
+        }
+
+        section.promo-slider.tk-promo-box {
+            width: 100%;
+            text-align: center;
+            overflow: hidden;
+            background: #ffffff;
+            padding: 8px;
+            border-radius: 16px;
+            box-shadow: var(--tk-shadow);
+            border: 1px solid #e0e7ff;
+            margin-bottom: 12px;
+        }
+
+        section.promo-slider.tk-promo-box video {
+            width: 100%;
+            height: auto;
+            border-radius: 11px;
+            display: block;
+            background: #0f172a;
+        }
+
+        #notice-board-container.tk-notice-wrap {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 13px 14px;
+            margin: 0 0 16px 0;
+            box-shadow: var(--tk-shadow);
+            border: 1px solid #e2e8f0;
+        }
+
+        .tk-notice-heading-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 11px;
+            white-space: nowrap;
+        }
+
+        .tk-notice-heading-row h3 {
+            margin: 0;
+            font-size: 15.5px;
+            font-weight: 800;
+            background: linear-gradient(90deg, #4f46e5, #7c3aed);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1.25;
+        }
+
+        #notice-board-container .notice-card {
+            background: linear-gradient(135deg, #f8faff 0%, #eef2ff 100%);
+            padding: 11px 14px;
+            border-radius: 12px;
+            border: 1px solid #c7d2fe;
+            border-left: 4px solid #4f46e5;
+            box-shadow: 0 3px 8px rgba(79, 70, 229, 0.08);
+            cursor: pointer;
+            transition: transform 0.16s ease, background 0.16s ease;
+        }
+
+        #notice-board-container .notice-card:active {
+            transform: scale(0.98);
+            background: #e0e7ff;
+        }
+
+        #notice-modal .tk-notice-modal-card {
+            background: #ffffff;
+            color: #18203a;
+            width: 100%;
+            max-width: 400px;
+            padding: 20px;
+            border-radius: 16px;
+            border-top: 5px solid #7c3aed;
+            box-shadow: 0 18px 36px rgba(15, 23, 42, 0.35);
+            position: relative;
+            animation: modalScale 0.25s ease;
+        }
+
+        @keyframes modalScale {
+            from { transform: scale(0.85); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        nav.bottom-nav.tk-bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 7px 6px 9px;
+            border-top: 1px solid #e2e8f0;
+            box-shadow: 0 -6px 20px rgba(79, 70, 229, 0.1);
+            z-index: 999;
+        }
+
+        nav.bottom-nav.tk-bottom-nav .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            text-decoration: none;
+            color: #5c6784;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 11px;
+        }
+
+        nav.bottom-nav.tk-bottom-nav .nav-item.active {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: #ffffff;
+            box-shadow: 0 5px 12px rgba(79, 70, 229, 0.28);
+        }
+
+        .notice-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(15, 23, 42, 0.72);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            padding: 16px;
+        }
+
+        .notice-modal-content {
+            background: linear-gradient(180deg, #ffffff 0%, #f5f3ff 100%);
+            padding: 18px;
+            border-radius: 16px;
+            width: 92%;
+            max-width: 350px;
+            position: relative;
+            border: 2px solid #ddd6fe;
+            box-shadow: 0 18px 36px rgba(15, 23, 42, 0.35);
+        }
+
+        .notice-close-btn {
+            position: absolute;
+            top: 10px;
+            right: 12px;
+            color: #fff;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            background: linear-gradient(135deg, #f43f5e, #e11d48);
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            box-shadow: 0 4px 10px rgba(225, 29, 72, 0.3);
+        }
+    </style>
 </head>
-    
-<body>
 
-<!-- ১. প্রতিষ্ঠানের নাম ও ব্যানার -->
-<header class="top-banner" style="width: 100%; text-align: center;">
-    <img src="https://raw.githubusercontent.com/taskora90/task/main/IMG-20261106-WA0054.jpg" alt="TaskOra Task Point" style="width: 100%; height: auto; display: block;">
-</header>
+<body class="tk-home-body">
+<div class="tk-app-wrap">
 
+    <!-- ১. প্রতিষ্ঠানের নাম ও ব্যানার -->
+    <header class="top-banner tk-banner" style="width: 100%; text-align: center;">
+        <img src="https://raw.githubusercontent.com/taskora90/task/main/IMG-20261106-WA0054.jpg" alt="TaskOra Task Point" style="width: 100%; height: auto; display: block;">
+    </header>
 
-<!-- অতি সরু ও চিকন লাইভ সময়, বার ও তারিখ বার -->
-<div style="display: flex; justify-content: space-between; align-items: center; background: #ffffff; color: #2e3440; padding: 4px 12px; margin-bottom: 8px; border-radius: 6px; font-size: 11px; font-weight: bold; box-shadow: 0 1px 3px rgba(0,0,0,0.03); border: 1px solid #e5e9f0;">
-    <span id="tickerTime"><i class="fa-solid fa-clock" style="color: #4c566a; margin-right: 4px; font-size: 10px;"></i> সময়: ১২:০০:০০ AM</span>
-    <span id="tickerDay" style="color: #2e3440;">---</span>
-    <span id="tickerDate"><i class="fa-solid fa-calendar-days" style="color: #4c566a; margin-right: 4px; font-size: 10px;"></i> ---</span>
-</div>
+    <!-- অতি সরু ও চিকন লাইভ সময়, বার ও তারিখ বার -->
+    <div class="tk-live-ticker">
+        <span id="tickerTime"><i class="fa-solid fa-clock" style="color: #4c566a; margin-right: 4px; font-size: 10px;"></i> সময়: ১২:০০:০০ AM</span>
+        <span id="tickerDay" style="color: #2e3440;">---</span>
+        <span id="tickerDate"><i class="fa-solid fa-calendar-days" style="color: #4c566a; margin-right: 4px; font-size: 10px;"></i> ---</span>
+    </div>
 
-<script>
-let serverOffsetMs = 0;
+    <script>
+    let serverOffsetMs = 0;
 
-async function syncRealTimeFromNetwork() {
-    try {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 2500);
-        const resp = await fetch(window.location.href, {
-            method: "HEAD",
-            cache: "no-store",
-            signal: controller.signal
-        });
-        clearTimeout(timeoutId);
-        const dateHeader = resp.headers.get("date");
-        if (dateHeader) {
-            const serverMs = Date.parse(dateHeader);
-            if (!Number.isNaN(serverMs)) {
-                serverOffsetMs = serverMs - Date.now();
+    async function syncRealTimeFromNetwork() {
+        try {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 2500);
+            const resp = await fetch(window.location.href, {
+                method: "HEAD",
+                cache: "no-store",
+                signal: controller.signal
+            });
+            clearTimeout(timeoutId);
+            const dateHeader = resp.headers.get("date");
+            if (dateHeader) {
+                const serverMs = Date.parse(dateHeader);
+                if (!Number.isNaN(serverMs)) {
+                    serverOffsetMs = serverMs - Date.now();
+                }
             }
+        } catch (_) {}
+    }
+
+    function getRealNowDate() {
+        return new Date(Date.now() + serverOffsetMs);
+    }
+
+    function getDhakaTimeData(dateObj) {
+        try {
+            const parts = new Intl.DateTimeFormat("en-GB", {
+                timeZone: "Asia/Dhaka",
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit",
+                hour12: false,
+                day: "2-digit",
+                month: "2-digit",
+                year: "numeric",
+                weekday: "short"
+            }).formatToParts(dateObj);
+
+            const getPart = (type) => parts.find(p => p.type === type)?.value;
+            const h = Number(getPart("hour"));
+            const m = Number(getPart("minute"));
+            const s = Number(getPart("second"));
+            const d = Number(getPart("day"));
+            const mo = Number(getPart("month"));
+            const y = Number(getPart("year"));
+            const wd = String(getPart("weekday") || "").slice(0, 3);
+
+            if (!Number.isNaN(h) && !Number.isNaN(m) && !Number.isNaN(s) && !Number.isNaN(d) && !Number.isNaN(mo) && !Number.isNaN(y) && d > 0 && mo > 0) {
+                return { hours24: h, mins: m, secs: s, dayNum: d, monthIndex: mo - 1, yearNum: y, weekdayShort: wd };
+            }
+        } catch (_) {}
+
+        // ফলব্যাক: UTC+6 (Asia/Dhaka)
+        const dhakaMs = dateObj.getTime() + (6 * 60 * 60 * 1000);
+        const utcDate = new Date(dhakaMs);
+        const shortDays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+        return {
+            hours24: utcDate.getUTCHours(),
+            mins: utcDate.getUTCMinutes(),
+            secs: utcDate.getUTCSeconds(),
+            dayNum: utcDate.getUTCDate(),
+            monthIndex: utcDate.getUTCMonth(),
+            yearNum: utcDate.getUTCFullYear(),
+            weekdayShort: shortDays[utcDate.getUTCDay()]
+        };
+    }
+
+    function updateLiveDateTime() {
+        const now = getRealNowDate();
+        const bnDigits = {'0':'০','1':'১','2':'২','3':'৩','4':'৪','5':'৫','6':'৬','7':'৭','8':'৮','9':'৯'};
+        const toBn = (val) => String(val).replace(/[0-9]/g, d => bnDigits[d]);
+
+        const t = getDhakaTimeData(now);
+        const ampm = t.hours24 >= 12 ? 'PM' : 'AM';
+        let hours12 = t.hours24 % 12;
+        hours12 = hours12 ? hours12 : 12;
+
+        const hoursStr = String(hours12).padStart(2, '0');
+        const minsStr = String(t.mins).padStart(2, '0');
+        const secsStr = String(t.secs).padStart(2, '0');
+
+        const monthIndex = Math.max(0, Math.min(11, t.monthIndex));
+
+        const weekdayMap = {
+            "Sun": "রবিবার",
+            "Mon": "সোমবার",
+            "Tue": "মঙ্গলবার",
+            "Wed": "বুধবার",
+            "Thu": "বৃহস্পতিবার",
+            "Fri": "শুক্রবার",
+            "Sat": "শনিবার"
+        };
+
+        const bnMonths = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
+        const dayName = weekdayMap[t.weekdayShort] || "মঙ্গলবার";
+
+        const timeEl = document.getElementById('tickerTime');
+        const dayEl = document.getElementById('tickerDay');
+        const dateEl = document.getElementById('tickerDate');
+
+        if (timeEl) {
+            timeEl.innerHTML = `<i class="fa-solid fa-clock" style="color: #4c566a; margin-right: 4px; font-size: 10px;"></i> সময়: ${toBn(hoursStr)}:${toBn(minsStr)}:${toBn(secsStr)} ${ampm}`;
         }
-    } catch (_) {}
-}
-
-function getRealNowDate() {
-    return new Date(Date.now() + serverOffsetMs);
-}
-
-function getDhakaTimeData(dateObj) {
-    try {
-        const parts = new Intl.DateTimeFormat("en-GB", {
-            timeZone: "Asia/Dhaka",
-            hour: "2-digit",
-            minute: "2-digit",
-            second: "2-digit",
-            hour12: false,
-            day: "2-digit",
-            month: "2-digit",
-            year: "numeric",
-            weekday: "short"
-        }).formatToParts(dateObj);
-
-        const getPart = (type) => parts.find(p => p.type === type)?.value;
-        const h = Number(getPart("hour"));
-        const m = Number(getPart("minute"));
-        const s = Number(getPart("second"));
-        const d = Number(getPart("day"));
-        const mo = Number(getPart("month"));
-        const y = Number(getPart("year"));
-        const wd = String(getPart("weekday") || "").slice(0, 3);
-
-        if (!Number.isNaN(h) && !Number.isNaN(m) && !Number.isNaN(s) && !Number.isNaN(d) && !Number.isNaN(mo) && !Number.isNaN(y) && d > 0 && mo > 0) {
-            return { hours24: h, mins: m, secs: s, dayNum: d, monthIndex: mo - 1, yearNum: y, weekdayShort: wd };
+        if (dayEl) {
+            dayEl.innerText = dayName;
         }
-    } catch (_) {}
-
-    // ফলব্যাক: UTC+6 (Asia/Dhaka)
-    const dhakaMs = dateObj.getTime() + (6 * 60 * 60 * 1000);
-    const utcDate = new Date(dhakaMs);
-    const shortDays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-    return {
-        hours24: utcDate.getUTCHours(),
-        mins: utcDate.getUTCMinutes(),
-        secs: utcDate.getUTCSeconds(),
-        dayNum: utcDate.getUTCDate(),
-        monthIndex: utcDate.getUTCMonth(),
-        yearNum: utcDate.getUTCFullYear(),
-        weekdayShort: shortDays[utcDate.getUTCDay()]
-    };
-}
-
-function updateLiveDateTime() {
-    const now = getRealNowDate();
-    const bnDigits = {'0':'০','1':'১','2':'২','3':'৩','4':'৪','5':'৫','6':'৬','7':'৭','8':'৮','9':'৯'};
-    const toBn = (val) => String(val).replace(/[0-9]/g, d => bnDigits[d]);
-
-    const t = getDhakaTimeData(now);
-    const ampm = t.hours24 >= 12 ? 'PM' : 'AM';
-    let hours12 = t.hours24 % 12;
-    hours12 = hours12 ? hours12 : 12;
-
-    const hoursStr = String(hours12).padStart(2, '0');
-    const minsStr = String(t.mins).padStart(2, '0');
-    const secsStr = String(t.secs).padStart(2, '0');
-
-    const monthIndex = Math.max(0, Math.min(11, t.monthIndex));
-
-    const weekdayMap = {
-        "Sun": "রবিবার",
-        "Mon": "সোমবার",
-        "Tue": "মঙ্গলবার",
-        "Wed": "বুধবার",
-        "Thu": "বৃহস্পতিবার",
-        "Fri": "শুক্রবার",
-        "Sat": "শনিবার"
-    };
-
-    const bnMonths = ['জানুয়ারি', 'ফেব্রুয়ারি', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টেম্বর', 'অক্টোবর', 'নভেম্বর', 'ডিসেম্বর'];
-    const dayName = weekdayMap[t.weekdayShort] || "মঙ্গলবার";
-
-    const timeEl = document.getElementById('tickerTime');
-    const dayEl = document.getElementById('tickerDay');
-    const dateEl = document.getElementById('tickerDate');
-
-    if (timeEl) {
-        timeEl.innerHTML = `<i class="fa-solid fa-clock" style="color: #4c566a; margin-right: 4px; font-size: 10px;"></i> সময়: ${toBn(hoursStr)}:${toBn(minsStr)}:${toBn(secsStr)} ${ampm}`;
+        if (dateEl) {
+            dateEl.innerHTML = `<i class="fa-solid fa-calendar-days" style="color: #4c566a; margin-right: 4px; font-size: 10px;"></i> ${toBn(t.dayNum)} ${bnMonths[monthIndex]}, ${toBn(t.yearNum)}`;
+        }
     }
-    if (dayEl) {
-        dayEl.innerText = dayName;
-    }
-    if (dateEl) {
-        dateEl.innerHTML = `<i class="fa-solid fa-calendar-days" style="color: #4c566a; margin-right: 4px; font-size: 10px;"></i> ${toBn(t.dayNum)} ${bnMonths[monthIndex]}, ${toBn(t.yearNum)}`;
-    }
-}
 
-syncRealTimeFromNetwork().finally(updateLiveDateTime);
-setInterval(updateLiveDateTime, 1000);
-setInterval(syncRealTimeFromNetwork, 60000);
-updateLiveDateTime();
-</script>
+    syncRealTimeFromNetwork().finally(updateLiveDateTime);
+    setInterval(updateLiveDateTime, 1000);
+    setInterval(syncRealTimeFromNetwork, 60000);
+    updateLiveDateTime();
+    </script>
 
-
-<!-- ২. নোটিশ বোর্ড -->
-    <div class="notice-board">
+    <!-- ২. নোটিশ বোর্ড -->
+    <div class="notice-board tk-marquee-board">
         <i class="fa-solid fa-bullhorn notice-icon"></i>
         <marquee id="notice-text">স্বাগতম! আমাদের সাথে যুক্ত হওয়ার জন্য জন্য আপনাকে ধন্যবাদ। এটি সম্পূর্ণ গুগল এডমোড ভিত্তিক একটি আয়ের প্ল্যাটফর্ম। সচ্ছল এবং স্বনির্ভর করতে আমাদের এই প্রচেষ্টায় আপনার সহযোগিতা একান্ত কাম্য</marquee>
     </div>
 
-    <!-- ৩. কুইক অ্যাকশন গ্রিড (৭টি নির্দিষ্ট বাটন) -->
-    <section class="quick-actions">
-        <a href="recharge.html" class="action-card" style="text-decoration: none;">
-    <i class="fa-solid fa-wallet"></i>
-    <span>রিচার্জ</span>
-</a>
+    <!-- ৩. কুইক অ্যাকশন গ্রিড -->
+    <section class="quick-actions tk-actions-grid">
+        <a href="recharge.html" class="tk-quick-link">
+            <div class="action-card">
+                <span class="tk-icon-badge tk-badge-recharge"><i class="fa-solid fa-wallet"></i></span>
+                <span class="tk-card-title">রিচার্জ</span>
+            </div>
+        </a>
 
-        <a href="withdraw.html" class="action-card" style="text-decoration: none;">
-    <i class="fa-solid fa-money-bill-transfer"></i>
-    <span>টাকা উত্তোলন</span>
-</a>
+        <a href="withdraw.html" class="tk-quick-link">
+            <div class="action-card">
+                <span class="tk-icon-badge tk-badge-withdraw"><i class="fa-solid fa-money-bill-transfer"></i></span>
+                <span class="tk-card-title">টাকা উত্তোলন</span>
+            </div>
+        </a>
 
-   
-<!-- সরাসরি APK ডাউনলোডের জন্য আপডেট করা কোড -->
-<a href="https://github.com/taskora90/task/releases/latest/download/TaskOra.apk" download style="text-decoration: none; color: inherit;">
-    <div class="action-card">
-        <i class="fa-solid fa-download"></i>
-        <span>ডাউনলোড</span>
-    </div>
-</a>
+        <!-- সরাসরি APK ডাউনলোডের জন্য আপডেট করা কোড -->
+        <a href="https://github.com/taskora90/task/releases/latest/download/TaskOra.apk" download class="tk-quick-link">
+            <div class="action-card">
+                <span class="tk-icon-badge tk-badge-download"><i class="fa-solid fa-download"></i></span>
+                <span class="tk-card-title">ডাউনলোড</span>
+            </div>
+        </a>
 
+        <a href="lucky-spin.html" class="tk-quick-link">
+            <div class="menu-card">
+                <span class="tk-icon-badge tk-badge-spin"><i class="fa-solid fa-dharmachakra"></i></span>
+                <span class="tk-card-title">লাকি স্পিন</span>
+            </div>
+        </a>
 
-<a href="lucky-spin.html" style="text-decoration: none; color: inherit;">
-    <div class="menu-card" style="background: #fff; padding: 15px; border-radius: 10px; display: flex; align-items: center; gap: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 10px;">
-<span style="font-size: 10px;">🔐</span>
-        
-        <span style="font-size: 16px; font-weight: bold;">লাকি স্পিন</span>
-    </div>
-</a>
+        <a href="invite.html" class="tk-quick-link">
+            <div class="action-card">
+                <span class="tk-icon-badge tk-badge-invite"><i class="fa-solid fa-user-plus"></i></span>
+                <span class="tk-card-title">আমন্ত্রণ</span>
+            </div>
+        </a>
 
-        <a href="invite.html" style="text-decoration: none; color: inherit;">
-    <div class="action-card">
-        <i class="fa-solid fa-user-plus"></i>
-        <span>আমন্ত্রণ</span>
-    </div>
-</a>
+        <a href="faq.html" class="tk-quick-link">
+            <div class="action-card">
+                <span class="tk-icon-badge tk-badge-faq"><i class="fa-solid fa-circle-question"></i></span>
+                <span class="tk-card-title">FAQ</span>
+            </div>
+        </a>
 
-    <a href="faq.html" style="text-decoration: none; color: inherit;">
-    <div class="action-card">
-        <i class="fa-solid fa-circle-question"></i>
-        <span>FAQ</span>
-    </div>
-    </a>
-        
-        <a href="manager.html" style="text-decoration: none; color: inherit;">
-    <div class="action-card">
-        <i class="fa-solid fa-headset"></i>
-        <span>ম্যানেজার</span>
-    </div>
-</a>
+        <a href="manager.html" class="tk-quick-link">
+            <div class="action-card">
+                <span class="tk-icon-badge tk-badge-manager"><i class="fa-solid fa-headset"></i></span>
+                <span class="tk-card-title">ম্যানেজার</span>
+            </div>
+        </a>
 
-        <a href="loan.html" style="text-decoration: none; color: inherit;">
-    <div class="action-card">
-        <i class="fa-solid fa-bank"></i>
-        <span>লোন</span>
-    </div>
-</a>
-
+        <a href="loan.html" class="tk-quick-link">
+            <div class="action-card">
+                <span class="tk-icon-badge tk-badge-loan"><i class="fa-solid fa-bank"></i></span>
+                <span class="tk-card-title">লোন</span>
+            </div>
+        </a>
     </section>
 
-   <!-- ৪. প্রমো ব্যানার (স্লাইডার/কারোসেল) -->
-<section class="promo-slider" style="width: 100%; text-align: center; overflow: hidden;">
-    <div class="slider-container">
-        <!-- স্লাইডার ভিডিও ট্যাগ -->
-        <video id="promo-video" autoplay muted playsinline style="width: 100%; border-radius: 8px;">
-            আপনার ব্রাউজার ভিডিও ট্যাগ সমর্থন করে না।
-        </video>
-    </div>
-</section>
+    <!-- ৪. প্রমো ব্যানার (স্লাইডার/কারোসেল) -->
+    <section class="promo-slider tk-promo-box" style="width: 100%; text-align: center; overflow: hidden;">
+        <div class="slider-container">
+            <!-- স্লাইডার ভিডিও ট্যাগ -->
+            <video id="promo-video" autoplay muted playsinline style="width: 100%; border-radius: 8px;">
+                আপনার ব্রাউজার ভিডিও ট্যাগ সমর্থন করে না।
+            </video>
+        </div>
+    </section>
 
-<!-- তিনটি ভিডিও পর পর চালানোর লজিক -->
-<script>
-    // আপনার তিনটি ভিডিওর লিংক
-    const videoList = [
-        "https://raw.githubusercontent.com/taskora90/task/main/VID-20261106-WA0049.mp4",
-        "https://raw.githubusercontent.com/taskora90/task/main/VID-20261106-WA0057.mp4",
-        "https://raw.githubusercontent.com/taskora90/task/main/VID-20261106-WA0058.mp4"
-    ];
+    <!-- তিনটি ভিডিও পর পর চালানোর লজিক -->
+    <script>
+        // আপনার তিনটি ভিডিওর লিংক
+        const videoList = [
+            "https://raw.githubusercontent.com/taskora90/task/main/VID-20261106-WA0049.mp4",
+            "https://raw.githubusercontent.com/taskora90/task/main/VID-20261106-WA0057.mp4",
+            "https://raw.githubusercontent.com/taskora90/task/main/VID-20261106-WA0058.mp4"
+        ];
 
-    let currentVideoIndex = 0;
-    const videoElement = document.getElementById("promo-video");
+        let currentVideoIndex = 0;
+        const videoElement = document.getElementById("promo-video");
 
-    // ভিডিও লোড ও প্লে করার ফাংশন
-    function loadVideo(index) {
-        videoElement.src = videoList[index];
-        videoElement.play().catch(error => console.log("Autoplay issue:", error));
-    }
+        // ভিডিও লোড ও প্লে করার ফাংশন
+        function loadVideo(index) {
+            videoElement.src = videoList[index];
+            videoElement.play().catch(error => console.log("Autoplay issue:", error));
+        }
 
-    // প্রথম ভিডিওটি দিয়ে শুরু
-    loadVideo(currentVideoIndex);
-
-    // একটি ভিডিও শেষ হলেই সাথে সাথে সরাসরি পরের ভিডিও চালু হবে
-    videoElement.addEventListener('ended', () => {
-        currentVideoIndex = (currentVideoIndex + 1) % videoList.length;
+        // প্রথম ভিডিওটি দিয়ে শুরু
         loadVideo(currentVideoIndex);
-    });
-</script>
 
+        // একটি ভিডিও শেষ হলেই সাথে সাথে সরাসরি পরের ভিডিও চালু হবে
+        videoElement.addEventListener('ended', () => {
+            currentVideoIndex = (currentVideoIndex + 1) % videoList.length;
+            loadVideo(currentVideoIndex);
+        });
+    </script>
+    <!-- ৪. ফায়ারবেস ডাইনামিক নোটিশ বোর্ড সেকশন (পপআপ মডাল স্টাইল ও সঠিক পজিশন) -->
+    <div id="notice-board-container" class="tk-notice-wrap">
 
+        <!-- নোটিশ লিস্ট হেডার ও কার্ডস -->
+        <div id="notice-list-view">
+            <div class="tk-notice-heading-row">
+                <span style="font-size: 17px;">📢</span>
+                <h3>TaskOra জরুরি নোটিশ</h3>
+            </div>
 
-<!-- ৪. ফায়ারবেস ডাইনামিক নোটিশ বোর্ড সেকশন (পপআপ মডাল স্টাইল ও সঠিক পজিশন) -->
-<div id="notice-board-container" style="padding: 10px 15px; margin: 15px 0 70px 0;">
-    
-    <!-- নোটিশ লিস্ট হেডার ও কার্ডস -->
-    <div id="notice-list-view">
-        <div style="display: flex; align-items: center; margin-bottom: 12px;">
-            <span style="font-size: 18px; margin-right: 8px;">📢</span>
-            <h3 style="margin: 0; font-size: 16px; color: #4fa3ff; font-weight: bold;">TaskOra জরুরি নোটিশ</h3>
+            <div id="notice-cards-wrapper" style="display: flex; flex-direction: column; gap: 10px;">
+                <div style="color: #5c6784; font-size: 13px; background: #f8faff; padding: 12px 15px; border-radius: 10px; border: 1px solid #e2e8f0;">নোটিশ লোড হচ্ছে...</div>
+            </div>
         </div>
-        
-        <div id="notice-cards-wrapper" style="display: flex; flex-direction: column; gap: 10px;">
-            <div style="color: #cccccc; font-size: 13px; background: #2a2d32; padding: 12px 15px; border-radius: 10px; border: 1px solid #3d4148;">নোটিশ লোড হচ্ছে...</div>
-        </div>
+
     </div>
 
 </div>
 
 <!-- নোটিশ ডিটেইলস পপআপ মডাল (স্ক্রিনের উপরে ভাসমান পর্দা) -->
 <div id="notice-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); z-index: 9999; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box;">
-    <div style="background: #2a2d32; width: 100%; max-width: 400px; padding: 20px; border-radius: 14px; border: 1px solid #3d4148; box-shadow: 0 8px 24px rgba(0,0,0,0.5); position: relative; animation: modalScale 0.3s ease;">
-        
+    <div class="tk-notice-modal-card">
+
         <!-- ক্লোজ বাটন (×) -->
-        <button onclick="closeNoticeModal()" style="position: absolute; top: 12px; right: 15px; background: none; border: none; color: #ff6b6b; font-size: 22px; font-weight: bold; cursor: pointer; padding: 0; line-height: 1;">&times;</button>
-        
-        <h3 id="modal-title" style="margin: 0 0 8px 0; font-size: 16px; color: #ffffff; padding-right: 20px;"></h3>
-        <p id="modal-date" style="margin: 0 0 12px 0; font-size: 11px; color: #aaaaaa;"></p>
-        <hr style="border: none; border-top: 1px solid #3d4148; margin-bottom: 12px;">
-        <div id="modal-body" style="font-size: 13px; color: #dddddd; line-height: 1.6; white-space: pre-line; max-height: 60vh; overflow-y: auto;"></div>
+        <button onclick="closeNoticeModal()" style="position: absolute; top: 12px; right: 15px; background: #fee2e2; border: none; color: #e11d48; font-size: 20px; font-weight: bold; cursor: pointer; padding: 0; width: 30px; height: 30px; border-radius: 50%; line-height: 1;">&times;</button>
+
+        <h3 id="modal-title" style="margin: 0 0 8px 0; font-size: 16px; color: #18203a; padding-right: 26px;"></h3>
+        <p id="modal-date" style="margin: 0 0 12px 0; font-size: 11px; color: #7c3aed; font-weight: 700;"></p>
+        <hr style="border: none; border-top: 1px solid #e2e8f0; margin-bottom: 12px;">
+        <div id="modal-body" style="font-size: 13px; color: #334155; line-height: 1.6; white-space: pre-line; max-height: 60vh; overflow-y: auto;"></div>
     </div>
 </div>
-
-<!-- স্টাইল ও অ্যানিমেশন -->
-<style>
-    .notice-card {
-        background: #2a2d32;
-        padding: 12px 15px;
-        border-radius: 10px;
-        border: 1px solid #3d4148;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
-        cursor: pointer;
-        transition: transform 0.2s ease, background 0.2s ease;
-        border-left: 4px solid #64b5f6;
-    }
-    .notice-card:active {
-        transform: scale(0.98);
-        background: #33373e;
-    }
-    @keyframes modalScale {
-        from { transform: scale(0.8); opacity: 0; }
-        to { transform: scale(1); opacity: 1; }
-    }
-</style>
 
 <!-- ফায়ারবেস ডেটা লোড এবং পপআপ লজিক -->
 <script type="module">
@@ -315,16 +612,16 @@ updateLiveDateTime();
 
     async function loadNoticesFromFirebase() {
         const wrapper = document.getElementById('notice-cards-wrapper');
-        
+
         try {
             const q = query(collection(db, "notices"), orderBy("timestamp", "desc"));
             const querySnapshot = await getDocs(q);
-            
+
             fetchedNotices = [];
             wrapper.innerHTML = '';
 
             if (querySnapshot.empty) {
-                wrapper.innerHTML = '<div style="color: #cccccc; font-size: 13px; background: #2a2d32; padding: 12px; border-radius: 10px;">কোনো নোটিশ পাওয়া যায়নি।</div>';
+                wrapper.innerHTML = '<div style="color: #5c6784; font-size: 13px; background: #f8faff; padding: 12px; border-radius: 10px; border: 1px solid #e2e8f0;">কোনো নোটিশ পাওয়া যায়নি।</div>';
                 return;
             }
 
@@ -335,16 +632,16 @@ updateLiveDateTime();
                 const card = document.createElement('div');
                 card.className = 'notice-card';
                 card.innerHTML = `
-                    <div style="font-size: 13px; font-weight: bold; color: #ffffff; margin-bottom: 4px;">${notice.title}</div>
-                    <div style="font-size: 11px; color: #aaaaaa;">তারিখ: ${notice.date}</div>
+                    <div style="font-size: 13px; font-weight: bold; color: #18203a; margin-bottom: 4px;">${notice.title}</div>
+                    <div style="font-size: 11px; color: #4f46e5; font-weight: 600;">তারিখ: ${notice.date}</div>
                 `;
-                
+
                 card.onclick = () => window.openNoticeModal(notice.id);
                 wrapper.appendChild(card);
             });
         } catch (error) {
             console.error("Notice load error: ", error);
-            wrapper.innerHTML = `<div style="color: #ff6b6b; font-size: 12px; background: #2a2d32; padding: 10px; border-radius: 8px;">লোড করতে সমস্যা হয়েছে: ${error.message}</div>`;
+            wrapper.innerHTML = `<div style="color: #e11d48; font-size: 12px; background: #fff1f2; padding: 10px; border-radius: 8px; border: 1px solid #fecdd3;">লোড করতে সমস্যা হয়েছে: ${error.message}</div>`;
         }
     }
 
@@ -366,46 +663,38 @@ updateLiveDateTime();
     loadNoticesFromFirebase();
 </script>
 
+<!-- ৫. বটম নেভিগেশন বার (৫টি মেনু) -->
+<nav class="bottom-nav tk-bottom-nav">
+    <a href="#" class="nav-item active">
+        <i class="fa-solid fa-house"></i>
+        <span>হোম</span>
+    </a>
+    <a href="task.html" class="nav-item">
+        <i class="fa-solid fa-list-check"></i>
+        <span>টাস্ক</span>
+    </a>
+    <a href="team.html" class="nav-item">
+        <i class="fa-solid fa-users"></i>
+        <span>টিম</span>
+    </a>
+    <a href="package.html" class="nav-item">
+        <i class="fa-solid fa-box"></i>
+        <span>প্যাকেজ</span>
+    </a>
+    <a href="profile.html" class="nav-item">
+        <i class="fa-solid fa-user"></i>
+        <span>প্রোফাইল</span>
+    </a>
+</nav>
 
-
-
-    <!-- ৫. বটম নেভিগেশন বার (৫টি মেনু) -->
-    <nav class="bottom-nav">
-        <a href="#" class="nav-item active">
-            <i class="fa-solid fa-house"></i>
-            <span>হোম</span>
-        </a>
-        <a href="task.html" class="nav-item">
-    <i class="fa-solid fa-list-check"></i>
-    <span>টাস্ক</span>
-</a>
-
-        <a href="team.html" class="nav-item">
-            <i class="fa-solid fa-users"></i>
-            <span>টিম</span>
-        </a>
-        <a href="package.html" class="nav-item">
-    <i class="fa-solid fa-box"></i>
-    <span>প্যাকেজ</span>
-</a>
-       <a href="profile.html" class="nav-item">
-    <i class="fa-solid fa-user"></i>
-    <span>প্রোফাইল</span>
-</a>
-
-    </nav>
-
-    <script src="script.js"></script>
-
-
-
+<script src="script.js"></script>
 
 <!-- ১ম হোমপেজ পপ-আপ মোডাল -->
 <div id="homeNoticeModal1" class="notice-modal-overlay" style="display: none;">
     <div class="notice-modal-content">
         <span class="notice-close-btn" onclick="closeHomeNotice1()">&times;</span>
         <div class="notice-image-container">
-            <img src="https://i.ibb.co.com/mCPN4dBc/1794483288473.jpg" alt="Notice 1" style="width: 100%; border-radius: 8px;">
+            <img src="https://i.ibb.co.com/mCPN4dBc/1794483288473.jpg" alt="Notice 1" style="width: 100%; border-radius: 10px; display: block;">
         </div>
     </div>
 </div>
@@ -415,32 +704,10 @@ updateLiveDateTime();
     <div class="notice-modal-content">
         <span class="notice-close-btn" onclick="closeHomeNotice2()">&times;</span>
         <div class="notice-image-container">
-            <img
-src="https://i.ibb.co.com/C5SnVx0D/1795267140051.jpg" alt="Notice 2" style="width: 100%; border-radius: 8px;">
+            <img src="https://i.ibb.co.com/C5SnVx0D/1795267140051.jpg" alt="Notice 2" style="width: 100%; border-radius: 10px; display: block;">
         </div>
     </div>
 </div>
-
-<style>
-.notice-modal-overlay {
-    position: fixed;
-    top: 0; left: 0; width: 100%; height: 100%;
-    background-color: rgba(0, 0, 0, 0.7);
-    display: flex; justify-content: center; align-items: center;
-    z-index: 9999;
-}
-.notice-modal-content {
-    background-color: #3b4252;
-    padding: 20px; border-radius: 12px;
-    width: 90%; max-width: 350px; position: relative;
-}
-.notice-close-btn {
-    position: absolute; top: 10px; right: 15px;
-    color: #fff; font-size: 24px; font-weight: bold; cursor: pointer;
-    background: #4c566a; width: 30px; height: 30px; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center; z-index: 10;
-}
-</style>
 
 <script>
 // ১ম পপ-আপ বন্ধ করে ২য় পপ-আপ দেখানোর ফাংশন
@@ -472,33 +739,29 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 </script>
 
-
 <!-- Adsterra Popunder Script -->
 <script data-cfasync="false" src="https://abscloud.org/1/f949cf1c59ca89a989627ab501475853"></script>
 
-
-
-
 <!-- ==================== USER INDEX UPDATE ALERT ==================== -->
 <div id="tkUserUpdateModal" style="display:none; position:fixed; inset:0; z-index:99999; background:rgba(15,23,42,0.72); align-items:center; justify-content:center; padding:18px;">
-  <div style="width:100%; max-width:380px; background:#3b4252; color:#eceff4; border:1px solid #4c566a; border-radius:14px; padding:20px; box-shadow:0 12px 30px rgba(0,0,0,0.45); font-family:inherit;">
-    <h3 id="tkModalTitle" style="margin:0 0 8px; font-size:18px; color:#eceff4;">নতুন ভার্সন আপডেট এসেছে!</h3>
-    <p id="tkModalMsg" style="margin:0 0 14px; font-size:14px; line-height:1.5; color:#d8dee9;">
+  <div style="width:100%; max-width:380px; background:#ffffff; color:#18203a; border:2px solid #c7d2fe; border-radius:16px; padding:20px; box-shadow:0 16px 34px rgba(15,23,42,0.35); font-family:inherit;">
+    <h3 id="tkModalTitle" style="margin:0 0 8px; font-size:18px; color:#4f46e5;">নতুন ভার্সন আপডেট এসেছে!</h3>
+    <p id="tkModalMsg" style="margin:0 0 14px; font-size:14px; line-height:1.5; color:#334155;">
       অ্যাপটির নতুন ভার্সন প্রকাশ করা হয়েছে। আপডেট করে নিন।
     </p>
 
     <div style="display:flex; gap:10px; align-items:stretch; margin-bottom:10px;">
       <a id="tkDownloadUpdateBtn" href="https://github.com/taskora90/task/releases/latest/download/TaskOra.apk" download="TaskOra.apk" target="_blank" rel="noopener noreferrer"
-         style="flex:1; text-align:center; text-decoration:none; background:#5e81ac; color:#ffffff; padding:11px 12px; border-radius:8px; font-size:14px; font-weight:700;">
+         style="flex:1; text-align:center; text-decoration:none; background:linear-gradient(135deg,#4f46e5,#7c3aed); color:#ffffff; padding:11px 12px; border-radius:10px; font-size:14px; font-weight:700;">
         আপডেট করুন
       </a>
       <button type="button" id="tkCancelUpdateBtn"
-              style="background:#2e3440; color:#eceff4; border:1px solid #4c566a; border-radius:8px; padding:11px 14px; font-size:14px; font-weight:600; cursor:pointer;">
+              style="background:#f1f5f9; color:#334155; border:1px solid #cbd5e1; border-radius:10px; padding:11px 14px; font-size:14px; font-weight:700; cursor:pointer;">
         ক্যানসেল
       </button>
     </div>
 
-    <div style="font-size:12px; color:#cbd5e1; line-height:1.45; text-align:center;">
+    <div style="font-size:12px; color:#64748b; line-height:1.45; text-align:center;">
       যদি অলরেডি আপডেট করে থাকেন তাহলে ক্যানসেল বাটনে ক্লিক করুন
     </div>
   </div>
@@ -629,10 +892,6 @@ window.addEventListener('DOMContentLoaded', () => {
 
   window.addEventListener("DOMContentLoaded", fetchUpdateConfig);
 </script>
-
-
-
-
 
 </body>
 </html>
