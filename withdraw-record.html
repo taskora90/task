@@ -7,48 +7,257 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
     <style>
-        body { font-family: Arial, sans-serif; background-color: #f4f5f7; padding: 15px; margin: 0; }
-        .top-banner { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; }
-        .back-btn { font-size: 18px; color: #333; text-decoration: none; }
+        :root {
+            --bg-top: #eef2ff;
+            --bg-mid: #f8fafc;
+            --bg-bottom: #fff7ed;
+            --card-bg: #ffffff;
+            --ink: #18203a;
+            --muted: #5c6784;
+            --border: #e2e8f0;
+            --indigo: #4f46e5;
+            --purple: #7c3aed;
+            --pink: #db2777;
+            --emerald: #10b981;
+            --emerald-dark: #059669;
+            --blue: #2563eb;
+            --amber: #f59e0b;
+            --shadow-card: 0 12px 26px -6px rgba(79, 70, 229, 0.14), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+        }
 
-        .record-card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 15px; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
-        .card-top { display: flex; justify-content: space-between; align-items: center; }
-        .title-area { display: flex; align-items: center; gap: 8px; }
-        .title { font-size: 16px; font-weight: bold; color: #1a0dab; }
-        .tag { background: #e8f0fe; color: #1967d2; font-size: 11px; padding: 3px 8px; border-radius: 4px; font-weight: bold; }
-        .amount { color: #d93025; font-size: 18px; font-weight: bold; }
-        .date-time { font-size: 12px; color: #5f6368; margin: 6px 0 2px 0; }
-        .transaction-id { font-size: 11px; color: #80868b; margin-bottom: 12px; }
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 48%, var(--bg-bottom) 100%);
+            padding: 16px 14px 36px;
+            margin: 0;
+            color: var(--ink);
+            min-height: 100vh;
+        }
+
+        .page-wrap {
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        .top-banner {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+            padding: 14px 16px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, var(--indigo) 0%, var(--purple) 62%, var(--pink) 100%);
+            color: #ffffff;
+            box-shadow: 0 10px 20px -6px rgba(124, 58, 237, 0.34);
+        }
+
+        .top-banner h2 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: 0.2px;
+            color: #ffffff;
+        }
+
+        .back-btn {
+            font-size: 16px;
+            color: #ffffff;
+            text-decoration: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
+            background: rgba(255, 255, 255, 0.18);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s ease, transform 0.15s ease;
+            flex-shrink: 0;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.28);
+        }
+
+        .back-btn:active {
+            transform: scale(0.95);
+        }
+
+        .record-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 18px;
+            padding: 16px;
+            margin-bottom: 14px;
+            box-shadow: var(--shadow-card);
+            border: 1px solid #e0e7ff;
+            transition: transform 0.18s ease;
+        }
+
+        .record-card:hover {
+            transform: translateY(-1px);
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .title-area {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .title {
+            font-size: 15.5px;
+            font-weight: 800;
+            color: var(--ink);
+        }
+
+        .tag {
+            background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
+            color: var(--indigo);
+            font-size: 11px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-weight: 800;
+            border: 1px solid #c7d2fe;
+        }
+
+        .amount {
+            color: #dc2626;
+            font-size: 18px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .date-time {
+            font-size: 12px;
+            color: var(--muted);
+            font-weight: 600;
+            margin: 8px 0 3px 0;
+        }
+
+        .transaction-id {
+            font-size: 12px;
+            color: var(--ink);
+            font-weight: 700;
+            background: #f8fafc;
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 12px;
+        }
 
         /* Stepper Process UI */
-        .stepper { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #eee; padding-top: 12px; position: relative; }
-        .step-item { display: flex; flex-direction: column; align-items: center; flex: 1; text-align: center; }
-        .step-icon { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; color: white; background: #dadce0; margin-bottom: 4px; }
-        .step-label { font-size: 11px; color: #5f6368; }
+        .stepper {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 13px;
+            position: relative;
+        }
+
+        .step-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+            text-align: center;
+        }
+
+        .step-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            color: #ffffff;
+            background: #cbd5e1;
+            margin-bottom: 5px;
+            box-shadow: 0 3px 8px rgba(15, 23, 42, 0.08);
+        }
+
+        .step-label {
+            font-size: 11px;
+            color: var(--muted);
+            font-weight: 700;
+        }
 
         /* Dynamic Colors */
-        .bg-waiting { background: #f9ab00; }
-        .bg-bank { background: #d93025; }
-        .bg-approved { background: #1e8e3e; }
-        .bg-rejected { background: #d93025; }
+        .bg-waiting {
+            background: linear-gradient(135deg, #fbbf24 0%, var(--amber) 100%);
+        }
 
-        .text-waiting { color: #f9ab00; font-weight: bold; }
-        .text-bank { color: #d93025; font-weight: bold; }
-        .text-approved { color: #1e8e3e; font-weight: bold; }
-        .text-rejected { color: #d93025; font-weight: bold; }
+        .bg-bank {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        }
+
+        .bg-approved {
+            background: linear-gradient(135deg, var(--emerald) 0%, var(--emerald-dark) 100%);
+        }
+
+        .bg-rejected {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        }
+
+        .text-waiting {
+            color: #d97706;
+            font-weight: 800;
+        }
+
+        .text-bank {
+            color: #dc2626;
+            font-weight: 800;
+        }
+
+        .text-approved {
+            color: var(--emerald-dark);
+            font-weight: 800;
+        }
+
+        .text-rejected {
+            color: #dc2626;
+            font-weight: 800;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--muted);
+            font-weight: 700;
+            font-size: 14px;
+            margin-top: 32px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 22px 16px;
+            border-radius: 16px;
+            border: 1px solid #e0e7ff;
+            box-shadow: var(--shadow-card);
+        }
     </style>
 </head>
 <body>
 
-    <header class="top-banner">
-        <a href="profile.html" class="back-btn"><i class="fa-solid fa-arrow-left"></i></a>
-        <h2>টাকা উত্তোলনের রেকর্ড</h2>
-    </header>
+    <div class="page-wrap">
+        <header class="top-banner">
+            <a href="profile.html" class="back-btn"><i class="fa-solid fa-arrow-left"></i></a>
+            <h2>টাকা উত্তোলনের রেকর্ড</h2>
+        </header>
 
-    <div id="recordsContainer">
-        <p style="text-align:center; color:#777; margin-top: 30px;">লোড হচ্ছে...</p>
+        <div id="recordsContainer">
+            <p class="empty-state">লোড হচ্ছে...</p>
+        </div>
     </div>
-
     <!-- Firebase রিয়েল-টাইম রেন্ডার লজিক -->
     <script type="module">
       import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
@@ -83,7 +292,7 @@
           // রিয়েল-টাইম লিসেনার
           onSnapshot(q, (snapshot) => {
             if (snapshot.empty) {
-              container.innerHTML = '<p style="text-align:center; color:#777; margin-top: 30px;">কোনো উত্তোলনের রেকর্ড পাওয়া যায়নি।</p>';
+              container.innerHTML = '<p class="empty-state">কোনো উত্তোলনের রেকর্ড পাওয়া যায়নি।</p>';
               return;
             }
 
@@ -137,6 +346,12 @@
                 dateStr = record.timestamp.toDate().toLocaleString('bn-BD');
               }
 
+              // ভ্যাট কাটার পরের নেট টাকার বদলে যে মূল টাকা তোলা হয়েছে / কাটা হয়েছে সেটি দেখানো
+              const rawDeducted = record.deductedAmount !== undefined && record.deductedAmount !== null
+                ? record.deductedAmount
+                : record.amount;
+              const displayAmountVal = Number(rawDeducted || 0);
+
               const cardHtml = `
                 <div class="record-card">
                     <div class="card-top">
@@ -144,7 +359,7 @@
                             <span class="title">টাকা উত্তোলন</span>
                             <span class="tag">টাস্ক ক্যাশ</span>
                         </div>
-                        <div class="amount">-৳${record.amount}.00</div>
+                        <div class="amount">-৳${displayAmountVal}.00</div>
                     </div>
                     <div class="date-time">${dateStr} (${record.method || 'বিকাশ'})</div>
                     <div class="transaction-id">অ্যাকাউন্ট: ${record.account || 'N/A'}</div>
