@@ -3857,6 +3857,12 @@
   });
 </script>
 
+
+
+
+
+
+
 <!-- ===== স্যালারি ও উইথড্র রিকোয়েস্ট ===== -->
 <script type="module">
   import { collection, getDocs, doc, getDoc, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
@@ -3871,11 +3877,13 @@
     withdrawStartDate: "",
     withdrawEndDate: "",
     windowKey: "",
-    cycleStartIndex: 0
+    activeWindowKey: "",
+    cycleStartIndex: 0,
+    cycleResetEpoch: 0
   };
 
-  function buildWindowKey(st, nd, pct, cycleStartIndex = 0) {
-    return `${st || "any"}__${nd || "any"}__${Number(pct ?? 50)}__c${Number(cycleStartIndex || 0)}`;
+  function buildWindowKey(st, nd, pct, cycleResetEpoch = 0) {
+    return `${st || "any"}__${nd || "any"}__${Number(pct ?? 50)}__r${Number(cycleResetEpoch || 0)}`;
   }
 
   async function loadSalaryWithdraws() {
@@ -3992,7 +4000,7 @@
     `).join("") : `<div class="tk-ln-card">কোনো ইউজার পাওয়া যায়নি।</div>`;
   }
 
-  async function saveSalarySettings(startNewCycle = false) {
+  async function saveSalarySettings(triggerResetForCompleted100 = false) {
     const en = document.getElementById("tkSlEnSel").value === "true";
     const st = document.getElementById("tkSlStart").value;
     const nd = document.getElementById("tkSlEnd").value;
@@ -4001,12 +4009,9 @@
     const note = document.getElementById("tkSlNote").value.trim();
     const notice = document.getElementById("tkSlNotice").value.trim();
 
-    let nextCycleStartIndex = Number(tkSlCfg.cycleStartIndex || 0);
-    if (startNewCycle) {
-      nextCycleStartIndex = tkSlReqs.length;
-    }
-
-    const winKey = buildWindowKey(st, nd, pct, nextCycleStartIndex);
+    const prevEpoch = Number(tkSlCfg.cycleResetEpoch || 0);
+    const nextEpoch = triggerResetForCompleted100 ? prevEpoch + 1 : prevEpoch;
+    const winKey = buildWindowKey(st, nd, pct, nextEpoch);
 
     await setDoc(doc(db, "admin_settings", "salary_page_config"), {
       claimEnabled: en,
@@ -4016,7 +4021,9 @@
       startDate: st,
       endDate: nd,
       withdrawPercent: pct,
-      cycleStartIndex: nextCycleStartIndex,
+      cycleStartIndex: tkSlReqs.length,
+      cycleResetEpoch: nextEpoch,
+      cycleResetAt: triggerResetForCompleted100 ? new Date().toISOString() : (tkSlCfg.cycleResetAt || ""),
       windowKey: winKey,
       activeWindowKey: winKey,
       scheduleNote: note,
@@ -4031,15 +4038,16 @@
       withdrawStartDate: st,
       withdrawEndDate: nd,
       withdrawPercent: pct,
-      cycleStartIndex: nextCycleStartIndex,
+      cycleStartIndex: tkSlReqs.length,
+      cycleResetEpoch: nextEpoch,
       windowKey: winKey,
       activeWindowKey: winKey,
       scheduleNote: note,
       noticeMessage: notice
     };
 
-    alert(startNewCycle
-      ? "নতুন স্যালারি সাইকেল চালু ও সেটিংস সেভ হয়েছে!"
+    alert(triggerResetForCompleted100
+      ? "সেটিংস সেভ হয়েছে! যাদের ১০০% পূর্ণ হয়েছে, শুধুমাত্র তাদের জন্য নতুন সাইকেল শুরু হবে।"
       : "স্যালারি সেটিংস সেভ হয়েছে!");
   }
 
@@ -4118,14 +4126,13 @@
 
       document.getElementById("tkSlSaveCfgBtn").addEventListener("click", () => saveSalarySettings(false));
       document.getElementById("tkSlNewCycleBtn").addEventListener("click", () => {
-        if (!confirm("আপনি কি নতুন স্যালারি সাইকেল শুরু করতে চান? এতে আগের ১০০% পূর্ণ হওয়া হিসাবের পর নতুন করে পার্সেন্ট ও স্যালারি গণনা শুরু হবে।")) return;
+        if (!confirm("আপনি কি নতুন সাইকেল শুরু করতে চান? এতে শুধুমাত্র যাদের ১০০% পূর্ণ হয়েছে, তাদেরটাই ০% থেকে নতুন করে শুরু হবে; বাকিদের হিসাব অপরিবর্তিত থাকবে।")) return;
         saveSalarySettings(true);
       });
     },
     onOpen: loadSalaryWithdraws
   });
 </script>
-
 
 
 
