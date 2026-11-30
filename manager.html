@@ -6,153 +6,285 @@
   <title>ম্যানেজার ও সাপোর্ট</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
+    :root {
+      --bg-top: #eef2ff;
+      --bg-mid: #f8fafc;
+      --bg-bottom: #fff7ed;
+      --card-bg: #ffffff;
+      --ink: #18203a;
+      --muted: #5c6784;
+      --border: #e2e8f0;
+      --indigo: #4f46e5;
+      --purple: #7c3aed;
+      --pink: #db2777;
+      --emerald: #10b981;
+      --emerald-dark: #059669;
+      --blue: #2563eb;
+      --amber: #f59e0b;
+      --shadow-card: 0 12px 26px -6px rgba(79, 70, 229, 0.14), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
-      font-family: Arial, sans-serif;
-      background-color: #f4f6f9;
+      font-family: system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 48%, var(--bg-bottom) 100%);
+      color: var(--ink);
       margin: 0;
-      padding: 10px;
+      padding: 16px 14px 34px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-height: 95vh;
-      box-sizing: border-box;
+      min-height: 100vh;
     }
+
     .support-card {
-      max-width: 400px;
+      max-width: 460px;
       width: 100%;
       margin: 0 auto;
-      background: #fff;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
       padding: 20px;
-      border-radius: 12px;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+      border-radius: 20px;
+      box-shadow: var(--shadow-card);
       text-align: center;
-      box-sizing: border-box;
+      border: 1px solid #e0e7ff;
     }
+
+    .hero-header {
+      background: linear-gradient(135deg, var(--indigo) 0%, var(--purple) 62%, var(--pink) 100%);
+      color: #ffffff;
+      padding: 18px 16px;
+      border-radius: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 20px -6px rgba(124, 58, 237, 0.34);
+    }
+
     .icon-box {
-      font-size: 40px;
-      color: #343a40;
-      margin-bottom: 10px;
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 8px;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      color: #ffffff;
     }
+
     h2 {
-      margin: 0 0 8px 0;
-      color: #2b2d42;
-      font-size: 20px;
+      margin: 0 0 6px 0;
+      color: #ffffff;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
     }
+
     p {
-      color: #6c757d;
-      font-size: 13px;
-      margin-bottom: 12px;
-      line-height: 1.4;
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 12.5px;
+      margin: 0;
+      line-height: 1.5;
+      font-weight: 600;
     }
+
     .support-info {
-      background: #f8f9fa;
-      border: 1px solid #e5e9f0;
-      border-radius: 8px;
-      padding: 10px;
-      margin-bottom: 15px;
-      font-size: 12px;
-      color: #4c566a;
+      background: #f8faff;
+      border: 1.5px solid #e0e7ff;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
       text-align: left;
     }
+
     .support-info div {
-      margin-bottom: 4px;
+      margin-bottom: 5px;
     }
+
     .support-info div:last-child {
       margin-bottom: 0;
     }
+
     .btn {
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 10px;
-      padding: 12px;
-      border-radius: 8px;
-      color: white;
+      padding: 12px 14px;
+      border-radius: 13px;
+      color: #ffffff;
       text-decoration: none;
-      font-weight: bold;
+      font-weight: 800;
       margin-bottom: 12px;
-      font-size: 16px;
+      font-size: 15px;
       border: none;
       cursor: pointer;
       width: 100%;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-      transition: opacity 0.2s;
-      box-sizing: border-box;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.12);
+      transition: transform 0.15s ease, opacity 0.2s ease;
     }
+
     .btn:hover {
-      opacity: 0.9;
+      opacity: 0.95;
+      transform: translateY(-1px);
     }
-    .telegram-btn { background-color: #0088cc; }
-    .whatsapp-btn { background-color: #25d366; }
-    .chat-btn { background-color: #6c5ce7; }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .telegram-btn {
+      background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+    }
+
+    .whatsapp-btn {
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+    }
+
+    .chat-btn {
+      background: linear-gradient(135deg, var(--indigo) 0%, var(--purple) 100%);
+    }
 
     /* সাব-মেনু ও চ্যাট বক্স স্টাইল */
     .submenu-box, .chat-box-container {
-      background: #f8f9fa;
-      border: 1px solid #e5e9f0;
-      border-radius: 8px;
+      background: #f8fafc;
+      border: 1.5px solid #e0e7ff;
+      border-radius: 14px;
       padding: 12px;
       margin-bottom: 12px;
       text-align: left;
       display: none;
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.06);
     }
+
     .sub-link {
       display: block;
-      padding: 10px;
-      background: #fff;
-      border: 1px solid #ddd;
-      border-radius: 6px;
-      color: #333;
+      padding: 10px 12px;
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 11px;
+      color: var(--ink);
       text-decoration: none;
-      font-weight: bold;
+      font-weight: 800;
+      font-size: 13px;
       margin-bottom: 8px;
       text-align: center;
+      transition: border-color 0.2s ease, background 0.2s ease;
     }
-    .sub-link:hover { background: #f1f3f5; }
+
+    .sub-link:last-child {
+      margin-bottom: 0;
+    }
+
+    .sub-link:hover {
+      background: #eef2ff;
+      border-color: #c7d2fe;
+    }
 
     /* লাইভ চ্যাট রুম স্টাইল */
     .chat-messages-area {
-      height: 180px;
+      height: 190px;
       overflow-y: auto;
-      background: #fff;
-      border: 1px solid #ddd;
-      border-radius: 6px;
-      padding: 8px;
-      margin-bottom: 8px;
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 10px;
       font-size: 13px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
     }
-    .message-item {
-      padding: 6px 10px;
-      border-radius: 6px;
-      max-width: 80%;
-      word-break: break-all;
-    }
-    .user-msg { background: #e3f2fd; align-self: flex-end; color: #0d47a1; text-align: right; }
-    .admin-msg { background: #f1f3f5; align-self: flex-start; color: #333; text-align: left; }
 
-    .chat-input-row { display: flex; gap: 6px; }
-    .chat-input-row input { flex: 1; padding: 8px; border: 1px solid #ccc; border-radius: 6px; font-size: 13px; outline: none; }
-    .chat-input-row button { background: #6c5ce7; color: white; border: none; padding: 8px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+    .message-item {
+      padding: 8px 12px;
+      border-radius: 12px;
+      max-width: 82%;
+      word-break: break-word;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .user-msg {
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      align-self: flex-end;
+      color: var(--ink);
+      text-align: right;
+    }
+
+    .admin-msg {
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      align-self: flex-start;
+      color: var(--ink);
+      text-align: left;
+    }
+
+    .chat-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .chat-input-row input {
+      flex: 1;
+      padding: 10px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      background: #ffffff;
+      outline: none;
+    }
+
+    .chat-input-row input:focus {
+      border-color: var(--indigo);
+    }
+
+    .chat-input-row button {
+      background: linear-gradient(135deg, var(--indigo) 0%, var(--purple) 100%);
+      color: #ffffff;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 11px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.15s ease;
+    }
+
+    .chat-input-row button:hover {
+      opacity: 0.95;
+    }
+
+    .chat-input-row button:active {
+      transform: scale(0.96);
+    }
 
     /* ফ্লোটিং নোটিফিকেশন পপআপ */
     #supportNotificationPopup {
       position: fixed;
       top: 15px;
       right: 15px;
-      background: #2b2d42;
-      color: white;
-      padding: 12px 18px;
-      border-radius: 8px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      background: linear-gradient(135deg, var(--indigo) 0%, var(--purple) 100%);
+      color: #ffffff;
+      padding: 12px 16px;
+      border-radius: 13px;
+      box-shadow: 0 10px 22px rgba(79, 70, 229, 0.32);
       z-index: 9999;
       display: none;
-      font-size: 13px;
+      font-size: 12.5px;
+      font-weight: 700;
       cursor: pointer;
-      animation: fadeIn 0.3s ease;
+      max-width: 300px;
     }
 
     .ads-wrapper {
@@ -161,11 +293,12 @@
       gap: 6px;
       margin: 12px 0;
     }
+
     .ad-banner-container {
       padding: 6px;
-      background: #f8f9fa;
-      border-radius: 6px;
-      border: 1px solid #e5e9f0;
+      background: #f8fafc;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
       text-align: center;
       min-height: 40px;
       display: flex;
@@ -173,24 +306,37 @@
       justify-content: center;
       overflow: hidden;
     }
+
     .back-btn {
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
       margin-top: 10px;
-      color: #6c5ce7;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: #eef2ff;
+      color: var(--indigo);
       text-decoration: none;
       font-size: 13px;
-      font-weight: bold;
+      font-weight: 800;
+      border: 1px solid #c7d2fe;
+      transition: background 0.2s ease, transform 0.15s ease;
     }
-    .back-btn:hover { text-decoration: underline; }
 
+    .back-btn:hover {
+      background: #e0e7ff;
+    }
 
-.ads-wrapper,
-.ad-banner-container,
-.taskora-banner-320x50 {
-  pointer-events: none;
-}
+    .back-btn:active {
+      transform: scale(0.97);
+    }
 
-
+    .ads-wrapper,
+    .ad-banner-container,
+    .taskora-banner-320x50 {
+      pointer-events: none;
+    }
   </style>
 </head>
 <body>
@@ -201,11 +347,13 @@
   </div>
 
   <div class="support-card">
-    <div class="icon-box">
-      <i class="fa-solid fa-headset"></i>
+    <div class="hero-header">
+      <div class="icon-box">
+        <i class="fa-solid fa-headset"></i>
+      </div>
+      <h2>ম্যানেজার সাপোর্ট</h2>
+      <p>যে কোনো সমস্যা বা অনুসন্ধানের জন্য সরাসরি আমাদের সাথে যোগাযোগ করুন।</p>
     </div>
-    <h2>ম্যানেজার সাপোর্ট</h2>
-    <p>যে কোনো সমস্যা বা অনুসন্ধানের জন্য সরাসরি আমাদের সাথে যোগাযোগ করুন।</p>
 
     <div class="support-info">
       <div>🕒 <strong>সাপোর্ট সময়:</strong> সকাল ১০:০০ টা - রাত ১০:০০ টা</div>
@@ -245,49 +393,47 @@
       </div>
     </div>
 
-   <!-- ব্যানার স্লট ১ -->
-<div class="taskora-banner-320x50" style="width: 100%; max-width: 320px; height: 50px; margin: 10px auto; overflow: hidden; display: flex; align-items: center; justify-content: center; border-radius: 6px;">
-  <script>
-    atOptions = {
-      'key' : 'ef70bb41c6b9c54cf3d9448db4f94f11',
-      'format' : 'iframe',
-      'height' : 50,
-      'width' : 320,
-      'params' : {}
-    };
-  </script>
-  <script src="https://bauval.org/22/ef70bb41c6b9c54cf3d9448db4f94f11"></script>
-</div>
+    <!-- ব্যানার স্লট ১ -->
+    <div class="taskora-banner-320x50" style="width: 100%; max-width: 320px; height: 50px; margin: 10px auto; overflow: hidden; display: flex; align-items: center; justify-content: center; border-radius: 10px;">
+      <script>
+        atOptions = {
+          'key' : 'ef70bb41c6b9c54cf3d9448db4f94f11',
+          'format' : 'iframe',
+          'height' : 50,
+          'width' : 320,
+          'params' : {}
+        };
+      </script>
+      <script src="https://bauval.org/22/ef70bb41c6b9c54cf3d9448db4f94f11"></script>
+    </div>
 
-<!-- ব্যানার স্লট ২ (নতুন কী ও স্ক্রিপ্ট বসিয়ে নিন) -->
-<div class="taskora-banner-320x50" style="width: 100%; max-width: 320px; height: 50px; margin: 10px auto; overflow: hidden; display: flex; align-items: center; justify-content: center; border-radius: 6px;">
-  <script>
-    atOptions = {
-      'key' : 'ef70bb41c6b9c54cf3d9448db4f94f11',
-      'format' : 'iframe',
-      'height' : 50,
-      'width' : 320,
-      'params' : {}
-    };
-  </script>
-  <script src="https://bauval.org/22/ef70bb41c6b9c54cf3d9448db4f94f11"></script>
-</div>
+    <!-- ব্যানার স্লট ২ (নতুন কী ও স্ক্রিপ্ট বসিয়ে নিন) -->
+    <div class="taskora-banner-320x50" style="width: 100%; max-width: 320px; height: 50px; margin: 10px auto; overflow: hidden; display: flex; align-items: center; justify-content: center; border-radius: 10px;">
+      <script>
+        atOptions = {
+          'key' : 'ef70bb41c6b9c54cf3d9448db4f94f11',
+          'format' : 'iframe',
+          'height' : 50,
+          'width' : 320,
+          'params' : {}
+        };
+      </script>
+      <script src="https://bauval.org/22/ef70bb41c6b9c54cf3d9448db4f94f11"></script>
+    </div>
 
-<!-- ব্যানার স্লট ৩ (নতুন কী ও স্ক্রিপ্ট বসিয়ে নিন) -->
-<div class="taskora-banner-320x50" style="width: 100%; max-width: 320px; height: 50px; margin: 10px auto; overflow: hidden; display: flex; align-items: center; justify-content: center; border-radius: 6px;">
-  <script>
-    atOptions = {
-      'key' : 'ef70bb41c6b9c54cf3d9448db4f94f11',
-      'format' : 'iframe',
-      'height' : 50,
-      'width' : 320,
-      'params' : {}
-    };
-  </script>
-  <script src="https://bauval.org/22/ef70bb41c6b9c54cf3d9448db4f94f11"></script>
-</div>
-
-
+    <!-- ব্যানার স্লট ৩ (নতুন কী ও স্ক্রিপ্ট বসিয়ে নিন) -->
+    <div class="taskora-banner-320x50" style="width: 100%; max-width: 320px; height: 50px; margin: 10px auto; overflow: hidden; display: flex; align-items: center; justify-content: center; border-radius: 10px;">
+      <script>
+        atOptions = {
+          'key' : 'ef70bb41c6b9c54cf3d9448db4f94f11',
+          'format' : 'iframe',
+          'height' : 50,
+          'width' : 320,
+          'params' : {}
+        };
+      </script>
+      <script src="https://bauval.org/22/ef70bb41c6b9c54cf3d9448db4f94f11"></script>
+    </div>
     <a href="index.html" class="back-btn"><i class="fa-solid fa-arrow-left"></i> হোম পেজে ফিরে যান</a>
   </div>
 
@@ -374,7 +520,7 @@
 
           messagesArea.innerHTML += `
             <div class="message-item ${isUser ? 'user-msg' : 'admin-msg'}">
-              <div style="font-size: 11px; font-weight: bold; margin-bottom: 2px; color: ${isUser ? '#1976d2' : '#388e3c'};">
+              <div style="font-size: 11px; font-weight: bold; margin-bottom: 2px; color: ${isUser ? '#4f46e5' : '#059669'};">
                 ${isUser ? 'আপনি' : 'ম্যানেজার / অ্যাডমিন'}
               </div>
               <div>${data.text}</div>
@@ -436,59 +582,59 @@
     }
   </script>
 
-<!-- সাপোর্ট নোটিফিকেশন পপআপ এবং গ্লোবাল লিসেনার (অন্যান্য পেজের জন্য) -->
-<div id="globalSupportPopup" onclick="goToSupportPage()" style="position: fixed; top: 15px; right: 15px; background: #2b2d42; color: white; padding: 12px 18px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); z-index: 9999; display: none; font-size: 13px; cursor: pointer;">
-  💬 অ্যাডমিন আপনাকে উত্তর পাঠিয়েছেন! দেখতে এখানে ক্লিক করুন।
-</div>
+  <!-- সাপোর্ট নোটিফিকেশন পপআপ এবং গ্লোবাল লিসেনার (অন্যান্য পেজের জন্য) -->
+  <div id="globalSupportPopup" onclick="goToSupportPage()" style="position: fixed; top: 15px; right: 15px; background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); color: #ffffff; padding: 12px 16px; border-radius: 13px; box-shadow: 0 10px 22px rgba(79, 70, 229, 0.32); z-index: 9999; display: none; font-size: 12.5px; font-weight: 700; cursor: pointer; max-width: 300px;">
+    💬 অ্যাডমিন আপনাকে উত্তর পাঠিয়েছেন! দেখতে এখানে ক্লিক করুন।
+  </div>
 
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-  import { getFirestore, collection, query, orderBy, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getFirestore, collection, query, orderBy, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyBITIN70jLaM8XCXhCjYKbg2uhdG6yFOS4",
-    authDomain: "taskora-b2b29.firebaseapp.com",
-    projectId: "taskora-b2b29",
-    storageBucket: "taskora-b2b29.firebasestorage.app",
-    messagingSenderId: "376297360134",
-    appId: "1:376297360134:web:ba6ab17055df42a8e36c87",
-    measurementId: "G-9803M7DPM5"
-  };
+    const firebaseConfig = {
+      apiKey: "AIzaSyBITIN70jLaM8XCXhCjYKbg2uhdG6yFOS4",
+      authDomain: "taskora-b2b29.firebaseapp.com",
+      projectId: "taskora-b2b29",
+      storageBucket: "taskora-b2b29.firebasestorage.app",
+      messagingSenderId: "376297360134",
+      appId: "1:376297360134:web:ba6ab17055df42a8e36c87",
+      measurementId: "G-9803M7DPM5"
+    };
 
-  const app = initializeApp(firebaseConfig);
-  const db = getFirestore(app);
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
 
-  const currentUserId = localStorage.getItem('taskora_user_id');
+    const currentUserId = localStorage.getItem('taskora_user_id');
 
-  if (currentUserId) {
-    const q = query(collection(db, "support_chats", currentUserId, "messages"), orderBy("timestamp", "asc"));
-    let lastAdminCount = 0;
-    let isFirstRun = true;
+    if (currentUserId) {
+      const q = query(collection(db, "support_chats", currentUserId, "messages"), orderBy("timestamp", "asc"));
+      let lastAdminCount = 0;
+      let isFirstRun = true;
 
-    onSnapshot(q, (snapshot) => {
-      let adminMsgTotal = 0;
-      snapshot.forEach((docSnap) => {
-        const data = docSnap.data();
-        if (data.sender !== 'user') {
-          adminMsgTotal++;
+      onSnapshot(q, (snapshot) => {
+        let adminMsgTotal = 0;
+        snapshot.forEach((docSnap) => {
+          const data = docSnap.data();
+          if (data.sender !== 'user') {
+            adminMsgTotal++;
+          }
+        });
+
+        if (!isFirstRun && adminMsgTotal > lastAdminCount) {
+          document.getElementById('globalSupportPopup').style.display = 'block';
         }
+
+        lastAdminCount = adminMsgTotal;
+        isFirstRun = false;
       });
+    }
 
-      if (!isFirstRun && adminMsgTotal > lastAdminCount) {
-        document.getElementById('globalSupportPopup').style.display = 'block';
-      }
+    window.goToSupportPage = function() {
+      window.location.href = "manager.html"; // আপনার ম্যানেজার বা সাপোর্ট পেজের নাম
+    }
+  </script>
 
-      lastAdminCount = adminMsgTotal;
-      isFirstRun = false;
-    });
-  }
-
-  window.goToSupportPage = function() {
-    window.location.href = "manager.html"; // আপনার ম্যানেজার বা সাপোর্ট পেজের নাম
-  }
-</script>
-
-<!-- Adsterra Popunder Script -->
-<script data-cfasync="false" src="https://abscloud.org/1/f949cf1c59ca89a989627ab501475853"></script>
+  <!-- Adsterra Popunder Script -->
+  <script data-cfasync="false" src="https://abscloud.org/1/f949cf1c59ca89a989627ab501475853"></script>
 </body>
 </html>
