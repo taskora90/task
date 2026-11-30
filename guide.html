@@ -7,63 +7,182 @@
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
+        :root {
+            --bg-top: #eef2ff;
+            --bg-mid: #f8fafc;
+            --bg-bottom: #fff7ed;
+            --card-bg: #ffffff;
+            --ink: #18203a;
+            --muted: #5c6784;
+            --border: #e2e8f0;
+            --indigo: #4f46e5;
+            --purple: #7c3aed;
+            --pink: #db2777;
+            --emerald: #10b981;
+            --emerald-dark: #059669;
+            --blue: #2563eb;
+            --amber: #f59e0b;
+            --shadow-card: 0 12px 26px -6px rgba(79, 70, 229, 0.14), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            background-color: #f4f5f7;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 48%, var(--bg-bottom) 100%);
+            font-family: system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+            color: var(--ink);
             margin: 0;
             padding: 0;
+            min-height: 100vh;
         }
+
         .guide-container {
             max-width: 500px;
             margin: 0 auto;
-            padding: 15px;
-            padding-bottom: 40px;
+            padding: 16px 14px 40px;
         }
-        /* Ash Theme Header */
+
+        /* Fintech Theme Header */
         .header-bar {
             display: flex;
             align-items: center;
-            background-color: #3b4252;
-            color: white;
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            background: linear-gradient(135deg, var(--indigo) 0%, var(--purple) 62%, var(--pink) 100%);
+            color: #ffffff;
+            padding: 14px 16px;
+            border-radius: 16px;
+            margin-bottom: 18px;
+            box-shadow: 0 10px 20px -6px rgba(124, 58, 237, 0.34);
         }
+
         .header-bar a {
-            color: white;
-            font-size: 18px;
+            color: #ffffff;
+            font-size: 16px;
             text-decoration: none;
-            margin-right: 15px;
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
+            background: rgba(255, 255, 255, 0.18);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            flex-shrink: 0;
+            transition: background 0.2s ease, transform 0.15s ease;
         }
+
+        .header-bar a:hover {
+            background: rgba(255, 255, 255, 0.28);
+        }
+
+        .header-bar a:active {
+            transform: scale(0.95);
+        }
+
         .header-bar h2 {
             margin: 0;
             font-size: 18px;
+            font-weight: 800;
+            letter-spacing: 0.2px;
+            color: #ffffff;
         }
+
         /* Guide Content Card */
         .guide-card {
-            background: #ffffff;
-            padding: 20px;
-            border-radius: 12px;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
-            margin-bottom: 15px;
-            border-left: 4px solid #4c566a;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 18px;
+            border-radius: 18px;
+            box-shadow: var(--shadow-card);
+            margin-bottom: 14px;
+            border: 1.5px solid #e0e7ff;
+            border-left: 5px solid var(--indigo);
+            transition: transform 0.15s ease;
         }
+
+        .guide-card:hover {
+            transform: translateY(-1px);
+        }
+
+        .guide-card.sec-rules {
+            border-left-color: var(--indigo);
+        }
+
+        .guide-card.sec-package {
+            border-left-color: var(--purple);
+        }
+
+        .guide-card.sec-referral {
+            border-left-color: var(--blue);
+        }
+
+        .guide-card.sec-withdraw {
+            border-left-color: var(--emerald-dark);
+        }
+
         .guide-card h3 {
-            color: #2e3440;
-            margin-top: 0;
-            font-size: 16px;
+            color: var(--ink);
+            margin: 0 0 10px 0;
+            font-size: 15.5px;
+            font-weight: 800;
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 10px;
         }
+
+        .card-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            flex-shrink: 0;
+        }
+
+        .sec-rules .card-icon {
+            background: #eef2ff;
+            color: var(--indigo);
+            border: 1px solid #c7d2fe;
+        }
+
+        .sec-package .card-icon {
+            background: #f3e8ff;
+            color: var(--purple);
+            border: 1px solid #e9d5ff;
+        }
+
+        .sec-referral .card-icon {
+            background: #dbeafe;
+            color: var(--blue);
+            border: 1px solid #bfdbfe;
+        }
+
+        .sec-withdraw .card-icon {
+            background: #dcfce7;
+            color: var(--emerald-dark);
+            border: 1px solid #a7f3d0;
+        }
+
         .guide-card p, .guide-card li {
-            color: #4c566a;
-            font-size: 14px;
-            line-height: 1.6;
+            color: var(--muted);
+            font-size: 13.5px;
+            font-weight: 600;
+            line-height: 1.65;
         }
+
         .guide-card ul {
-            padding-left: 20px;
+            padding-left: 18px;
+            margin: 0;
+        }
+
+        .guide-card li {
+            margin-bottom: 6px;
+        }
+
+        .guide-card li:last-child {
             margin-bottom: 0;
         }
     </style>
@@ -78,18 +197,17 @@
         </div>
 
         <!-- সেকশন ১: সাধারণ নিয়ম -->
-        <div class="guide-card">
-            <h3><i class="fa-solid fa-circle-question" style="color: #3b4252;"></i> সাধারণ নিয়মাবলী</h3>
+        <div class="guide-card sec-rules">
+            <h3><span class="card-icon"><i class="fa-solid fa-circle-question"></i></span> সাধারণ নিয়মাবলী</h3>
             <ul>
                 <li>ওয়েবসাইটে প্রতিদিন নিয়মিত টাস্ক সম্পন্ন করুন।</li>
                 <li>একাধিক একাউন্ট তৈরি করা থেকে বিরত থাকুন, এতে একাউন্ট ব্যান হতে পারে।</li>
                 <li>সঠিক তথ্য দিয়ে প্রোফাইল ও পেমেন্ট মেথড আপডেট রাখুন।</li>
             </ul>
         </div>
-
         <!-- সেকশন ২: প্যাকেজ ও কাজ -->
-        <div class="guide-card">
-            <h3><i class="fa-solid fa-box" style="color: #3b4252;"></i> প্যাকেজ ও টাস্ক গাইড</h3>
+        <div class="guide-card sec-package">
+            <h3><span class="card-icon"><i class="fa-solid fa-box"></i></span> প্যাকেজ ও টাস্ক গাইড</h3>
             <ul>
                 <li>কাজ করার জন্য প্রথমে একটি সক্রিয় প্যাকেজ কিনতে হবে।</li>
                 <li>প্যাকেজ ভেদে প্রতিদিনের টাস্কের সংখ্যা ভিন্ন হয়ে থাকে।</li>
@@ -98,8 +216,8 @@
         </div>
 
         <!-- সেকশন ৩: রেফারেল ও কমিশন -->
-        <div class="guide-card">
-            <h3><i class="fa-solid fa-users" style="color: #3b4252;"></i> টিম ও রেফারেল কমিশন</h3>
+        <div class="guide-card sec-referral">
+            <h3><span class="card-icon"><i class="fa-solid fa-users"></i></span> টিম ও রেফারেল কমিশন</h3>
             <ul>
                 <li>আপনার রেফারেল লিংক বা কোড দিয়ে বন্ধুদের জয়েন করান।</li>
                 <li>লেভেল ১ (সরাসরি রেফার) এবং লেভেল ২ থেকে আকর্ষণীয় কমিশন উপভোগ করুন।</li>
@@ -108,8 +226,8 @@
         </div>
 
         <!-- সেকশন ৪: পেমেন্ট ও উত্তোলন -->
-        <div class="guide-card">
-            <h3><i class="fa-solid fa-wallet" style="color: #3b4252;"></i> টাকা উত্তোলন (Withdraw)</h3>
+        <div class="guide-card sec-withdraw">
+            <h3><span class="card-icon"><i class="fa-solid fa-wallet"></i></span> টাকা উত্তোলন (Withdraw)</h3>
             <ul>
                 <li>প্রয়োজনীয় ব্যালেন্স হওয়া সাপেক্ষে উইথড্র রিকোয়েস্ট পাঠান।</li>
                 <li>সঠিক বিকাশ/নগদ নম্বর প্রদান করুন।</li>
