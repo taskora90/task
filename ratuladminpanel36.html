@@ -488,55 +488,108 @@
       font-weight: 700;
     }
 
-    .tk-sc-layout {
+    /* চ্যাট লিস্ট ও আলাদা চ্যাট পেজ স্টাইল */
+    .tk-chat-list-stack {
       display: flex;
-      gap: 12px;
-      height: 410px;
+      flex-direction: column;
+      gap: 10px;
     }
 
-    .tk-sc-sidebar {
-      width: 36%;
+    .tk-chat-user-card {
       background: var(--bg-soft);
       border: 1px solid var(--border-light);
-      border-radius: 14px;
-      padding: 10px;
-      overflow-y: auto;
-    }
-
-    .tk-sc-user-item {
-      padding: 10px 11px;
-      background: #ffffff;
-      border: 1px solid var(--border-light);
-      border-radius: 11px;
-      margin-bottom: 8px;
+      border-left: 4px solid var(--chat-accent);
+      border-radius: 13px;
+      padding: 13px 15px;
       cursor: pointer;
-      font-size: 12.5px;
-      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: all 0.16s ease;
     }
 
-    .tk-sc-user-item:hover,
-    .tk-sc-user-item.active {
+    .tk-chat-user-card:hover {
       background: #f0fdfa;
-      border-color: var(--chat-accent);
+      border-color: #99f6e4;
+      transform: translateY(-1px);
     }
 
-    .tk-sc-room {
-      width: 64%;
+    .tk-chat-user-phone {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .tk-chat-user-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+      margin-top: 3px;
+    }
+
+    .tk-chat-open-arrow {
+      color: var(--chat-accent);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .tk-chat-page {
       background: #ffffff;
       border: 1px solid var(--border-light);
-      border-radius: 14px;
-      padding: 12px;
-      display: none;
+      border-radius: 15px;
+      padding: 14px;
+      display: flex;
       flex-direction: column;
+      height: 460px;
     }
 
-    .tk-sc-head {
-      font-weight: 800;
-      font-size: 13.5px;
-      color: var(--text-main);
-      border-bottom: 1px solid var(--border-light);
-      padding-bottom: 8px;
+    .tk-chat-page-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
       margin-bottom: 10px;
+      border-bottom: 1px solid var(--border-light);
+      flex-wrap: wrap;
+    }
+
+    .tk-chat-back-btn {
+      background: var(--bg-soft);
+      color: var(--text-main);
+      border: 1px solid var(--border-light);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tk-chat-back-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .tk-chat-user-meta {
+      text-align: right;
+    }
+
+    .tk-chat-meta-phone {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .tk-chat-meta-name {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
     }
 
     .tk-sc-msgs {
@@ -544,8 +597,8 @@
       overflow-y: auto;
       background: var(--bg-soft);
       border: 1px solid var(--border-light);
-      border-radius: 11px;
-      padding: 10px;
+      border-radius: 12px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -581,7 +634,7 @@
 
     .tk-sc-input {
       flex: 1;
-      padding: 9px 12px;
+      padding: 10px 12px;
       border: 1px solid var(--border-light);
       border-radius: 10px;
       font-size: 13px;
@@ -596,28 +649,11 @@
       background: linear-gradient(135deg, var(--chat-accent), var(--cyan));
       color: #ffffff;
       border: none;
-      padding: 9px 16px;
+      padding: 10px 16px;
       border-radius: 10px;
       font-weight: 700;
       font-size: 13px;
       cursor: pointer;
-    }
-
-    @media (max-width: 560px) {
-      .tk-sc-layout {
-        flex-direction: column;
-        height: auto;
-      }
-      .tk-sc-sidebar,
-      .tk-sc-room {
-        width: 100%;
-      }
-      .tk-sc-sidebar {
-        max-height: 150px;
-      }
-      .tk-sc-room {
-        height: 320px;
-      }
     }
   </style>
 </head>
@@ -692,6 +728,7 @@
       getFirestore,
       collection,
       doc,
+      getDoc,
       getDocs,
       addDoc,
       query,
@@ -728,7 +765,7 @@
     let cachedItems = [];
     let isUnlocked = false;
 
-    let tkActiveChatUid = null;
+    let tkActiveChatUser = null;
     let tkChatUnsub = null;
 
     const lockScreen = document.getElementById("tkLockScreen");
@@ -843,23 +880,83 @@
       }
     }
 
-    function listenChatRoom(uid, label) {
-      tkActiveChatUid = uid;
-      const room = document.getElementById("tkScRoom");
-      const head = document.getElementById("tkScActiveName");
-      const msgsBox = document.getElementById("tkScMessages");
-      if (!room || !head || !msgsBox) return;
+    async function getUserPhoneAndName(uid, chatData = {}) {
+      let phone =
+        chatData.userPhone ||
+        chatData.phone ||
+        chatData.phoneNumber ||
+        chatData.mobile ||
+        "";
+      let name =
+        chatData.userName ||
+        chatData.name ||
+        chatData.fullName ||
+        "";
 
-      room.style.display = "flex";
-      head.textContent = "চ্যাট: " + label;
+      try {
+        const userSnap = await getDoc(doc(db, "users", uid));
+        if (userSnap.exists()) {
+          const u = userSnap.data() || {};
+          if (!String(phone).trim()) {
+            phone = u.phone || u.userPhone || u.phoneNumber || u.mobile || "";
+          }
+          if (!String(name).trim()) {
+            name = u.name || u.userName || u.fullName || "";
+          }
+        }
+      } catch (err) {
+        console.error("User lookup failed:", err);
+      }
 
+      const cleanPhone = String(phone || "").trim();
+      const cleanName = String(name || "").trim() || "নাম নেই";
+
+      return {
+        uid,
+        phone: cleanPhone || "ফোন নম্বর নেই",
+        name: cleanName
+      };
+    }
+
+    function openChatPage(userInfo) {
+      tkActiveChatUser = userInfo;
       stopChatListener();
+      sectionTitle.textContent = "চ্যাট রুম";
+      totalBadge.textContent = "Live";
 
-      const q = query(collection(db, "support_chats", uid, "messages"), orderBy("timestamp", "asc"));
+      serialContainer.innerHTML = `
+        <div class="tk-chat-page">
+          <div class="tk-chat-page-top">
+            <button type="button" id="tkBackToChatList" class="tk-chat-back-btn">
+              <i class="fa-solid fa-arrow-left"></i> চ্যাট লিস্ট
+            </button>
+            <div class="tk-chat-user-meta">
+              <div class="tk-chat-meta-phone"><i class="fa-solid fa-phone"></i> ${userInfo.phone}</div>
+              <div class="tk-chat-meta-name">${userInfo.name}</div>
+            </div>
+          </div>
+
+          <div id="tkScMessages" class="tk-sc-msgs">
+            <div class="tk-empty-box">মেসেজ লোড হচ্ছে...</div>
+          </div>
+
+          <div class="tk-sc-bar">
+            <input type="text" id="tkScReplyInput" class="tk-sc-input" placeholder="মেসেজ লিখুন...">
+            <button type="button" id="tkScSendBtn" class="tk-sc-send">পাঠান</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("tkBackToChatList").addEventListener("click", () => {
+        renderLiveChatRoom();
+      });
+
+      const msgsBox = document.getElementById("tkScMessages");
+      const q = query(collection(db, "support_chats", userInfo.uid, "messages"), orderBy("timestamp", "asc"));
       tkChatUnsub = onSnapshot(q, (snap) => {
         msgsBox.innerHTML = "";
         if (snap.empty) {
-          msgsBox.innerHTML = `<div style="color:#64748b;text-align:center;margin:auto;font-size:12px;">কোনো মেসেজ নেই।</div>`;
+          msgsBox.innerHTML = `<div style="color:#64748b;text-align:center;margin:auto;font-size:12.5px;">কোনো মেসেজ নেই।</div>`;
           return;
         }
         snap.forEach((d) => {
@@ -868,78 +965,20 @@
           const div = document.createElement("div");
           div.className = "tk-sc-bubble " + (isAdmin ? "admin" : "user");
           div.innerHTML = `
-            <div style="font-size:10px;opacity:0.78;font-weight:700;margin-bottom:2px;">${isAdmin ? "অ্যাডমিন (আপনি)" : "ইউজার"}</div>
+            <div style="font-size:10px;opacity:0.78;font-weight:700;margin-bottom:2px;">${isAdmin ? "অ্যাডমিন" : userInfo.name}</div>
             <div>${m.text || ""}</div>
           `;
           msgsBox.appendChild(div);
         });
         msgsBox.scrollTop = msgsBox.scrollHeight;
       });
-    }
-
-    async function loadChatUsers() {
-      const sidebar = document.getElementById("tkScUserList");
-      if (!sidebar) return;
-      sidebar.innerHTML = `<div style="color:#64748b;font-size:12px;text-align:center;margin-top:16px;">লোড হচ্ছে...</div>`;
-
-      try {
-        const snap = await getDocs(collection(db, "support_chats"));
-        totalBadge.textContent = `${snap.size}টি চ্যাট`;
-
-        if (snap.empty) {
-          sidebar.innerHTML = `<div style="color:#64748b;font-size:12px;text-align:center;margin-top:16px;">কোনো চ্যাট রিকোয়েস্ট নেই।</div>`;
-          return;
-        }
-
-        sidebar.innerHTML = "";
-        snap.forEach((docSnap) => {
-          const uid = docSnap.id;
-          const data = docSnap.data() || {};
-          const label = data.userPhone || data.userEmail || data.userName || ("ID: " + uid.substring(0, 8));
-          const item = document.createElement("div");
-          item.className = "tk-sc-user-item" + (tkActiveChatUid === uid ? " active" : "");
-          item.innerHTML = `
-            <div style="font-weight:700;color:#0f172a;"><i class="fa-solid fa-user-shield"></i> ${label}</div>
-            <div style="font-size:10.5px;color:#64748b;margin-top:2px;word-break:break-all;">${uid}</div>
-          `;
-          item.addEventListener("click", () => {
-            sidebar.querySelectorAll(".tk-sc-user-item").forEach((el) => el.classList.remove("active"));
-            item.classList.add("active");
-            listenChatRoom(uid, label);
-          });
-          sidebar.appendChild(item);
-        });
-      } catch (e) {
-        totalBadge.textContent = "০টি চ্যাট";
-        sidebar.innerHTML = `<div style="color:#dc2626;font-size:12px;text-align:center;margin-top:16px;">লোড করতে সমস্যা হয়েছে।</div>`;
-      }
-    }
-
-    function renderLiveChatRoom() {
-      tkActiveChatUid = null;
-      stopChatListener();
-      totalBadge.textContent = "Live";
-
-      serialContainer.innerHTML = `
-        <div class="tk-sc-layout">
-          <div id="tkScUserList" class="tk-sc-sidebar">লোড হচ্ছে...</div>
-          <div id="tkScRoom" class="tk-sc-room">
-            <div id="tkScActiveName" class="tk-sc-head">ইউজার সিলেক্ট করুন</div>
-            <div id="tkScMessages" class="tk-sc-msgs"></div>
-            <div class="tk-sc-bar">
-              <input type="text" id="tkScReplyInput" class="tk-sc-input" placeholder="উত্তর লিখুন...">
-              <button type="button" id="tkScSendBtn" class="tk-sc-send">পাঠান</button>
-            </div>
-          </div>
-        </div>
-      `;
 
       const sendMsg = async () => {
         const inp = document.getElementById("tkScReplyInput");
         const txt = inp ? inp.value.trim() : "";
-        if (!txt || !tkActiveChatUid) return;
+        if (!txt || !tkActiveChatUser) return;
         try {
-          await addDoc(collection(db, "support_chats", tkActiveChatUid, "messages"), {
+          await addDoc(collection(db, "support_chats", tkActiveChatUser.uid, "messages"), {
             sender: "admin",
             text: txt,
             timestamp: serverTimestamp()
@@ -958,8 +997,49 @@
           if (e.key === "Enter") sendMsg();
         });
       }
+    }
 
-      loadChatUsers();
+    async function renderLiveChatRoom() {
+      tkActiveChatUser = null;
+      stopChatListener();
+      sectionTitle.textContent = "ইউজার সাপোর্ট লাইভ চ্যাট";
+      serialContainer.innerHTML = `<div class="tk-empty-box">চ্যাট লিস্ট লোড হচ্ছে...</div>`;
+
+      try {
+        const snap = await getDocs(collection(db, "support_chats"));
+        totalBadge.textContent = `${snap.size}টি চ্যাট`;
+
+        if (snap.empty) {
+          serialContainer.innerHTML = `<div class="tk-empty-box">কোনো চ্যাট রিকোয়েস্ট নেই।</div>`;
+          return;
+        }
+
+        const usersList = [];
+        for (const docSnap of snap.docs) {
+          const info = await getUserPhoneAndName(docSnap.id, docSnap.data() || {});
+          usersList.push(info);
+        }
+
+        serialContainer.innerHTML = `<div id="tkChatUsersList" class="tk-chat-list-stack"></div>`;
+        const listBox = document.getElementById("tkChatUsersList");
+
+        usersList.forEach((uInfo) => {
+          const card = document.createElement("div");
+          card.className = "tk-chat-user-card";
+          card.innerHTML = `
+            <div>
+              <div class="tk-chat-user-phone"><i class="fa-solid fa-phone"></i> ${uInfo.phone}</div>
+              <div class="tk-chat-user-name"><i class="fa-regular fa-user"></i> ${uInfo.name}</div>
+            </div>
+            <div class="tk-chat-open-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+          `;
+          card.addEventListener("click", () => openChatPage(uInfo));
+          listBox.appendChild(card);
+        });
+      } catch (e) {
+        totalBadge.textContent = "০টি চ্যাট";
+        serialContainer.innerHTML = `<div class="tk-empty-box" style="color:#dc2626;">চ্যাট লিস্ট লোড করতে সমস্যা হয়েছে।</div>`;
+      }
     }
     async function loadViewData(mode = viewMode) {
       if (!isUnlocked) return;
