@@ -3861,8 +3861,6 @@
 
 
 
-
-
 <!-- ===== স্যালারি ও উইথড্র রিকোয়েস্ট ===== -->
 <script type="module">
   import { collection, getDocs, doc, getDoc, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
@@ -4001,6 +3999,9 @@
   }
 
   async function saveSalarySettings(triggerResetForCompleted100 = false) {
+    const latestCfgSnap = await getDoc(doc(db, "admin_settings", "salary_page_config"));
+    const latestCfg = latestCfgSnap.exists() ? latestCfgSnap.data() : tkSlCfg;
+
     const en = document.getElementById("tkSlEnSel").value === "true";
     const st = document.getElementById("tkSlStart").value;
     const nd = document.getElementById("tkSlEnd").value;
@@ -4009,7 +4010,7 @@
     const note = document.getElementById("tkSlNote").value.trim();
     const notice = document.getElementById("tkSlNotice").value.trim();
 
-    const prevEpoch = Number(tkSlCfg.cycleResetEpoch || 0);
+    const prevEpoch = Number(latestCfg.cycleResetEpoch ?? tkSlCfg.cycleResetEpoch ?? 0);
     const nextEpoch = triggerResetForCompleted100 ? prevEpoch + 1 : prevEpoch;
     const winKey = buildWindowKey(st, nd, pct, nextEpoch);
 
@@ -4023,7 +4024,7 @@
       withdrawPercent: pct,
       cycleStartIndex: tkSlReqs.length,
       cycleResetEpoch: nextEpoch,
-      cycleResetAt: triggerResetForCompleted100 ? new Date().toISOString() : (tkSlCfg.cycleResetAt || ""),
+      cycleResetAt: triggerResetForCompleted100 ? new Date().toISOString() : (latestCfg.cycleResetAt || ""),
       windowKey: winKey,
       activeWindowKey: winKey,
       scheduleNote: note,
@@ -4032,7 +4033,7 @@
     }, { merge: true });
 
     tkSlCfg = {
-      ...tkSlCfg,
+      ...latestCfg,
       claimEnabled: en,
       withdrawEnabled: en,
       withdrawStartDate: st,
@@ -4047,7 +4048,7 @@
     };
 
     alert(triggerResetForCompleted100
-      ? "সেটিংস সেভ হয়েছে! যাদের ১০০% পূর্ণ হয়েছে, শুধুমাত্র তাদের জন্য নতুন সাইকেল শুরু হবে।"
+      ? `নতুন সাইকেল শুরু হয়েছে (Epoch: ${nextEpoch})! শুধুমাত্র যাদের ১০০% পূর্ণ হয়েছে, তাদেরটাই ০% হবে।`
       : "স্যালারি সেটিংস সেভ হয়েছে!");
   }
 
