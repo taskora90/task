@@ -6,153 +6,218 @@
     <title>প্যাকেজ কিনুন</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        body { 
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
-            background-color: #f4f5f7; 
-            color: #2e3440; 
-            margin: 0; 
-            padding: 15px;
-            padding-bottom: 70px; 
-        }
-        .package-container { 
-            max-width: 500px; 
-            margin: 0 auto; 
-        }
-        .package-header { 
-            background: #ffffff;
-            border-radius: 12px;
-            padding: 20px;
-            text-align: center; 
-            margin-bottom: 15px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-            border-left: 5px solid #4c566a;
-        }
-        .package-header h2 { 
-            margin: 0 0 5px 0;
-            color: #2e3440; 
-            font-size: 18px;
-        }
-        .package-header p {
-            margin: 0;
-            color: #4c566a;
-            font-size: 13px;
-        }
-        .balance-box { 
-            background: linear-gradient(135deg, #3b4252, #434c5e);
-            color: white;
-            padding: 15px; 
-            border-radius: 12px; 
-            margin-bottom: 15px; 
-            text-align: center; 
-            font-size: 15px; 
-            font-weight: bold; 
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-        }
-        .balance-box span {
-            color: #d8dee9;
+        :root {
+            --bg-top: #eef2ff;
+            --bg-mid: #f8fafc;
+            --bg-bottom: #fff7ed;
+            --card-bg: #ffffff;
+            --ink: #18203a;
+            --muted: #5c6784;
+            --border: #e2e8f0;
+            --indigo: #4f46e5;
+            --purple: #7c3aed;
+            --pink: #db2777;
+            --emerald: #10b981;
+            --emerald-dark: #059669;
+            --blue: #3b82f6;
+            --rose: #ef4444;
+            --shadow-card: 0 10px 24px -6px rgba(79, 70, 229, 0.14), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
         }
 
-        .card { 
-            background: #ffffff;
-            border: 1px solid #e5e9f0; 
-            border-radius: 12px; 
-            padding: 20px; 
-            margin-bottom: 15px; 
-            text-align: center; 
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 48%, var(--bg-bottom) 100%);
+            color: var(--ink);
+            margin: 0;
+            padding: 14px 14px 86px 14px;
+            min-height: 100vh;
+        }
+
+        .package-container {
+            max-width: 480px;
+            margin: 0 auto;
+        }
+
+        .package-header {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 18px 16px;
+            text-align: center;
+            margin-bottom: 12px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-card);
+        }
+
+        .package-header h2 {
+            margin: 0 0 4px 0;
+            color: var(--ink);
+            font-size: 19px;
+            font-weight: 800;
+        }
+
+        .package-header h2 i {
+            color: var(--indigo);
+        }
+
+        .package-header p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .balance-box {
+            background: linear-gradient(135deg, var(--indigo) 0%, var(--purple) 58%, var(--pink) 100%);
+            color: #ffffff;
+            padding: 15px 16px;
+            border-radius: 16px;
+            margin-bottom: 14px;
+            text-align: center;
+            font-size: 15.5px;
+            font-weight: 800;
+            box-shadow: 0 12px 24px -6px rgba(124, 58, 237, 0.28);
+        }
+
+        .balance-box span {
+            color: #fde047;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 18px 16px;
+            margin-bottom: 14px;
+            text-align: center;
             position: relative;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.04);
-            border-top: 4px solid #4c566a;
+            box-shadow: var(--shadow-card);
+            border-top: 4px solid var(--indigo);
+            transition: transform 0.16s ease;
         }
-        .card h3 { 
-            margin: 0 0 10px 0; 
-            color: #2e3440; 
-            font-size: 16px;
+
+        .card:hover {
+            transform: translateY(-2px);
         }
-        .card p { 
-            margin: 5px 0; 
-            color: #4c566a; 
-            font-size: 13px; 
+
+        .card h3 {
+            margin: 0 0 10px 0;
+            color: var(--ink);
+            font-size: 17px;
+            font-weight: 800;
         }
-        .price { 
-            font-size: 16px; 
-            font-weight: bold; 
-            color: #3b4252; 
-            margin: 12px 0; 
-            background: #e5e9f0;
-            padding: 8px;
-            border-radius: 6px;
+
+        .card p {
+            margin: 6px 0;
+            color: var(--muted);
+            font-size: 13.5px;
+            font-weight: 600;
+        }
+
+        .price {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--indigo);
+            margin: 12px 0 6px;
+            background: #eef2ff;
+            border: 1px solid #c7d2fe;
+            padding: 9px 10px;
+            border-radius: 10px;
         }
 
         /* প্যাকেজ কিনুন বাটন - সবুজ কালার */
-        .btn-buy { 
-            background-color: #10b981; 
-            color: white; 
-            border: none; 
-            padding: 12px; 
-            border-radius: 8px; 
-            font-weight: bold; 
-            font-size: 14px; 
-            cursor: pointer; 
-            width: 100%; 
+        .btn-buy {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #ffffff;
+            border: none;
+            padding: 12px 14px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 14.5px;
+            cursor: pointer;
+            width: 100%;
             margin-top: 10px;
-            transition: background 0.2s;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: transform 0.15s ease, opacity 0.2s ease;
+            box-shadow: 0 8px 16px rgba(16, 185, 129, 0.24);
         }
-        .btn-buy:hover { 
-            background-color: #059669; 
+
+        .btn-buy:hover:not(:disabled) {
+            opacity: 0.96;
+        }
+
+        .btn-buy:active:not(:disabled) {
+            transform: scale(0.98);
         }
 
         /* সক্রিয় আছে বাটন - নীল কালার */
-        .btn-active { 
-            background-color: #3b82f6 !important; 
-            cursor: not-allowed; 
-            color: #fff; 
+        .btn-active {
+            background: linear-gradient(135deg, #3b82f6, #2563eb) !important;
+            cursor: not-allowed;
+            color: #ffffff;
+            box-shadow: 0 8px 16px rgba(59, 130, 246, 0.24) !important;
         }
 
         /* পূর্বের প্যাকেজ বাটন - লাল কালার */
-        .btn-old { 
-            background-color: #ef4444 !important; 
-            cursor: not-allowed; 
-            color: #fff; 
+        .btn-old {
+            background: linear-gradient(135deg, #f43f5e, #e11d48) !important;
+            cursor: not-allowed;
+            color: #ffffff;
+            box-shadow: 0 8px 16px rgba(225, 29, 72, 0.22) !important;
         }
 
         /* ব্লক বাটন - অ্যাস কালার (Ash Color / Clickable for Warning) */
-        .btn-blocked { 
-            background-color: #9ca3af !important; 
-            cursor: pointer; 
-            color: #fff; 
+        .btn-blocked {
+            background: linear-gradient(135deg, #94a3b8, #64748b) !important;
+            cursor: pointer;
+            color: #ffffff;
+            box-shadow: 0 6px 14px rgba(100, 116, 139, 0.2) !important;
         }
 
         /* নিচের নেভবার */
         .bottom-nav {
             position: fixed;
             bottom: 0;
-            left: 0;
-            right: 0;
-            background: #ffffff;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(10px);
             display: flex;
             justify-content: space-around;
-            padding: 10px 0;
-            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
-            max-width: 500px;
-            margin: 0 auto;
+            padding: 7px 6px 9px;
+            border-top: 1px solid var(--border);
+            box-shadow: 0 -6px 20px rgba(79, 70, 229, 0.1);
             z-index: 1000;
         }
+
         .nav-item {
             text-align: center;
             text-decoration: none;
-            color: #6b7280;
+            color: var(--muted);
             font-size: 11px;
+            font-weight: 700;
             display: flex;
             flex-direction: column;
-            gap: 4px;
+            align-items: center;
+            gap: 3px;
+            padding: 4px 10px;
+            border-radius: 11px;
         }
+
         .nav-item i {
-            font-size: 18px;
+            font-size: 14px;
+            margin-bottom: 0;
         }
+
         .nav-item.active {
-            color: #3b4252;
-            font-weight: bold;
+            background: linear-gradient(135deg, var(--indigo), var(--purple));
+            color: #ffffff;
+            font-weight: 700;
+            box-shadow: 0 5px 12px rgba(79, 70, 229, 0.28);
         }
     </style>
 </head>
@@ -313,7 +378,7 @@
             packagesContainer.innerHTML = "";
 
             const currentPkg = userData ? String(userData.package || "").trim() : "";
-            const prevPkg = userData ? String(userData.previousPackage || "").trim() : ""; 
+            const prevPkg = userData ? String(userData.previousPackage || "").trim() : "";
             let currentPkgLevel = -1;
 
             let packagesArray = [];
@@ -425,7 +490,6 @@
           matchedCurrentPkg &&
           (matchedCurrentPkg.packageId === canonicalPkgId || matchedCurrentPkg.id === pkgDetails.id)
         );
-
         // সিকিউরিটি চেক: যদি টার্গেট প্যাকেজের লেভেল বর্তমান প্যাকেজের কম হয়, তবে ওয়ার্নিং পপ-আপ দেখাবে
         if (currentPkgLevel > -1 && verifiedLevel < currentPkgLevel && !isSameAsCurrent) {
           alert("বড় প্যাকেজ থেকে ছোট প্যাকেজে আসা যাবে না।");
@@ -564,7 +628,7 @@
         <div class="notice-modal-content">
             <span class="notice-close-btn" onclick="closeHomeNotice()">&times;</span>
             <div class="notice-image-container">
-                <img src="https://i.ibb.co.com/DffXRhT0/1794201801813.jpg" alt="Notice" style="width: 100%; border-radius: 8px;">
+                <img src="https://i.ibb.co.com/DffXRhT0/1794201801813.jpg" alt="Notice" style="width: 100%; border-radius: 10px;">
             </div>
         </div>
     </div>
@@ -573,20 +637,23 @@
     .notice-modal-overlay {
         position: fixed;
         top: 0; left: 0; width: 100%; height: 100%;
-        background-color: rgba(0, 0, 0, 0.7);
+        background-color: rgba(15, 23, 42, 0.72);
         display: flex; justify-content: center; align-items: center;
         z-index: 9999;
     }
     .notice-modal-content {
-        background-color: #3b4252;
-        padding: 20px; border-radius: 12px;
+        background: linear-gradient(180deg, #ffffff 0%, #f5f3ff 100%);
+        padding: 18px; border-radius: 16px;
         width: 90%; max-width: 350px; position: relative;
+        border: 2px solid #ddd6fe;
+        box-shadow: 0 18px 36px rgba(15, 23, 42, 0.35);
     }
     .notice-close-btn {
-        position: absolute; top: 10px; right: 15px;
-        color: #fff; font-size: 24px; font-weight: bold; cursor: pointer;
-        background: #4c566a; width: 30px; height: 30px; border-radius: 50%;
+        position: absolute; top: 10px; right: 12px;
+        color: #ffffff; font-size: 20px; font-weight: bold; cursor: pointer;
+        background: linear-gradient(135deg, #f43f5e, #e11d48); width: 30px; height: 30px; border-radius: 50%;
         display: flex; align-items: center; justify-content: center; z-index: 10;
+        box-shadow: 0 4px 10px rgba(225, 29, 72, 0.3);
     }
     </style>
 
