@@ -3331,6 +3331,735 @@
     registerNow();
   </script>
 
+
+
+<!-- ===== লোন ম্যানেজমেন্ট ===== -->
+<style>
+  .tk-ln-card {
+    background: #ffffff;
+    border: 1px solid #eceef2;
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 11px;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.04);
+    font-size: 13.5px;
+  }
+  .tk-ln-card p { margin: 4px 0; color: #374151; }
+  .tk-ln-input, .tk-ln-select {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid #d1d5db;
+    border-radius: 9px;
+    font-size: 13px;
+    background: #fafafa;
+    color: #18191b;
+    margin-bottom: 10px;
+    outline: none;
+  }
+  .tk-ln-save {
+    width: 100%;
+    background: #141517;
+    color: #f5b942;
+    border: none;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-bottom: 12px;
+  }
+  .tk-ln-ok { background: #16a34a; color: #fff; border: none; padding: 7px 12px; border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer; }
+  .tk-ln-no { background: #dc2626; color: #fff; border: none; padding: 7px 12px; border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer; margin-left: 6px; }
+  .tk-ln-ed { background: #2563eb; color: #fff; border: none; padding: 6px 11px; border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer; }
+</style>
+
+<script type="module">
+  import { collection, getDocs, doc, getDoc, setDoc, updateDoc, deleteDoc, increment } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+  const { db } = window.tkFirebase;
+  let tkLnConfig = { none: 500, durationDays: 15 };
+  let tkLnActiveList = [];
+
+  function getPkgVariants(keyOrTitle) {
+    const raw = (keyOrTitle || "").toString().trim();
+    if (!raw) return [];
+    return Array.from(new Set([
+      raw, raw.toLowerCase(),
+      raw.replace(/\./g, "_"), raw.replace(/_/g, "."),
+      raw.toLowerCase().replace(/\./g, "_"), raw.toLowerCase().replace(/_/g, ".")
+    ])).filter(Boolean);
+  }
+
+  async function getLoanDays() {
+    const stDays = parseInt(tkLnConfig?.durationDays, 10);
+    if (!Number.isNaN(stDays) && stDays > 0) return stDays;
+    try {
+      const snap = await getDoc(doc(db, "admin_settings", "loan_config"));
+      if (snap.exists()) {
+        tkLnConfig = { ...tkLnConfig, ...snap.data() };
+        const d = parseInt(tkLnConfig.durationDays, 10);
+        if (!Number.isNaN(d) && d > 0) return d;
+      }
+    } catch (_) {}
+    return 15;
+  }
+
+  async function loadLoanRequestsRoom() {
+    const box = document.getElementById("tkLoanReqList");
+    if (!box) return;
+    box.innerHTML = `<div class="tk-ln-card">লোড হচ্ছে...</div>`;
+    try {
+      const daysCfg = await getLoanDays();
+      const snap = await getDocs(collection(db, "loan_requests"));
+      let html = "";
+      snap.forEach((dSnap) => {
+        const d = dSnap.data();
+        if (String(d.status || "").toLowerCase() === "pending") {
+          const effDays = (Number(d.days) > 0) ? Number(d.days) : daysCfg;
+          const effDaily = (Number(d.dailyInstallment) > 0)
+            ? Number(d.dailyInstallment)
+            : Number(((Number(d.amount) || 0) / effDays).toFixed(2));
+          html += `
+            <div class="tk-ln-card">
+              <p><strong>${d.userName || "নামবিহীন"}</strong> (${d.userPhone || ""})</p>
+              <p>প্যাকেজ: <strong>${d.packageName || d.userPackage || "None"}</strong> | লোন: <strong>৳ ${d.amount}</strong></p>
+              <p>মেয়াদ: ${effDays} দিন (প্রতিদিন ৳ ${effDaily})</p>
+              <div style="margin-top:8px;">
+                <button type="button" class="tk-ln-ok" data-ln-app="${dSnap.id}" data-uid="${d.userId || ""}" data-amt="${d.amount}" data-days="${effDays}" data-daily="${effDaily}">অ্যাপ্রুভ</button>
+                <button type="button" class="tk-ln-no" data-ln-rej="${dSnap.id}">রিজেক্ট</button>
+              </div>
+            </div>
+          `;
+        }
+      });
+      box.innerHTML = html || `<div class="tk-ln-card">কোনো পেন্ডিং লোন রিকোয়েস্ট নেই।</div>`;
+
+      box.querySelectorAll("[data-ln-app]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const reqId = btn.getAttribute("data-ln-app");
+          const uid = btn.getAttribute("data-uid");
+          const amt = Number(btn.getAttribute("data-amt") || 0);
+          const days = Number(btn.getAttribute("data-days") || 15);
+          const daily = Number(btn.getAttribute("data-daily") || 0);
+          if (!confirm(`আপনি কি ৳ ${amt} লোন অ্যাপ্রুভ করতে চান?`)) return;
+          if (uid) {
+            await updateDoc(doc(db, "users", uid), { myCash: increment(amt), loan_status: "active" });
+          }
+          await updateDoc(doc(db, "loan_requests", reqId), {
+            status: "active", dueAmount: amt, totalDays: days, dailyInstallment: daily,
+            paidInstallments: 0, approvedAt: new Date().toISOString()
+          });
+          alert("লোন সফলভাবে অ্যাপ্রুভ করা হয়েছে!");
+          loadLoanRequestsRoom();
+          loadLoanSettingsRoom();
+        });
+      });
+
+      box.querySelectorAll("[data-ln-rej]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const reqId = btn.getAttribute("data-ln-rej");
+          if (!confirm("আপনি কি এই লোন রিকোয়েস্ট রিজেক্ট করতে চান?")) return;
+          await updateDoc(doc(db, "loan_requests", reqId), { status: "rejected", dueAmount: 0, rejectedAt: new Date().toISOString() });
+          alert("লোন রিকোয়েস্ট রিজেক্ট করা হয়েছে।");
+          loadLoanRequestsRoom();
+          loadLoanSettingsRoom();
+        });
+      });
+    } catch (e) {
+      box.innerHTML = `<div class="tk-ln-card" style="color:#dc2626;">লোড করতে সমস্যা হয়েছে।</div>`;
+    }
+  }
+
+  function renderActiveLoansView(list) {
+    const el = document.getElementById("tkLnActiveBox");
+    if (!el) return;
+    if (!list.length) {
+      el.innerHTML = `<div class="tk-ln-card">কোনো চলমান বা পেন্ডিং লোন নেই।</div>`;
+      return;
+    }
+    el.innerHTML = list.map((item) => {
+      const loanAmt = Number(item.amount || 0);
+      const dueAmt = Number(item.dueAmount !== undefined ? item.dueAmount : loanAmt);
+      const paidAmt = Math.max(0, Number((loanAmt - dueAmt).toFixed(2)));
+      const hist = Array.isArray(item.deductionHistory) ? item.deductionHistory : (Array.isArray(item.history) ? item.history : []);
+      const histHtml = hist.length
+        ? `<div style="margin-top:6px;background:#f9fafb;padding:8px;border-radius:8px;font-size:12px;"><strong>কিস্তি হিস্ট্রি:</strong> ${hist.map(h => `${h.date || ""} (৳${h.amount || 0})`).join(", ")}</div>`
+        : "";
+      return `
+        <div class="tk-ln-card">
+          <p><strong>${item.userName || "নামবিহীন"}</strong> (${item.userPhone || "নেই"}) • <strong>${item.status || "pending"}</strong></p>
+          <p>মোট: ৳ ${loanAmt} | পরিশোধিত: ৳ ${paidAmt} | বকেয়া: <strong style="color:#dc2626;">৳ ${dueAmt}</strong></p>
+          ${histHtml}
+          <div style="margin-top:8px;">
+            <button type="button" class="tk-ln-ed" data-ln-edit-id="${item.id}" data-ln-edit-amt="${loanAmt}" data-ln-edit-due="${dueAmt}" data-ln-edit-st="${item.status || "active"}" data-ln-edit-uid="${item.userId || ""}">এডিট</button>
+            <button type="button" class="tk-ln-no" data-ln-del-id="${item.id}" data-ln-del-uid="${item.userId || ""}">ডিলিট</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    el.querySelectorAll("[data-ln-edit-id]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const id = btn.getAttribute("data-ln-edit-id");
+        const uid = btn.getAttribute("data-ln-edit-uid");
+        const curAmt = btn.getAttribute("data-ln-edit-amt");
+        const curDue = btn.getAttribute("data-ln-edit-due");
+        const curSt = btn.getAttribute("data-ln-edit-st");
+        const newAmt = prompt("নতুন মোট লোন অ্যামাউন্ট (৳):", curAmt);
+        if (newAmt === null) return;
+        const newDue = prompt("নতুন বকেয়া অ্যামাউন্ট (৳):", curDue);
+        if (newDue === null) return;
+        const amtNum = parseFloat(newAmt);
+        const dueNum = parseFloat(newDue);
+        if (isNaN(amtNum) || isNaN(dueNum) || amtNum < 0 || dueNum < 0) return alert("সঠিক পরিমাণ দিন!");
+        let stVal = curSt;
+        if (dueNum === 0 && stVal !== "rejected") stVal = "paid";
+        await updateDoc(doc(db, "loan_requests", id), { amount: amtNum, dueAmount: dueNum, status: stVal });
+        if (uid && (stVal === "paid" || stVal === "rejected")) {
+          await updateDoc(doc(db, "users", uid), { loan_status: "none" });
+        }
+        alert("লোন আপডেট হয়েছে!");
+        loadLoanSettingsRoom();
+        loadLoanRequestsRoom();
+      });
+    });
+
+    el.querySelectorAll("[data-ln-del-id]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const id = btn.getAttribute("data-ln-del-id");
+        const uid = btn.getAttribute("data-ln-del-uid");
+        if (!confirm("আপনি কি এই লোন রেকর্ডটি স্থায়ীভাবে ডিলিট করতে চান?")) return;
+        await deleteDoc(doc(db, "loan_requests", id));
+        if (uid) await updateDoc(doc(db, "users", uid), { loan_status: "none" });
+        alert("লোন রেকর্ড ডিলিট হয়েছে!");
+        loadLoanSettingsRoom();
+        loadLoanRequestsRoom();
+      });
+    });
+  }
+
+  async function loadLoanSettingsRoom() {
+    const pkgBox = document.getElementById("tkLnPkgInputs");
+    if (!pkgBox) return;
+    pkgBox.innerHTML = `<div class="tk-ln-card">প্যাকেজ সেটিংস লোড হচ্ছে...</div>`;
+    try {
+      const cfgSnap = await getDoc(doc(db, "admin_settings", "loan_config"));
+      tkLnConfig = cfgSnap.exists() ? cfgSnap.data() : { none: 500, durationDays: 15 };
+      const daysVal = parseInt(tkLnConfig.durationDays, 10);
+      document.getElementById("tkLnDaysInp").value = (!Number.isNaN(daysVal) && daysVal > 0) ? daysVal : 15;
+
+      const pkgSnap = await getDocs(collection(db, "packages"));
+      let html = `
+        <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">ফ্রি ইউজার (none) লোন (৳):</label>
+        <input type="number" class="tk-ln-input tk-ln-pkg-inp" data-k="none" data-t="none" value="${tkLnConfig.none ?? 500}">
+      `;
+      pkgSnap.forEach((pDoc) => {
+        const p = pDoc.data();
+        const title = p.name || p.title || pDoc.id;
+        let cur = 0;
+        for (const k of [...getPkgVariants(pDoc.id), ...getPkgVariants(title)]) {
+          if (tkLnConfig[k] !== undefined && tkLnConfig[k] !== null && tkLnConfig[k] !== "") {
+            cur = tkLnConfig[k];
+            break;
+          }
+        }
+        html += `
+          <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">${title} (${pDoc.id}) লোন (৳):</label>
+          <input type="number" class="tk-ln-input tk-ln-pkg-inp" data-k="${pDoc.id}" data-t="${title}" value="${cur}">
+        `;
+      });
+      pkgBox.innerHTML = html;
+
+      const lSnap = await getDocs(collection(db, "loan_requests"));
+      const items = [];
+      lSnap.forEach((d) => {
+        const x = d.data();
+        const st = String(x.status || "").toLowerCase();
+        const due = Number(x.dueAmount !== undefined ? x.dueAmount : x.amount);
+        if (st === "active" || st === "approved" || st === "pending" || (st !== "rejected" && st !== "paid" && due > 0)) {
+          items.push({ id: d.id, ...x });
+        }
+      });
+      tkLnActiveList = items;
+      renderActiveLoansView(tkLnActiveList);
+    } catch (e) {
+      pkgBox.innerHTML = `<div class="tk-ln-card" style="color:#dc2626;">লোড করতে সমস্যা হয়েছে।</div>`;
+    }
+  }
+
+  window.tkRegisterFeature({
+    id: "loanManagement",
+    title: "লোন ম্যানেজমেন্ট",
+    icon: "fa-hand-holding-dollar",
+    badgeText: "নতুন",
+    renderRoom: (root) => {
+      root.innerHTML = `
+        <div class="tk-subtabs">
+          <button type="button" id="tkLnTabReq" class="tk-subtab-btn active">💳 লোন রিকোয়েস্ট</button>
+          <button type="button" id="tkLnTabCfg" class="tk-subtab-btn">⚙️ সেটিংস ও চলমান লোন</button>
+        </div>
+        <div id="tkLnPanReq">
+          <div id="tkLoanReqList"></div>
+        </div>
+        <div id="tkLnPanCfg" style="display:none;">
+          <div class="tk-ln-card">
+            <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">লোনের মেয়াদ (দিন):</label>
+            <input type="number" id="tkLnDaysInp" class="tk-ln-input" min="1" value="15">
+            <div id="tkLnPkgInputs"></div>
+            <button type="button" id="tkLnSaveCfgBtn" class="tk-ln-save">লোন সেটিংস সেভ করুন</button>
+          </div>
+          <input type="text" id="tkLnSearchInp" class="tk-ln-input" placeholder="🔍 নাম বা ফোন দিয়ে চলমান লোন খুঁজুন...">
+          <div id="tkLnActiveBox"></div>
+        </div>
+      `;
+
+      const tReq = document.getElementById("tkLnTabReq");
+      const tCfg = document.getElementById("tkLnTabCfg");
+      const pReq = document.getElementById("tkLnPanReq");
+      const pCfg = document.getElementById("tkLnPanCfg");
+
+      tReq.addEventListener("click", () => {
+        tReq.classList.add("active"); tCfg.classList.remove("active");
+        pReq.style.display = "block"; pCfg.style.display = "none";
+        loadLoanRequestsRoom();
+      });
+      tCfg.addEventListener("click", () => {
+        tCfg.classList.add("active"); tReq.classList.remove("active");
+        pCfg.style.display = "block"; pReq.style.display = "none";
+        loadLoanSettingsRoom();
+      });
+
+      document.getElementById("tkLnSaveCfgBtn").addEventListener("click", async () => {
+        const days = parseInt(document.getElementById("tkLnDaysInp").value, 10);
+        if (isNaN(days) || days <= 0) return alert("সঠিক মেয়াদ দিন!");
+        const cfg = { durationDays: days };
+        document.querySelectorAll(".tk-ln-pkg-inp").forEach((inp) => {
+          const k = inp.getAttribute("data-k");
+          const t = inp.getAttribute("data-t");
+          const v = isNaN(parseFloat(inp.value)) ? 0 : parseFloat(inp.value);
+          if (k === "none") cfg.none = v;
+          else {
+            getPkgVariants(k).forEach(x => { cfg[x] = v; });
+            getPkgVariants(t).forEach(x => { cfg[x] = v; });
+          }
+        });
+        await setDoc(doc(db, "admin_settings", "loan_config"), cfg, { merge: true });
+        tkLnConfig = { ...tkLnConfig, ...cfg };
+        alert("লোন সেটিংস সেভ হয়েছে!");
+      });
+
+      document.getElementById("tkLnSearchInp").addEventListener("keyup", (e) => {
+        const q = e.target.value.toLowerCase().trim();
+        renderActiveLoansView(tkLnActiveList.filter(x =>
+          (x.userName || "").toLowerCase().includes(q) || (x.userPhone || "").toLowerCase().includes(q)
+        ));
+      });
+    },
+    onOpen: loadLoanRequestsRoom
+  });
+</script>
+
+
+
+
+
+
+
+
+<!-- ===== টিম ও মাসিক ভাতা ধাপ ===== -->
+<style>
+  .tk-tm-table {
+    width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; background: #fff;
+  }
+  .tk-tm-table th, .tk-tm-table td { border: 1px solid #e5e7eb; padding: 8px; text-align: left; }
+  .tk-tm-table th { background: #141517; color: #f5b942; }
+</style>
+
+<script type="module">
+  import { collection, getDocs, doc, getDoc, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+  const { db } = window.tkFirebase;
+  const DEF_TIERS = [
+    { minRef: 12, amount: 2000 }, { minRef: 20, amount: 4000 }, { minRef: 28, amount: 6200 },
+    { minRef: 40, amount: 8500 }, { minRef: 60, amount: 10000 }, { minRef: 80, amount: 15000 },
+    { minRef: 100, amount: 20000 }
+  ];
+  let tkTmTiers = [...DEF_TIERS];
+  let tkTmUsers = [];
+
+  function hasActivePkg(m) {
+    if (!m || typeof m !== "object") return false;
+    const v = (m.package || m.packageId || "").toString().trim().toLowerCase();
+    return v && !["none", "free", "নিষ্ক্রিয়", "null", "undefined", "false", "0"].includes(v);
+  }
+
+  function calcTierAmt(cnt, list) {
+    const m = [...list].sort((a, b) => Number(b.minRef) - Number(a.minRef)).find(t => Number(cnt) >= Number(t.minRef));
+    return m ? Number(m.amount) : 0;
+  }
+
+  function drawTiersTable() {
+    const box = document.getElementById("tkTmTiersBox");
+    if (!box) return;
+    const sorted = [...(tkTmTiers.length ? tkTmTiers : DEF_TIERS)].sort((a, b) => Number(a.minRef) - Number(b.minRef));
+    box.innerHTML = `
+      <table class="tk-tm-table">
+        <thead><tr><th>রেফার</th><th>মাসিক ভাতা</th><th>অ্যাকশন</th></tr></thead>
+        <tbody>
+          ${sorted.map((t, i) => `
+            <tr>
+              <td>${t.minRef} জন</td>
+              <td>৳ ${Number(t.amount)}</td>
+              <td><button type="button" class="tk-ln-no" data-tm-del="${i}">ডিলিট</button></td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    `;
+    box.querySelectorAll("[data-tm-del]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        if (!confirm("আপনি কি এই ধাপটি ডিলিট করতে চান?")) return;
+        const idx = Number(btn.getAttribute("data-tm-del"));
+        const next = [...sorted];
+        next.splice(idx, 1);
+        tkTmTiers = next;
+        await setDoc(doc(db, "admin_settings", "monthly_salary_tiers"), { tiers: tkTmTiers });
+        drawTiersTable();
+      });
+    });
+  }
+
+  async function loadTeamData() {
+    try {
+      const tSnap = await getDoc(doc(db, "admin_settings", "monthly_salary_tiers"));
+      tkTmTiers = (tSnap.exists() && Array.isArray(tSnap.data().tiers)) ? tSnap.data().tiers : [...DEF_TIERS];
+    } catch (_) {}
+    drawTiersTable();
+
+    try {
+      const uSnap = await getDocs(collection(db, "users"));
+      const raw = [];
+      uSnap.forEach(d => raw.push({ id: d.id, ...d.data() }));
+      tkTmUsers = raw.map(u => {
+        const refs = raw.filter(c => c.referredBy && u.referralCode && c.referredBy === u.referralCode);
+        const paid = refs.filter(c => hasActivePkg(c));
+        const tierSal = calcTierAmt(paid.length, tkTmTiers);
+        const customSal = Number(u.monthlySalary || 0);
+        return {
+          id: u.id, name: u.name || "নামবিহীন", phone: u.phone || "নেই",
+          totalRefs: refs.length, paidRefs: paid.length, customSal,
+          effSal: customSal > 0 ? customSal : tierSal
+        };
+      });
+    } catch (_) {}
+    renderTmUsers(tkTmUsers);
+  }
+
+  function renderTmUsers(list) {
+    const box = document.getElementById("tkTmUsersBox");
+    if (!box) return;
+    if (!list.length) {
+      box.innerHTML = `<div class="tk-ln-card">কোনো ইউজার পাওয়া যায়নি।</div>`;
+      return;
+    }
+    box.innerHTML = list.map(u => `
+      <div class="tk-ln-card">
+        <p><strong>${u.name}</strong> (${u.phone})</p>
+        <p>সক্রিয় রেফার: <strong>${u.paidRefs} জন</strong> (মোট ${u.totalRefs}) • ভাতা: <strong>৳ ${u.effSal}</strong></p>
+        <div style="margin-top:6px;">
+          <button type="button" class="tk-ln-ed" data-tm-edit="${u.id}" data-tm-sal="${u.effSal}">ভাতা এডিট</button>
+          <button type="button" class="tk-ln-no" data-tm-rst="${u.id}">রিসেট</button>
+        </div>
+      </div>
+    `).join("");
+
+    box.querySelectorAll("[data-tm-edit]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const uid = btn.getAttribute("data-tm-edit");
+        const cur = btn.getAttribute("data-tm-sal");
+        const val = prompt("নতুন মাসিক ভাতা (৳):", cur);
+        if (val === null || isNaN(parseFloat(val)) || parseFloat(val) < 0) return;
+        await updateDoc(doc(db, "users", uid), { monthlySalary: parseFloat(val) });
+        alert("মাসিক ভাতা আপডেট হয়েছে!");
+        loadTeamData();
+      });
+    });
+
+    box.querySelectorAll("[data-tm-rst]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const uid = btn.getAttribute("data-tm-rst");
+        if (!confirm("কাস্টম ভাতা রিসেট করতে চান?")) return;
+        await updateDoc(doc(db, "users", uid), { monthlySalary: 0 });
+        alert("রিসেট করা হয়েছে!");
+        loadTeamData();
+      });
+    });
+  }
+
+  window.tkRegisterFeature({
+    id: "teamSalaryTiers",
+    title: "টিম ও মাসিক ভাতা ধাপ",
+    icon: "fa-users-line",
+    badgeText: "নতুন",
+    renderRoom: (root) => {
+      root.innerHTML = `
+        <div class="tk-subtabs">
+          <button type="button" id="tkTmTabTier" class="tk-subtab-btn active">📊 ভাতা ধাপ টেবিল</button>
+          <button type="button" id="tkTmTabUsr" class="tk-subtab-btn">👤 ইউজার ডিটেইলস</button>
+        </div>
+        <div id="tkTmPanTier" class="tk-ln-card">
+          <input type="number" id="tkTmRefInp" class="tk-ln-input" placeholder="প্যাকেজ রেফার সংখ্যা (যেমন: 12)">
+          <input type="number" id="tkTmAmtInp" class="tk-ln-input" placeholder="মাসিক ভাতা টাকা (যেমন: 2000)">
+          <button type="button" id="tkTmAddBtn" class="tk-ln-save">+ যোগ / আপডেট ধাপ</button>
+          <div id="tkTmTiersBox"></div>
+        </div>
+        <div id="tkTmPanUsr" style="display:none;">
+          <input type="text" id="tkTmSearchInp" class="tk-ln-input" placeholder="🔍 নাম বা ফোন দিয়ে খুঁজুন...">
+          <div id="tkTmUsersBox"></div>
+        </div>
+      `;
+
+      const tTier = document.getElementById("tkTmTabTier");
+      const tUsr = document.getElementById("tkTmTabUsr");
+      const pTier = document.getElementById("tkTmPanTier");
+      const pUsr = document.getElementById("tkTmPanUsr");
+
+      tTier.addEventListener("click", () => {
+        tTier.classList.add("active"); tUsr.classList.remove("active");
+        pTier.style.display = "block"; pUsr.style.display = "none";
+      });
+      tUsr.addEventListener("click", () => {
+        tUsr.classList.add("active"); tTier.classList.remove("active");
+        pUsr.style.display = "block"; pTier.style.display = "none";
+        renderTmUsers(tkTmUsers);
+      });
+
+      document.getElementById("tkTmAddBtn").addEventListener("click", async () => {
+        const minRef = parseInt(document.getElementById("tkTmRefInp").value, 10);
+        const amount = parseFloat(document.getElementById("tkTmAmtInp").value);
+        if (isNaN(minRef) || minRef <= 0 || isNaN(amount) || amount < 0) return alert("সঠিক তথ্য দিন!");
+        const idx = tkTmTiers.findIndex(x => Number(x.minRef) === minRef);
+        if (idx >= 0) tkTmTiers[idx].amount = amount;
+        else tkTmTiers.push({ minRef, amount });
+        await setDoc(doc(db, "admin_settings", "monthly_salary_tiers"), { tiers: tkTmTiers }, { merge: true });
+        document.getElementById("tkTmRefInp").value = "";
+        document.getElementById("tkTmAmtInp").value = "";
+        drawTiersTable();
+        alert("ধাপ সেভ হয়েছে!");
+      });
+
+      document.getElementById("tkTmSearchInp").addEventListener("keyup", (e) => {
+        const q = e.target.value.toLowerCase().trim();
+        renderTmUsers(tkTmUsers.filter(u => u.name.toLowerCase().includes(q) || u.phone.toLowerCase().includes(q)));
+      });
+    },
+    onOpen: loadTeamData
+  });
+</script>
+
+
+
+<!-- ===== স্যালারি ও উইথড্র রিকোয়েস্ট ===== -->
+<script type="module">
+  import { collection, getDocs, doc, getDoc, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+  const { db } = window.tkFirebase;
+  let tkSlReqs = [];
+  let tkSlUsers = [];
+  let tkSlMode = "eligible";
+
+  async function loadSalaryWithdraws() {
+    const box = document.getElementById("tkSlPendBox");
+    const stBox = document.getElementById("tkSlHistBox");
+    if (!box) return;
+    box.innerHTML = `<div class="tk-ln-card">লোড হচ্ছে...</div>`;
+    try {
+      const snap = await getDocs(collection(db, "salary_withdrawals"));
+      tkSlReqs = [];
+      snap.forEach(d => tkSlReqs.push({ id: d.id, ...d.data() }));
+
+      const pend = tkSlReqs.filter(x => x.status === "pending");
+      box.innerHTML = pend.length ? pend.map(x => `
+        <div class="tk-ln-card">
+          <p><strong>${x.userName || "নামবিহীন"}</strong> (${x.userPhone || "নেই"})</p>
+          <p>মাধ্যম: ${x.method || "বিকাশ"} (${x.account || x.accountNumber || ""}) • পরিমাণ: <strong style="color:#16a34a;">৳ ${x.amount || 0}</strong></p>
+          <div style="margin-top:8px;">
+            <button type="button" class="tk-ln-ok" data-sl-app="${x.id}" data-sl-amt="${x.amount || 0}">অ্যাপ্রুভ</button>
+            <button type="button" class="tk-ln-no" data-sl-rej="${x.id}">রিজেক্ট</button>
+          </div>
+        </div>
+      `).join("") : `<div class="tk-ln-card">কোনো পেন্ডিং মাসিক ভাতা উইথড্র রিকোয়েস্ট নেই।</div>`;
+
+      // মাসিক ভাতা উইথড্র অ্যাপ্রুভ করলে শুধু স্ট্যাটাস আপডেট হবে; কোনো ব্যালেন্সে টাকা যুক্ত হবে না
+      box.querySelectorAll("[data-sl-app]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.getAttribute("data-sl-app");
+          const amt = btn.getAttribute("data-sl-amt");
+          if (!confirm(`আপনি কি ৳ ${amt} মাসিক ভাতা উইথড্র অ্যাপ্রুভ করতে চান?`)) return;
+          await updateDoc(doc(db, "salary_withdrawals", id), { status: "approved", approvedAt: new Date().toISOString() });
+          alert("মাসিক ভাতা উইথড্র অ্যাপ্রুভ করা হয়েছে!");
+          loadSalaryWithdraws();
+        });
+      });
+
+      box.querySelectorAll("[data-sl-rej]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.getAttribute("data-sl-rej");
+          if (!confirm("আপনি কি এই মাসিক ভাতা উইথড্র রিকোয়েস্ট রিজেক্ট করতে চান?")) return;
+          await updateDoc(doc(db, "salary_withdrawals", id), { status: "rejected", rejectedAt: new Date().toISOString() });
+          alert("রিজেক্ট করা হয়েছে।");
+          loadSalaryWithdraws();
+        });
+      });
+
+      if (stBox) {
+        const done = tkSlReqs.filter(x => x.status === "approved" || x.status === "rejected");
+        stBox.innerHTML = done.length ? done.map(x => `
+          <div class="tk-ln-card">
+            <strong>${x.userName || "নামবিহীন"}</strong> (${x.userPhone || "নেই"}) — ৳ ${x.amount || 0} — <strong style="color:${x.status === "approved" ? "#16a34a" : "#dc2626"};">${x.status}</strong>
+          </div>
+        `).join("") : `<div class="tk-ln-card">এখনো কোনো প্রসেসড রিকোয়েস্ট নেই।</div>`;
+      }
+    } catch (e) {
+      box.innerHTML = `<div class="tk-ln-card" style="color:#dc2626;">লোড করতে সমস্যা হয়েছে।</div>`;
+    }
+  }
+
+  async function loadSalaryCfgAndUsers() {
+    try {
+      const cSnap = await getDoc(doc(db, "admin_settings", "salary_page_config"));
+      if (cSnap.exists()) {
+        const c = cSnap.data();
+        document.getElementById("tkSlEnSel").value = (c.claimEnabled !== false && c.withdrawEnabled !== false) ? "true" : "false";
+        document.getElementById("tkSlStart").value = c.withdrawStartDate || c.startDate || "";
+        document.getElementById("tkSlEnd").value = c.withdrawEndDate || c.endDate || "";
+        document.getElementById("tkSlLim").value = c.monthlyWithdrawLimit || 1;
+        document.getElementById("tkSlNote").value = c.scheduleNote || "";
+        document.getElementById("tkSlNotice").value = c.noticeMessage || "";
+      }
+      const uSnap = await getDocs(collection(db, "users"));
+      const list = [];
+      uSnap.forEach(d => list.push({ id: d.id, ...d.data() }));
+      tkSlUsers = list.map(u => ({
+        id: u.id, name: u.name || "নামবিহীন", phone: u.phone || "নেই",
+        sal: Number(u.monthlySalary || 0)
+      }));
+      drawRecipientList();
+    } catch (_) {}
+  }
+
+  function drawRecipientList() {
+    const box = document.getElementById("tkSlRecBox");
+    if (!box) return;
+    const q = (document.getElementById("tkSlRecSearch")?.value || "").toLowerCase().trim();
+    const filtered = tkSlUsers.filter(u => {
+      const m = u.name.toLowerCase().includes(q) || u.phone.toLowerCase().includes(q);
+      if (!m) return false;
+      return tkSlMode === "eligible" ? u.sal > 0 : u.sal <= 0;
+    });
+    box.innerHTML = filtered.length ? filtered.map(u => `
+      <div class="tk-ln-card">
+        <strong>${u.name}</strong> (${u.phone}) • মাসিক ভাতা: <strong>৳ ${u.sal}</strong>
+      </div>
+    `).join("") : `<div class="tk-ln-card">কোনো ইউজার পাওয়া যায়নি।</div>`;
+  }
+
+  window.tkRegisterFeature({
+    id: "salaryWithdrawals",
+    title: "স্যালারি ও উইথড্র রিকোয়েস্ট",
+    icon: "fa-sack-dollar",
+    badgeText: "নতুন",
+    renderRoom: (root) => {
+      root.innerHTML = `
+        <div class="tk-subtabs">
+          <button type="button" id="tkSlT1" class="tk-subtab-btn active">📥 রিকোয়েস্ট</button>
+          <button type="button" id="tkSlT2" class="tk-subtab-btn">📋 স্ট্যাটাস ঘর</button>
+          <button type="button" id="tkSlT3" class="tk-subtab-btn">✅ প্রাপ্ত / নয়</button>
+          <button type="button" id="tkSlT4" class="tk-subtab-btn">⚙️ সেটিংস</button>
+        </div>
+        <div id="tkSlP1"><div id="tkSlPendBox"></div></div>
+        <div id="tkSlP2" style="display:none;"><div id="tkSlHistBox"></div></div>
+        <div id="tkSlP3" style="display:none;">
+          <div class="tk-subtabs">
+            <button type="button" id="tkSlEligBtn" class="tk-subtab-btn active">ভাতা প্রাপ্ত</button>
+            <button type="button" id="tkSlIneligBtn" class="tk-subtab-btn">ভাতা প্রাপ্ত নয়</button>
+          </div>
+          <input type="text" id="tkSlRecSearch" class="tk-ln-input" placeholder="🔍 নাম বা ফোন দিয়ে খুঁজুন...">
+          <div id="tkSlRecBox"></div>
+        </div>
+        <div id="tkSlP4" style="display:none;">
+          <div class="tk-ln-card">
+            <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">উইথড্র অপশন:</label>
+            <select id="tkSlEnSel" class="tk-ln-select">
+              <option value="true">চালু (Open)</option>
+              <option value="false">বন্ধ (Closed)</option>
+            </select>
+            <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">শুরুর তারিখ ও শেষ তারিখ:</label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <input type="date" id="tkSlStart" class="tk-ln-input">
+              <input type="date" id="tkSlEnd" class="tk-ln-input">
+            </div>
+            <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">মাসে সর্বোচ্চ কতবার:</label>
+            <input type="number" id="tkSlLim" class="tk-ln-input" min="1" value="1">
+            <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">পেমেন্ট তারিখ ও নিয়ম নোট:</label>
+            <input type="text" id="tkSlNote" class="tk-ln-input">
+            <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">নোটিশ বার্তা:</label>
+            <input type="text" id="tkSlNotice" class="tk-ln-input">
+            <button type="button" id="tkSlSaveCfgBtn" class="tk-ln-save">স্যালারি সেটিংস সেভ করুন</button>
+          </div>
+        </div>
+      `;
+
+      const tabs = ["tkSlT1", "tkSlT2", "tkSlT3", "tkSlT4"].map(id => document.getElementById(id));
+      const pans = ["tkSlP1", "tkSlP2", "tkSlP3", "tkSlP4"].map(id => document.getElementById(id));
+      tabs.forEach((tb, idx) => {
+        tb.addEventListener("click", () => {
+          tabs.forEach(x => x.classList.remove("active"));
+          pans.forEach(p => (p.style.display = "none"));
+          tb.classList.add("active");
+          pans[idx].style.display = "block";
+          if (idx === 2 || idx === 3) loadSalaryCfgAndUsers();
+        });
+      });
+
+      document.getElementById("tkSlEligBtn").addEventListener("click", () => {
+        tkSlMode = "eligible";
+        document.getElementById("tkSlEligBtn").classList.add("active");
+        document.getElementById("tkSlIneligBtn").classList.remove("active");
+        drawRecipientList();
+      });
+      document.getElementById("tkSlIneligBtn").addEventListener("click", () => {
+        tkSlMode = "ineligible";
+        document.getElementById("tkSlIneligBtn").classList.add("active");
+        document.getElementById("tkSlEligBtn").classList.remove("active");
+        drawRecipientList();
+      });
+      document.getElementById("tkSlRecSearch").addEventListener("keyup", drawRecipientList);
+
+      document.getElementById("tkSlSaveCfgBtn").addEventListener("click", async () => {
+        const en = document.getElementById("tkSlEnSel").value === "true";
+        const st = document.getElementById("tkSlStart").value;
+        const nd = document.getElementById("tkSlEnd").value;
+        const lim = parseInt(document.getElementById("tkSlLim").value, 10) || 1;
+        const note = document.getElementById("tkSlNote").value.trim();
+        const notice = document.getElementById("tkSlNotice").value.trim();
+        await setDoc(doc(db, "admin_settings", "salary_page_config"), {
+          claimEnabled: en, withdrawEnabled: en, withdrawStartDate: st, withdrawEndDate: nd,
+          startDate: st, endDate: nd, monthlyWithdrawLimit: lim, scheduleNote: note, noticeMessage: notice,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+        alert("স্যালারি সেটিংস সেভ হয়েছে!");
+      });
+    },
+    onOpen: loadSalaryWithdraws
+  });
+</script>
+
+
+
+
+
+
 </body>
 </html>
 
