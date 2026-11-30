@@ -734,164 +734,272 @@ window.db = db;
 
 
 
-  <!-- ===== পার্ট ২.১: নোটিশ ম্যানেজমেন্ট (স্বতন্ত্র ব্লক) ===== -->
-  <style>
-    .tk-nt-form-card {
-      background: #ffffff;
-      border: 1px solid #e5e7eb;
-      border-radius: 12px;
-      padding: 15px;
-      margin-bottom: 18px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-    }
-    .tk-nt-input, .tk-nt-textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #d1d5db;
-      border-radius: 9px;
-      font-size: 14px;
-      background: #fafafa;
-      color: #18191b;
-      margin-bottom: 10px;
-      outline: none;
-    }
-    .tk-nt-textarea {
-      min-height: 95px;
-      resize: vertical;
-    }
-    .tk-nt-submit {
-      width: 100%;
-      background: #141517;
-      color: #ffffff;
-      border: none;
-      padding: 11px 14px;
-      border-radius: 9px;
-      font-weight: 700;
-      font-size: 14px;
-      cursor: pointer;
-    }
-    .tk-nt-submit:hover { background: #26292e; }
-    .tk-nt-card {
-      background: #ffffff;
-      border: 1px solid #e5e7eb;
-      border-left: 4px solid #7c3aed;
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 12px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-    }
-    .tk-nt-del {
-      background: #dc2626;
-      color: #ffffff;
-      border: none;
-      padding: 6px 11px;
-      border-radius: 7px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      margin-top: 8px;
-    }
-  </style>
+<!-- ===== পার্ট ২.১: নোটিশ ম্যানেজমেন্ট (স্বতন্ত্র ব্লক) ===== -->
+<style>
+  .tk-nt-form-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .tk-nt-input, .tk-nt-textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 9px;
+    font-size: 14px;
+    background: #fafafa;
+    color: #18191b;
+    margin-bottom: 10px;
+    outline: none;
+    box-sizing: border-box;
+  }
+  .tk-nt-textarea {
+    min-height: 95px;
+    resize: vertical;
+  }
+  .tk-nt-btn-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .tk-nt-submit {
+    flex: 1;
+    min-width: 150px;
+    background: #141517;
+    color: #ffffff;
+    border: none;
+    padding: 11px 14px;
+    border-radius: 9px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .tk-nt-submit:hover { background: #26292e; }
 
-  <script type="module">
-    import { collection, getDocs, addDoc, deleteDoc, doc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+  .tk-nt-board-btn {
+    flex: 1;
+    min-width: 150px;
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    color: #ffffff;
+    border: none;
+    padding: 11px 14px;
+    border-radius: 9px;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .tk-nt-board-btn:hover { opacity: 0.94; }
 
-    const { db } = window.tkFirebase;
+  .tk-nt-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-left: 4px solid #7c3aed;
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .tk-nt-card-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .tk-nt-set-item {
+    background: #4f46e5;
+    color: #ffffff;
+    border: none;
+    padding: 6px 11px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tk-nt-del {
+    background: #dc2626;
+    color: #ffffff;
+    border: none;
+    padding: 6px 11px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+</style>
 
-    async function loadNoticesList() {
-      const box = document.getElementById("tkNoticeListBox");
-      if (!box) return;
-      box.innerHTML = "নোটিশ লোড হচ্ছে...";
-      try {
-        const q = query(collection(db, "notices"), orderBy("timestamp", "desc"));
-        const snap = await getDocs(q);
-        if (snap.empty) {
-          box.innerHTML = `<div class="tk-nt-card">কোনো নোটিশ পাওয়া যায়নি।</div>`;
-          return;
-        }
-        let html = "";
-        snap.forEach((d) => {
-          const n = d.data();
-          html += `
-            <div class="tk-nt-card">
-              <h4 style="margin:0 0 4px;color:#141517;">${n.title || ""}</h4>
-              <div style="font-size:11px;color:#6b7280;margin-bottom:8px;">তারিখ: ${n.date || ""}</div>
-              <div style="font-size:13px;color:#374151;white-space:pre-line;">${n.details || ""}</div>
+<script type="module">
+  import { collection, getDocs, getDoc, addDoc, setDoc, deleteDoc, doc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+  const { db } = window.tkFirebase;
+  const BOARD_DOC_REF = doc(db, "admin_settings", "home_notice");
+
+  async function saveToMarqueeBoard(textToShow) {
+    const cleanText = String(textToShow || "").trim();
+    if (!cleanText) {
+      alert("নোটিশ বোর্ডে দেখানোর জন্য শিরোনাম বা বিবরণ লিখুন!");
+      return;
+    }
+    await setDoc(BOARD_DOC_REF, {
+      message: cleanText,
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+    alert("নোটিশ বোর্ডে সফলভাবে সেট করা হয়েছে!");
+  }
+
+  async function loadCurrentBoardPreview() {
+    const previewEl = document.getElementById("tkCurrentBoardText");
+    if (!previewEl) return;
+    try {
+      const snap = await getDoc(BOARD_DOC_REF);
+      if (snap.exists() && snap.data().message) {
+        previewEl.textContent = snap.data().message;
+      } else {
+        previewEl.textContent = "কোনো কাস্টম বোর্ড নোটিশ সেট করা নেই।";
+      }
+    } catch (_) {
+      previewEl.textContent = "বোর্ড নোটিশ লোড করা যায়নি।";
+    }
+  }
+
+  async function loadNoticesList() {
+    const box = document.getElementById("tkNoticeListBox");
+    if (!box) return;
+    loadCurrentBoardPreview();
+    box.innerHTML = "নোটিশ লোড হচ্ছে...";
+    try {
+      const q = query(collection(db, "notices"), orderBy("timestamp", "desc"));
+      const snap = await getDocs(q);
+      if (snap.empty) {
+        box.innerHTML = `<div class="tk-nt-card">কোনো নোটিশ পাওয়া যায়নি।</div>`;
+        return;
+      }
+      let html = "";
+      snap.forEach((d) => {
+        const n = d.data();
+        const combinedText = [n.title, n.details].filter(Boolean).join(" — ");
+        html += `
+          <div class="tk-nt-card">
+            <h4 style="margin:0 0 4px;color:#141517;">${n.title || ""}</h4>
+            <div style="font-size:11px;color:#6b7280;margin-bottom:8px;">তারিখ: ${n.date || ""}</div>
+            <div style="font-size:13px;color:#374151;white-space:pre-line;">${n.details || ""}</div>
+            <div class="tk-nt-card-actions">
+              <button type="button" class="tk-nt-set-item" data-nt-board="${encodeURIComponent(combinedText)}">
+                <i class="fa-solid fa-bullhorn"></i> বোর্ডে সেট করুন
+              </button>
               <button type="button" class="tk-nt-del" data-nt-del="${d.id}">
                 <i class="fa-solid fa-trash"></i> ডিলিট করুন
               </button>
             </div>
-          `;
-        });
-        box.innerHTML = html;
+          </div>
+        `;
+      });
+      box.innerHTML = html;
 
-        box.querySelectorAll("[data-nt-del]").forEach((btn) => {
-          btn.addEventListener("click", async () => {
-            const id = btn.getAttribute("data-nt-del");
-            if (!confirm("আপনি কি নিশ্চিতভাবে এই নোটিশটি ডিলিট করতে চান?")) return;
-            try {
-              await deleteDoc(doc(db, "notices", id));
-              alert("নোটিশ সফলভাবে ডিলিট করা হয়েছে!");
-              loadNoticesList();
-            } catch (e) {
-              alert("ডিলিট করতে সমস্যা হয়েছে: " + e.message);
-            }
-          });
+      box.querySelectorAll("[data-nt-board]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const textVal = decodeURIComponent(btn.getAttribute("data-nt-board") || "");
+          try {
+            await saveToMarqueeBoard(textVal);
+            loadCurrentBoardPreview();
+          } catch (e) {
+            alert("বোর্ডে সেট করতে সমস্যা হয়েছে: " + e.message);
+          }
         });
-      } catch (e) {
-        box.innerHTML = `<div class="tk-nt-card" style="color:#dc2626;">নোটিশ লোড করতে সমস্যা হয়েছে।</div>`;
-      }
+      });
+
+      box.querySelectorAll("[data-nt-del]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const id = btn.getAttribute("data-nt-del");
+          if (!confirm("আপনি কি নিশ্চিতভাবে এই নোটিশটি ডিলিট করতে চান?")) return;
+          try {
+            await deleteDoc(doc(db, "notices", id));
+            alert("নোটিশ সফলভাবে ডিলিট করা হয়েছে!");
+            loadNoticesList();
+          } catch (e) {
+            alert("ডিলিট করতে সমস্যা হয়েছে: " + e.message);
+          }
+        });
+      });
+    } catch (e) {
+      box.innerHTML = `<div class="tk-nt-card" style="color:#dc2626;">নোটিশ লোড করতে সমস্যা হয়েছে।</div>`;
     }
+  }
 
-    window.tkRegisterFeature({
-      id: "notice",
-      title: "নোটিশ ম্যানেজমেন্ট",
-      icon: "fa-bullhorn",
-      renderRoom: (root) => {
-        root.innerHTML = `
-          <h3 style="margin:0 0 12px;color:#141517;">নতুন নোটিশ প্রকাশ করুন</h3>
-          <div class="tk-nt-form-card">
-            <input type="text" id="tkNoticeTitle" class="tk-nt-input" placeholder="নোটিশের শিরোনাম...">
-            <textarea id="tkNoticeBody" class="tk-nt-textarea" placeholder="নোটিশের বিস্তারিত বিবরণ এখানে লিখুন..."></textarea>
+  window.tkRegisterFeature({
+    id: "notice",
+    title: "নোটিশ ম্যানেজমেন্ট",
+    icon: "fa-bullhorn",
+    renderRoom: (root) => {
+      root.innerHTML = `
+        <h3 style="margin:0 0 12px;color:#141517;">নতুন নোটিশ প্রকাশ করুন</h3>
+        <div class="tk-nt-form-card">
+          <input type="text" id="tkNoticeTitle" class="tk-nt-input" placeholder="নোটিশের শিরোনাম...">
+          <textarea id="tkNoticeBody" class="tk-nt-textarea" placeholder="নোটিশের বিস্তারিত বিবরণ এখানে লিখুন..."></textarea>
+          <div class="tk-nt-btn-row">
             <button type="button" id="tkNoticePublishBtn" class="tk-nt-submit">
               <i class="fa-solid fa-paper-plane"></i> নোটিশ পাবলিশ করুন
             </button>
+            <button type="button" id="tkNoticeBoardBtn" class="tk-nt-board-btn">
+              <i class="fa-solid fa-bullhorn"></i> নোটিশ বোর্ডে সেট করুন
+            </button>
           </div>
-          <h3 style="margin:0 0 12px;color:#141517;">সকল নোটিশ তালিকা</h3>
-          <div id="tkNoticeListBox">নোটিশ লোড হচ্ছে...</div>
-        `;
+          <div style="margin-top:10px;padding:9px 11px;background:#f8faff;border:1px solid #e0e7ff;border-radius:8px;font-size:12px;color:#374151;">
+            <strong>বর্তমান বোর্ড নোটিশ:</strong> <span id="tkCurrentBoardText">লোড হচ্ছে...</span>
+          </div>
+        </div>
+        <h3 style="margin:0 0 12px;color:#141517;">সকল নোটিশ তালিকা</h3>
+        <div id="tkNoticeListBox">নোটিশ লোড হচ্ছে...</div>
+      `;
 
-        document.getElementById("tkNoticePublishBtn").addEventListener("click", async () => {
-          const title = document.getElementById("tkNoticeTitle").value.trim();
-          const details = document.getElementById("tkNoticeBody").value.trim();
-          if (!title || !details) {
-            alert("অনুগ্রহ করে শিরোনাম এবং বিস্তারিত উভয়ই লিখুন!");
-            return;
-          }
-          try {
-            const currentDate = new Date().toLocaleDateString("bn-BD", {
-              year: "numeric",
-              month: "long",
-              day: "numeric"
-            });
-            await addDoc(collection(db, "notices"), {
-              title,
-              details,
-              date: currentDate,
-              timestamp: serverTimestamp()
-            });
-            alert("নোটিশ সফলভাবে পাবলিশ করা হয়েছে!");
-            document.getElementById("tkNoticeTitle").value = "";
-            document.getElementById("tkNoticeBody").value = "";
-            loadNoticesList();
-          } catch (e) {
-            alert("নোটিশ পোস্ট করতে সমস্যা হয়েছে: " + e.message);
-          }
-        });
-      },
-      onOpen: loadNoticesList
-    });
-  </script>
+      loadCurrentBoardPreview();
+
+      document.getElementById("tkNoticePublishBtn").addEventListener("click", async () => {
+        const title = document.getElementById("tkNoticeTitle").value.trim();
+        const details = document.getElementById("tkNoticeBody").value.trim();
+        if (!title || !details) {
+          alert("অনুগ্রহ করে শিরোনাম এবং বিস্তারিত উভয়ই লিখুন!");
+          return;
+        }
+        try {
+          const currentDate = new Date().toLocaleDateString("bn-BD", {
+            year: "numeric",
+            month: "long",
+            day: "numeric"
+          });
+          await addDoc(collection(db, "notices"), {
+            title,
+            details,
+            date: currentDate,
+            timestamp: serverTimestamp()
+          });
+          alert("নোটিশ সফলভাবে পাবলিশ করা হয়েছে!");
+          document.getElementById("tkNoticeTitle").value = "";
+          document.getElementById("tkNoticeBody").value = "";
+          loadNoticesList();
+        } catch (e) {
+          alert("নোটিশ পোস্ট করতে সমস্যা হয়েছে: " + e.message);
+        }
+      });
+
+      document.getElementById("tkNoticeBoardBtn").addEventListener("click", async () => {
+        const title = document.getElementById("tkNoticeTitle").value.trim();
+        const details = document.getElementById("tkNoticeBody").value.trim();
+        const boardText = [title, details].filter(Boolean).join(" — ");
+        try {
+          await saveToMarqueeBoard(boardText);
+          loadCurrentBoardPreview();
+        } catch (e) {
+          alert("নোটিশ বোর্ডে সেট করতে সমস্যা হয়েছে: " + e.message);
+        }
+      });
+    },
+    onOpen: loadNoticesList
+  });
+</script>
+
 
   <!-- ===== পার্ট ২.২: প্যাকেজ ম্যানেজমেন্ট (স্বতন্ত্র ব্লক) ===== -->
   <style>
