@@ -5,68 +5,185 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>রেজিস্ট্রেশন - Register</title>
   <style>
+    :root {
+      --bg-top: #eef2ff;
+      --bg-mid: #f8fafc;
+      --bg-bottom: #fff7ed;
+      --card-bg: #ffffff;
+      --ink: #18203a;
+      --muted: #5c6784;
+      --border: #e2e8f0;
+      --indigo: #4f46e5;
+      --purple: #7c3aed;
+      --pink: #db2777;
+      --emerald: #10b981;
+      --emerald-dark: #059669;
+      --blue: #2563eb;
+      --amber: #f59e0b;
+      --shadow-card: 0 12px 26px -6px rgba(79, 70, 229, 0.14), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
-      font-family: Arial, sans-serif;
-      background-color: #f4f6f9;
+      font-family: system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 48%, var(--bg-bottom) 100%);
+      color: var(--ink);
       margin: 0;
-      padding: 20px;
+      padding: 20px 14px 36px;
+      min-height: 100vh;
     }
+
     .reg-container {
-      max-width: 400px;
-      margin: 0 auto;
-      background: #fff;
-      padding: 25px;
-      border-radius: 12px;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+      max-width: 420px;
+      margin: 16px auto 0;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      padding: 22px 20px;
+      border-radius: 20px;
+      border: 1.5px solid #e0e7ff;
+      box-shadow: var(--shadow-card);
     }
+
+    .reg-header {
+      background: linear-gradient(135deg, var(--indigo) 0%, var(--purple) 62%, var(--pink) 100%);
+      color: #ffffff;
+      padding: 18px 16px;
+      border-radius: 16px;
+      text-align: center;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 20px -6px rgba(124, 58, 237, 0.34);
+    }
+
     .reg-container h2 {
       text-align: center;
-      color: #2b2d42;
-      margin-bottom: 20px;
+      color: #ffffff;
+      margin: 0 0 4px;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
     }
+
+    .reg-subtitle {
+      margin: 0;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
     .form-group {
       margin-bottom: 15px;
     }
+
     .form-group label {
       display: block;
-      margin-bottom: 5px;
-      color: #555;
-      font-weight: bold;
-      font-size: 14px;
+      margin-bottom: 6px;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 13.5px;
     }
+
     .form-group input {
       width: 100%;
-      padding: 10px;
-      border: 1px solid #ccc;
-      border-radius: 6px;
-      box-sizing: border-box;
-      font-size: 14px;
+      padding: 12px 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 14.5px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
+
+    .form-group input:focus {
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    }
+
     .form-group input[readonly] {
-      background-color: #e9ecef;
-      color: #495057;
+      background-color: #eef2ff;
+      border-color: #c7d2fe;
+      color: var(--indigo);
+      font-weight: 700;
       cursor: not-allowed;
     }
+
     .submit-btn {
       width: 100%;
-      background: #007bff;
-      color: white;
+      background: linear-gradient(135deg, var(--indigo) 0%, var(--purple) 65%, var(--blue) 100%);
+      color: #ffffff;
       border: none;
-      padding: 12px;
-      border-radius: 6px;
-      font-size: 16px;
-      font-weight: bold;
+      padding: 13px 16px;
+      border-radius: 13px;
+      font-size: 15.5px;
+      font-weight: 800;
       cursor: pointer;
+      box-shadow: 0 8px 18px rgba(79, 70, 229, 0.28);
+      transition: transform 0.15s ease, opacity 0.2s ease;
+      margin-top: 4px;
     }
+
     .submit-btn:hover {
-      background: #0056b3;
+      opacity: 0.96;
+      transform: translateY(-1px);
+    }
+
+    .submit-btn:active {
+      transform: scale(0.98);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .login-link {
+      text-align: center;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .login-link a {
+      color: var(--indigo);
+      text-decoration: none;
+      font-weight: 800;
+    }
+
+    .login-link a:hover {
+      text-decoration: underline;
+    }
+
+    .ad-banner-container {
+      max-width: 320px;
+      margin: 14px auto 0;
+      padding: 4px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid #e0e7ff;
+      border-radius: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      min-height: 58px;
+      pointer-events: none;
     }
   </style>
 </head>
 <body>
 
   <div class="reg-container">
-    <h2>নতুন অ্যাকাউন্ট তৈরি করুন</h2>
+    <div class="reg-header">
+      <h2>নতুন অ্যাকাউন্ট তৈরি করুন</h2>
+      <p class="reg-subtitle">সহজেই TaskOra-তে যুক্ত হয়ে কাজ শুরু করুন</p>
+    </div>
 
     <form id="registerForm">
       <div class="form-group">
@@ -91,8 +208,11 @@
 
       <button type="submit" class="submit-btn" id="submitBtn">রেজিস্ট্রেশন করুন</button>
     </form>
-  </div>
 
+    <div class="login-link">
+      ইতিমধ্যে অ্যাকাউন্ট আছে? <a href="login.html">লগইন করুন</a>
+    </div>
+  </div>
   <!-- Firebase JavaScript Modular SDK -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
@@ -233,36 +353,36 @@
       }
     });
   </script>
-      <!-- ব্যানার স্লট ১ -->
-      <div class="ad-banner-container">
-        <script>
-          atOptions = {
-            'key' : 'edb0510109f6c4d56e1c54025858881c',
-            'format' : 'iframe',
-            'height' : 50,
-            'width' : 320,
-            'params' : {}
-          };
-        </script>
-        <script type="text/javascript" src="//www.highperformanceformat.com/edb0510109f6c4d56e1c54025858881c/invoke.js"></script>
-        <script src="https://bauval.org/22/edb0510109f6c4d56e1c54025858881c"></script>
-      </div>
 
-      <!-- ব্যানার স্লট ১ -->
-      <div class="ad-banner-container">
-        <script>
-          atOptions = {
-            'key' : 'edb0510109f6c4d56e1c54025858881c',
-            'format' : 'iframe',
-            'height' : 50,
-            'width' : 320,
-            'params' : {}
-          };
-        </script>
-        <script type="text/javascript" src="//www.highperformanceformat.com/edb0510109f6c4d56e1c54025858881c/invoke.js"></script>
-        <script src="https://bauval.org/22/edb0510109f6c4d56e1c54025858881c"></script>
-      </div>
+  <!-- ব্যানার স্লট ১ -->
+  <div class="ad-banner-container">
+    <script>
+      atOptions = {
+        'key' : 'edb0510109f6c4d56e1c54025858881c',
+        'format' : 'iframe',
+        'height' : 50,
+        'width' : 320,
+        'params' : {}
+      };
+    </script>
+    <script type="text/javascript" src="//www.highperformanceformat.com/edb0510109f6c4d56e1c54025858881c/invoke.js"></script>
+    <script src="https://bauval.org/22/edb0510109f6c4d56e1c54025858881c"></script>
+  </div>
 
+  <!-- ব্যানার স্লট ২ -->
+  <div class="ad-banner-container">
+    <script>
+      atOptions = {
+        'key' : 'edb0510109f6c4d56e1c54025858881c',
+        'format' : 'iframe',
+        'height' : 50,
+        'width' : 320,
+        'params' : {}
+      };
+    </script>
+    <script type="text/javascript" src="//www.highperformanceformat.com/edb0510109f6c4d56e1c54025858881c/invoke.js"></script>
+    <script src="https://bauval.org/22/edb0510109f6c4d56e1c54025858881c"></script>
+  </div>
 
 </body>
 </html>
