@@ -7,22 +7,21 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
-            --page-bg: #252a34;
-            --panel-bg: #2e3440;
-            --ash-box: #3b4252;
-            --ash-box-hover: #434c5e;
-            --ash-inner: #2b303b;
-            --ash-border: #4c566a;
-            --text-main: #eceff4;
-            --text-soft: #d8dee9;
-            --text-muted: #aeb8c7;
-            --accent: #81a1c1;
-            --pending-bg: rgba(235, 203, 139, 0.16);
-            --pending-text: #ebcb8b;
-            --approved-bg: rgba(163, 190, 140, 0.18);
-            --approved-text: #b7d79b;
-            --rejected-bg: rgba(191, 97, 106, 0.18);
-            --rejected-text: #ff9aa4;
+            --bg-top: #eef2ff;
+            --bg-mid: #f8fafc;
+            --bg-bottom: #fff7ed;
+            --card-bg: #ffffff;
+            --ink: #18203a;
+            --muted: #5c6784;
+            --border: #e2e8f0;
+            --indigo: #4f46e5;
+            --purple: #7c3aed;
+            --pink: #db2777;
+            --emerald: #10b981;
+            --emerald-dark: #059669;
+            --blue: #2563eb;
+            --amber: #f59e0b;
+            --shadow-card: 0 12px 26px -6px rgba(79, 70, 229, 0.14), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
         }
 
         * {
@@ -30,71 +29,87 @@
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: var(--page-bg);
-            color: var(--text-main);
+            font-family: system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 48%, var(--bg-bottom) 100%);
+            color: var(--ink);
             margin: 0;
-            padding: 14px;
+            padding: 16px 14px 36px;
             min-height: 100vh;
         }
 
         .container {
-            max-width: 600px;
+            max-width: 560px;
             margin: 0 auto;
-            background: var(--panel-bg);
-            border: 1px solid var(--ash-border);
-            padding: 16px;
-            border-radius: 14px;
-            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25);
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(10px);
+            border: 1.5px solid #e0e7ff;
+            padding: 18px 16px;
+            border-radius: 20px;
+            box-shadow: var(--shadow-card);
+        }
+
+        .header-banner {
+            background: linear-gradient(135deg, var(--indigo) 0%, var(--purple) 62%, var(--pink) 100%);
+            color: #ffffff;
+            padding: 14px 16px;
+            border-radius: 16px;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 10px 20px -6px rgba(124, 58, 237, 0.34);
         }
 
         .back-btn {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            margin-bottom: 12px;
-            padding: 6px 11px;
-            border-radius: 8px;
-            background: var(--ash-box);
-            border: 1px solid var(--ash-border);
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
+            background: rgba(255, 255, 255, 0.18);
             text-decoration: none;
-            color: var(--text-soft);
-            font-size: 12.5px;
-            font-weight: 600;
-            transition: background 0.2s ease, color 0.2s ease;
+            color: #ffffff;
+            font-size: 15px;
+            flex-shrink: 0;
+            transition: background 0.2s ease, transform 0.15s ease;
         }
 
         .back-btn:hover {
-            background: var(--ash-box-hover);
-            color: #ffffff;
+            background: rgba(255, 255, 255, 0.28);
+        }
+
+        .back-btn:active {
+            transform: scale(0.95);
         }
 
         h2 {
-            text-align: center;
-            color: var(--text-main);
-            margin: 2px 0 16px;
-            font-size: 19px;
-            font-weight: 700;
+            color: #ffffff;
+            margin: 0;
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: 0.2px;
         }
 
         #rechargeHistoryList {
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 12px;
         }
 
-        /* প্রতিটি রেকর্ডের জন্য আলাদা কমপ্যাক্ট অ্যাশ কার্ড */
+        /* প্রতিটি রেকর্ডের জন্য প্রিমিয়াম গ্লাস-কার্ড */
         .record-card {
-            background: var(--ash-box);
-            border: 1px solid var(--ash-border);
-            padding: 12px 14px;
-            border-radius: 11px;
-            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
-            transition: background 0.18s ease;
+            background: #ffffff;
+            border: 1.5px solid #e2e8f0;
+            padding: 14px 15px;
+            border-radius: 16px;
+            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.06);
+            transition: transform 0.15s ease, border-color 0.2s ease;
         }
 
         .record-card:hover {
-            background: var(--ash-box-hover);
+            transform: translateY(-1px);
+            border-color: #c7d2fe;
         }
 
         .card-top {
@@ -103,28 +118,28 @@
             justify-content: space-between;
             gap: 8px;
             flex-wrap: wrap;
-            padding-bottom: 8px;
-            margin-bottom: 9px;
-            border-bottom: 1px solid rgba(216, 222, 233, 0.14);
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #e2e8f0;
         }
 
         .time-text {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            color: var(--text-muted);
+            color: var(--muted);
             font-size: 12px;
-            font-weight: 600;
+            font-weight: 700;
         }
 
         .time-text i {
-            color: var(--accent);
+            color: var(--indigo);
         }
 
         .card-rows {
             display: flex;
             flex-direction: column;
-            gap: 6px;
+            gap: 7px;
             font-size: 13.5px;
         }
 
@@ -136,35 +151,44 @@
         }
 
         .info-label {
-            color: var(--text-muted);
+            color: var(--muted);
             font-size: 12.5px;
+            font-weight: 700;
         }
 
         .info-val {
-            color: var(--text-main);
-            font-weight: 700;
+            color: var(--ink);
+            font-weight: 800;
             text-align: right;
             word-break: break-word;
         }
 
         .amount-val {
-            color: #eceff4;
-            font-size: 14px;
+            color: var(--emerald-dark);
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            padding: 2px 9px;
+            border-radius: 8px;
+            font-size: 13.5px;
         }
 
         .trx-val {
-            color: var(--accent);
-            font-family: monospace;
-            font-size: 13px;
+            color: var(--indigo);
+            background: #eef2ff;
+            border: 1px solid #c7d2fe;
+            padding: 2px 8px;
+            border-radius: 7px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 12.5px;
         }
 
         .status-pending {
-            color: var(--pending-text);
-            background: var(--pending-bg);
-            border: 1px solid rgba(235, 203, 139, 0.35);
-            font-weight: 700;
+            color: #b45309;
+            background: #fef3c7;
+            border: 1px solid #fde68a;
+            font-weight: 800;
             font-size: 11.5px;
-            padding: 3px 9px;
+            padding: 4px 10px;
             border-radius: 999px;
             display: inline-flex;
             align-items: center;
@@ -172,12 +196,12 @@
         }
 
         .status-approved {
-            color: var(--approved-text);
-            background: var(--approved-bg);
-            border: 1px solid rgba(163, 190, 140, 0.35);
-            font-weight: 700;
+            color: #047857;
+            background: #dcfce7;
+            border: 1px solid #a7f3d0;
+            font-weight: 800;
             font-size: 11.5px;
-            padding: 3px 9px;
+            padding: 4px 10px;
             border-radius: 999px;
             display: inline-flex;
             align-items: center;
@@ -185,12 +209,12 @@
         }
 
         .status-rejected {
-            color: var(--rejected-text);
-            background: var(--rejected-bg);
-            border: 1px solid rgba(191, 97, 106, 0.35);
-            font-weight: 700;
+            color: #b91c1c;
+            background: #fee2e2;
+            border: 1px solid #fecaca;
+            font-weight: 800;
             font-size: 11.5px;
-            padding: 3px 9px;
+            padding: 4px 10px;
             border-radius: 999px;
             display: inline-flex;
             align-items: center;
@@ -199,27 +223,29 @@
 
         .empty-msg {
             text-align: center;
-            color: var(--text-muted);
-            background: var(--ash-box);
-            border: 1px dashed var(--ash-border);
-            padding: 20px 14px;
-            border-radius: 10px;
+            color: var(--muted);
+            font-weight: 700;
+            background: #f8faff;
+            border: 1.5px dashed #c7d2fe;
+            padding: 22px 14px;
+            border-radius: 14px;
             font-size: 13.5px;
         }
 
         .error-msg {
             text-align: center;
-            color: var(--rejected-text);
-            background: var(--rejected-bg);
-            border: 1px solid rgba(191, 97, 106, 0.35);
-            padding: 16px 14px;
-            border-radius: 10px;
+            color: #b91c1c;
+            font-weight: 700;
+            background: #fef2f2;
+            border: 1.5px solid #fecaca;
+            padding: 18px 14px;
+            border-radius: 14px;
             font-size: 13.5px;
         }
 
         @media (max-width: 480px) {
             .container {
-                padding: 13px;
+                padding: 14px 12px;
             }
         }
     </style>
@@ -227,14 +253,15 @@
 <body>
 
     <div class="container">
-        <a href="profile.html" class="back-btn"><i class="fa-solid fa-arrow-left"></i> প্রোফাইলে ফিরে যান</a>
-        <h2>রিচার্জ রিকোয়েস্টের ইতিহাস</h2>
+        <div class="header-banner">
+            <a href="profile.html" class="back-btn"><i class="fa-solid fa-arrow-left"></i></a>
+            <h2>রিচার্জ রিকোয়েস্টের ইতিহাস</h2>
+        </div>
 
         <div id="rechargeHistoryList">
             <div class="empty-msg">লোড হচ্ছে...</div>
         </div>
     </div>
-
     <!-- ফায়ারবেস স্ক্রিপ্ট -->
     <script type="module">
       import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
