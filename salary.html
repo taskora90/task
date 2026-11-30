@@ -429,7 +429,7 @@
     </style>
 </head>
 <body>
-<div class="salary-wrap">
+    <div class="salary-wrap">
         <!-- মাসিক ভাতা হেডিং ও টিমে ফিরে যাওয়ার বাটন -->
         <div class="top-bar">
             <h2><i class="fa-solid fa-sack-dollar"></i> মাসিক ভাতা</h2>
@@ -460,7 +460,8 @@
                 </div>
             </div>
         </div>
-   <!-- কার্ড ২: পরবর্তী ধাপ -->
+
+        <!-- কার্ড ২: পরবর্তী ধাপ -->
         <div class="card-box next-tier-card">
             <h3 class="card-title"><i class="fa-solid fa-arrow-trend-up"></i> পরবর্তী ধাপ</h3>
             <div class="next-tier-grid">
@@ -546,7 +547,6 @@
         <a href="package.html" class="nav-item"><i class="fa-solid fa-box"></i><span>প্যাকেজ</span></a>
         <a href="profile.html" class="nav-item"><i class="fa-solid fa-user"></i><span>প্রোফাইল</span></a>
     </nav>
-
     <script type="module">
       import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
       import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
@@ -675,7 +675,8 @@
             fullDateText = `${dayBn} ${monthName}, ${yearBn}`;
           }
         }
-if (!monthYearText) {
+
+        if (!monthYearText) {
           monthYearText = "অজানা মাস";
         }
         if (!fullDateText) {
@@ -734,16 +735,11 @@ if (!monthYearText) {
           totalValidAmt += Number(d.amount || 0);
         });
 
-        // যদি অ্যাডমিন রিসেট বাটন চেপে থাকেন (activeResetEpoch > 0):
-        // ১. এই ইউজারের মোট তোলা টাকা যদি তার ১০০% ভাতার (targetCap) সমান বা বেশি হয়,
-        //    তবে এই রিসেটে তার আগের ১০০% হিসাব রিসেট হয়ে যাবে।
-        // ২. রিসেট হওয়ার পর (activeResetEpoch-এর চেয়ে বড় epoch-এ) যদি নতুন কোনো তোলা হয়ে থাকে,
-        //    তবে শুধু সেই নতুন তোলাটুকুই গণনা হবে; আর নতুন তোলা না হয়ে থাকলে ০ (০%) হবে।
         if (activeResetEpoch > 0 && targetCap > 0 && totalValidAmt >= targetCap - 0.01) {
           let afterResetAmt = 0;
           validDocs.forEach((d) => {
             const docEpoch = Number(d.resetEpoch ?? 0);
-            if (docEpoch > activeResetEpoch) {
+            if (docEpoch >= activeResetEpoch) {
               afterResetAmt += Number(d.amount || 0);
             }
           });
@@ -759,8 +755,6 @@ if (!monthYearText) {
           };
         }
 
-        // ১০০% পূর্ণ না হয়ে থাকলে (যেমন ৫০% তোলা থাকলে):
-        // রিসেট বাটন চাপলেও আগের তোলা টাকা জিরো হবে না, যেমন আছে তেমনই থাকবে।
         const hasUsedInWindow = validDocs.some(d => {
           if (!activeWindowKey) return false;
           return String(d.windowKey || "") === activeWindowKey;
@@ -827,7 +821,7 @@ if (!monthYearText) {
           );
         }
       }
-function hasActivePackage(member) {
+      function hasActivePackage(member) {
         const pkgVal = (member.package || member.packageId || "").toString().trim().toLowerCase();
         if (!pkgVal) return false;
         const inactiveValues = ["none", "free", "নিষ্ক্রিয়", "null", "undefined", "false", "0"];
@@ -939,12 +933,6 @@ function hasActivePackage(member) {
             return;
           }
 
-          if (payableSalaryAmount <= 0) {
-            usedInCurrentWindow = false;
-            alert("এই সময়ের জন্য আপনার উত্তোলনযোগ্য ভাতার পরিমাণ ৳ 0 রয়েছে।");
-            return;
-          }
-
           const existingSnap = await getDocs(query(collection(db, SALARY_COLLECTION), where("userId", "==", currentAuthUser.uid)));
           const existingDocs = [];
           existingSnap.forEach((docSnap) => existingDocs.push(docSnap.data()));
@@ -965,7 +953,7 @@ function hasActivePackage(member) {
 
           if (finalPayable <= 0) {
             usedInCurrentWindow = false;
-            alert("আপনার অবশিষ্ট ভাতার সীমা ৳ 0 রয়েছে।");
+            alert("এই সময়ের জন্য আপনার উত্তোলনযোগ্য ভাতার পরিমাণ ৳ 0 রয়েছে।");
             return;
           }
 
@@ -1098,7 +1086,8 @@ function hasActivePackage(member) {
               }
             });
           }
-document.getElementById("totalLevel1Refs").innerText = `${totalRef} জন`;
+
+          document.getElementById("totalLevel1Refs").innerText = `${totalRef} জন`;
           document.getElementById("activePkgRefs").innerText = `${activePkgRef} জন`;
 
           const matchedTier = tiersDesc.find(t => activePkgRef >= Number(t.minRef));
