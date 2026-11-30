@@ -5,17 +5,38 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>FAQ - সাধারণ প্রশ্নাবলী</title>
   <style>
-    /* ছাই থিমের কালার কম্বিনেশন */
+    :root {
+      --bg-top: #eef2ff;
+      --bg-mid: #f8fafc;
+      --bg-bottom: #fff7ed;
+      --card-bg: #ffffff;
+      --ink: #18203a;
+      --muted: #5c6784;
+      --border: #e2e8f0;
+      --indigo: #4f46e5;
+      --purple: #7c3aed;
+      --pink: #db2777;
+      --emerald: #10b981;
+      --emerald-dark: #059669;
+      --blue: #2563eb;
+      --amber: #f59e0b;
+      --shadow-card: 0 12px 26px -6px rgba(79, 70, 229, 0.14), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background-color: #f2f4f5; /* হালকা ছাই ব্যাকগ্রাউন্ড */
-      color: #333333;
+      font-family: system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 48%, var(--bg-bottom) 100%);
+      color: var(--ink);
       margin: 0;
-      padding: 40px 20px;
+      padding: 20px 14px 36px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      min-height: 95vh;
+      min-height: 100vh;
     }
 
     .faq-container {
@@ -25,105 +46,152 @@
 
     .faq-header {
       text-align: center;
-      margin-bottom: 30px;
+      margin-bottom: 22px;
+      padding: 20px 18px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--indigo) 0%, var(--purple) 62%, var(--pink) 100%);
+      color: #ffffff;
+      box-shadow: 0 12px 24px -6px rgba(124, 58, 237, 0.34);
     }
 
     .faq-header h2 {
-      color: #2b2d42; /* গাঢ় ছাই/নেভি */
-      font-size: 26px;
-      margin-bottom: 8px;
+      color: #ffffff;
+      font-size: 22px;
+      font-weight: 800;
+      margin: 0 0 6px 0;
+      letter-spacing: 0.2px;
     }
 
     .faq-header p {
-      color: #6c757d; /* মিডিয়াম ছাই */
-      font-size: 15px;
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 13.5px;
       margin: 0;
+      font-weight: 600;
+      line-height: 1.5;
     }
 
     /* FAQ Item Card */
     details {
-      background-color: #ffffff;
-      border: 1px solid #dcdfe3; /* হালকা ছাই বর্ডার */
-      border-radius: 6px;
+      background-color: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid #e0e7ff;
+      border-radius: 16px;
       margin-bottom: 12px;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: var(--shadow-card);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+      overflow: hidden;
+    }
+
+    details:hover {
+      transform: translateY(-1px);
     }
 
     details[open] {
-      border-color: #8d99ae; /* ওপেন হলে বর্ডার একটু গাঢ় ছাই হবে */
-      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.06);
+      border-color: var(--indigo);
+      box-shadow: 0 14px 28px -6px rgba(79, 70, 229, 0.18), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
     }
 
     /* Question Header (ক্লিকযোগ্য অংশ) */
     summary {
-      font-size: 17px;
-      font-weight: 600;
-      padding: 16px 20px;
+      font-size: 15.5px;
+      font-weight: 800;
+      padding: 15px 46px 15px 18px;
       cursor: pointer;
-      color: #343a40; /* গাঢ় ছাই টেক্সট */
+      color: var(--ink);
       list-style: none;
       position: relative;
       user-select: none;
+      line-height: 1.45;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
     }
 
     /* ডানপাশের কাস্টম পজিটিভ/নেগেটিভ ইন্ডিকেটর */
     summary::after {
       content: '+';
       position: absolute;
-      right: 20px;
-      font-size: 18px;
-      font-weight: bold;
-      color: #6c757d;
-      transition: transform 0.2s ease;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: #eef2ff;
+      color: var(--indigo);
+      font-size: 17px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    details[open] summary {
+      color: var(--indigo);
+      background-color: #f8faff;
     }
 
     details[open] summary::after {
       content: '−';
-      color: #495057;
+      background: linear-gradient(135deg, var(--indigo) 0%, var(--purple) 100%);
+      color: #ffffff;
     }
 
     summary:hover {
-      background-color: #f8f9fa; /* মাউস নিলে হালকা অফ-হোয়াইট ছাই */
+      background-color: #f8fafc;
     }
 
     /* Answer Content */
     .faq-answer {
-      padding: 0 20px 16px 20px;
-      font-size: 15px;
-      color: #495057; /* সফট ছাই টেক্সট */
-      line-height: 1.6;
-      border-top: 1px solid #f0f0f0;
-      margin-top: 4px;
-      padding-top: 12px;
+      padding: 12px 18px 16px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      line-height: 1.65;
+      border-top: 1px solid #e2e8f0;
+      background: #ffffff;
     }
 
-    /* Index এ ফিরে যাওয়ার লিঙ্ক (Optional) */
+    /* Index এ ফিরে যাওয়ার লিঙ্ক */
     .back-btn {
-      display: inline-block;
-      margin-top: 20px;
-      color: #6c757d;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 14px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: #eef2ff;
+      color: var(--indigo);
       text-decoration: none;
-      font-size: 14px;
+      font-size: 13.5px;
+      font-weight: 800;
+      border: 1px solid #c7d2fe;
+      transition: background-color 0.2s ease, transform 0.15s ease;
     }
 
     .back-btn:hover {
-      color: #2b2d42;
-      text-decoration: underline;
+      background-color: #e0e7ff;
+    }
+
+    .back-btn:active {
+      transform: scale(0.97);
     }
 
     .ads-wrapper {
-      margin-top: 20px;
+      margin-top: 22px;
       width: 100%;
       display: flex;
       justify-content: center;
     }
-.ads-wrapper,
-.ad-banner-container,
-.taskora-banner-320x50 {
-  pointer-events: none;
-}
 
+    .ads-wrapper,
+    .ad-banner-container,
+    .taskora-banner-320x50 {
+      pointer-events: none;
+    }
   </style>
 </head>
 <body>
@@ -149,7 +217,6 @@
         সাধারণত আমাদের এখানে নির্দিষ্ট প্যাকেজ ক্রয় করে আপনাকে কাজ করতে হবে।
       </div>
     </details>
-
     <!-- প্রশ্ন ৩ -->
     <details>
       <summary>৩. কিভাবে পেমেন্ট তোলা যাবে?</summary>
@@ -188,7 +255,7 @@
 
   <!-- Adsterra Banner Ad Slot -->
   <div class="ads-wrapper">
-    <div style="width: 100%; max-width: 320px; height: 50px; overflow: hidden; display: flex; justify-content: center; align-items: center;">
+    <div style="width: 100%; max-width: 320px; height: 50px; overflow: hidden; display: flex; justify-content: center; align-items: center; border-radius: 10px;">
       <script>
         atOptions = {
           'key' : 'edb0510109f6c4d56e1c54025858881c',
