@@ -8,54 +8,339 @@
     <link rel="stylesheet" href="style.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
-        body { font-family: Arial, sans-serif; background: linear-gradient(180deg, #eef2f6 0%, #f8fafc 100%); margin: 0; padding: 20px 20px 85px 20px; color: #2e3440; }
-        .team-container { max-width: 450px; margin: 0 auto; background: linear-gradient(180deg, #ffffff 0%, #fbfcfd 100%); padding: 20px; border-radius: 14px; box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06); border: 1px solid #e2e8f0; }
-        .team-header { text-align: center; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid #eef2f6; }
-        .team-header h2 { margin: 0 0 4px 0; color: #1e293b; font-size: 21px; }
+        :root {
+            --bg-top: #eef2ff;
+            --bg-mid: #f8fafc;
+            --bg-bottom: #fff7ed;
+            --card-bg: #ffffff;
+            --ink: #18203a;
+            --muted: #5c6784;
+            --border: #e2e8f0;
+            --indigo: #4f46e5;
+            --purple: #7c3aed;
+            --pink: #db2777;
+            --emerald: #10b981;
+            --emerald-dark: #059669;
+            --blue: #2563eb;
+            --amber: #f59e0b;
+            --shadow-card: 0 10px 24px -6px rgba(79, 70, 229, 0.14), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 48%, var(--bg-bottom) 100%);
+            margin: 0;
+            padding: 14px 14px 92px 14px;
+            color: var(--ink);
+            min-height: 100vh;
+        }
+        .team-container {
+            max-width: 480px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(10px);
+            padding: 16px;
+            border-radius: 18px;
+            box-shadow: var(--shadow-card);
+            border: 1px solid #e0e7ff;
+        }
+        .team-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #eef2ff;
+        }
+        .team-header-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 13px;
+            background: linear-gradient(135deg, var(--indigo), var(--purple));
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+            box-shadow: 0 6px 14px rgba(79, 70, 229, 0.25);
+        }
+        .team-header h2 {
+            margin: 0;
+            color: var(--ink);
+            font-size: 19px;
+            font-weight: 800;
+        }
 
         /* মোট রেফার আয় কার্ড স্টাইল */
-        .total-referral-card { background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%); padding: 15px; border-radius: 10px; text-align: center; margin-bottom: 15px; border: 1px solid #cbd5e1; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04); }
-        .total-referral-card h3 { margin: 0 0 5px 0; font-size: 14px; color: #475569; }
-        .total-referral-card p { margin: 0; font-size: 21px; font-weight: bold; color: #15803d; }
+        .total-referral-card {
+            background: linear-gradient(135deg, var(--indigo) 0%, var(--purple) 58%, var(--pink) 100%);
+            padding: 16px;
+            border-radius: 16px;
+            text-align: center;
+            margin-bottom: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 12px 24px -6px rgba(124, 58, 237, 0.28);
+            color: #ffffff;
+        }
+        .total-referral-card h3 {
+            margin: 0 0 5px 0;
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.92);
+            font-weight: 700;
+        }
+        .total-referral-card p {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 800;
+            color: #fde047;
+        }
 
         /* মাসিক ভাতা ঘর স্টাইল (সক্রিয় হওয়ার আগে অ্যাশ কালার ও নিষ্ক্রিয় টাচ) */
-        .monthly-allowance-card { display: block; background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%); border: 1px solid #94a3b8; border-left: 4px solid #64748b; padding: 14px 16px; border-radius: 10px; text-align: center; margin-bottom: 15px; cursor: default; user-select: none; box-shadow: inset 0 1px 2px rgba(255,255,255,0.6); transition: all 0.25s ease; }
-        .monthly-allowance-card p { margin: 0; font-size: 17px; font-weight: bold; color: #334155; }
+        .monthly-allowance-card {
+            display: block;
+            background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
+            border: 1px solid #cbd5e1;
+            border-left: 4px solid #64748b;
+            padding: 14px 16px;
+            border-radius: 14px;
+            text-align: center;
+            margin-bottom: 14px;
+            cursor: default;
+            user-select: none;
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.05);
+            transition: all 0.25s ease;
+        }
+        .monthly-allowance-card p {
+            margin: 0;
+            font-size: 16.5px;
+            font-weight: 800;
+            color: #334155;
+        }
 
         /* মাসিক ভাতা সক্রিয় হলে সবুজ স্টাইল ও ক্লিকযোগ্য ইফেক্ট */
-        .monthly-allowance-card.allowance-unlocked { background: linear-gradient(135deg, #16a34a 0%, #15803d 100%); border-color: #15803d; border-left: 4px solid #14532d; cursor: pointer; box-shadow: 0 6px 14px rgba(22, 163, 74, 0.28); }
-        .monthly-allowance-card.allowance-unlocked p { color: #ffffff; }
-        .monthly-allowance-card.allowance-unlocked:hover { background: linear-gradient(135deg, #15803d 0%, #166534 100%); transform: translateY(-1px); }
+        .monthly-allowance-card.allowance-unlocked {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border-color: #047857;
+            border-left: 4px solid #065f46;
+            cursor: pointer;
+            box-shadow: 0 8px 18px rgba(16, 185, 129, 0.28);
+        }
+        .monthly-allowance-card.allowance-unlocked p {
+            color: #ffffff;
+        }
+        .monthly-allowance-card.allowance-unlocked:hover {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            transform: translateY(-1px);
+        }
 
-        .stats-grid { display: flex; gap: 10px; margin-bottom: 18px; }
-        .stat-card { flex: 1; background: linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%); padding: 14px 10px; border-radius: 10px; text-align: center; border: 1px solid #e2e8f0; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03); cursor: pointer; user-select: none; transition: all 0.2s ease; }
-        .stat-card h3 { margin: 0 0 6px 0; font-size: 13.5px; color: #475569; }
-        .stat-card p { margin: 0; font-size: 19px; font-weight: bold; color: #0284c7; }
-        .stat-card.active-level-tab { background: linear-gradient(180deg, #3b4252 0%, #2e3440 100%); border-color: #2e3440; box-shadow: 0 4px 10px rgba(46, 52, 64, 0.2); }
-        .stat-card.active-level-tab h3 { color: #e2e8f0; }
-        .stat-card.active-level-tab p { color: #ffffff; }
+        .stats-grid {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .stat-card {
+            flex: 1;
+            background: #ffffff;
+            padding: 13px 10px;
+            border-radius: 14px;
+            text-align: center;
+            border: 1.5px solid #c7d2fe;
+            box-shadow: var(--shadow-card);
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s ease;
+        }
+        .stat-card h3 {
+            margin: 0 0 5px 0;
+            font-size: 13px;
+            color: var(--muted);
+            font-weight: 700;
+        }
+        .stat-card p {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--indigo);
+        }
+        .stat-card.active-level-tab {
+            background: linear-gradient(135deg, var(--indigo) 0%, var(--purple) 100%);
+            border-color: transparent;
+            box-shadow: 0 8px 18px rgba(79, 70, 229, 0.28);
+        }
+        .stat-card.active-level-tab h3 {
+            color: rgba(255, 255, 255, 0.92);
+        }
+        .stat-card.active-level-tab p {
+            color: #fde047;
+        }
 
-        .level-section { margin-bottom: 18px; }
-        .level-title { font-size: 14.5px; font-weight: bold; margin-bottom: 10px; color: #334155; background: #f1f5f9; border-left: 3px solid #3b4252; padding: 8px 11px; border-radius: 6px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .level-section {
+            margin-bottom: 16px;
+        }
+        .level-title {
+            font-size: 14px;
+            font-weight: 800;
+            margin-bottom: 10px;
+            color: var(--ink);
+            background: linear-gradient(135deg, #eef2ff, #fae8ff);
+            border: 1px solid #c7d2fe;
+            border-left: 4px solid var(--indigo);
+            padding: 9px 12px;
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
 
-        .member-card { background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); border: 1px solid #e2e8f0; border-radius: 8px; padding: 11px 14px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 14px; box-shadow: 0 2px 4px rgba(15, 23, 42, 0.03); }
-        .member-info span { display: block; color: #64748b; font-size: 12px; margin-top: 2px; }
-        .no-member { text-align: center; color: #64748b; font-size: 13px; padding: 12px; background: #f8fafc; border-radius: 8px; border: 1px dashed #cbd5e1; }
+        .member-card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 12px 14px;
+            margin-bottom: 9px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+        }
+        .member-info strong {
+            color: var(--ink);
+            font-weight: 800;
+        }
+        .member-info span {
+            display: block;
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 2px;
+            font-weight: 600;
+        }
+        .member-pkg-tag {
+            background: #eef2ff;
+            color: var(--indigo);
+            border: 1px solid #c7d2fe;
+            padding: 4px 9px;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .no-member {
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 600;
+            padding: 14px;
+            background: #ffffff;
+            border-radius: 13px;
+            border: 1px dashed #cbd5e1;
+        }
 
         /* লিস্টের নিচে ছোট মাসিক ভাতা চার্ট ও বিজ্ঞাপন ব্যানার */
-        .team-salary-chart-card { background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); border: 1px solid #e2e8f0; border-radius: 11px; padding: 12px; margin-bottom: 16px; box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04); }
-        .team-chart-promo { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: linear-gradient(135deg, #3b4252 0%, #4c566a 100%); color: #ffffff; padding: 8px 11px; border-radius: 8px; margin-bottom: 10px; font-size: 12.5px; font-weight: bold; }
-        .team-chart-promo-badge { background: #16a34a; color: #ffffff; font-size: 10.5px; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
-        .team-chart-holder { position: relative; height: 172px; width: 100%; }
-        .team-chart-footer { margin-top: 8px; font-size: 11.5px; color: #64748b; text-align: center; }
+        .team-salary-chart-card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 13px;
+            margin-bottom: 14px;
+            box-shadow: var(--shadow-card);
+        }
+        .team-chart-promo {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: linear-gradient(135deg, var(--indigo) 0%, var(--purple) 100%);
+            color: #ffffff;
+            padding: 9px 12px;
+            border-radius: 11px;
+            margin-bottom: 10px;
+            font-size: 12.5px;
+            font-weight: 800;
+        }
+        .team-chart-promo-badge {
+            background: #10b981;
+            color: #ffffff;
+            font-size: 10.5px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+        .team-chart-holder {
+            position: relative;
+            height: 176px;
+            width: 100%;
+        }
+        .team-chart-footer {
+            margin-top: 9px;
+            font-size: 11.5px;
+            color: var(--muted);
+            font-weight: 600;
+            text-align: center;
+        }
+        .ad-banner-container {
+            text-align: center;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        /* Bottom Nav Fix */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-around;
+            padding: 7px 6px 9px;
+            border-top: 1px solid var(--border);
+            box-shadow: 0 -6px 20px rgba(79, 70, 229, 0.1);
+            z-index: 1000;
+        }
+        .nav-item {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: 700;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            padding: 4px 10px;
+            border-radius: 11px;
+        }
+        .nav-item i {
+            font-size: 14px;
+            margin-bottom: 0;
+        }
+        .nav-item.active {
+            background: linear-gradient(135deg, var(--indigo), var(--purple));
+            color: #ffffff;
+            font-weight: 700;
+            box-shadow: 0 5px 12px rgba(79, 70, 229, 0.28);
+        }
     </style>
 </head>
 <body>
 
     <div class="team-container">
         <div class="team-header">
-            <h2><i class="fa-solid fa-users"></i> আমার টিম</h2>
-            <p style="font-size: 13px; color: #64748b; margin: 0;">আপনার রেফারেল ও টিম কমিশন ওভারভিউ</p>
+            <div class="team-header-icon">
+                <i class="fa-solid fa-users"></i>
+            </div>
+            <div>
+                <h2>আমার টিম</h2>
+                <p style="font-size: 12.5px; color: var(--muted); margin: 2px 0 0 0; font-weight: 500;">আপনার রেফারেল ও টিম কমিশন ওভারভিউ</p>
+            </div>
         </div>
 
         <!-- মোট রেফার আয় বক্স (শুধুমাত্র প্যাকেজ ক্রয়ের ১০% কমিশন) -->
@@ -191,7 +476,7 @@
                     <strong>${member.name || 'নামবিহীন'}</strong>
                     <span>ফোন: ${member.phone || 'নেই'}</span>
                 </div>
-                <div>প্যাকেজ: <strong>${member.package || 'নিষ্ক্রিয়'}</strong></div>
+                <div class="member-pkg-tag">প্যাকেজ: <strong>${member.package || 'নিষ্ক্রিয়'}</strong></div>
             </div>
           `;
         });
@@ -275,10 +560,10 @@
 
         const bgColors = tiersAsc.map(t => {
           if (paidDirectReferCount >= Number(t.minRef) && Number(t.amount) === Number(currentAmount) && Number(currentAmount) > 0) {
-            return "#3b4252";
+            return "#4f46e5";
           }
           if (paidDirectReferCount >= Number(t.minRef)) {
-            return "#16a34a";
+            return "#10b981";
           }
           return "#cbd5e1";
         });
@@ -291,7 +576,7 @@
               label: "মাসিক ভাতা (৳)",
               data: amounts,
               backgroundColor: bgColors,
-              borderRadius: 5
+              borderRadius: 6
             }]
           },
           plugins: [barValueLabelsPlugin],
@@ -465,7 +750,7 @@
           <div class="notice-modal-content">
               <span class="notice-close-btn" onclick="closeTeamNotice()">&times;</span>
               <div class="notice-image-container">
-                  <img src="https://i.ibb.co.com/C5SnVx0D/1795267140051.jpg" alt="Team Notice" style="width: 100%; border-radius: 8px;">
+                  <img src="https://i.ibb.co.com/C5SnVx0D/1795267140051.jpg" alt="Team Notice" style="width: 100%; border-radius: 10px;">
               </div>
           </div>
       </div>
@@ -474,20 +759,23 @@
       .notice-modal-overlay {
           position: fixed;
           top: 0; left: 0; width: 100%; height: 100%;
-          background-color: rgba(0, 0, 0, 0.7);
+          background-color: rgba(15, 23, 42, 0.72);
           display: flex; justify-content: center; align-items: center;
           z-index: 9999;
       }
       .notice-modal-content {
-          background-color: #3b4252;
-          padding: 20px; border-radius: 12px;
+          background: linear-gradient(180deg, #ffffff 0%, #f5f3ff 100%);
+          padding: 18px; border-radius: 16px;
           width: 90%; max-width: 350px; position: relative;
+          border: 2px solid #ddd6fe;
+          box-shadow: 0 18px 36px rgba(15, 23, 42, 0.35);
       }
       .notice-close-btn {
-          position: absolute; top: 10px; right: 15px;
-          color: #fff; font-size: 24px; font-weight: bold; cursor: pointer;
-          background: #4c566a; width: 30px; height: 30px; border-radius: 50%;
+          position: absolute; top: 10px; right: 12px;
+          color: #ffffff; font-size: 20px; font-weight: bold; cursor: pointer;
+          background: linear-gradient(135deg, #f43f5e, #e11d48); width: 30px; height: 30px; border-radius: 50%;
           display: flex; align-items: center; justify-content: center; z-index: 10;
+          box-shadow: 0 4px 10px rgba(225, 29, 72, 0.3);
       }
       </style>
 
