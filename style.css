@@ -2,177 +2,227 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 body {
-    background-color: #eef0f2;
-    color: #333;
-    padding-bottom: 70px; /* বটম নেভিগেশনের জন্য জায়গা */
+    background: linear-gradient(180deg, #eef2ff 0%, #f8fafc 48%, #fff7ed 100%);
+    color: #18203a;
+    padding-bottom: 84px;
+    min-height: 100vh;
 }
 
 /* টপ ব্যানার */
 .top-banner {
-    background: linear-gradient(135deg, #4a5568, #2d3748);
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
     color: #ffffff;
     text-align: center;
-    padding: 35px 15px;
+    padding: 16px 15px;
     font-size: 1.1rem;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    position: relative;
+    box-shadow: 0 10px 24px -6px rgba(79, 70, 229, 0.16);
+}
+
+.top-banner.tk-banner {
+    padding: 0;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 2px solid #ffffff;
 }
 
 /* নোটিশ বোর্ড */
 .notice-board {
     display: flex;
     align-items: center;
-    background-color: #ffffff;
-    margin: 10px 15px;
-    padding: 10px 15px;
-    border-radius: 8px;
-    border-left: 4px solid #718096;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    gap: 10px;
+    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 58%, #db2777 100%);
+    color: #ffffff;
+    margin: 10px 0 14px;
+    padding: 10px 13px;
+    border-radius: 14px;
+    box-shadow: 0 8px 18px rgba(124, 58, 237, 0.22);
 }
 
 .notice-icon {
-    color: #4a5568;
-    font-size: 1.2rem;
-    margin-right: 10px;
+    background: rgba(255, 255, 255, 0.22);
+    color: #fde047;
+    font-size: 13px;
+    padding: 7px;
+    border-radius: 10px;
+    flex-shrink: 0;
 }
 
 marquee {
-    color: #4a5568;
-    font-size: 0.95rem;
-    font-weight: 500;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 600;
 }
 
 /* কুইক অ্যাকশন গ্রিড */
 .quick-actions {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
-    padding: 15px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 0;
+    margin-bottom: 14px;
 }
 
-.action-card {
+.action-card,
+.menu-card {
     background-color: #ffffff;
-    padding: 15px 5px;
-    border-radius: 10px;
-    text-align: center;
+    padding: 11px 10px;
+    border-radius: 15px;
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     align-items: center;
-    justify-content: center;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    justify-content: flex-start;
+    text-align: left;
+    gap: 10px;
+    min-height: 60px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 10px 24px -6px rgba(79, 70, 229, 0.14), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
     cursor: pointer;
-    transition: transform 0.2s, background-color 0.2s;
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
 }
 
-.action-card:hover {
-    transform: translateY(-3px);
-    background-color: #e2e8f0;
+.action-card:hover,
+.menu-card:hover {
+    transform: translateY(-2px);
 }
 
-.action-card i {
-    font-size: 1.5rem;
-    color: #4a5568;
-    margin-bottom: 8px;
+.action-card:active,
+.menu-card:active {
+    transform: scale(0.97);
 }
 
-.action-card span {
-    font-size: 0.8rem;
-    color: #2d3748;
-    font-weight: 600;
+.action-card i,
+.menu-card i {
+    font-size: 15px;
+    color: #ffffff;
+    margin-bottom: 0;
+}
+
+.action-card span,
+.menu-card span {
+    font-size: 13px;
+    color: #18203a;
+    font-weight: 800;
+    line-height: 1.25;
 }
 
 /* প্রমো ব্যানার স্লাইডার */
 .promo-slider {
-    padding: 0 15px;
-    margin-top: 10px;
+    padding: 8px;
+    margin-top: 0;
+    margin-bottom: 12px;
+    background: #ffffff;
+    border-radius: 16px;
+    border: 1px solid #e0e7ff;
+    box-shadow: 0 10px 24px -6px rgba(79, 70, 229, 0.14), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
 }
 
-.slider-container img {
+.slider-container img,
+.slider-container video {
     width: 100%;
-    height: 160px;
+    height: auto;
+    max-height: 220px;
     object-fit: cover;
-    border-radius: 10px;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    border-radius: 11px;
+    display: block;
 }
 
 /* বটম নেভিগেশন */
 .bottom-nav {
     position: fixed;
     bottom: 0;
-    left: 0;
+    left: 50%;
+    transform: translateX(-50%);
     width: 100%;
-    background-color: #ffffff;
+    max-width: 480px;
+    background-color: rgba(255, 255, 255, 0.97);
+    backdrop-filter: blur(10px);
     display: flex;
     justify-content: space-around;
-    padding: 10px 0;
-    border-top: 1px solid #cbd5e0;
-    box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+    align-items: center;
+    padding: 7px 6px 9px;
+    border-top: 1px solid #e2e8f0;
+    box-shadow: 0 -6px 20px rgba(79, 70, 229, 0.1);
+    z-index: 999;
 }
 
 .nav-item {
     text-decoration: none;
-    color: #a0aec0;
+    color: #5c6784;
     display: flex;
     flex-direction: column;
     align-items: center;
-    font-size: 0.75rem;
+    gap: 3px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 11px;
 }
 
 .nav-item i {
-    font-size: 1.2rem;
-    margin-bottom: 3px;
+    font-size: 14px;
+    margin-bottom: 0;
 }
 
 .nav-item.active {
-    color: #2d3748;
-    font-weight: bold;
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    color: #ffffff;
+    font-weight: 700;
+    box-shadow: 0 5px 12px rgba(79, 70, 229, 0.28);
 }
+
 /* রিচার্জ পেজ স্টাইল */
 .back-btn {
-    color: white;
-    font-size: 1.2rem;
+    color: #ffffff;
+    font-size: 1.15rem;
     position: absolute;
     left: 15px;
-    top: 20px;
+    top: 50%;
+    transform: translateY(-50%);
     text-decoration: none;
 }
 
 .recharge-container {
-    padding: 20px 15px;
+    padding: 18px 14px;
+    max-width: 480px;
+    margin: 0 auto;
 }
 
 .payment-methods {
     display: flex;
     gap: 10px;
-    margin: 15px 0;
+    margin: 14px 0;
 }
 
 .method-btn {
     flex: 1;
     padding: 12px;
-    border: 1px solid #cbd5e0;
-    background: #fff;
-    border-radius: 8px;
+    border: 1px solid #c7d2fe;
+    background: #ffffff;
+    border-radius: 12px;
     cursor: pointer;
-    font-weight: bold;
-    color: #4a5568;
+    font-weight: 700;
+    color: #18203a;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.08);
 }
 
 .method-btn.active {
-    background: #4a5568;
-    color: #fff;
-    border-color: #4a5568;
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    color: #ffffff;
+    border-color: transparent;
 }
 
 .number-box {
-    background: #fff;
+    background: #ffffff;
     padding: 15px;
-    border-radius: 8px;
-    margin-bottom: 20px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    border-radius: 14px;
+    margin-bottom: 18px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 8px 20px rgba(79, 70, 229, 0.1);
 }
 
 .copy-box {
@@ -180,329 +230,405 @@ marquee {
     justify-content: space-between;
     align-items: center;
     margin-top: 8px;
-    background: #edf2f7;
-    padding: 10px;
-    border-radius: 6px;
+    background: #eef2ff;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid #c7d2fe;
 }
 
 .copy-box button {
-    background: #718096;
-    color: white;
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #ffffff;
     border: none;
-    padding: 5px 10px;
-    border-radius: 4px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-weight: 700;
     cursor: pointer;
 }
 
 .recharge-form .form-group {
-    margin-bottom: 15px;
+    margin-bottom: 14px;
 }
 
 .recharge-form label {
     display: block;
-    margin-bottom: 5px;
-    font-weight: 600;
-    color: #4a5568;
+    margin-bottom: 6px;
+    font-weight: 700;
+    color: #18203a;
 }
 
 .recharge-form input {
     width: 100%;
     padding: 12px;
-    border: 1px solid #cbd5e0;
-    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    border-radius: 10px;
     outline: none;
+    color: #18203a;
 }
 
 .submit-btn {
     width: 100%;
     padding: 14px;
-    background: #2d3748;
-    color: white;
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    color: #ffffff;
     border: none;
-    border-radius: 8px;
+    border-radius: 12px;
     font-size: 1rem;
-    font-weight: bold;
+    font-weight: 700;
     cursor: pointer;
-    }
-.profile-container {
-    padding: 20px 15px;
-    margin-bottom: 60px;
+    box-shadow: 0 8px 18px rgba(79, 70, 229, 0.25);
 }
 
-.user-info-card {
-    background: #fff;
-    padding: 20px;
-    border-radius: 12px;
+/* প্রোফাইল ও অ্যাকাউন্ট স্টাইল */
+.profile-container {
+    padding: 16px 14px 24px;
+    max-width: 480px;
+    margin: 0 auto 60px;
+}
+
+.user-info-card,
+.user-status-card,
+.profile-card {
+    background: #ffffff;
+    padding: 18px;
+    border-radius: 16px;
     display: flex;
     align-items: center;
-    gap: 20px;
-    margin-bottom: 15px;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    gap: 16px;
+    margin-bottom: 14px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 10px 24px -6px rgba(79, 70, 229, 0.12);
 }
 
-.avatar-box {
-    position: relative;
-    font-size: 3rem;
-    color: #a0aec0;
-}
-
-.avatar-box .badge {
-    position: absolute;
-    top: -5px;
-    right: -10px;
-    background: #ecc94b;
-    color: #000;
-    font-size: 0.8rem;
-    padding: 2px 6px;
-    border-radius: 10px;
-    font-weight: bold;
-}
-
-.user-details p {
-    font-size: 0.9rem;
-    color: #4a5568;
-    margin-bottom: 5px;
-}
-
-.total-income-card {
-    background: linear-gradient(135deg, #3182ce, #2b6cb0);
-    color: #fff;
+.profile-card {
+    flex-direction: column;
     text-align: center;
-    padding: 25px;
-    border-radius: 12px;
-    margin-bottom: 15px;
-    box-shadow: 0 4px 10px rgba(49,130,206,0.3);
 }
 
-.total-income-card h3 {
-    font-size: 2rem;
-    margin-top: 10px;
+.avatar-box,
+.user-avatar {
+    position: relative;
+    font-size: 2.2rem;
+    color: #ffffff;
+    width: 58px;
+    height: 58px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
 }
 
-.stats-grid {
+.profile-icon {
+    font-size: 48px;
+    color: #4f46e5;
+    margin-bottom: 8px;
+}
+
+.avatar-box .badge,
+.package-tag {
+    position: absolute;
+    top: -6px;
+    right: -8px;
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #ffffff;
+    font-size: 0.72rem;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-weight: 800;
+    border: 2px solid #ffffff;
+}
+
+.user-details p,
+.user-info-text p {
+    font-size: 0.9rem;
+    color: #5c6784;
+    margin: 3px 0;
+}
+
+.user-info-text span {
+    font-weight: 700;
+    color: #18203a;
+}
+
+.total-income-card,
+.total-earn-box {
+    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 58%, #db2777 100%);
+    color: #ffffff;
+    text-align: center;
+    padding: 22px 18px;
+    border-radius: 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 12px 24px -6px rgba(124, 58, 237, 0.28);
+}
+
+.total-income-card h3,
+.total-earn-box h2 {
+    font-size: 1.9rem;
+    margin-top: 8px;
+}
+.stats-grid,
+.balance-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 15px;
-    margin-bottom: 15px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
 }
 
-.stat-item {
-    background: #fff;
-    padding: 15px;
-    border-radius: 12px;
+.stat-item,
+.balance-box {
+    background: #ffffff;
+    padding: 15px 12px;
+    border-radius: 14px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    text-align: center;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 8px 18px -6px rgba(79, 70, 229, 0.1);
 }
 
-.stat-item span {
-    color: #718096;
-    font-size: 0.85rem;
-    margin-bottom: 5px;
+.stat-item span,
+.balance-box h4 {
+    color: #5c6784;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 6px;
 }
 
-.stat-item strong {
-    color: #2d3748;
-    font-size: 1.2rem;
+.stat-item strong,
+.balance-box p {
+    color: #18203a;
+    font-size: 17px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.dark-box {
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    border-color: transparent;
+}
+
+.dark-box h4 {
+    color: rgba(255, 255, 255, 0.88);
+}
+
+.dark-box p {
+    color: #ffffff;
 }
 
 .wallet-cards {
     display: flex;
-    gap: 15px;
-    margin-bottom: 15px;
+    gap: 10px;
+    margin-bottom: 14px;
 }
 
 .wallet-item {
     flex: 1;
-    background: #4a5568;
-    color: #fff;
-    padding: 15px;
-    border-radius: 12px;
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #ffffff;
+    padding: 15px 12px;
+    border-radius: 14px;
     text-align: center;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    box-shadow: 0 8px 18px rgba(16, 185, 129, 0.22);
 }
 
 .wallet-item p {
-    font-size: 0.85rem;
+    font-size: 13px;
+    font-weight: 700;
     margin-bottom: 5px;
-    opacity: 0.9;
+    opacity: 0.95;
 }
 
 .wallet-item strong {
-    font-size: 1.3rem;
+    font-size: 1.25rem;
+    font-weight: 800;
 }
 
-.nav-links {
+.menu-links {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.nav-links,
+.menu-item {
     display: block;
     width: 100%;
-    background: #fff;
-    border: none;
-    padding: 18px;
-    border-radius: 12px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    padding: 15px 16px;
+    border-radius: 14px;
     text-align: left;
-    font-size: 1rem;
-    color: #2d3748;
-    font-weight: 600;
-    margin-bottom: 12px;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    text-decoration: none;
+    font-size: 15px;
+    color: #18203a;
+    font-weight: 700;
+    margin-bottom: 10px;
+    box-shadow: 0 8px 18px -6px rgba(79, 70, 229, 0.1);
     cursor: pointer;
+}
+
+.menu-item:hover,
+.nav-links:hover {
+    background: #f8faff;
+}
+
+.logout-container {
+    text-align: center;
 }
 
 .logout-btn {
     display: block;
     width: 100%;
-    background: #e53e3e;
-    color: #fff;
+    background: linear-gradient(135deg, #f43f5e, #e11d48);
+    color: #ffffff;
     border: none;
-    padding: 15px;
-    border-radius: 12px;
-    font-size: 1rem;
-    font-weight: 600;
+    padding: 14px;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
     text-align: center;
     cursor: pointer;
-    box-shadow: 0 2px 5px rgba(229,62,62,0.3);
-    }
+    box-shadow: 0 8px 18px rgba(225, 29, 72, 0.25);
+}
+
+/* প্যাকেজ পেজ স্টাইল */
 .package-container {
-    padding: 20px 15px;
-    margin-bottom: 70px;
+    padding: 16px 14px;
+    max-width: 480px;
+    margin: 0 auto 70px;
 }
 
 .package-card {
     background: #ffffff;
-    border-radius: 12px;
+    border-radius: 16px;
     padding: 18px;
-    margin-bottom: 15px;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    margin-bottom: 14px;
     border: 1px solid #e2e8f0;
+    box-shadow: 0 10px 24px -6px rgba(79, 70, 229, 0.12);
 }
 
 .package-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border-bottom: 1px solid #edf2f7;
+    border-bottom: 1px solid #eef2ff;
     padding-bottom: 10px;
     margin-bottom: 12px;
 }
 
 .package-header h3 {
-    font-size: 1.1rem;
-    color: #2d3748;
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: #18203a;
 }
 
 .package-header .badge {
-    background: #718096;
+    background: linear-gradient(135deg, #7c3aed, #4f46e5);
     color: #ffffff;
     font-size: 0.75rem;
-    padding: 4px 8px;
-    border-radius: 10px;
-    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-weight: 700;
 }
 
 .package-body p {
     font-size: 0.9rem;
-    color: #4a5568;
+    color: #5c6784;
     margin-bottom: 8px;
 }
 
 .buy-btn {
     width: 100%;
-    background: #4a5568;
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
     color: #ffffff;
     border: none;
-    padding: 14px;
-    border-radius: 8px;
-    font-size: 1rem;
-    font-weight: 600;
-    margin-top: 15px;
+    padding: 13px;
+    border-radius: 12px;
+    font-size: 0.98rem;
+    font-weight: 700;
+    margin-top: 12px;
     cursor: pointer;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    box-shadow: 0 8px 18px rgba(79, 70, 229, 0.24);
 }
 
 .buy-btn:hover {
-    background: #2d3748;
+    opacity: 0.96;
 }
-/* ছাই / Ash থিম স্টাইল */
+
+/* উইথড্র পেজ স্টাইল */
 body.ash-theme {
-    background-color: #f2f4f7;
-    color: #333;
-    font-family: Arial, sans-serif;
+    background: linear-gradient(180deg, #eef2ff 0%, #f8fafc 48%, #fff7ed 100%);
+    color: #18203a;
     margin: 0;
-    padding: 0;
-}
-
-.top-banner {
-    background: #4a5568;
-    color: #fff;
-    padding: 15px;
-    display: flex;
-    align-items: center;
-    gap: 15px;
-}
-
-.top-banner .back-btn {
-    color: #fff;
-    font-size: 1.2rem;
-    text-decoration: none;
+    padding-bottom: 84px;
 }
 
 .withdraw-container {
-    padding: 15px;
-    max-width: 500px;
+    padding: 16px 14px;
+    max-width: 480px;
     margin: 0 auto;
 }
 
 .balance-card {
-    background: #e2e8f0;
-    border: 1px solid #cbd5e1;
-    border-radius: 10px;
-    padding: 15px;
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    color: #ffffff;
+    border: none;
+    border-radius: 16px;
+    padding: 18px;
     text-align: center;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 10px 24px -6px rgba(79, 70, 229, 0.25);
 }
 
 .balance-card p {
-    margin: 0 0 5px 0;
-    color: #475569;
+    margin: 0 0 6px 0;
+    color: rgba(255, 255, 255, 0.9);
     font-size: 0.9rem;
+    font-weight: 600;
 }
 
 .balance-card h2 {
     margin: 0;
-    color: #1e293b;
+    color: #ffffff;
+    font-size: 1.7rem;
 }
 
 .section-label {
     display: block;
-    font-weight: bold;
+    font-weight: 700;
     margin-bottom: 8px;
-    color: #334155;
+    color: #18203a;
 }
 
-/* বিকাশ / নগদ বাটন */
 .method-selector {
     display: flex;
     gap: 10px;
-    margin-bottom: 15px;
+    margin-bottom: 14px;
 }
 
 .method-option {
     flex: 1;
-    background: #e2e8f0;
-    border: 2px solid #cbd5e1;
+    background: #ffffff;
+    border: 1px solid #c7d2fe;
     padding: 12px;
-    border-radius: 8px;
+    border-radius: 12px;
     text-align: center;
     cursor: pointer;
-    font-weight: bold;
-    color: #475569;
+    font-weight: 700;
+    color: #18203a;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.08);
 }
 
 .method-option.active {
-    background: #64748b;
-    border-color: #475569;
-    color: #fff;
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    border-color: transparent;
+    color: #ffffff;
 }
 
 .method-option .check-icon {
@@ -515,19 +641,19 @@ body.ash-theme {
 }
 
 .form-group {
-    margin-bottom: 15px;
+    margin-bottom: 14px;
 }
 
 .form-group label {
     display: block;
-    font-weight: bold;
-    margin-bottom: 5px;
-    color: #334155;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: #18203a;
 }
 
 .note-text {
-    font-size: 0.8rem;
-    color: #64748b;
+    font-size: 0.82rem;
+    color: #5c6784;
     margin: 0 0 10px 0;
 }
 
@@ -535,323 +661,71 @@ body.ash-theme {
     width: 100%;
     padding: 12px;
     border: 1px solid #cbd5e1;
-    border-radius: 8px;
+    border-radius: 10px;
     background: #ffffff;
-    box-sizing: border-box;
+    color: #18203a;
     font-size: 1rem;
 }
 
-/* টাকার পরিমাণ বাটনসমূহ */
 .amount-buttons {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
 }
 
 .amount-btn {
-    background: #e2e8f0;
-    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    border: 1px solid #c7d2fe;
     padding: 10px;
-    border-radius: 6px;
-    font-weight: bold;
-    color: #334155;
+    border-radius: 10px;
+    font-weight: 700;
+    color: #18203a;
     cursor: pointer;
+    box-shadow: 0 3px 10px rgba(79, 70, 229, 0.06);
 }
 
 .amount-btn.active {
-    background: #475569;
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
     color: #ffffff;
-    border-color: #334155;
+    border-color: transparent;
 }
 
-.submit-btn {
-    width: 100%;
-    background: #475569;
-    color: white;
-    padding: 14px;
-    border: none;
-    border-radius: 8px;
-    font-size: 1.1rem;
-    font-weight: bold;
-    cursor: pointer;
-    margin-top: 10px;
-}
-
-.submit-btn:hover {
-    background: #334155;
-}
-/* প্রোফাইল পেজের জন্য সিএসএস স্টাইল */
-body {
-    background-color: #f4f6f9;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    margin: 0;
-    padding-bottom: 70px; /* বটম নেভবারের জন্য জায়গা রাখা */
-}
-
-.top-banner {
-    background-color: #343a40;
-    color: #ffffff;
-    text-align: center;
-    padding: 15px;
-}
-
-.profile-container {
-    padding: 15px;
-    max-width: 600px;
-    margin: 0 auto;
-}
-
-.profile-card {
-    background: #ffffff;
-    padding: 20px;
-    text-align: center;
-    border-radius: 10px;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-    margin-bottom: 20px;
-}
-
-.profile-icon {
-    font-size: 60px;
-    color: #6c757d;
-    margin-bottom: 10px;
-}
-
-.balance-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 15px;
-}
-
-.balance-box {
-    background: #ffffff;
-    padding: 15px;
-    border-radius: 8px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-    text-align: center;
-}
-
-.balance-box h4 {
-    font-size: 14px;
-    color: #6c757d;
-    margin-bottom: 8px;
-}
-
-.balance-box p {
-    font-size: 18px;
-    font-weight: bold;
-    color: #343a40;
-    margin: 0;
-}
-body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background-color: #f4f7f6;
-    margin: 0;
-    padding: 10px;
-    color: #333;
-}
-
-.profile-container {
-    max-width: 500px;
-    margin: 0 auto;
-    background-color: #f4f7f6;
-    padding-bottom: 20px;
-}
-
-/* মোট আয় বক্স (নীল রঙের বড় বক্স) */
-.total-earn-box {
-    background-color: #2b78e4;
-    color: white;
-    text-align: center;
-    padding: 20px;
-    border-radius: 10px;
-    margin-bottom: 15px;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-}
-
-.total-earn-box p {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 500;
-}
-
-.total-earn-box h2 {
-    margin: 10px 0 0 0;
-    font-size: 32px;
-}
-
-/* ব্যালেন্স ও আয় সমূহ গ্রিড */
-.balance-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-bottom: 15px;
-}
-
-.balance-box {
-    background-color: #ffffff;
-    padding: 15px;
-    border-radius: 8px;
-    text-align: center;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-}
-
-.balance-box h4 {
-    margin: 0 0 8px 0;
-    font-size: 14px;
-    color: #555;
-    font-weight: normal;
-}
-
-.balance-box p {
-    margin: 0;
-    font-size: 18px;
-    font-weight: bold;
-    color: #222;
-}
-
-/* গাড় রঙের বক্সগুলোর জন্য */
-.dark-box {
-    background-color: #3b444b;
-}
-
-.dark-box h4 {
-    color: #ccc;
-}
-
-.dark-box p {
-    color: #ffffff;
-}
-
-/* মেনু লিঙ্কসমূহ */
-.menu-links {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    margin-bottom: 15px;
-}
-
-.menu-item {
-    background-color: #ffffff;
-    padding: 15px;
-    border-radius: 8px;
-    text-decoration: none;
-    color: #333;
-    font-size: 16px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-    display: block;
-}
-
-.menu-item:hover {
-    background-color: #f0f0f0;
-}
-
-/* লগআউট বাটন */
-.logout-container {
-    text-align: center;
-}
-
-.logout-btn {
-    display: block;
-    background-color: #ffffff;
-    padding: 15px;
-    border-radius: 8px;
-    text-decoration: none;
-    color: #d9534f;
-    font-size: 16px;
-    font-weight: bold;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-    cursor: pointer;
-}
-
-.logout-btn:hover {
-    background-color: #fff5f5;
-}
-/* ইউজার স্ট্যাটাস কার্ড ডিজাইন (প্রথম স্ক্রিনশটের মতো) */
-.user-status-card {
-    background-color: #ffffff;
-    padding: 15px;
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    margin-bottom: 15px;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-}
-
-.user-avatar {
-    position: relative;
-    width: 60px;
-    height: 60px;
-    background-color: #e4e6eb;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 24px;
-    color: #65676b;
-}
-
-.package-tag {
-    position: absolute;
-    bottom: -2px;
-    right: -2px;
-    background-color: #ffc107;
-    color: #000;
-    font-size: 10px;
-    font-weight: bold;
-    padding: 2px 6px;
-    border-radius: 10px;
-    border: 2px solid #fff;
-}
-
-.user-info-text p {
-    margin: 3px 0;
-    font-size: 14px;
-    color: #444;
-}
-
-.user-info-text span {
-    font-weight: 600;
-    color: #111;
-}
-
-
-/* পপ-আপ ওভারলে পর্দা */
+/* পপ-আপ মোডাল */
 .notice-modal-overlay {
     position: fixed;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
-    background-color: rgba(0, 0, 0, 0.7); /* ব্যাকগ্রাউন্ড একটু অন্ধকার পর্দা */
+    background-color: rgba(15, 23, 42, 0.72);
     display: flex;
     justify-content: center;
     align-items: center;
     z-index: 9999;
+    padding: 16px;
 }
 
-/* পপ-আপ বক্স (ছাই কালার থিম: #3b4252 / #4c566a) */
 .notice-modal-content {
-    background-color: #3b4252;
-    padding: 20px;
-    border-radius: 12px;
-    width: 90%;
+    background: linear-gradient(180deg, #ffffff 0%, #f5f3ff 100%);
+    padding: 18px;
+    border-radius: 16px;
+    width: 92%;
     max-width: 350px;
     position: relative;
-    box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+    border: 2px solid #ddd6fe;
+    box-shadow: 0 18px 36px rgba(15, 23, 42, 0.35);
 }
 
-/* কাটা বা ক্লোজ বাটন (×) */
 .notice-close-btn {
     position: absolute;
     top: 10px;
-    right: 15px;
-    color: #fff;
-    font-size: 24px;
+    right: 12px;
+    color: #ffffff;
+    font-size: 20px;
     font-weight: bold;
     cursor: pointer;
-    background: #4c566a;
+    background: linear-gradient(135deg, #f43f5e, #e11d48);
     width: 30px;
     height: 30px;
     border-radius: 50%;
@@ -859,8 +733,9 @@ body {
     align-items: center;
     justify-content: center;
     z-index: 10;
+    box-shadow: 0 4px 10px rgba(225, 29, 72, 0.3);
 }
 
 .notice-close-btn:hover {
-    background: #bf616a; /* হোভার করলে একটু লালচে রঙ হবে চাইলে রাখতে পারেন */
+    opacity: 0.92;
 }
