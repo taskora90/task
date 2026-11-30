@@ -429,7 +429,7 @@
     </style>
 </head>
 <body>
-    <div class="salary-wrap">
+<div class="salary-wrap">
         <!-- মাসিক ভাতা হেডিং ও টিমে ফিরে যাওয়ার বাটন -->
         <div class="top-bar">
             <h2><i class="fa-solid fa-sack-dollar"></i> মাসিক ভাতা</h2>
@@ -460,8 +460,7 @@
                 </div>
             </div>
         </div>
-
-        <!-- কার্ড ২: পরবর্তী ধাপ -->
+   <!-- কার্ড ২: পরবর্তী ধাপ -->
         <div class="card-box next-tier-card">
             <h3 class="card-title"><i class="fa-solid fa-arrow-trend-up"></i> পরবর্তী ধাপ</h3>
             <div class="next-tier-grid">
@@ -530,6 +529,7 @@
                 <button type="submit" class="submit-btn" id="submitSalaryWithdrawBtn" disabled>উইথড্র রিকোয়েস্ট পাঠান</button>
             </form>
         </div>
+
         <!-- উইথড্র হিস্ট্রি -->
         <div class="card-box">
             <h3 class="card-title"><i class="fa-solid fa-clock-rotate-left"></i> ভাতা উত্তোলনের হিস্ট্রি</h3>
@@ -675,8 +675,7 @@
             fullDateText = `${dayBn} ${monthName}, ${yearBn}`;
           }
         }
-
-        if (!monthYearText) {
+if (!monthYearText) {
           monthYearText = "অজানা মাস";
         }
         if (!fullDateText) {
@@ -730,42 +729,45 @@
         validDocs.sort((a, b) => extractHistoryDateInfo(a).sortTime - extractHistoryDateInfo(b).sortTime);
 
         const targetCap = Number(fullMonthlySalaryAmount || 0);
-        let runningAmt = 0;
-
+        let totalValidAmt = 0;
         validDocs.forEach((d) => {
-          const docEpoch = Number(d.resetEpoch ?? 0);
-          if (activeResetEpoch > 0 && docEpoch < activeResetEpoch) {
-            const docSal = Number(d.fullMonthlySalary || targetCap || 0);
-            const capAmt = docSal > 0 ? docSal : targetCap;
-            // আগের রিসেট এপোকের ডকুমেন্টগুলো: যদি এদের যোগফল ১০০% পূর্ণ করে ফেলে তবে রিসেট এপোকে বাদ যাবে
-            runningAmt += Number(d.amount || 0);
-            if (capAmt > 0 && runningAmt >= capAmt - 0.01) {
-              runningAmt = 0;
-            }
-          } else {
-            runningAmt += Number(d.amount || 0);
-          }
+          totalValidAmt += Number(d.amount || 0);
         });
 
-        // যদি অ্যাডমিন রিসেট বাটন চাপেন (activeResetEpoch > 0) এবং এই ইউজারের আগের তোলা টাকা
-        // তার ১০০% ভাতার সমান বা বেশি হয়ে থাকে, তবে আগের তোলা টাকা রিসেট হয়ে ০% থেকে শুরু হবে
-        if (activeResetEpoch > 0 && targetCap > 0 && runningAmt >= targetCap - 0.01) {
-          let currentEpochAmt = 0;
+        // যদি অ্যাডমিন রিসেট বাটন চেপে থাকেন (activeResetEpoch > 0):
+        // ১. এই ইউজারের মোট তোলা টাকা যদি তার ১০০% ভাতার (targetCap) সমান বা বেশি হয়,
+        //    তবে এই রিসেটে তার আগের ১০০% হিসাব রিসেট হয়ে যাবে।
+        // ২. রিসেট হওয়ার পর (activeResetEpoch-এর চেয়ে বড় epoch-এ) যদি নতুন কোনো তোলা হয়ে থাকে,
+        //    তবে শুধু সেই নতুন তোলাটুকুই গণনা হবে; আর নতুন তোলা না হয়ে থাকলে ০ (০%) হবে।
+        if (activeResetEpoch > 0 && targetCap > 0 && totalValidAmt >= targetCap - 0.01) {
+          let afterResetAmt = 0;
           validDocs.forEach((d) => {
-            if (Number(d.resetEpoch ?? 0) >= activeResetEpoch) {
-              currentEpochAmt += Number(d.amount || 0);
+            const docEpoch = Number(d.resetEpoch ?? 0);
+            if (docEpoch > activeResetEpoch) {
+              afterResetAmt += Number(d.amount || 0);
             }
           });
-          runningAmt = currentEpochAmt;
+
+          const hasUsedInWindow = validDocs.some(d => {
+            if (!activeWindowKey) return false;
+            return String(d.windowKey || "") === activeWindowKey;
+          });
+
+          return {
+            cycleUsedAmount: Number(afterResetAmt.toFixed(2)),
+            usedInCurrentWindow: hasUsedInWindow
+          };
         }
 
+        // ১০০% পূর্ণ না হয়ে থাকলে (যেমন ৫০% তোলা থাকলে):
+        // রিসেট বাটন চাপলেও আগের তোলা টাকা জিরো হবে না, যেমন আছে তেমনই থাকবে।
         const hasUsedInWindow = validDocs.some(d => {
           if (!activeWindowKey) return false;
           return String(d.windowKey || "") === activeWindowKey;
         });
 
         return {
-          cycleUsedAmount: Number(runningAmt.toFixed(2)),
+          cycleUsedAmount: Number(totalValidAmt.toFixed(2)),
           usedInCurrentWindow: hasUsedInWindow
         };
       }
@@ -825,8 +827,7 @@
           );
         }
       }
-
-      function hasActivePackage(member) {
+function hasActivePackage(member) {
         const pkgVal = (member.package || member.packageId || "").toString().trim().toLowerCase();
         if (!pkgVal) return false;
         const inactiveValues = ["none", "free", "নিষ্ক্রিয়", "null", "undefined", "false", "0"];
@@ -912,6 +913,7 @@
           updateSubmitButtonState();
         }
       }
+
       document.getElementById("salaryWithdrawForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         if (!currentAuthUser || !currentUserData) return;
@@ -1096,8 +1098,7 @@
               }
             });
           }
-
-          document.getElementById("totalLevel1Refs").innerText = `${totalRef} জন`;
+document.getElementById("totalLevel1Refs").innerText = `${totalRef} জন`;
           document.getElementById("activePkgRefs").innerText = `${activePkgRef} জন`;
 
           const matchedTier = tiersDesc.find(t => activePkgRef >= Number(t.minRef));
