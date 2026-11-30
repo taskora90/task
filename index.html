@@ -487,11 +487,40 @@
     updateLiveDateTime();
     </script>
 
-    <!-- ২. নোটিশ বোর্ড -->
-    <div class="notice-board tk-marquee-board">
-        <i class="fa-solid fa-bullhorn notice-icon"></i>
-        <marquee id="notice-text">স্বাগতম! আমাদের সাথে যুক্ত হওয়ার জন্য জন্য আপনাকে ধন্যবাদ। এটি সম্পূর্ণ গুগল এডমোড ভিত্তিক একটি আয়ের প্ল্যাটফর্ম। সচ্ছল এবং স্বনির্ভর করতে আমাদের এই প্রচেষ্টায় আপনার সহযোগিতা একান্ত কাম্য</marquee>
-    </div>
+   <!-- ১. স্ক্রিনে দেখানোর নোটিশ বোর্ড (এটা বাদ দেবেন না) -->
+<div class="notice-board tk-marquee-board">
+    <i class="fa-solid fa-bullhorn notice-icon"></i>
+    <marquee id="notice-text">স্বাগতম! আমাদের সাথে যুক্ত হওয়ার জন্য আপনাকে ধন্যবাদ। এটি সম্পূর্ণ গুগল এডমোড ভিত্তিক একটি আয়ের প্ল্যাটফর্ম। সচ্ছল এবং স্বনির্ভর করতে আমাদের এই প্রচেষ্টায় আপনার সহযোগিতা একান্ত কাম্য।</marquee>
+</div>
+
+<!-- ২. Firebase থেকে লাইভ নোটিশ আনার স্ক্রিপ্ট -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+  import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBITIN70jLaM8XCXhCjYKbg2uhdG6yFOS4",
+    authDomain: "taskora-b2b29.firebaseapp.com",
+    projectId: "taskora-b2b29",
+    storageBucket: "taskora-b2b29.firebasestorage.app",
+    messagingSenderId: "376297360134",
+    appId: "1:376297360134:web:ba6ab17055df42a8e36c87",
+    measurementId: "G-9803M7DPM5"
+  };
+
+  // আপনার পেজে আগে থেকেই db থাকলে সেটা ব্যবহার হবে, না থাকলে নতুন করে তৈরি হবে
+  const boardDb = typeof db !== "undefined" ? db : getFirestore(initializeApp(firebaseConfig));
+
+  onSnapshot(doc(boardDb, "admin_settings", "home_notice"), (snap) => {
+    const noticeEl = document.getElementById("notice-text");
+    if (!noticeEl || !snap.exists()) return;
+    const msg = (snap.data().message || "").toString().trim();
+    if (msg) {
+      noticeEl.textContent = msg;
+    }
+  });
+</script>
+
 
     <!-- ৩. কুইক অ্যাকশন গ্রিড -->
     <section class="quick-actions tk-actions-grid">
