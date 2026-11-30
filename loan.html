@@ -5,78 +5,461 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>লোন পেজ - TaskOra</title>
     <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f6f9; margin: 0; padding: 20px; }
-        .main-container { max-width: 450px; margin: 0 auto; }
-        .page-header { text-align: center; margin-bottom: 20px; color: #2b2d42; }
-        .page-header h2 { margin: 0; font-size: 22px; }
-        .page-header p { color: #6c757d; font-size: 14px; margin-top: 5px; }
-        .loan-card { background: #fff; padding: 25px 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); text-align: center; margin-bottom: 20px; border-top: 4px solid #ffc107; }
-        .loan-card h3 { margin-top: 0; color: #333; font-size: 18px; }
-        .loan-amount-badge { font-size: 26px; font-weight: bold; color: #28a745; margin: 15px 0; display: block; }
-        .loan-desc { font-size: 14px; color: #555; line-height: 1.6; margin-bottom: 20px; }
+        :root {
+            --bg-top: #eef2ff;
+            --bg-mid: #f8fafc;
+            --bg-bottom: #fff7ed;
+            --card-bg: #ffffff;
+            --ink: #18203a;
+            --muted: #5c6784;
+            --border: #e2e8f0;
+            --indigo: #4f46e5;
+            --purple: #7c3aed;
+            --pink: #db2777;
+            --emerald: #10b981;
+            --emerald-dark: #059669;
+            --blue: #2563eb;
+            --amber: #f59e0b;
+            --shadow-card: 0 12px 26px -6px rgba(79, 70, 229, 0.14), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 48%, var(--bg-bottom) 100%);
+            color: var(--ink);
+            margin: 0;
+            padding: 18px 14px 36px;
+            min-height: 100vh;
+        }
+
+        .main-container {
+            max-width: 460px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 18px;
+            padding: 18px 16px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, var(--indigo) 0%, var(--purple) 62%, var(--pink) 100%);
+            color: #ffffff;
+            box-shadow: 0 12px 24px -6px rgba(124, 58, 237, 0.34);
+        }
+
+        .page-header h2 {
+            margin: 0 0 6px 0;
+            font-size: 21px;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: 0.2px;
+        }
+
+        .page-header p {
+            color: rgba(255, 255, 255, 0.92);
+            font-size: 13px;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .loan-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 22px 18px;
+            border-radius: 20px;
+            box-shadow: var(--shadow-card);
+            text-align: center;
+            margin-bottom: 16px;
+            border: 1.5px solid #e0e7ff;
+        }
+
+        .loan-card h3 {
+            margin-top: 0;
+            margin-bottom: 4px;
+            color: var(--muted);
+            font-size: 14px;
+            font-weight: 800;
+        }
+
+        .loan-amount-badge {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--emerald-dark);
+            background: #ecfdf5;
+            border: 1.5px solid #a7f3d0;
+            padding: 8px 18px;
+            border-radius: 14px;
+            margin: 12px auto;
+            display: inline-block;
+        }
+
+        .loan-desc {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--ink);
+            line-height: 1.55;
+            margin: 8px 0 18px;
+        }
 
         /* মূল লোন রিকোয়েস্ট বাটন */
-        .loan-btn { width: 100%; background: #ffc107; color: #000; border: none; padding: 12px; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; transition: background 0.3s; }
-        .loan-btn:hover { background: #e0a800; }
+        .loan-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #fbbf24 0%, var(--amber) 55%, #ea580c 100%);
+            color: #ffffff;
+            border: none;
+            padding: 13px 14px;
+            border-radius: 13px;
+            font-size: 15.5px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 8px 18px rgba(234, 88, 12, 0.28);
+            transition: transform 0.15s ease, opacity 0.2s ease;
+        }
+
+        .loan-btn:hover {
+            opacity: 0.96;
+            transform: translateY(-1px);
+        }
+
+        .loan-btn:active {
+            transform: scale(0.98);
+        }
 
         /* পেন্ডিং অবস্থায় অ্যাস কালার বাটন */
-        .loan-btn-pending { width: 100%; background: #9ca3af !important; color: #fff !important; border: none; padding: 12px; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: not-allowed; }
+        .loan-btn-pending {
+            width: 100%;
+            background: #94a3b8 !important;
+            color: #ffffff !important;
+            border: none;
+            padding: 13px 14px;
+            border-radius: 13px;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: not-allowed;
+        }
 
         /* চলমান অবস্থায় সবুজ কালার বাটন */
-        .loan-btn-active { width: 100%; background: #10b981 !important; color: #fff !important; border: none; padding: 12px; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: not-allowed; }
+        .loan-btn-active {
+            width: 100%;
+            background: linear-gradient(135deg, var(--emerald) 0%, var(--emerald-dark) 100%) !important;
+            color: #ffffff !important;
+            border: none;
+            padding: 13px 14px;
+            border-radius: 13px;
+            font-size: 15px;
+            font-weight: 800;
+            cursor: not-allowed;
+        }
 
-        .info-note { background: #e2f0d9; color: #385723; padding: 12px; border-radius: 8px; font-size: 13px; text-align: center; margin-bottom: 20px; line-height: 1.5; }
-        .ads-wrapper { text-align: center; margin-top: 20px; }
+        .info-note {
+            background: rgba(255, 255, 255, 0.92);
+            border: 1.5px solid #c7d2fe;
+            color: var(--ink);
+            padding: 14px;
+            border-radius: 16px;
+            font-size: 12.5px;
+            font-weight: 600;
+            text-align: left;
+            margin-bottom: 18px;
+            line-height: 1.65;
+            box-shadow: var(--shadow-card);
+        }
+
+        .ads-wrapper {
+            text-align: center;
+            margin-top: 20px;
+        }
 
         /* লোন লিস্ট স্টাইল */
-        .loan-history-section { margin-top: 25px; text-align: left; }
-        .loan-history-section h4 { font-size: 16px; color: #333; margin-bottom: 12px; border-bottom: 2px solid #ddd; padding-bottom: 5px; }
-        .loan-item { background: #fff; border: 1px solid #e0e0e0; border-radius: 8px; padding: 12px 15px; margin-bottom: 10px; transition: 0.2s; }
-        .loan-item.active { border-left: 4px solid #007bff; }
-        .loan-item.paid { border-left: 4px solid #28a745; opacity: 0.9; background: #fdfdfd; }
-        .loan-item.pending { border-left: 4px solid #ffc107; }
-        .loan-item.rejected { border-left: 4px solid #dc3545; opacity: 0.85; background: #fff5f5; }
-        .loan-row-content { display: flex; justify-content: space-between; align-items: center; }
-        .loan-info p { margin: 2px 0; font-size: 13px; }
-        .status-badge { font-size: 12px; padding: 4px 8px; border-radius: 4px; font-weight: bold; text-align: center; display: inline-block; cursor: pointer; background: #cce5ff; color: #004085; }
-        .badge-pending { background: #fff3cd; color: #856404; cursor: default; }
-        .badge-paid { background: #d4edda; color: #155724; cursor: default; }
-        .badge-rejected { background: #f8d7da; color: #721c24; cursor: default; }
+        .loan-history-section {
+            margin-top: 20px;
+            text-align: left;
+            background: rgba(255, 255, 255, 0.92);
+            border: 1.5px solid #e0e7ff;
+            border-radius: 20px;
+            padding: 16px 14px;
+            box-shadow: var(--shadow-card);
+        }
 
-        .loan-footer-row { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding-top: 6px; border-top: 1px dashed #eee; }
-        .btn-details { background: #6c757d; color: #fff; border: none; padding: 3px 8px; border-radius: 4px; font-size: 11px; cursor: pointer; }
+        .loan-history-section h4 {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--ink);
+            margin: 0 0 14px 0;
+            border-bottom: 1.5px solid #e2e8f0;
+            padding-bottom: 8px;
+        }
+
+        .loan-item {
+            background: #ffffff;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 12px 14px;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.04);
+            transition: transform 0.15s ease;
+        }
+
+        .loan-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .loan-item:hover {
+            transform: translateY(-1px);
+        }
+
+        .loan-item.active {
+            border-left: 5px solid var(--blue);
+        }
+
+        .loan-item.paid {
+            border-left: 5px solid var(--emerald-dark);
+            background: #f8fafc;
+        }
+
+        .loan-item.pending {
+            border-left: 5px solid var(--amber);
+        }
+
+        .loan-item.rejected {
+            border-left: 5px solid #dc2626;
+            background: #fff5f5;
+        }
+
+        .loan-row-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .loan-info p {
+            margin: 3px 0;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--ink);
+        }
+
+        .status-badge {
+            font-size: 11.5px;
+            padding: 6px 10px;
+            border-radius: 10px;
+            font-weight: 800;
+            text-align: center;
+            display: inline-block;
+            cursor: pointer;
+            background: #dbeafe;
+            color: #1d4ed8;
+            border: 1px solid #bfdbfe;
+        }
+
+        .badge-pending {
+            background: #fef3c7;
+            color: #b45309;
+            border-color: #fde68a;
+            cursor: default;
+        }
+
+        .badge-paid {
+            background: #dcfce7;
+            color: #047857;
+            border-color: #a7f3d0;
+            cursor: default;
+        }
+
+        .badge-rejected {
+            background: #fee2e2;
+            color: #b91c1c;
+            border-color: #fecaca;
+            cursor: default;
+        }
+
+        .loan-footer-row {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px dashed #e2e8f0;
+        }
+
+        .btn-details {
+            background: #eef2ff;
+            color: var(--indigo);
+            border: 1px solid #c7d2fe;
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 11.5px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .btn-details:hover {
+            background: #e0e7ff;
+        }
 
         /* পেমেন্ট ও বিবরণ মোডাল */
-        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1000; }
-        .modal-content { background: #fff; padding: 20px; border-radius: 10px; width: 90%; max-width: 380px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
-        .modal-content input { width: 90%; padding: 10px; margin: 15px 0; border: 1px solid #ccc; border-radius: 5px; font-size: 16px; text-align: center; }
-        .modal-btn-group { display: flex; gap: 10px; justify-content: center; }
-        .btn-pay { background: #28a745; color: white; border: none; padding: 10px 15px; border-radius: 5px; font-weight: bold; cursor: pointer; }
-        .btn-close { background: #dc3545; color: white; border: none; padding: 10px 15px; border-radius: 5px; font-weight: bold; cursor: pointer; }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(4px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 14px;
+        }
 
-        .history-list { max-height: 180px; overflow-y: auto; margin: 10px 0; padding: 0; list-style: none; text-align: left; }
-        .history-list li { font-size: 12px; padding: 6px 4px; border-bottom: 1px solid #f0f0f0; display: flex; justify-content: space-between; }
+        .modal-content {
+            background: #ffffff;
+            padding: 20px 18px;
+            border-radius: 18px;
+            width: 100%;
+            max-width: 380px;
+            text-align: center;
+            box-shadow: 0 18px 36px rgba(15, 23, 42, 0.25);
+            border: 1.5px solid #e0e7ff;
+        }
+
+        .modal-content h3 {
+            margin: 0 0 8px;
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--ink);
+        }
+
+        .modal-content p {
+            margin: 0;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--muted);
+        }
+
+        .modal-content input {
+            width: 100%;
+            padding: 11px 12px;
+            margin: 14px 0 16px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 11px;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--ink);
+            text-align: center;
+            outline: none;
+        }
+
+        .modal-content input:focus {
+            border-color: var(--indigo);
+        }
+
+        .modal-btn-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .btn-pay {
+            flex: 1;
+            background: linear-gradient(135deg, var(--emerald) 0%, var(--emerald-dark) 100%);
+            color: #ffffff;
+            border: none;
+            padding: 11px 14px;
+            border-radius: 11px;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .btn-close {
+            background: #fee2e2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+            padding: 11px 14px;
+            border-radius: 11px;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .history-list {
+            max-height: 190px;
+            overflow-y: auto;
+            margin: 12px 0;
+            padding: 0;
+            list-style: none;
+            text-align: left;
+        }
+
+        .history-list li {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--ink);
+            padding: 8px 6px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+        }
 
         /* নোটিশ পপ-আপ স্টাইল */
         .notice-modal-overlay {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background-color: rgba(0, 0, 0, 0.7); display: flex; justify-content: center; align-items: center; z-index: 9999;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(4px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            padding: 14px;
         }
+
         .notice-modal-content {
-            background-color: #3b4252; padding: 20px; border-radius: 12px; width: 90%; max-width: 350px; position: relative;
+            background: linear-gradient(180deg, #ffffff 0%, #f8faff 100%);
+            border: 1.5px solid #e0e7ff;
+            padding: 18px;
+            border-radius: 18px;
+            width: 100%;
+            max-width: 360px;
+            position: relative;
+            box-shadow: 0 20px 40px rgba(15, 23, 42, 0.3);
         }
+
         .notice-close-btn {
-            position: absolute; top: 10px; right: 15px; color: #fff; font-size: 24px; font-weight: bold; cursor: pointer;
-            background: #4c566a; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; z-index: 10;
+            position: absolute;
+            top: 10px;
+            right: 12px;
+            color: #ffffff;
+            font-size: 20px;
+            font-weight: 800;
+            cursor: pointer;
+            background: linear-gradient(135deg, var(--indigo) 0%, var(--purple) 100%);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3);
         }
 
-.ads-wrapper,
-.ad-banner-container,
-.taskora-banner-320x250 {
-  pointer-events: none;
-}
-
-
+        .ads-wrapper,
+        .ad-banner-container,
+        .taskora-banner-320x250 {
+            pointer-events: none;
+        }
     </style>
 </head>
 <body>
@@ -143,7 +526,7 @@
         <div class="notice-modal-content">
             <span class="notice-close-btn" onclick="closeLoanNotice()">&times;</span>
             <div class="notice-image-container">
-                <img src="https://i.ibb.co.com/YFFHRx5z/1794218517036.jpg" alt="Notice" style="width: 100%; border-radius: 8px;">
+                <img src="https://i.ibb.co.com/YFFHRx5z/1794218517036.jpg" alt="Notice" style="width: 100%; border-radius: 12px; display: block;">
             </div>
         </div>
     </div>
@@ -330,7 +713,6 @@
                     `;
                 }
             }
-
             document.getElementById('loanList').innerHTML = loanListHTML;
 
             if (isPendingLoan) {
@@ -466,7 +848,7 @@
                     const userData = userSnap.data();
                     const loanData = loanSnap.data();
 
-                    const taskCashField = userData.taskCash !== undefined ? "taskCash" : (userData.taskcash !== undefined ? userData.taskcash : "taskCash");
+                    const taskCashField = userData.taskCash !== undefined ? "taskCash" : (userData.taskcash !== undefined ? "taskcash" : "taskCash");
                     const taskCashBalance = Number(userData[taskCashField] !== undefined ? userData[taskCashField] : 0);
 
                     if (taskCashBalance < payAmount) {
@@ -532,15 +914,8 @@
         });
     </script>
 
-<!-- Adsterra Popunder Script -->
-<script data-cfasync="false" src="https://abscloud.org/1/f949cf1c59ca89a989627ab501475853"></script>
-
-
-
-  <script type="module" src="./freeze-guard.js"></script>
-</body>
-
-
-
+    <!-- Adsterra Popunder Script -->
+    <script data-cfasync="false" src="https://abscloud.org/1/f949cf1c59ca89a989627ab501475853"></script>
+    <script type="module" src="./freeze-guard.js"></script>
 </body>
 </html>
