@@ -27,22 +27,25 @@
         }
 
         body.tk-home-body {
-            margin: 0;
-            padding: 0 0 88px 0;
-            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-            background: linear-gradient(180deg, var(--tk-bg-start) 0%, var(--tk-bg-mid) 48%, var(--tk-bg-end) 100%);
-            color: var(--tk-text);
+            margin: 0 !important;
+            padding: 0 0 88px 0 !important;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif !important;
+            background: linear-gradient(180deg, var(--tk-bg-start) 0%, var(--tk-bg-mid) 48%, var(--tk-bg-end) 100%) !important;
+            color: var(--tk-text) !important;
             min-height: 100vh;
+            width: 100%;
+            overflow-x: hidden;
         }
 
         .tk-app-wrap {
             max-width: 480px;
+            width: 100%;
             margin: 0 auto;
             padding: 8px 12px 18px;
         }
 
         header.top-banner.tk-banner {
-            width: 100%;
+            width: 100% !important;
             text-align: center;
             border-radius: 16px;
             overflow: hidden;
@@ -53,51 +56,52 @@
         }
 
         header.top-banner.tk-banner img {
-            width: 100%;
-            height: auto;
+            width: 100% !important;
+            height: auto !important;
             display: block;
         }
 
         .tk-live-ticker {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
             gap: 6px;
             flex-wrap: wrap;
-            background: linear-gradient(90deg, #ffffff 0%, #eef2ff 100%);
-            color: #1e293b;
-            padding: 6px 12px;
-            margin-bottom: 10px;
-            border-radius: 10px;
-            font-size: 11px;
-            font-weight: 700;
-            box-shadow: 0 3px 10px rgba(79, 70, 229, 0.08);
-            border: 1px solid #c7d2fe;
+            background: linear-gradient(90deg, #ffffff 0%, #eef2ff 100%) !important;
+            color: #1e293b !important;
+            padding: 7px 12px !important;
+            margin-bottom: 10px !important;
+            border-radius: 11px !important;
+            font-size: 11px !important;
+            font-weight: 700 !important;
+            box-shadow: 0 3px 10px rgba(79, 70, 229, 0.08) !important;
+            border: 1px solid #c7d2fe !important;
         }
 
         .tk-live-ticker i {
-            color: var(--tk-indigo);
+            color: var(--tk-indigo) !important;
             margin-right: 4px;
             font-size: 10px;
         }
 
         .notice-board.tk-marquee-board {
-            display: flex;
-            align-items: center;
+            display: flex !important;
+            align-items: center !important;
             gap: 10px;
-            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 58%, #db2777 100%);
-            color: #ffffff;
-            padding: 9px 13px;
-            border-radius: 14px;
-            margin-bottom: 12px;
-            box-shadow: 0 8px 18px rgba(124, 58, 237, 0.22);
-            font-size: 12px;
-            font-weight: 600;
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 58%, #db2777 100%) !important;
+            color: #ffffff !important;
+            padding: 10px 13px !important;
+            border-radius: 14px !important;
+            margin-bottom: 12px !important;
+            box-shadow: 0 8px 18px rgba(124, 58, 237, 0.22) !important;
+            font-size: 12px !important;
+            font-weight: 600 !important;
+            border: none !important;
         }
 
         .notice-board.tk-marquee-board .notice-icon {
             background: rgba(255, 255, 255, 0.22);
-            color: #fde047;
+            color: #fde047 !important;
             padding: 7px;
             border-radius: 10px;
             font-size: 13px;
@@ -105,32 +109,37 @@
         }
 
         section.quick-actions.tk-actions-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 10px;
-            margin-bottom: 14px;
+            display: grid !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 10px !important;
+            margin-bottom: 14px !important;
+            width: 100%;
         }
 
         section.quick-actions.tk-actions-grid .tk-quick-link {
-            text-decoration: none;
-            color: var(--tk-text);
-            display: block;
+            text-decoration: none !important;
+            color: var(--tk-text) !important;
+            display: block !important;
+            width: 100% !important;
             min-width: 0;
         }
 
         section.quick-actions.tk-actions-grid .action-card,
         section.quick-actions.tk-actions-grid .menu-card {
-            background: var(--tk-card);
-            border-radius: 15px;
-            padding: 12px 11px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            box-shadow: var(--tk-shadow);
-            border: 1px solid #e2e8f0;
-            min-height: 62px;
-            width: 100%;
-            margin: 0;
+            background: var(--tk-card) !important;
+            border-radius: 15px !important;
+            padding: 11px 10px !important;
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            justify-content: flex-start !important;
+            text-align: left !important;
+            gap: 10px !important;
+            box-shadow: var(--tk-shadow) !important;
+            border: 1px solid #e2e8f0 !important;
+            min-height: 60px;
+            width: 100% !important;
+            margin: 0 !important;
             transition: transform 0.16s ease, box-shadow 0.16s ease;
         }
 
@@ -143,92 +152,103 @@
             width: 38px;
             height: 38px;
             border-radius: 11px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            color: #ffffff;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            color: #ffffff !important;
             font-size: 15px;
             flex-shrink: 0;
         }
 
-        .tk-badge-recharge { background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 5px 12px rgba(16, 185, 129, 0.28); }
-        .tk-badge-withdraw { background: linear-gradient(135deg, #f97316, #ea580c); box-shadow: 0 5px 12px rgba(249, 115, 22, 0.28); }
-        .tk-badge-download { background: linear-gradient(135deg, #3b82f6, #1d4ed8); box-shadow: 0 5px 12px rgba(59, 130, 246, 0.28); }
-        .tk-badge-spin     { background: linear-gradient(135deg, #a855f7, #ec4899); box-shadow: 0 5px 12px rgba(168, 85, 247, 0.28); }
-        .tk-badge-invite   { background: linear-gradient(135deg, #14b8a6, #0f766e); box-shadow: 0 5px 12px rgba(20, 184, 166, 0.28); }
-        .tk-badge-faq      { background: linear-gradient(135deg, #6366f1, #4338ca); box-shadow: 0 5px 12px rgba(99, 102, 241, 0.28); }
-        .tk-badge-manager  { background: linear-gradient(135deg, #f43f5e, #be123c); box-shadow: 0 5px 12px rgba(244, 63, 94, 0.28); }
-        .tk-badge-loan     { background: linear-gradient(135deg, #f59e0b, #b45309); box-shadow: 0 5px 12px rgba(245, 158, 11, 0.28); }
+        .tk-badge-recharge { background: linear-gradient(135deg, #10b981, #059669) !important; box-shadow: 0 5px 12px rgba(16, 185, 129, 0.28); }
+        .tk-badge-withdraw { background: linear-gradient(135deg, #f97316, #ea580c) !important; box-shadow: 0 5px 12px rgba(249, 115, 22, 0.28); }
+        .tk-badge-download { background: linear-gradient(135deg, #3b82f6, #1d4ed8) !important; box-shadow: 0 5px 12px rgba(59, 130, 246, 0.28); }
+        .tk-badge-spin     { background: linear-gradient(135deg, #ec4899, #a855f7) !important; box-shadow: 0 5px 12px rgba(236, 72, 153, 0.28); }
+        .tk-badge-invite   { background: linear-gradient(135deg, #10b981, #0d9488) !important; box-shadow: 0 5px 12px rgba(16, 185, 129, 0.28); }
+        .tk-badge-faq      { background: linear-gradient(135deg, #6366f1, #4338ca) !important; box-shadow: 0 5px 12px rgba(99, 102, 241, 0.28); }
+        .tk-badge-manager  { background: linear-gradient(135deg, #f43f5e, #e11d48) !important; box-shadow: 0 5px 12px rgba(244, 63, 94, 0.28); }
+        .tk-badge-loan     { background: linear-gradient(135deg, #f59e0b, #b45309) !important; box-shadow: 0 5px 12px rgba(245, 158, 11, 0.28); }
 
         .tk-card-title {
-            font-size: 13.5px;
-            font-weight: 800;
-            color: var(--tk-text);
-            line-height: 1.25;
+            font-size: 13px !important;
+            font-weight: 800 !important;
+            color: var(--tk-text) !important;
+            line-height: 1.25 !important;
             white-space: nowrap;
         }
 
         section.promo-slider.tk-promo-box {
-            width: 100%;
+            width: 100% !important;
             text-align: center;
             overflow: hidden;
-            background: #ffffff;
-            padding: 8px;
-            border-radius: 16px;
-            box-shadow: var(--tk-shadow);
-            border: 1px solid #e0e7ff;
-            margin-bottom: 12px;
+            background: #ffffff !important;
+            padding: 8px !important;
+            border-radius: 16px !important;
+            box-shadow: var(--tk-shadow) !important;
+            border: 1px solid #e0e7ff !important;
+            margin-bottom: 12px !important;
         }
 
         section.promo-slider.tk-promo-box video {
-            width: 100%;
-            height: auto;
+            width: 100% !important;
+            height: auto !important;
             border-radius: 11px;
             display: block;
             background: #0f172a;
         }
 
         #notice-board-container.tk-notice-wrap {
-            background: #ffffff;
-            border-radius: 16px;
-            padding: 13px 14px;
-            margin: 0 0 16px 0;
-            box-shadow: var(--tk-shadow);
-            border: 1px solid #e2e8f0;
+            background: #ffffff !important;
+            border-radius: 16px !important;
+            padding: 13px 14px !important;
+            margin: 0 0 16px 0 !important;
+            box-shadow: var(--tk-shadow) !important;
+            border: 1px solid #e2e8f0 !important;
         }
 
         .tk-notice-heading-row {
-            display: flex;
-            align-items: center;
-            gap: 8px;
+            display: flex !important;
+            align-items: center !important;
+            gap: 9px;
             margin-bottom: 11px;
             white-space: nowrap;
         }
 
+        .tk-notice-bell-badge {
+            width: 30px;
+            height: 30px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+
         .tk-notice-heading-row h3 {
-            margin: 0;
-            font-size: 15.5px;
-            font-weight: 800;
-            background: linear-gradient(90deg, #4f46e5, #7c3aed);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            margin: 0 !important;
+            font-size: 15px !important;
+            font-weight: 800 !important;
+            color: #18203a !important;
             line-height: 1.25;
         }
 
         #notice-board-container .notice-card {
-            background: linear-gradient(135deg, #f8faff 0%, #eef2ff 100%);
-            padding: 11px 14px;
-            border-radius: 12px;
-            border: 1px solid #c7d2fe;
-            border-left: 4px solid #4f46e5;
-            box-shadow: 0 3px 8px rgba(79, 70, 229, 0.08);
+            background: #ffffff !important;
+            padding: 11px 14px !important;
+            border-radius: 12px !important;
+            border: 1px solid #e2e8f0 !important;
+            border-left: 4px solid #4f46e5 !important;
+            box-shadow: 0 3px 8px rgba(79, 70, 229, 0.06) !important;
             cursor: pointer;
             transition: transform 0.16s ease, background 0.16s ease;
         }
 
         #notice-board-container .notice-card:active {
             transform: scale(0.98);
-            background: #e0e7ff;
+            background: #f8faff !important;
         }
 
         #notice-modal .tk-notice-modal-card {
@@ -250,30 +270,30 @@
         }
 
         nav.bottom-nav.tk-bottom-nav {
-            position: fixed;
-            bottom: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 100%;
-            max-width: 480px;
-            background: rgba(255, 255, 255, 0.96);
+            position: fixed !important;
+            bottom: 0 !important;
+            left: 50% !important;
+            transform: translateX(-50%) !important;
+            width: 100% !important;
+            max-width: 480px !important;
+            background: rgba(255, 255, 255, 0.97) !important;
             backdrop-filter: blur(10px);
-            display: flex;
-            justify-content: space-around;
-            align-items: center;
-            padding: 7px 6px 9px;
-            border-top: 1px solid #e2e8f0;
-            box-shadow: 0 -6px 20px rgba(79, 70, 229, 0.1);
+            display: flex !important;
+            justify-content: space-around !important;
+            align-items: center !important;
+            padding: 7px 6px 9px !important;
+            border-top: 1px solid #e2e8f0 !important;
+            box-shadow: 0 -6px 20px rgba(79, 70, 229, 0.1) !important;
             z-index: 999;
         }
 
         nav.bottom-nav.tk-bottom-nav .nav-item {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
             gap: 3px;
-            text-decoration: none;
-            color: #5c6784;
+            text-decoration: none !important;
+            color: #5c6784 !important;
             font-size: 11px;
             font-weight: 700;
             padding: 4px 10px;
@@ -281,8 +301,8 @@
         }
 
         nav.bottom-nav.tk-bottom-nav .nav-item.active {
-            background: linear-gradient(135deg, #4f46e5, #7c3aed);
-            color: #ffffff;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed) !important;
+            color: #ffffff !important;
             box-shadow: 0 5px 12px rgba(79, 70, 229, 0.28);
         }
 
@@ -497,10 +517,10 @@
             </div>
         </a>
 
-        <a href="lucky-spin.html" class="tk-quick-link">
+         <a href="lucky-spin.html" class="tk-quick-link">
             <div class="menu-card">
                 <span class="tk-icon-badge tk-badge-spin"><i class="fa-solid fa-dharmachakra"></i></span>
-                <span class="tk-card-title">লাকি স্পিন</span>
+                <span class="tk-card-title">লাকি স্পিন 🔒</span>
             </div>
         </a>
 
@@ -537,7 +557,7 @@
     <section class="promo-slider tk-promo-box" style="width: 100%; text-align: center; overflow: hidden;">
         <div class="slider-container">
             <!-- স্লাইডার ভিডিও ট্যাগ -->
-            <video id="promo-video" autoplay muted playsinline style="width: 100%; border-radius: 8px;">
+            <video id="promo-video" autoplay muted playsinline style="width: 100%; border-radius: 11px;">
                 আপনার ব্রাউজার ভিডিও ট্যাগ সমর্থন করে না।
             </video>
         </div>
@@ -570,13 +590,14 @@
             loadVideo(currentVideoIndex);
         });
     </script>
+
     <!-- ৪. ফায়ারবেস ডাইনামিক নোটিশ বোর্ড সেকশন (পপআপ মডাল স্টাইল ও সঠিক পজিশন) -->
     <div id="notice-board-container" class="tk-notice-wrap">
 
         <!-- নোটিশ লিস্ট হেডার ও কার্ডস -->
         <div id="notice-list-view">
             <div class="tk-notice-heading-row">
-                <span style="font-size: 17px;">📢</span>
+                <span class="tk-notice-bell-badge"><i class="fa-solid fa-bell"></i></span>
                 <h3>TaskOra জরুরি নোটিশ</h3>
             </div>
 
@@ -632,8 +653,8 @@
                 const card = document.createElement('div');
                 card.className = 'notice-card';
                 card.innerHTML = `
-                    <div style="font-size: 13px; font-weight: bold; color: #18203a; margin-bottom: 4px;">${notice.title}</div>
-                    <div style="font-size: 11px; color: #4f46e5; font-weight: 600;">তারিখ: ${notice.date}</div>
+                    <div style="font-size: 13.5px; font-weight: 800; color: #18203a; margin-bottom: 5px;">${notice.title}</div>
+                    <div style="font-size: 11.5px; color: #4f46e5; font-weight: 700;"><i class="fa-regular fa-calendar" style="margin-right: 4px;"></i> তারিখ: ${notice.date}</div>
                 `;
 
                 card.onclick = () => window.openNoticeModal(notice.id);
