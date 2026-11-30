@@ -7,139 +7,241 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
   <style>
+    :root {
+      --bg-top: #eef2ff;
+      --bg-mid: #f8fafc;
+      --bg-bottom: #fff7ed;
+      --card-bg: #ffffff;
+      --ink: #18203a;
+      --muted: #5c6784;
+      --border: #e2e8f0;
+      --indigo: #4f46e5;
+      --purple: #7c3aed;
+      --pink: #db2777;
+      --emerald: #10b981;
+      --emerald-dark: #059669;
+      --blue: #2563eb;
+      --amber: #f59e0b;
+      --shadow-card: 0 12px 26px -6px rgba(79, 70, 229, 0.14), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      background-color: #f4f5f7;
-      color: #2e3440;
+      font-family: system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 48%, var(--bg-bottom) 100%);
+      color: var(--ink);
       margin: 0;
-      padding: 10px;
+      padding: 16px 14px 32px;
       display: flex;
       justify-content: center;
       align-items: center;
-      min-height: 95vh;
+      min-height: 100vh;
     }
+
     .container {
-      max-width: 420px;
+      max-width: 460px;
       width: 100%;
       margin: 0 auto;
-      background: #fff;
-      padding: 18px 20px;
-      border-radius: 12px;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      padding: 20px;
+      border-radius: 20px;
+      box-shadow: var(--shadow-card);
       text-align: center;
-      border-top: 4px solid #4c566a;
-      box-sizing: border-box;
+      border: 1px solid #e0e7ff;
     }
+
+    .header {
+      background: linear-gradient(135deg, var(--indigo) 0%, var(--purple) 62%, var(--pink) 100%);
+      color: #ffffff;
+      padding: 16px;
+      border-radius: 15px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 20px -6px rgba(124, 58, 237, 0.34);
+    }
+
     .header h2 {
-      color: #2e3440;
-      margin-bottom: 5px;
+      color: #ffffff;
+      margin: 0 0 6px 0;
       font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
     }
+
     .header p {
-      color: #4c566a;
-      font-size: 12px;
-      margin-bottom: 10px;
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 12.5px;
+      margin: 0;
+      line-height: 1.5;
+      font-weight: 600;
     }
+
     .referral-box {
-      background: #f8f9fa;
-      border: 1px dashed #4c566a;
-      padding: 12px;
-      border-radius: 8px;
-      margin: 10px 0;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border: 1.5px dashed #a5b4fc;
+      padding: 15px 14px;
+      border-radius: 16px;
+      margin: 14px 0;
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.06);
     }
+
+    .ref-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
     .ref-code {
+      display: inline-block;
       font-size: 20px;
-      font-weight: bold;
-      color: #3b4252;
+      font-weight: 800;
+      color: var(--indigo);
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      padding: 6px 16px;
+      border-radius: 12px;
       letter-spacing: 2px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
+
     .input-group {
       display: flex;
       gap: 8px;
+      align-items: center;
     }
+
     .input-group input {
       flex: 1;
-      padding: 8px;
-      border: 1px solid #d8dee9;
-      border-radius: 6px;
+      padding: 10px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 11px;
       font-size: 12px;
-      background: #fff;
-      color: #4c566a;
+      font-weight: 600;
+      background: #f8fafc;
+      color: var(--ink);
+      outline: none;
     }
+
+    .input-group input:focus {
+      border-color: var(--indigo);
+      background: #ffffff;
+    }
+
     .copy-btn {
-      background: #3b4252;
-      color: white;
+      background: linear-gradient(135deg, var(--indigo) 0%, var(--purple) 100%);
+      color: #ffffff;
       border: none;
-      padding: 8px 14px;
-      border-radius: 6px;
+      padding: 10px 14px;
+      border-radius: 11px;
       cursor: pointer;
-      font-weight: bold;
+      font-weight: 800;
       font-size: 13px;
-      transition: background 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.15s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 6px 14px rgba(79, 70, 229, 0.25);
+      white-space: nowrap;
     }
+
     .copy-btn:hover {
-      background: #434c5e;
+      opacity: 0.95;
+    }
+
+    .copy-btn:active {
+      transform: scale(0.96);
     }
 
     /* সোশ্যাল শেয়ার বাটন স্টাইল */
     .share-title {
-      font-size: 12px;
-      color: #4c566a;
-      margin: 10px 0 6px 0;
-      font-weight: 600;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin: 14px 0 8px 0;
+      font-weight: 800;
     }
+
     .share-buttons {
       display: flex;
       gap: 8px;
       justify-content: center;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
+
     .share-btn {
       flex: 1;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 8px 5px;
-      border-radius: 6px;
-      color: white;
+      padding: 10px 6px;
+      border-radius: 12px;
+      color: #ffffff;
       text-decoration: none;
       font-size: 12px;
-      font-weight: bold;
+      font-weight: 800;
       border: none;
       cursor: pointer;
-      transition: opacity 0.2s;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.12);
     }
-    .share-btn:hover {
-      opacity: 0.9;
-    }
-    .btn-whatsapp { background-color: #25D366; }
-    .btn-telegram { background-color: #0088cc; }
-    .btn-messenger { background-color: #0084FF; }
 
-    
+    .share-btn:hover {
+      opacity: 0.94;
+      transform: translateY(-1px);
+    }
+
+    .share-btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-whatsapp {
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+    }
+
+    .btn-telegram {
+      background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+    }
+
+    .btn-messenger {
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    }
 
     .back-btn {
-      display: inline-block;
-      margin-top: 8px;
-      color: #4c566a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 10px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: #eef2ff;
+      color: var(--indigo);
       text-decoration: none;
       font-size: 13px;
-      font-weight: bold;
+      font-weight: 800;
+      border: 1px solid #c7d2fe;
+      transition: background 0.2s ease, transform 0.15s ease;
     }
+
     .back-btn:hover {
-      text-decoration: underline;
+      background: #e0e7ff;
+    }
+
+    .back-btn:active {
+      transform: scale(0.97);
+    }
+
+    .ads-wrapper,
+    .ad-banner-container,
+    .taskora-banner-320x50 {
+      pointer-events: none;
     }
   </style>
-
-.ads-wrapper,
-.ad-banner-container,
-.taskora-banner-320x50 {
-  pointer-events: none;
-}
-
-
 </head>
 <body>
 
@@ -150,7 +252,7 @@
     </div>
 
     <div class="referral-box">
-      <div style="font-size: 12px; color: #4c566a; margin-bottom: 4px;">আপনার রেফারেল কোড:</div>
+      <div class="ref-label">আপনার রেফারেল কোড:</div>
       <div class="ref-code" id="userRefCode">---</div>
 
       <div class="input-group">
@@ -168,48 +270,46 @@
     </div>
 
     <!-- ব্যানার স্লট ১ -->
-<div class="taskora-banner-320x50" style="width: 100%; max-width: 320px; height: 50px; margin: 10px auto; overflow: hidden; display: flex; align-items: center; justify-content: center; border-radius: 6px;">
-  <script>
-    atOptions = {
-      'key' : 'ef70bb41c6b9c54cf3d9448db4f94f11',
-      'format' : 'iframe',
-      'height' : 50,
-      'width' : 320,
-      'params' : {}
-    };
-  </script>
-  <script src="https://bauval.org/22/ef70bb41c6b9c54cf3d9448db4f94f11"></script>
-</div>
+    <div class="taskora-banner-320x50" style="width: 100%; max-width: 320px; height: 50px; margin: 10px auto; overflow: hidden; display: flex; align-items: center; justify-content: center; border-radius: 10px;">
+      <script>
+        atOptions = {
+          'key' : 'ef70bb41c6b9c54cf3d9448db4f94f11',
+          'format' : 'iframe',
+          'height' : 50,
+          'width' : 320,
+          'params' : {}
+        };
+      </script>
+      <script src="https://bauval.org/22/ef70bb41c6b9c54cf3d9448db4f94f11"></script>
+    </div>
 
-<!-- ব্যানার স্লট ২ (নতুন কী ও স্ক্রিপ্ট বসিয়ে নিন) -->
-<div class="taskora-banner-320x50" style="width: 100%; max-width: 320px; height: 50px; margin: 10px auto; overflow: hidden; display: flex; align-items: center; justify-content: center; border-radius: 6px;">
-  <script>
-    atOptions = {
-      'key' : 'ef70bb41c6b9c54cf3d9448db4f94f11',
-      'format' : 'iframe',
-      'height' : 50,
-      'width' : 320,
-      'params' : {}
-    };
-  </script>
-  <script src="https://bauval.org/22/ef70bb41c6b9c54cf3d9448db4f94f11"></script>
-</div>
+    <!-- ব্যানার স্লট ২ (নতুন কী ও স্ক্রিপ্ট বসিয়ে নিন) -->
+    <div class="taskora-banner-320x50" style="width: 100%; max-width: 320px; height: 50px; margin: 10px auto; overflow: hidden; display: flex; align-items: center; justify-content: center; border-radius: 10px;">
+      <script>
+        atOptions = {
+          'key' : 'ef70bb41c6b9c54cf3d9448db4f94f11',
+          'format' : 'iframe',
+          'height' : 50,
+          'width' : 320,
+          'params' : {}
+        };
+      </script>
+      <script src="https://bauval.org/22/ef70bb41c6b9c54cf3d9448db4f94f11"></script>
+    </div>
 
-<!-- ব্যানার স্লট ৩ (নতুন কী ও স্ক্রিপ্ট বসিয়ে নিন) -->
-<div class="taskora-banner-320x50" style="width: 100%; max-width: 320px; height: 50px; margin: 10px auto; overflow: hidden; display: flex; align-items: center; justify-content: center; border-radius: 6px;">
-  <script>
-    atOptions = {
-      'key' : 'ef70bb41c6b9c54cf3d9448db4f94f11',
-      'format' : 'iframe',
-      'height' : 50,
-      'width' : 320,
-      'params' : {}
-    };
-  </script>
-  <script src="https://bauval.org/22/ef70bb41c6b9c54cf3d9448db4f94f11"></script>
-</div>
-
-
+    <!-- ব্যানার স্লট ৩ (নতুন কী ও স্ক্রিপ্ট বসিয়ে নিন) -->
+    <div class="taskora-banner-320x50" style="width: 100%; max-width: 320px; height: 50px; margin: 10px auto; overflow: hidden; display: flex; align-items: center; justify-content: center; border-radius: 10px;">
+      <script>
+        atOptions = {
+          'key' : 'ef70bb41c6b9c54cf3d9448db4f94f11',
+          'format' : 'iframe',
+          'height' : 50,
+          'width' : 320,
+          'params' : {}
+        };
+      </script>
+      <script src="https://bauval.org/22/ef70bb41c6b9c54cf3d9448db4f94f11"></script>
+    </div>
     <a href="index.html" class="back-btn"><i class="fa-solid fa-arrow-left"></i> হোম পেজে ফিরে যান</a>
   </div>
 
@@ -314,8 +414,8 @@
       }
     }
   </script>
-<!-- Adsterra Popunder Script -->
-<script data-cfasync="false" src="https://abscloud.org/1/f949cf1c59ca89a989627ab501475853"></script>
+  <!-- Adsterra Popunder Script -->
+  <script data-cfasync="false" src="https://abscloud.org/1/f949cf1c59ca89a989627ab501475853"></script>
 
 </body>
 </html>
