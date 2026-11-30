@@ -6,7 +6,6 @@
     <title>মাসিক ভাতা - TaskOra</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="style.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         :root {
             --bg-top: #eef2ff;
@@ -272,10 +271,30 @@
             line-height: 1.55;
         }
 
-        .chart-holder {
-            position: relative;
-            height: 220px;
-            width: 100%;
+        .pct-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            background: #f8faff;
+            border: 1.5px solid #e0e7ff;
+            border-radius: 14px;
+            padding: 11px 8px;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .pct-summary-item span {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--muted);
+            margin-bottom: 4px;
+        }
+
+        .pct-summary-item strong {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: var(--ink);
         }
 
         .form-group {
@@ -410,7 +429,6 @@
     </style>
 </head>
 <body>
-
     <div class="salary-wrap">
         <!-- মাসিক ভাতা হেডিং ও টিমে ফিরে যাওয়ার বাটন -->
         <div class="top-bar">
@@ -466,17 +484,24 @@
             <p id="adminNoticeText">🔔 নোটিশ: অ্যাডমিন নির্ধারিত নিয়ম অনুযায়ী মাসিক ভাতা উত্তোলন করা যাবে।</p>
         </div>
 
-        <!-- নিচের চার্ট -->
-        <div class="card-box">
-            <h3 class="card-title"><i class="fa-solid fa-chart-column"></i> মাসিক ভাতার ধাপ চার্ট</h3>
-            <div class="chart-holder">
-                <canvas id="salaryTierChart"></canvas>
-            </div>
-        </div>
-
         <!-- উইথড্র ঘর -->
         <div class="card-box">
             <h3 class="card-title"><i class="fa-solid fa-money-bill-transfer"></i> মাসিক ভাতা উত্তোলন</h3>
+
+            <div class="pct-summary-grid">
+                <div class="pct-summary-item">
+                    <span>উইথড্র সীমা</span>
+                    <strong id="allowedPctDisplay">১০০%</strong>
+                </div>
+                <div class="pct-summary-item">
+                    <span>তুলেছেন</span>
+                    <strong id="withdrawnPctDisplay">০% (৳ 0)</strong>
+                </div>
+                <div class="pct-summary-item">
+                    <span>তুলতে পারবেন</span>
+                    <strong id="remainingAmtDisplay">৳ 0</strong>
+                </div>
+            </div>
 
             <div id="missingWithdrawProfileMsg" class="profile-warning">
                 আপনার উইথড্র প্রোফাইল এখনো সেট করা নেই। <a href="withdraw.html">উইথড্র পেজে গিয়ে প্রোফাইল তৈরি করুন</a>।
@@ -498,14 +523,13 @@
                 </div>
 
                 <div class="form-group">
-                    <label>নির্ধারিত মাসিক ভাতার পরিমাণ (৳)</label>
+                    <label id="salaryAmountFieldLabel">উত্তোলনযোগ্য ভাতার পরিমাণ (৳)</label>
                     <input type="number" id="autoSalaryAmount" value="0" readonly>
                 </div>
 
                 <button type="submit" class="submit-btn" id="submitSalaryWithdrawBtn" disabled>উইথড্র রিকোয়েস্ট পাঠান</button>
             </form>
         </div>
-
         <!-- উইথড্র হিস্ট্রি -->
         <div class="card-box">
             <h3 class="card-title"><i class="fa-solid fa-clock-rotate-left"></i> ভাতা উত্তোলনের হিস্ট্রি</h3>
@@ -522,6 +546,7 @@
         <a href="package.html" class="nav-item"><i class="fa-solid fa-box"></i><span>প্যাকেজ</span></a>
         <a href="profile.html" class="nav-item"><i class="fa-solid fa-user"></i><span>প্রোফাইল</span></a>
     </nav>
+
     <script type="module">
       import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
       import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
@@ -574,9 +599,15 @@
         return `${day} ${monthBn}, ${year}`;
       }
 
-      function buildScheduleSummary(cfg, monthlyLimit) {
+      function buildScheduleSummary(cfg, monthlyLimit, allowedPct) {
+        const pctVal = (allowedPct !== undefined && allowedPct !== null && !isNaN(Number(allowedPct)))
+          ? Number(allowedPct)
+          : 100;
+        const pctLine = `বর্তমান উইথড্র সীমা: মাসিক ভাতার ${toBanglaDigits(pctVal)}%।`;
+
         if (cfg.scheduleNote && String(cfg.scheduleNote).trim()) {
-          return String(cfg.scheduleNote).trim();
+          const noteText = String(cfg.scheduleNote).trim();
+          return noteText.includes("%") ? noteText : `${pctLine} ${noteText}`;
         }
         const startBn = formatIsoDateBn(cfg.withdrawStartDate || cfg.startDate || "");
         const endBn = formatIsoDateBn(cfg.withdrawEndDate || cfg.endDate || "");
@@ -590,7 +621,7 @@
         } else if (endBn) {
           dateLine = `${endBn} পর্যন্ত টাকা তোলা যাবে।`;
         }
-        return `${dateLine ? dateLine + " " : ""}মাসে সর্বোচ্চ ${limitBn} বার টাকা তোলা যাবে।`.trim();
+        return `${pctLine} ${dateLine ? dateLine + " " : ""}মাসে সর্বোচ্চ ${limitBn} বার টাকা তোলা যাবে।`.trim();
       }
 
       function getDhakaPartsFromDate(dateObj) {
@@ -666,6 +697,12 @@
       let withdrawProfileMethod = "";
       let withdrawProfileAccount = "";
       let hasWithdrawProfile = false;
+      let fullMonthlySalaryAmount = 0;
+      let allowedWithdrawPercent = 100;
+      let activeWindowKey = "";
+      let activeWindowStart = "";
+      let activeWindowEnd = "";
+      let alreadyWithdrawnInWindow = 0;
       let payableSalaryAmount = 0;
       let withdrawAllowedByAdmin = true;
       let monthlyWithdrawLimit = 1;
@@ -673,7 +710,7 @@
       let alreadyWithdrewThisMonth = false;
       let isSubmittingWithdraw = false;
       let historyCheckCompleted = false;
-      let tierChartInstance = null;
+      let latestSalaryCfg = {};
 
       function getCurrentMonthKeyDhaka() {
         const p = getDhakaPartsFromDate(new Date());
@@ -694,7 +731,57 @@
         return "";
       }
 
+      function getDocIsoDateDhaka(docData) {
+        const rawTs = docData.createdAt || docData.requestedAt || docData.approvedAt;
+        if (rawTs && typeof rawTs.toDate === "function") {
+          const p = getDhakaPartsFromDate(rawTs.toDate());
+          if (p.year && p.month && p.day) return `${p.year}-${p.month}-${p.day}`;
+        } else if (rawTs) {
+          const parsed = new Date(rawTs);
+          if (!isNaN(parsed.getTime())) {
+            const p = getDhakaPartsFromDate(parsed);
+            if (p.year && p.month && p.day) return `${p.year}-${p.month}-${p.day}`;
+          }
+        }
+        return "";
+      }
+
+      function belongsToCurrentWindow(docData) {
+        if (docData.status === "rejected") return false;
+        if (activeWindowKey && docData.windowKey) {
+          return String(docData.windowKey) === activeWindowKey;
+        }
+        if (activeWindowStart && activeWindowEnd) {
+          const dIso = getDocIsoDateDhaka(docData);
+          if (dIso) return dIso >= activeWindowStart && dIso <= activeWindowEnd;
+        }
+        return getDocMonthKeyDhaka(docData) === getCurrentMonthKeyDhaka();
+      }
+
+      function refreshPercentageSummaryUI() {
+        const pct = Math.max(0, Math.min(100, Number(allowedWithdrawPercent ?? 100)));
+        const maxAllowedAmt = Number(((fullMonthlySalaryAmount * pct) / 100).toFixed(2));
+        const usedAmt = Number(Math.min(maxAllowedAmt, alreadyWithdrawnInWindow).toFixed(2));
+        const usedPct = fullMonthlySalaryAmount > 0
+          ? Number(Math.min(100, (usedAmt / fullMonthlySalaryAmount) * 100).toFixed(1))
+          : 0;
+        payableSalaryAmount = Math.max(0, Number((maxAllowedAmt - usedAmt).toFixed(2)));
+
+        const pctEl = document.getElementById("allowedPctDisplay");
+        const usedEl = document.getElementById("withdrawnPctDisplay");
+        const remEl = document.getElementById("remainingAmtDisplay");
+        const amtInputEl = document.getElementById("autoSalaryAmount");
+        const amtLabelEl = document.getElementById("salaryAmountFieldLabel");
+
+        if (pctEl) pctEl.innerText = `${toBanglaDigits(pct)}%`;
+        if (usedEl) usedEl.innerText = `${toBanglaDigits(usedPct)}% (৳ ${usedAmt})`;
+        if (remEl) remEl.innerText = `৳ ${payableSalaryAmount}`;
+        if (amtInputEl) amtInputEl.value = payableSalaryAmount;
+        if (amtLabelEl) amtLabelEl.innerText = `উত্তোলনযোগ্য ভাতার পরিমাণ (${toBanglaDigits(pct)}% অনুযায়ী ৳)`;
+      }
+
       function updateSubmitButtonState() {
+        refreshPercentageSummaryUI();
         const btn = document.getElementById("submitSalaryWithdrawBtn");
         const limitMsg = document.getElementById("monthlyLimitReachedMsg");
         alreadyWithdrewThisMonth = currentMonthWithdrawCount >= monthlyWithdrawLimit;
@@ -733,53 +820,11 @@
         return true;
       }
 
-      function renderChart(tiersAsc, activeRefs, currentAllowance) {
-        const ctx = document.getElementById("salaryTierChart").getContext("2d");
-        if (tierChartInstance) {
-          tierChartInstance.destroy();
-        }
-
-        const labels = tiersAsc.map(t => `${t.minRef} জন`);
-        const amounts = tiersAsc.map(t => Number(t.amount));
-        const bgColors = tiersAsc.map(t => {
-          if (activeRefs >= Number(t.minRef) && Number(t.amount) === currentAllowance) return "#4f46e5";
-          if (activeRefs >= Number(t.minRef)) return "#10b981";
-          return "#cbd5e1";
-        });
-
-        tierChartInstance = new Chart(ctx, {
-          type: "bar",
-          data: {
-            labels: labels,
-            datasets: [{
-              label: "মাসিক ভাতা (৳)",
-              data: amounts,
-              backgroundColor: bgColors,
-              borderRadius: 8
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: { display: false }
-            },
-            scales: {
-              y: {
-                beginAtZero: true,
-                ticks: {
-                  callback: (val) => `৳ ${val}`
-                }
-              }
-            }
-          }
-        });
-      }
-
       async function loadSalaryHistory(uid) {
         const listEl = document.getElementById("salaryHistoryList");
         const currentMonthKey = getCurrentMonthKeyDhaka();
         currentMonthWithdrawCount = 0;
+        alreadyWithdrawnInWindow = 0;
         alreadyWithdrewThisMonth = false;
         historyCheckCompleted = false;
         updateSubmitButtonState();
@@ -802,6 +847,9 @@
             if (reqMonthKey === currentMonthKey && d.status !== "rejected") {
               currentMonthWithdrawCount++;
             }
+            if (belongsToCurrentWindow(d)) {
+              alreadyWithdrawnInWindow += Number(d.amount || 0);
+            }
             const dateInfo = extractHistoryDateInfo(d);
             rows.push({ data: d, dateInfo });
           });
@@ -816,12 +864,16 @@
               ? '<strong style="color:#dc2626;">রিজেক্টেড</strong>'
               : '<strong style="color:#d97706;">পেন্ডিং</strong>';
 
+            const pctNote = (d.withdrawPercent !== undefined && d.withdrawPercent !== null)
+              ? ` | সীমা: <strong>${toBanglaDigits(d.withdrawPercent)}%</strong>`
+              : "";
+
             html += `
               <div class="history-item">
                 <div>
                   <strong>৳ ${Number(d.amount || 0)}</strong> (${d.method || ""}) — <strong>${dateInfo.monthYearText}</strong>
                   <div class="history-meta">
-                    ভাতার মাস: <strong>${dateInfo.monthYearText}</strong> | তারিখ: <strong>${dateInfo.fullDateText}</strong><br>
+                    ভাতার মাস: <strong>${dateInfo.monthYearText}</strong> | তারিখ: <strong>${dateInfo.fullDateText}</strong>${pctNote}<br>
                     নম্বর: ${d.account || d.accountNumber || ""}
                   </div>
                 </div>
@@ -839,7 +891,6 @@
           updateSubmitButtonState();
         }
       }
-
       document.getElementById("salaryWithdrawForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         if (!currentAuthUser || !currentUserData) return;
@@ -871,7 +922,7 @@
           }
 
           if (payableSalaryAmount <= 0) {
-            alert("আপনার বর্তমান মাসিক ভাতা ৳ 0 রয়েছে।");
+            alert("এই সময়ের জন্য আপনার উত্তোলনযোগ্য ভাতার পরিমাণ ৳ 0 রয়েছে।");
             return;
           }
 
@@ -879,10 +930,15 @@
           const monthLabelBn = formatMonthYearLabelFromKey(monthKey);
           const existingSnap = await getDocs(query(collection(db, SALARY_COLLECTION), where("userId", "==", currentAuthUser.uid)));
           let monthCount = 0;
+          let windowUsedAmt = 0;
+
           existingSnap.forEach((docSnap) => {
             const d = docSnap.data();
             if (getDocMonthKeyDhaka(d) === monthKey && d.status !== "rejected") {
               monthCount++;
+            }
+            if (belongsToCurrentWindow(d)) {
+              windowUsedAmt += Number(d.amount || 0);
             }
           });
 
@@ -893,7 +949,17 @@
             return;
           }
 
+          const maxAllowedAmt = Number(((fullMonthlySalaryAmount * allowedWithdrawPercent) / 100).toFixed(2));
+          const finalPayable = Math.max(0, Number((maxAllowedAmt - windowUsedAmt).toFixed(2)));
+          if (finalPayable <= 0) {
+            alreadyWithdrawnInWindow = windowUsedAmt;
+            updateSubmitButtonState();
+            alert("এই নির্ধারিত শতকরা সীমার মধ্যে আপনার ভাতা উত্তোলন সম্পন্ন হয়েছে।");
+            return;
+          }
+
           currentMonthWithdrawCount = monthCount + 1;
+          alreadyWithdrawnInWindow = windowUsedAmt + finalPayable;
           updateSubmitButtonState();
 
           await addDoc(collection(db, SALARY_COLLECTION), {
@@ -903,7 +969,10 @@
             method: withdrawProfileMethod,
             account: withdrawProfileAccount,
             accountNumber: withdrawProfileAccount,
-            amount: payableSalaryAmount,
+            amount: finalPayable,
+            fullMonthlySalary: fullMonthlySalaryAmount,
+            withdrawPercent: allowedWithdrawPercent,
+            windowKey: activeWindowKey,
             withdrawMonth: monthKey,
             salaryMonth: monthLabelBn,
             status: "pending",
@@ -957,11 +1026,21 @@
 
           const cfgSnap = await getDoc(doc(db, "admin_settings", "salary_page_config"));
           const cfg = cfgSnap.exists() ? cfgSnap.data() : {};
+          latestSalaryCfg = cfg;
 
           const parsedLimit = parseInt(cfg.monthlyWithdrawLimit, 10);
           monthlyWithdrawLimit = (!Number.isNaN(parsedLimit) && parsedLimit >= 1) ? parsedLimit : 1;
 
-          const scheduleSummary = buildScheduleSummary(cfg, monthlyWithdrawLimit);
+          const rawPct = parseFloat(cfg.withdrawPercent);
+          allowedWithdrawPercent = (!Number.isNaN(rawPct)) ? Math.max(0, Math.min(100, rawPct)) : 100;
+
+          activeWindowStart = (cfg.withdrawStartDate || cfg.startDate || "").toString().trim();
+          activeWindowEnd = (cfg.withdrawEndDate || cfg.endDate || "").toString().trim();
+          activeWindowKey = (cfg.activeWindowKey && String(cfg.activeWindowKey).trim())
+            ? String(cfg.activeWindowKey).trim()
+            : `${activeWindowStart}__${activeWindowEnd}__${allowedWithdrawPercent}`;
+
+          const scheduleSummary = buildScheduleSummary(cfg, monthlyWithdrawLimit, allowedWithdrawPercent);
           document.getElementById("withdrawDateRangeText").innerText = scheduleSummary;
 
           const customNotice = (cfg.noticeMessage || "").toString().trim();
@@ -1015,9 +1094,10 @@
           const tierAmount = matchedTier ? Number(matchedTier.amount) : 0;
           const customSalary = Number(currentUserData.monthlySalary || 0);
 
-          payableSalaryAmount = customSalary > 0 ? customSalary : tierAmount;
-          document.getElementById("currentAllowanceText").innerText = `৳ ${payableSalaryAmount}`;
-          document.getElementById("autoSalaryAmount").value = payableSalaryAmount;
+          fullMonthlySalaryAmount = customSalary > 0 ? customSalary : tierAmount;
+          document.getElementById("currentAllowanceText").innerText = `৳ ${fullMonthlySalaryAmount}`;
+
+          refreshPercentageSummaryUI();
 
           const nextTier = tiersAsc.find(t => Number(t.minRef) > activePkgRef);
           const prevMinRef = matchedTier ? Number(matchedTier.minRef) : 0;
@@ -1036,8 +1116,6 @@
             document.getElementById("nextTierNeedText").innerText = "0 জন বাকি";
             document.getElementById("nextTierProgressBar").style.width = "100%";
           }
-
-          renderChart(tiersAsc, activePkgRef, payableSalaryAmount);
 
           await loadSalaryHistory(user.uid);
         } catch (err) {
