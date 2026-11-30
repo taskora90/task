@@ -6,27 +6,48 @@
     <title>টাকা উত্তোলন</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
+        :root {
+            --bg-top: #eef2ff;
+            --bg-mid: #f8fafc;
+            --bg-bottom: #fff7ed;
+            --card-bg: #ffffff;
+            --ink: #18203a;
+            --muted: #5c6784;
+            --border: #e2e8f0;
+            --indigo: #4f46e5;
+            --purple: #7c3aed;
+            --pink: #db2777;
+            --emerald: #10b981;
+            --emerald-dark: #059669;
+            --blue: #2563eb;
+            --amber: #f59e0b;
+            --bkash: #e2136e;
+            --nagad: #f36f21;
+            --shadow-card: 0 12px 26px -6px rgba(79, 70, 229, 0.14), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+        }
+
         * {
             box-sizing: border-box;
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(180deg, #e9eef5 0%, #f5f7fa 100%);
+            font-family: system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 48%, var(--bg-bottom) 100%);
             margin: 0;
             padding: 18px 14px 36px;
-            color: #2e3440;
+            color: var(--ink);
             min-height: 100vh;
         }
 
         .withdraw-container {
-            max-width: 450px;
-            margin: 8px auto 0;
-            background: #ffffff;
+            max-width: 480px;
+            margin: 6px auto 0;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(10px);
             padding: 20px;
-            border-radius: 18px;
-            box-shadow: 0 12px 28px rgba(46, 52, 64, 0.10), 0 2px 6px rgba(46, 52, 64, 0.05);
-            border: 1px solid #dce3ec;
+            border-radius: 20px;
+            box-shadow: var(--shadow-card);
+            border: 1px solid #e0e7ff;
         }
 
         .header {
@@ -36,68 +57,179 @@
             gap: 10px;
             margin: 0 0 18px 0;
             padding: 14px 16px;
-            border-radius: 13px;
-            background: linear-gradient(135deg, #3b4252 0%, #4c566a 100%);
+            border-radius: 15px;
+            background: linear-gradient(135deg, var(--indigo) 0%, var(--purple) 62%, var(--pink) 100%);
             color: #ffffff;
             font-size: 18px;
-            font-weight: 700;
-            box-shadow: 0 6px 14px rgba(59, 66, 82, 0.22);
+            font-weight: 800;
+            letter-spacing: 0.2px;
+            box-shadow: 0 10px 20px -6px rgba(124, 58, 237, 0.34);
         }
 
         .notice-box {
-            background: #fff8e6;
-            color: #7c5800;
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+            color: #92400e;
             padding: 13px 14px;
-            border-radius: 11px;
+            border-radius: 13px;
             font-size: 13px;
             margin-bottom: 16px;
             text-align: center;
-            border: 1px solid #f4dc9a;
-            border-left: 4px solid #e0a800;
+            border: 1px solid #fde68a;
+            border-left: 4px solid var(--amber);
             line-height: 1.55;
-            font-weight: 600;
+            font-weight: 700;
         }
 
         .balance-box {
-            background: linear-gradient(135deg, #3b4252 0%, #5e81ac 100%);
+            background: linear-gradient(135deg, var(--blue) 0%, var(--indigo) 55%, var(--purple) 100%);
             color: #ffffff;
             padding: 15px 16px;
-            border-radius: 12px;
+            border-radius: 15px;
             margin-bottom: 18px;
             text-align: center;
-            font-size: 15.5px;
+            font-size: 15px;
             font-weight: 700;
-            box-shadow: 0 6px 14px rgba(59, 66, 82, 0.18);
+            box-shadow: 0 10px 20px -6px rgba(79, 70, 229, 0.28);
         }
 
         .balance-box strong {
             color: #ffffff;
-            font-size: 18px;
+            font-size: 19px;
+            font-weight: 800;
             letter-spacing: 0.3px;
         }
 
         .profile-setup-box {
-            background: #f8fafc;
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
             padding: 16px;
-            border-radius: 13px;
-            border: 1.5px dashed #5e81ac;
+            border-radius: 16px;
+            border: 1.5px dashed #a5b4fc;
             margin-bottom: 18px;
+            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.06);
         }
 
         .profile-setup-box h3 {
             margin-top: 0;
-            color: #3b4252;
+            color: var(--ink);
             font-size: 16px;
             text-align: center;
             margin-bottom: 14px;
-            font-weight: 700;
+            font-weight: 800;
         }
 
         #mainWithdrawSection h3 {
             margin: 0 0 10px 0;
             font-size: 14px;
+            font-weight: 800;
+            color: var(--ink);
+        }
+
+        /* পাশাপাশি বিকাশ ও নগদ সিলেকশন কার্ড */
+        .method-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .method-card {
+            position: relative;
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 13px 11px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+            user-select: none;
+        }
+
+        .method-card:hover {
+            transform: translateY(-2px);
+            border-color: #c7d2fe;
+            box-shadow: 0 8px 18px rgba(79, 70, 229, 0.12);
+        }
+
+        .method-logo-box {
+            width: 50px;
+            height: 50px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 14px rgba(15, 23, 42, 0.12);
+        }
+
+        .method-logo-box.bkash-box {
+            background: linear-gradient(135deg, #ff2e83 0%, var(--bkash) 100%);
+        }
+
+        .method-logo-box.nagad-box {
+            background: linear-gradient(135deg, #ff8a3d 0%, var(--nagad) 100%);
+        }
+
+        .method-name {
+            font-size: 14.5px;
+            font-weight: 800;
+            color: var(--ink);
+            line-height: 1.2;
+        }
+
+        .method-sub {
+            font-size: 10.5px;
             font-weight: 700;
-            color: #3b4252;
+            color: var(--muted);
+            background: #f1f5f9;
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+
+        .method-check {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 19px;
+            height: 19px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            color: #ffffff;
+            font-size: 10.5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .method-card.active.bkash-card {
+            border-color: var(--bkash);
+            background: linear-gradient(180deg, #fff5f9 0%, #ffffff 100%);
+            box-shadow: 0 10px 22px -6px rgba(226, 19, 110, 0.28);
+        }
+
+        .method-card.active.bkash-card .method-check {
+            background: var(--bkash);
+        }
+
+        .method-card.active.bkash-card .method-name {
+            color: var(--bkash);
+        }
+
+        .method-card.active.nagad-card {
+            border-color: var(--nagad);
+            background: linear-gradient(180deg, #fff7ed 0%, #ffffff 100%);
+            box-shadow: 0 10px 22px -6px rgba(243, 111, 33, 0.28);
+        }
+
+        .method-card.active.nagad-card .method-check {
+            background: var(--nagad);
+        }
+
+        .method-card.active.nagad-card .method-name {
+            color: #c2410c;
         }
 
         .payment-methods {
@@ -109,13 +241,14 @@
         .method-box {
             flex: 1;
             padding: 12px 14px;
-            border: 1.5px solid #cfd8e3;
-            border-radius: 11px;
-            font-weight: 700;
+            border: 1.5px solid #c7d2fe;
+            border-radius: 13px;
+            font-weight: 800;
+            font-size: 15px;
             text-align: center;
-            background: #f8fafc;
-            color: #2e3440;
-            box-shadow: 0 2px 6px rgba(46, 52, 64, 0.04);
+            background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%);
+            color: var(--indigo);
+            box-shadow: 0 4px 10px rgba(79, 70, 229, 0.08);
         }
 
         .amount-grid {
@@ -127,51 +260,52 @@
 
         .amount-btn {
             padding: 11px 8px;
-            border: 1.5px solid #d5dde7;
-            border-radius: 10px;
-            font-weight: 700;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 12px;
+            font-weight: 800;
             font-size: 14px;
             cursor: pointer;
             background: #f8fafc;
-            color: #3b4252;
+            color: var(--ink);
             transition: all 0.18s ease;
-            box-shadow: 0 1px 3px rgba(46, 52, 64, 0.04);
+            box-shadow: 0 2px 5px rgba(15, 23, 42, 0.03);
         }
 
         .amount-btn:hover {
-            border-color: #5e81ac;
-            background: #eff4fa;
+            border-color: #a5b4fc;
+            background: #eef2ff;
             transform: translateY(-1px);
         }
 
         .amount-btn.active {
-            background: linear-gradient(135deg, #3b4252 0%, #5e81ac 100%);
+            background: linear-gradient(135deg, var(--indigo) 0%, var(--purple) 100%);
             color: #ffffff;
-            border-color: #3b4252;
-            box-shadow: 0 4px 10px rgba(59, 66, 82, 0.22);
+            border-color: transparent;
+            box-shadow: 0 6px 14px rgba(79, 70, 229, 0.28);
         }
 
         .form-group {
-            margin-bottom: 15px;
+            margin-bottom: 16px;
         }
 
         .form-group label {
             display: block;
             margin-bottom: 7px;
-            font-weight: 700;
+            font-weight: 800;
             font-size: 13.5px;
-            color: #3b4252;
+            color: var(--ink);
         }
 
         .form-group input,
         .form-group select {
             width: 100%;
             padding: 12px 14px;
-            border: 1.5px solid #cfd8e3;
-            border-radius: 10px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
             box-sizing: border-box;
             font-size: 15px;
-            color: #2e3440;
+            font-weight: 600;
+            color: var(--ink);
             background-color: #f8fafc;
             transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
         }
@@ -179,39 +313,40 @@
         .form-group input:focus,
         .form-group select:focus {
             outline: none;
-            border-color: #4c566a;
+            border-color: var(--indigo);
             background-color: #ffffff;
-            box-shadow: 0 0 0 3px rgba(76, 86, 106, 0.14);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
         }
 
         .form-group input[readonly] {
-            background-color: #eef2f6 !important;
-            color: #4c566a;
-            font-weight: 700;
+            background-color: #eef2ff !important;
+            color: var(--indigo);
+            font-weight: 800;
+            border-color: #c7d2fe;
         }
 
         #saveProfileBtn {
-            background: linear-gradient(135deg, #3b4252 0%, #5e81ac 100%) !important;
-            box-shadow: 0 6px 14px rgba(59, 66, 82, 0.22);
+            background: linear-gradient(135deg, var(--indigo) 0%, var(--purple) 100%) !important;
+            box-shadow: 0 8px 18px rgba(79, 70, 229, 0.28);
         }
 
         .submit-btn {
             width: 100%;
-            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+            background: linear-gradient(135deg, var(--emerald-dark) 0%, var(--emerald) 100%);
             color: #ffffff;
             border: none;
             padding: 14px;
-            border-radius: 11px;
-            font-weight: 700;
+            border-radius: 13px;
+            font-weight: 800;
             cursor: pointer;
             font-size: 15.5px;
             transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
-            box-shadow: 0 6px 14px rgba(16, 185, 129, 0.25);
+            box-shadow: 0 8px 18px rgba(16, 185, 129, 0.28);
         }
 
         .submit-btn:hover {
             opacity: 0.96;
-            box-shadow: 0 8px 18px rgba(16, 185, 129, 0.32);
+            box-shadow: 0 10px 22px rgba(16, 185, 129, 0.34);
         }
 
         .submit-btn:active {
@@ -219,7 +354,7 @@
         }
 
         .submit-btn:disabled {
-            background: #b8c2ce;
+            background: #cbd5e1;
             box-shadow: none;
             cursor: not-allowed;
         }
@@ -238,24 +373,21 @@
             gap: 6px;
             margin-top: 18px;
             text-decoration: none;
-            color: #4c566a;
+            color: var(--indigo);
             font-size: 13.5px;
-            font-weight: 700;
+            font-weight: 800;
         }
 
         .back-profile-link:hover {
-            color: #2e3440;
+            color: var(--purple);
+        }
+
+        .ads-wrapper,
+        .ad-banner-container,
+        .taskora-banner-320x50 {
+            pointer-events: none;
         }
     </style>
-
-.ads-wrapper,
-.ad-banner-container,
-.taskora-banner-320x50 {
-  pointer-events: none;
-}
-
-
-
 </head>
 <body>
 
@@ -276,10 +408,39 @@
             <h3>উইথড্র প্রোফাইল তৈরি করুন</h3>
             <div class="form-group">
                 <label>পেমেন্ট মাধ্যম সিলেক্ট করুন</label>
-                <select id="setupMethod" class="form-control">
-                    <option value="bKash">বিকাশ</option>
+                <!-- লজিক ঠিক রাখার জন্য সিঙ্ককৃত সিলেক্ট -->
+                <select id="setupMethod" class="form-control" style="display: none;">
+                    <option value="bKash" selected>বিকাশ</option>
                     <option value="Nagad">নগদ</option>
                 </select>
+
+                <!-- পাশাপাশি বিকাশ ও নগদ সিলেকশন কার্ড -->
+                <div class="method-grid">
+                    <div class="method-card bkash-card active" id="setupCardBkash" role="button" tabindex="0" onclick="selectSetupMethod('bKash', this)">
+                        <div class="method-check"><i class="fa-solid fa-check"></i></div>
+                        <div class="method-logo-box bkash-box">
+                            <svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <path d="M5 8L18.5 11.2L15.2 19.5L5 8Z" fill="#FFFFFF"/>
+                                <path d="M19.4 11.5L27 13.3L19.8 21.8L16.1 20L19.4 11.5Z" fill="#FFE4F0"/>
+                                <path d="M14.4 20.3L19 22.5L11.5 26.5L14.4 20.3Z" fill="#FFFFFF" fill-opacity="0.9"/>
+                            </svg>
+                        </div>
+                        <div class="method-name">বিকাশ</div>
+                        <div class="method-sub">bKash</div>
+                    </div>
+
+                    <div class="method-card nagad-card" id="setupCardNagad" role="button" tabindex="0" onclick="selectSetupMethod('Nagad', this)">
+                        <div class="method-check"><i class="fa-solid fa-check"></i></div>
+                        <div class="method-logo-box nagad-box">
+                            <svg width="28" height="28" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <circle cx="16" cy="16" r="10.5" stroke="#FFFFFF" stroke-width="2.4"/>
+                                <path d="M11.5 19.5V12.5L20.5 19.5V12.5" stroke="#FFF7ED" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </div>
+                        <div class="method-name">নগদ</div>
+                        <div class="method-sub">Nagad</div>
+                    </div>
+                </div>
             </div>
             <div class="form-group">
                 <label>অ্যাকাউন্ট নাম্বার দিন</label>
@@ -335,6 +496,21 @@
 
         <a href="profile.html" class="back-profile-link"><i class="fa-solid fa-arrow-left"></i> প্রোফাইলে ফিরে যান</a>
     </div>
+
+    <script>
+        window.selectSetupMethod = function(method, cardEl) {
+            const selectEl = document.getElementById('setupMethod');
+            if (selectEl) {
+                selectEl.value = method;
+            }
+            document.querySelectorAll('.profile-setup-box .method-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            if (cardEl) {
+                cardEl.classList.add('active');
+            }
+        };
+    </script>
 
     <!-- Firebase ও উইথড্র লজিক -->
     <script type="module">
@@ -711,8 +887,8 @@
       };
     </script>
 
-      <!-- ব্যানার স্লট ১ -->
-      <div class="ad-banner-container">
+    <!-- ব্যানার স্লট ১ -->
+    <div class="ad-banner-container">
         <script>
           atOptions = {
             'key' : 'edb0510109f6c4d56e1c54025858881c',
@@ -724,11 +900,11 @@
         </script>
         <script type="text/javascript" src="//www.highperformanceformat.com/edb0510109f6c4d56e1c54025858881c/invoke.js"></script>
         <script src="https://bauval.org/22/edb0510109f6c4d56e1c54025858881c"></script>
-      </div>
+    </div>
 
-<!-- Adsterra Popunder Script -->
-<script data-cfasync="false" src="https://abscloud.org/1/f949cf1c59ca89a989627ab501475853"></script>
+    <!-- Adsterra Popunder Script -->
+    <script data-cfasync="false" src="https://abscloud.org/1/f949cf1c59ca89a989627ab501475853"></script>
 
-  <script type="module" src="./freeze-guard.js"></script>
+    <script type="module" src="./freeze-guard.js"></script>
 </body>
 </html>
