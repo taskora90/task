@@ -729,47 +729,34 @@
         const validDocs = allUserDocs.filter(d => d.status !== "rejected");
         validDocs.sort((a, b) => extractHistoryDateInfo(a).sortTime - extractHistoryDateInfo(b).sortTime);
 
-        // শুধুমাত্র যে ডকুমেন্টগুলো বর্তমান রিসেট এপোকের (বা আগের কোনো রিসেটে না পড়া) সেগুলো ধরা হবে।
-        // রিসেট বাটন চাপলে (activeResetEpoch বাড়লে) শুধুমাত্র যাদের আগের রাউন্ডে ১০০% পূর্ণ হয়েছিল,
-        // তাদের আগের ডকুমেন্টগুলো বাদ পড়ে ০% থেকে শুরু হবে; যাদের ১০০% হয়নি তাদেরগুলো থেকে যাবে।
-        let completed100Count = 0;
+        const targetCap = Number(fullMonthlySalaryAmount || 0);
         let runningAmt = 0;
 
         validDocs.forEach((d) => {
           const docEpoch = Number(d.resetEpoch ?? 0);
-          if (docEpoch < activeResetEpoch) {
-            // আগের রিসেটের সময় যাচাই: যদি এই রিকোয়েস্টটি ইতিমধ্যে আগের কোনো পূর্ণ ১০০% রাউন্ডে গণনা হয়ে থাকে তবে বাদ যাবে
-            if (completed100Count < activeResetEpoch) {
-              const prevSalRef = Number(d.fullMonthlySalary || fullMonthlySalaryAmount || 0);
-              runningAmt += Number(d.amount || 0);
-              if (prevSalRef > 0 && runningAmt >= prevSalRef - 0.01) {
-                completed100Count++;
-                runningAmt = 0;
-              }
+          if (activeResetEpoch > 0 && docEpoch < activeResetEpoch) {
+            const docSal = Number(d.fullMonthlySalary || targetCap || 0);
+            const capAmt = docSal > 0 ? docSal : targetCap;
+            // আগের রিসেট এপোকের ডকুমেন্টগুলো: যদি এদের যোগফল ১০০% পূর্ণ করে ফেলে তবে রিসেট এপোকে বাদ যাবে
+            runningAmt += Number(d.amount || 0);
+            if (capAmt > 0 && runningAmt >= capAmt - 0.01) {
+              runningAmt = 0;
             }
           } else {
             runningAmt += Number(d.amount || 0);
           }
         });
 
-        // যদি রিসেট বাটন চাপা হয়ে থাকে এবং এই ইউজারের আগের রাউন্ডের ১০০% পূর্ণ হয়ে গিয়ে থাকে,
-        // তবে তার আগের তোলা অঙ্কগুলো জিরো হয়ে নতুন ০% থেকে শুরু হবে;
-        // আর যদি ১০০% পূর্ণ না হয়ে থাকে, তবে তার আগের তোলা অঙ্ক যেমন ছিল তেমনই থাকবে।
-        let effectiveUsedAmt = 0;
-        if (activeResetEpoch > 0 && completed100Count >= activeResetEpoch) {
-          // বর্তমান activeResetEpoch-এর পর নতুন করে তোলা অঙ্কগুলো যোগ হবে
-          effectiveUsedAmt = 0;
+        // যদি অ্যাডমিন রিসেট বাটন চাপেন (activeResetEpoch > 0) এবং এই ইউজারের আগের তোলা টাকা
+        // তার ১০০% ভাতার সমান বা বেশি হয়ে থাকে, তবে আগের তোলা টাকা রিসেট হয়ে ০% থেকে শুরু হবে
+        if (activeResetEpoch > 0 && targetCap > 0 && runningAmt >= targetCap - 0.01) {
+          let currentEpochAmt = 0;
           validDocs.forEach((d) => {
             if (Number(d.resetEpoch ?? 0) >= activeResetEpoch) {
-              effectiveUsedAmt += Number(d.amount || 0);
+              currentEpochAmt += Number(d.amount || 0);
             }
           });
-        } else {
-          // ১০০% পূর্ণ হয়নি, তাই আগের তোলা অঙ্ক অপরিবর্তিত থাকবে (অটো ০% হবে না)
-          effectiveUsedAmt = 0;
-          validDocs.forEach((d) => {
-            effectiveUsedAmt += Number(d.amount || 0);
-          });
+          runningAmt = currentEpochAmt;
         }
 
         const hasUsedInWindow = validDocs.some(d => {
@@ -778,7 +765,7 @@
         });
 
         return {
-          cycleUsedAmount: Number(effectiveUsedAmt.toFixed(2)),
+          cycleUsedAmount: Number(runningAmt.toFixed(2)),
           usedInCurrentWindow: hasUsedInWindow
         };
       }
@@ -930,7 +917,6 @@
         if (!currentAuthUser || !currentUserData) return;
         if (isSubmittingWithdraw || usedInCurrentWindow) return;
 
-        // রিকোয়েস্ট দেওয়ার সাথে সাথেই তাৎক্ষণিক ব্লক
         isSubmittingWithdraw = true;
         usedInCurrentWindow = true;
         const btn = document.getElementById("submitSalaryWithdrawBtn");
