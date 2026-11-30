@@ -3,25 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Taskora — রিচার্জ, উইথড্রো ও লাইভ চ্যাট</title>
+  <title>TaskOra — রিচার্জ, উইথড্রো ও লাইভ চ্যাট</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <style>
     :root {
-      --bg-page: #eef2f5;
+      --bg-top: #eef2ff;
+      --bg-mid: #f8fafc;
+      --bg-bottom: #ecfeff;
       --bg-card: #ffffff;
       --bg-soft: #f8fafc;
-      --header-dark: #2b2d42;
-      --text-main: #1f2937;
-      --text-muted: #6b7280;
-      --border-light: #d1d8e0;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-light: #e2e8f0;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --purple: #7c3aed;
+      --cyan: #06b6d4;
       --success: #16a34a;
       --success-hover: #15803d;
       --danger: #dc2626;
       --danger-hover: #b91c1c;
-      --chat-accent: #0f766e;
-      --chat-accent-hover: #115e59;
+      --chat-accent: #0d9488;
+      --chat-accent-hover: #0f766e;
+      --shadow-card: 0 12px 26px -8px rgba(79, 70, 229, 0.14), 0 4px 12px -3px rgba(15, 23, 42, 0.06);
     }
 
     * {
@@ -30,10 +34,11 @@
 
     body {
       margin: 0;
-      padding: 16px;
-      background: var(--bg-page);
+      padding: 18px 14px 44px;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bottom) 100%);
       color: var(--text-main);
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
     }
 
     .tk-wrap {
@@ -43,128 +48,195 @@
 
     .tk-lock-card {
       max-width: 420px;
-      margin: 40px auto;
+      margin: 48px auto;
       background: var(--bg-card);
       border: 1px solid var(--border-light);
-      border-radius: 14px;
-      padding: 22px 18px;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.07);
+      border-top: 4px solid var(--primary);
+      border-radius: 18px;
+      padding: 26px 20px;
+      box-shadow: var(--shadow-card);
       text-align: center;
+    }
+
+    .tk-lock-badge {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 12px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--primary), var(--purple));
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 8px 18px rgba(79, 70, 229, 0.28);
     }
 
     .tk-lock-title {
       margin: 0 0 6px;
-      font-size: 18px;
-      font-weight: 700;
-      color: var(--header-dark);
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text-main);
     }
 
     .tk-lock-desc {
-      margin: 0 0 14px;
+      margin: 0 0 16px;
       font-size: 13px;
       color: var(--text-muted);
+      line-height: 1.5;
     }
 
     .tk-lock-input {
       width: 100%;
-      padding: 11px 12px;
+      padding: 12px 14px;
       border: 1px solid var(--border-light);
-      border-radius: 9px;
+      border-radius: 11px;
       font-size: 14px;
       background: var(--bg-soft);
-      margin-bottom: 10px;
+      color: var(--text-main);
+      margin-bottom: 12px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .tk-lock-input:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
     }
 
     .tk-lock-btn {
       width: 100%;
-      background: var(--primary);
+      background: linear-gradient(135deg, var(--primary), var(--purple));
       color: #ffffff;
       border: none;
-      padding: 11px 14px;
-      border-radius: 9px;
+      padding: 12px 16px;
+      border-radius: 11px;
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
+      box-shadow: 0 8px 18px rgba(79, 70, 229, 0.25);
+      transition: transform 0.14s ease, opacity 0.2s ease;
     }
 
     .tk-lock-btn:hover {
-      background: var(--primary-hover);
+      opacity: 0.96;
+    }
+
+    .tk-lock-btn:active {
+      transform: scale(0.99);
     }
 
     .tk-lock-err {
       min-height: 18px;
-      margin-top: 8px;
-      font-size: 12px;
+      margin-top: 10px;
+      font-size: 12.5px;
       font-weight: 700;
       color: var(--danger);
     }
 
     .tk-banner {
-      background: var(--header-dark);
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #0891b2 100%);
       color: #ffffff;
-      padding: 14px 18px;
-      border-radius: 12px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-      margin-bottom: 14px;
+      padding: 18px 20px;
+      border-radius: 18px;
+      box-shadow: 0 14px 28px -8px rgba(79, 70, 229, 0.36);
+      margin-bottom: 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
       flex-wrap: wrap;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tk-banner::after {
+      content: "";
+      position: absolute;
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      top: -55px;
+      right: -35px;
+      pointer-events: none;
+    }
+
+    .tk-brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      margin-bottom: 6px;
     }
 
     .tk-banner-title {
       margin: 0;
-      font-size: 18px;
-      font-weight: 700;
+      font-size: 19px;
+      font-weight: 800;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
     }
 
     .tk-banner-sub {
-      margin: 3px 0 0;
-      font-size: 12px;
-      color: #d1d5db;
+      margin: 4px 0 0;
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.9);
+      font-weight: 500;
     }
 
     .tk-refresh-btn {
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.2);
       color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 9px 14px;
+      border-radius: 11px;
+      font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: background 0.2s ease, transform 0.14s ease;
+      position: relative;
+      z-index: 1;
     }
 
     .tk-refresh-btn:hover {
-      background: rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    .tk-refresh-btn:active {
+      transform: scale(0.98);
     }
 
     .tk-card {
       background: var(--bg-card);
       border: 1px solid var(--border-light);
-      border-radius: 12px;
-      padding: 15px;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
-      margin-bottom: 14px;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 16px;
     }
 
-    /* মাঝের ওপরে লাইভ চ্যাট বাটন */
     .tk-chat-top-row {
       display: flex;
       justify-content: center;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     .tk-livechat-btn {
-      background: var(--bg-soft);
-      color: var(--text-main);
-      border: 1px solid var(--border-light);
-      padding: 10px 20px;
-      border-radius: 10px;
+      background: linear-gradient(135deg, #f0fdfa, #ccfbf1);
+      color: #0f766e;
+      border: 1px solid #99f6e4;
+      padding: 10px 22px;
+      border-radius: 12px;
       font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
@@ -172,30 +244,30 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      transition: 0.2s ease;
+      transition: all 0.2s ease;
     }
 
     .tk-livechat-btn:hover {
-      background: #e2e8f0;
+      background: #ccfbf1;
     }
 
     .tk-livechat-btn.active {
-      background: var(--chat-accent);
+      background: linear-gradient(135deg, var(--chat-accent), var(--cyan));
       border-color: var(--chat-accent);
       color: #ffffff;
-      box-shadow: 0 4px 10px rgba(15, 118, 110, 0.24);
+      box-shadow: 0 8px 18px rgba(13, 148, 136, 0.28);
     }
 
     .tk-tabs-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 14px;
     }
 
     .tk-tab-col {
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 8px;
       align-items: stretch;
     }
 
@@ -204,48 +276,54 @@
       background: var(--bg-soft);
       color: var(--text-main);
       border: 1px solid var(--border-light);
-      padding: 11px 12px;
-      border-radius: 10px;
-      font-size: 13px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 7px;
-      transition: 0.2s ease;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .tk-tab-btn:hover {
+      background: #eef2ff;
+      border-color: #c7d2fe;
     }
 
     .tk-tab-btn.active {
-      background: var(--primary);
+      background: linear-gradient(135deg, var(--primary), var(--purple));
       border-color: var(--primary);
       color: #ffffff;
-      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.22);
+      box-shadow: 0 8px 18px rgba(79, 70, 229, 0.28);
     }
 
     .tk-history-btn {
       align-self: flex-start;
-      background: #f1f5f9;
-      color: var(--text-main);
+      background: #ffffff;
+      color: var(--text-muted);
       border: 1px solid var(--border-light);
-      padding: 5px 11px;
-      border-radius: 7px;
+      padding: 6px 12px;
+      border-radius: 9px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      transition: 0.15s ease;
+      gap: 6px;
+      transition: all 0.18s ease;
     }
 
     .tk-history-btn:hover {
-      background: #e2e8f0;
+      background: #f1f5f9;
+      color: var(--text-main);
     }
 
     .tk-history-btn.active {
-      background: var(--header-dark);
-      border-color: var(--header-dark);
+      background: linear-gradient(135deg, #1e1b4b, #312e81);
+      border-color: #1e1b4b;
       color: #ffffff;
     }
 
@@ -253,26 +331,27 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding-bottom: 10px;
-      margin-bottom: 12px;
-      border-bottom: 1px solid #e5e7eb;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-light);
       flex-wrap: wrap;
     }
 
     .tk-list-title {
       margin: 0;
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--header-dark);
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--text-main);
     }
 
     .tk-badge-count {
-      background: #e0e7ff;
-      color: #1d4ed8;
+      background: linear-gradient(135deg, #eef2ff, #e0e7ff);
+      color: var(--primary);
+      border: 1px solid #c7d2fe;
       font-size: 12px;
-      font-weight: 700;
-      padding: 4px 10px;
+      font-weight: 800;
+      padding: 4px 12px;
       border-radius: 999px;
     }
 
@@ -285,8 +364,15 @@
     .tk-req-row {
       background: var(--bg-soft);
       border: 1px solid var(--border-light);
-      border-radius: 10px;
-      padding: 13px 14px;
+      border-left: 4px solid var(--primary);
+      border-radius: 14px;
+      padding: 14px 16px;
+      transition: transform 0.15s ease, box-shadow 0.18s ease;
+    }
+
+    .tk-req-row:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.05);
     }
 
     .tk-req-top {
@@ -294,20 +380,20 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
       flex-wrap: wrap;
     }
 
     .tk-serial-num {
       font-weight: 800;
       font-size: 14px;
-      color: var(--header-dark);
+      color: var(--text-main);
     }
 
     .tk-status-tag {
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 700;
-      padding: 3px 9px;
+      padding: 4px 10px;
       border-radius: 999px;
     }
 
@@ -328,10 +414,18 @@
 
     .tk-req-details {
       font-size: 13px;
-      line-height: 1.65;
-      color: #374151;
-      margin-bottom: 10px;
+      line-height: 1.7;
+      color: #334155;
+      margin-bottom: 12px;
       word-break: break-word;
+    }
+
+    .tk-req-details code {
+      background: #e2e8f0;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 12px;
+      color: #0f172a;
     }
 
     .tk-btn-pair {
@@ -341,33 +435,35 @@
     }
 
     .tk-btn-approve {
-      background: var(--success);
+      background: linear-gradient(135deg, #22c55e, var(--success));
       color: #ffffff;
       border: none;
-      padding: 10px 12px;
-      border-radius: 8px;
+      padding: 10px 14px;
+      border-radius: 10px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
+      box-shadow: 0 6px 14px rgba(22, 163, 74, 0.22);
     }
 
     .tk-btn-approve:hover:not(:disabled) {
-      background: var(--success-hover);
+      background: linear-gradient(135deg, var(--success), var(--success-hover));
     }
 
     .tk-btn-reject {
-      background: var(--danger);
+      background: linear-gradient(135deg, #ef4444, var(--danger));
       color: #ffffff;
       border: none;
-      padding: 10px 12px;
-      border-radius: 8px;
+      padding: 10px 14px;
+      border-radius: 10px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
+      box-shadow: 0 6px 14px rgba(220, 38, 38, 0.22);
     }
 
     .tk-btn-reject:hover:not(:disabled) {
-      background: var(--danger-hover);
+      background: linear-gradient(135deg, var(--danger), var(--danger-hover));
     }
 
     .tk-btn-approve:disabled,
@@ -378,126 +474,130 @@
 
     .tk-empty-box {
       text-align: center;
-      padding: 26px 12px;
-      font-size: 13px;
+      padding: 30px 14px;
+      font-size: 13.5px;
       color: var(--text-muted);
     }
 
     .tk-alert-banner {
       display: none;
-      margin-bottom: 12px;
-      padding: 10px 14px;
-      border-radius: 10px;
+      margin-bottom: 14px;
+      padding: 11px 15px;
+      border-radius: 12px;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
     }
 
-    /* লাইভ চ্যাট লেআউট */
     .tk-sc-layout {
       display: flex;
-      gap: 10px;
+      gap: 12px;
       height: 410px;
     }
 
     .tk-sc-sidebar {
       width: 36%;
-      background: #ffffff;
-      border: 1px solid #e5e7eb;
-      border-radius: 12px;
-      padding: 8px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 10px;
       overflow-y: auto;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
     }
 
     .tk-sc-user-item {
-      padding: 9px 10px;
-      background: #f9fafb;
-      border: 1px solid #e5e7eb;
-      border-radius: 9px;
-      margin-bottom: 7px;
+      padding: 10px 11px;
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: 11px;
+      margin-bottom: 8px;
       cursor: pointer;
-      font-size: 12px;
+      font-size: 12.5px;
+      transition: all 0.15s ease;
     }
 
     .tk-sc-user-item:hover,
     .tk-sc-user-item.active {
-      background: #fef3c7;
-      border-color: #d99b26;
+      background: #f0fdfa;
+      border-color: var(--chat-accent);
     }
 
     .tk-sc-room {
       width: 64%;
       background: #ffffff;
-      border: 1px solid #e5e7eb;
-      border-radius: 12px;
-      padding: 10px;
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 12px;
       display: none;
       flex-direction: column;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
     }
 
     .tk-sc-head {
-      font-weight: 700;
-      font-size: 13px;
-      color: #141517;
-      border-bottom: 1px solid #e5e7eb;
-      padding-bottom: 7px;
-      margin-bottom: 8px;
+      font-weight: 800;
+      font-size: 13.5px;
+      color: var(--text-main);
+      border-bottom: 1px solid var(--border-light);
+      padding-bottom: 8px;
+      margin-bottom: 10px;
     }
 
     .tk-sc-msgs {
       flex: 1;
       overflow-y: auto;
-      background: #f6f5f0;
-      border-radius: 9px;
-      padding: 8px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border-light);
+      border-radius: 11px;
+      padding: 10px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
       font-size: 13px;
     }
 
     .tk-sc-bubble {
-      padding: 7px 10px;
-      border-radius: 9px;
+      padding: 8px 12px;
+      border-radius: 12px;
       max-width: 82%;
       word-break: break-word;
+      line-height: 1.45;
     }
 
     .tk-sc-bubble.admin {
       align-self: flex-end;
-      background: #141517;
+      background: linear-gradient(135deg, var(--primary), var(--purple));
       color: #ffffff;
     }
 
     .tk-sc-bubble.user {
       align-self: flex-start;
       background: #ffffff;
-      color: #18191b;
-      border: 1px solid #e5e7eb;
+      color: var(--text-main);
+      border: 1px solid var(--border-light);
     }
 
     .tk-sc-bar {
       display: flex;
-      gap: 6px;
-      margin-top: 8px;
+      gap: 8px;
+      margin-top: 10px;
     }
 
     .tk-sc-input {
       flex: 1;
-      padding: 8px 10px;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
+      padding: 9px 12px;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
       font-size: 13px;
       outline: none;
     }
 
+    .tk-sc-input:focus {
+      border-color: var(--chat-accent);
+    }
+
     .tk-sc-send {
-      background: #16a34a;
+      background: linear-gradient(135deg, var(--chat-accent), var(--cyan));
       color: #ffffff;
       border: none;
-      padding: 8px 13px;
-      border-radius: 8px;
+      padding: 9px 16px;
+      border-radius: 10px;
       font-weight: 700;
       font-size: 13px;
       cursor: pointer;
@@ -523,7 +623,8 @@
 </head>
 <body>
   <div id="tkLockScreen" class="tk-lock-card">
-    <h2 class="tk-lock-title">🔒 রিকোয়েস্ট প্যানেল লক</h2>
+    <div class="tk-lock-badge"><i class="fa-solid fa-shield-halved"></i></div>
+    <h2 class="tk-lock-title">TaskOra রিকোয়েস্ট প্যানেল লক</h2>
     <p class="tk-lock-desc">পেন্ডিং রিকোয়েস্ট ও লাইভ চ্যাট ম্যানেজ করতে পাসওয়ার্ড দিন।</p>
     <input type="password" id="tkStaffPassInput" class="tk-lock-input" placeholder="পাসওয়ার্ড লিখুন" autocomplete="off" />
     <button type="button" id="tkStaffUnlockBtn" class="tk-lock-btn">প্রবেশ করুন</button>
@@ -533,6 +634,7 @@
   <div id="tkMainPanel" class="tk-wrap" style="display: none;">
     <div class="tk-banner">
       <div>
+        <div class="tk-brand-pill"><i class="fa-solid fa-sparkles"></i> TASKORA ADMIN</div>
         <h2 class="tk-banner-title">
           <i class="fa-solid fa-list-check"></i> রিকোয়েস্ট ও লাইভ চ্যাট প্যানেল
         </h2>
@@ -544,7 +646,6 @@
     </div>
 
     <div class="tk-card">
-      <!-- রিচার্জ ও উইথড্রোর ওপরে মাঝের দিকে লাইভ চ্যাট বাটন -->
       <div class="tk-chat-top-row">
         <button type="button" id="btnLiveChatTab" class="tk-livechat-btn">
           <i class="fa-solid fa-comments"></i> লাইভ চ্যাট
@@ -602,7 +703,7 @@
     } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
     const STAFF_PASS = "TarekHasan@36";
-    const VAT_RATE = 0.10; // উইথড্রতে ১০% ভ্যাট
+    const VAT_RATE = 0.10;
 
     const firebaseConfig = {
       apiKey: "AIzaSyBITIN70jLaM8XCXhCjYKbg2uhdG6yFOS4",
@@ -623,12 +724,10 @@
       withdraw: "withdrawals"
     };
 
-    // viewMode: "recharge_pending" | "withdraw_pending" | "recharge_history" | "withdraw_history" | "live_chat"
     let viewMode = "recharge_pending";
     let cachedItems = [];
     let isUnlocked = false;
 
-    // Live Chat State
     let tkActiveChatUid = null;
     let tkChatUnsub = null;
 
@@ -760,7 +859,7 @@
       tkChatUnsub = onSnapshot(q, (snap) => {
         msgsBox.innerHTML = "";
         if (snap.empty) {
-          msgsBox.innerHTML = `<div style="color:#6b7280;text-align:center;margin:auto;font-size:12px;">কোনো মেসেজ নেই।</div>`;
+          msgsBox.innerHTML = `<div style="color:#64748b;text-align:center;margin:auto;font-size:12px;">কোনো মেসেজ নেই।</div>`;
           return;
         }
         snap.forEach((d) => {
@@ -769,7 +868,7 @@
           const div = document.createElement("div");
           div.className = "tk-sc-bubble " + (isAdmin ? "admin" : "user");
           div.innerHTML = `
-            <div style="font-size:10px;opacity:0.75;font-weight:700;margin-bottom:2px;">${isAdmin ? "অ্যাডমিন (আপনি)" : "ইউজার"}</div>
+            <div style="font-size:10px;opacity:0.78;font-weight:700;margin-bottom:2px;">${isAdmin ? "অ্যাডমিন (আপনি)" : "ইউজার"}</div>
             <div>${m.text || ""}</div>
           `;
           msgsBox.appendChild(div);
@@ -781,14 +880,14 @@
     async function loadChatUsers() {
       const sidebar = document.getElementById("tkScUserList");
       if (!sidebar) return;
-      sidebar.innerHTML = `<div style="color:#6b7280;font-size:12px;text-align:center;margin-top:16px;">লোড হচ্ছে...</div>`;
+      sidebar.innerHTML = `<div style="color:#64748b;font-size:12px;text-align:center;margin-top:16px;">লোড হচ্ছে...</div>`;
 
       try {
         const snap = await getDocs(collection(db, "support_chats"));
         totalBadge.textContent = `${snap.size}টি চ্যাট`;
 
         if (snap.empty) {
-          sidebar.innerHTML = `<div style="color:#6b7280;font-size:12px;text-align:center;margin-top:16px;">কোনো চ্যাট রিকোয়েস্ট নেই।</div>`;
+          sidebar.innerHTML = `<div style="color:#64748b;font-size:12px;text-align:center;margin-top:16px;">কোনো চ্যাট রিকোয়েস্ট নেই।</div>`;
           return;
         }
 
@@ -800,8 +899,8 @@
           const item = document.createElement("div");
           item.className = "tk-sc-user-item" + (tkActiveChatUid === uid ? " active" : "");
           item.innerHTML = `
-            <div style="font-weight:700;color:#141517;"><i class="fa-solid fa-user-shield"></i> ${label}</div>
-            <div style="font-size:10px;color:#6b7280;margin-top:2px;word-break:break-all;">${uid}</div>
+            <div style="font-weight:700;color:#0f172a;"><i class="fa-solid fa-user-shield"></i> ${label}</div>
+            <div style="font-size:10.5px;color:#64748b;margin-top:2px;word-break:break-all;">${uid}</div>
           `;
           item.addEventListener("click", () => {
             sidebar.querySelectorAll(".tk-sc-user-item").forEach((el) => el.classList.remove("active"));
@@ -862,7 +961,6 @@
 
       loadChatUsers();
     }
-
     async function loadViewData(mode = viewMode) {
       if (!isUnlocked) return;
       viewMode = mode;
@@ -999,21 +1097,20 @@
           });
 
           if (decision === "approved" && item.userId) {
-  const userRef = doc(db, "users", item.userId);
-  await runTransaction(db, async (tx) => {
-    const uSnap = await tx.get(userRef);
-    if (uSnap.exists()) {
-      const uData = uSnap.data() || {};
-      const addAmt = Number(item.amount || 0);
-      const prevMyCash = Number(uData.myCash || 0);
+            const userRef = doc(db, "users", item.userId);
+            await runTransaction(db, async (tx) => {
+              const uSnap = await tx.get(userRef);
+              if (uSnap.exists()) {
+                const uData = uSnap.data() || {};
+                const addAmt = Number(item.amount || 0);
+                const prevMyCash = Number(uData.myCash || 0);
 
-      tx.update(userRef, {
-        myCash: prevMyCash + addAmt
-      });
-    }
-  });
-}
-
+                tx.update(userRef, {
+                  myCash: prevMyCash + addAmt
+                });
+              }
+            });
+          }
         } else {
           await updateDoc(doc(db, COLLECTIONS.withdraw, docId), {
             status: decision,
