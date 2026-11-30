@@ -28,7 +28,7 @@
       font-family: 'Segoe UI', Arial, sans-serif;
       background: var(--bg-page);
       color: var(--text-main);
-      padding-bottom: 40px;
+      padding-bottom: 44px;
     }
 
     /* টপ ডার্ক বার */
@@ -52,13 +52,14 @@
     .tk-brand-badge {
       width: 34px;
       height: 34px;
-      border-radius: 8px;
-      background: var(--accent-gold);
+      border-radius: 9px;
+      background: linear-gradient(135deg, #f5b942, #d99b26);
       color: #141517;
       font-weight: 800;
       font-size: 18px;
       display: grid;
       place-items: center;
+      box-shadow: 0 4px 10px rgba(217, 155, 38, 0.25);
     }
     .tk-brand-title {
       font-size: 17px;
@@ -99,21 +100,22 @@
       margin: 36px auto;
       background: var(--bg-card);
       border: 1px solid var(--border-soft);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 24px 20px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.07);
       text-align: center;
     }
     .tk-auth-icon {
-      width: 48px;
-      height: 48px;
+      width: 50px;
+      height: 50px;
       margin: 0 auto 12px;
-      border-radius: 12px;
-      background: var(--bg-dark);
+      border-radius: 14px;
+      background: linear-gradient(135deg, #1f2937, #111827);
       color: #f5b942;
       display: grid;
       place-items: center;
       font-size: 20px;
+      box-shadow: 0 6px 14px rgba(17, 24, 39, 0.18);
     }
     .tk-pill-tag {
       display: inline-block;
@@ -183,9 +185,14 @@
       font-weight: 600;
     }
 
-    /* ড্যাশবোর্ড হেডার ও মেনু */
+    /* ড্যাশবোর্ড হেডার ও ২-কলাম প্রিমিয়াম গ্রিড মেনু */
     .tk-workspace-head {
       margin-bottom: 16px;
+      background: #ffffff;
+      border: 1px solid #eceef2;
+      border-radius: 16px;
+      padding: 14px 16px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
     }
     .tk-kicker {
       font-size: 11px;
@@ -197,7 +204,7 @@
     }
     .tk-workspace-title {
       margin: 0;
-      font-size: 24px;
+      font-size: 22px;
       color: var(--bg-dark);
     }
     .tk-workspace-sub {
@@ -207,17 +214,102 @@
     }
 
     #tkDashboardMenu {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .tk-grid-card {
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid #eceef2;
+      border-radius: 16px;
+      padding: 13px 12px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      cursor: pointer;
+      text-align: left;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.05);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      position: relative;
+      min-height: 70px;
+    }
+    .tk-grid-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.08);
+      border-color: #d8dee9;
+    }
+    .tk-grid-card:active {
+      transform: scale(0.985);
+    }
+    .tk-grid-icon {
+      width: 42px;
+      height: 42px;
+      min-width: 42px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 17px;
+      color: #ffffff;
+      box-shadow: 0 6px 12px rgba(15, 23, 42, 0.14);
+    }
+    .tk-grid-meta {
+      flex: 1;
+      min-width: 0;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 4px;
+    }
+    .tk-grid-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #18191b;
+      line-height: 1.28;
+      word-break: break-word;
+    }
+    .tk-grid-badge {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      line-height: 1.2;
+    }
+    .tk-badge-secret {
+      background: #141517;
+      color: #f5b942;
+    }
+    .tk-badge-live {
+      background: #dcfce7;
+      color: #15803d;
+    }
+    .tk-badge-new {
+      background: #fef3c7;
+      color: #b45309;
+    }
+    .tk-badge-ad {
+      background: #e0e7ff;
+      color: #4338ca;
+    }
+    .tk-badge-default {
+      background: #f3f4f6;
+      color: #374151;
+    }
+
+    @media (max-width: 360px) {
+      #tkDashboardMenu {
+        grid-template-columns: 1fr;
+      }
     }
 
     .tk-back-btn {
       background: var(--bg-dark);
       color: #ffffff;
       border: none;
-      padding: 8px 14px;
-      border-radius: 9px;
+      padding: 9px 14px;
+      border-radius: 10px;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
@@ -225,6 +317,7 @@
       align-items: center;
       gap: 7px;
       margin-bottom: 14px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
     }
     .tk-back-btn:hover { background: #292d34; }
   </style>
@@ -248,7 +341,7 @@
 
   <div class="tk-wrap">
 
-        <!-- মূল অ্যাডমিন লগইন -->
+    <!-- মূল অ্যাডমিন লগইন -->
     <div id="tkLoginCard" class="tk-auth-card">
       <div class="tk-auth-icon"><i class="fa-solid fa-shield-halved"></i></div>
       <div class="tk-pill-tag">RESTRICTED ACCESS</div>
@@ -308,8 +401,7 @@
     const auth = getAuth(app);
 
     window.tkFirebase = { app, db, auth };
-window.db = db;
-
+    window.db = db;
 
     const ADMIN_PASSWORD = "TarekHasan@36";
     const SECTION_PASSWORDS = {
@@ -318,8 +410,22 @@ window.db = db;
       withdrawProfiles: { title: "উইথড্র প্রোফাইল সিকিউরিটি", desc: "উইথড্র প্রোফাইল দেখতে পাসওয়ার্ড দিন", pass: "NIRJONA@36" }
     };
 
+    const ICON_GRADIENTS = [
+      "linear-gradient(135deg, #10b981, #059669)",
+      "linear-gradient(135deg, #f97316, #ea580c)",
+      "linear-gradient(135deg, #3b82f6, #2563eb)",
+      "linear-gradient(135deg, #a855f7, #7e22ce)",
+      "linear-gradient(135deg, #6366f1, #4338ca)",
+      "linear-gradient(135deg, #ec4899, #db2777)",
+      "linear-gradient(135deg, #f59e0b, #d97706)",
+      "linear-gradient(135deg, #06b6d4, #0284c7)",
+      "linear-gradient(135deg, #ef4444, #dc2626)",
+      "linear-gradient(135deg, #14b8a6, #0d9488)"
+    ];
+
     let pendingModuleOpen = null;
     let inactivityTimer = null;
+    let featureIndexCounter = 0;
     const INACTIVITY_LIMIT = 5 * 60 * 1000;
 
     function resetInactivityTimer() {
@@ -337,6 +443,14 @@ window.db = db;
     });
 
     window.tkResetTimer = resetInactivityTimer;
+
+    function getBadgeClass(badgeText) {
+      if (badgeText === "সিক্রেট") return "tk-badge-secret";
+      if (badgeText === "Live") return "tk-badge-live";
+      if (badgeText === "নতুন") return "tk-badge-new";
+      if (badgeText === "Ad") return "tk-badge-ad";
+      return "tk-badge-default";
+    }
 
     // প্রতিটি স্বতন্ত্র ফিচার পার্ট নিজের বাটন ও রুম রেজিস্টার করবে
     window.tkRegisterFeature = function({ id, title, icon, badgeText = "", secretKey = null, renderRoom, onOpen }) {
@@ -362,31 +476,26 @@ window.db = db;
       }
 
       if (!document.getElementById("tkMenuBtn_" + id)) {
+        const grad = ICON_GRADIENTS[featureIndexCounter % ICON_GRADIENTS.length];
+        featureIndexCounter++;
+
         const btn = document.createElement("button");
         btn.type = "button";
         btn.id = "tkMenuBtn_" + id;
-        btn.style.cssText = `
-          width: 100%;
-          background: #ffffff;
-          border: 1px solid #e5e7eb;
-          border-radius: 12px;
-          padding: 15px 16px;
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          cursor: pointer;
-          text-align: left;
-          box-shadow: 0 2px 6px rgba(0,0,0,0.03);
-        `;
+        btn.className = "tk-grid-card";
+
+        const badgeHtml = badgeText
+          ? `<span class="tk-grid-badge ${getBadgeClass(badgeText)}">${badgeText}</span>`
+          : "";
+
         btn.innerHTML = `
-          <span style="display:flex;align-items:center;gap:12px;font-size:15px;font-weight:700;color:#18191b;">
-            <span style="width:34px;height:34px;border-radius:9px;background:#fef3c7;color:#b45309;display:grid;place-items:center;">
-              <i class="fa-solid ${icon}"></i>
-            </span>
-            <span>${title}</span>
-            ${badgeText ? `<span style="font-size:11px;background:#141517;color:#f5b942;padding:2px 8px;border-radius:999px;">${badgeText}</span>` : ""}
+          <span class="tk-grid-icon" style="background:${grad};">
+            <i class="fa-solid ${icon}"></i>
           </span>
-          <i class="fa-solid fa-chevron-right" style="color:#6b7280;"></i>
+          <span class="tk-grid-meta">
+            <span class="tk-grid-title">${title}</span>
+            ${badgeHtml}
+          </span>
         `;
         btn.addEventListener("click", () => openFeature(id, secretKey, onOpen));
         menu.appendChild(btn);
@@ -483,16 +592,16 @@ window.db = db;
 
 
 
-    <!-- ===== পার্ট ১.১: রিচার্জ রিকোয়েস্ট (স্বতন্ত্র ব্লক) ===== -->
+  <!-- ===== পার্ট ১.১: রিচার্জ রিকোয়েস্ট (স্বতন্ত্র ব্লক) ===== -->
   <style>
     .tk-rc-card {
       background: #ffffff;
-      border: 1px solid #e5e7eb;
+      border: 1px solid #eceef2;
       border-left: 4px solid #2563eb;
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 14px;
       margin-bottom: 12px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.04);
       font-size: 14px;
       word-break: break-word;
     }
@@ -502,7 +611,7 @@ window.db = db;
       color: #ffffff;
       border: none;
       padding: 8px 14px;
-      border-radius: 8px;
+      border-radius: 9px;
       font-weight: 700;
       font-size: 13px;
       cursor: pointer;
@@ -513,7 +622,7 @@ window.db = db;
       color: #ffffff;
       border: none;
       padding: 8px 14px;
-      border-radius: 8px;
+      border-radius: 9px;
       font-weight: 700;
       font-size: 13px;
       cursor: pointer;
@@ -610,12 +719,12 @@ window.db = db;
   <style>
     .tk-wd-card {
       background: #ffffff;
-      border: 1px solid #e5e7eb;
+      border: 1px solid #eceef2;
       border-left: 4px solid #d97706;
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 14px;
       margin-bottom: 12px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.04);
       font-size: 14px;
       word-break: break-word;
     }
@@ -625,7 +734,7 @@ window.db = db;
       color: #ffffff;
       border: none;
       padding: 8px 14px;
-      border-radius: 8px;
+      border-radius: 9px;
       font-weight: 700;
       font-size: 13px;
       cursor: pointer;
@@ -636,7 +745,7 @@ window.db = db;
       color: #ffffff;
       border: none;
       padding: 8px 14px;
-      border-radius: 8px;
+      border-radius: 9px;
       font-weight: 700;
       font-size: 13px;
       cursor: pointer;
@@ -728,7 +837,256 @@ window.db = db;
       },
       onOpen: loadWithdrawList
     });
-                               </script>
+  </script>
+
+
+
+  <!-- ===== পার্ট ১.১: রিচার্জ রিকোয়েস্ট (স্বতন্ত্র ব্লক) ===== -->
+  <style>
+    .tk-rc-card {
+      background: #ffffff;
+      border: 1px solid #eceef2;
+      border-left: 4px solid #2563eb;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.04);
+      font-size: 14px;
+      word-break: break-word;
+    }
+    .tk-rc-card p { margin: 5px 0; color: #374151; }
+    .tk-rc-btn-ok {
+      background: #16a34a;
+      color: #ffffff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .tk-rc-btn-no {
+      background: #dc2626;
+      color: #ffffff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      margin-top: 8px;
+      margin-left: 6px;
+    }
+  </style>
+
+  <script type="module">
+    import { collection, getDocs, doc, updateDoc, increment } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    const { db } = window.tkFirebase;
+
+    async function loadRechargeList() {
+      const box = document.getElementById("tkRechargeListBox");
+      if (!box) return;
+      box.innerHTML = "লোড হচ্ছে...";
+      try {
+        const snap = await getDocs(collection(db, "recharge_requests"));
+        if (snap.empty) {
+          box.innerHTML = `<div class="tk-rc-card">কোনো রিচার্জ রিকোয়েস্ট নেই।</div>`;
+          return;
+        }
+        let html = "";
+        let pendingCount = 0;
+        snap.forEach((d) => {
+          const data = d.data();
+          if (!data.status || data.status === "pending") {
+            pendingCount++;
+            html += `
+              <div class="tk-rc-card">
+                <p>ইউজার নাম: <strong>${data.userName || "N/A"}</strong></p>
+                <p>ফোন/ইমেইল: <strong>${data.userPhone || data.userEmail || "N/A"}</strong></p>
+                <p>পরিমাণ: <strong style="color:#16a34a;">৳ ${data.amount}</strong></p>
+                <p>মেথড: <strong>${data.method || ""}</strong></p>
+                <p>TrxID: <strong style="color:#2563eb;">${data.trxId || ""}</strong></p>
+                <p>স্ট্যাটাস: <em>${data.status || "pending"}</em></p>
+                <button type="button" class="tk-rc-btn-ok" data-rc-approve="${d.id}" data-uid="${data.userId}" data-amt="${data.amount}">এপ্রুভ</button>
+                <button type="button" class="tk-rc-btn-no" data-rc-reject="${d.id}">রিজেক্ট</button>
+              </div>
+            `;
+          }
+        });
+        box.innerHTML = pendingCount ? html : `<div class="tk-rc-card">কোনো পেন্ডিং রিচার্জ রিকোয়েস্ট নেই।</div>`;
+
+        box.querySelectorAll("[data-rc-approve]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const id = btn.getAttribute("data-rc-approve");
+            const uid = btn.getAttribute("data-uid");
+            const amt = Number(btn.getAttribute("data-amt") || 0);
+            try {
+              await updateDoc(doc(db, "users", uid), { myCash: increment(amt) });
+              await updateDoc(doc(db, "recharge_requests", id), { status: "approved" });
+              alert("রিচার্জ সফলভাবে অনুমোদিত হয়েছে!");
+              loadRechargeList();
+            } catch (e) {
+              alert("সমস্যা হয়েছে!");
+            }
+          });
+        });
+
+        box.querySelectorAll("[data-rc-reject]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const id = btn.getAttribute("data-rc-reject");
+            try {
+              await updateDoc(doc(db, "recharge_requests", id), { status: "rejected" });
+              alert("রিচার্জ রিকোয়েস্ট বাতিল করা হয়েছে।");
+              loadRechargeList();
+            } catch (e) {
+              alert("সমস্যা হয়েছে!");
+            }
+          });
+        });
+      } catch (e) {
+        box.innerHTML = `<div class="tk-rc-card" style="color:#dc2626;">ডেটা লোড করতে সমস্যা হয়েছে।</div>`;
+      }
+    }
+
+    window.tkRegisterFeature({
+      id: "recharge",
+      title: "রিচার্জ রিকোয়েস্ট",
+      icon: "fa-wallet",
+      renderRoom: (root) => {
+        root.innerHTML = `
+          <h3 style="margin:0 0 12px;color:#141517;">রিচার্জ রিকোয়েস্ট তালিকা</h3>
+          <div id="tkRechargeListBox">লোড হচ্ছে...</div>
+        `;
+      },
+      onOpen: loadRechargeList
+    });
+  </script>
+
+  <!-- ===== পার্ট ১.২: উত্তোলন রিকোয়েস্ট (স্বতন্ত্র ব্লক) ===== -->
+  <style>
+    .tk-wd-card {
+      background: #ffffff;
+      border: 1px solid #eceef2;
+      border-left: 4px solid #d97706;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.04);
+      font-size: 14px;
+      word-break: break-word;
+    }
+    .tk-wd-card p { margin: 5px 0; color: #374151; }
+    .tk-wd-btn-ok {
+      background: #16a34a;
+      color: #ffffff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .tk-wd-btn-no {
+      background: #dc2626;
+      color: #ffffff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      margin-top: 8px;
+      margin-left: 6px;
+    }
+  </style>
+
+  <script type="module">
+    import { collection, getDocs, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    const { db } = window.tkFirebase;
+
+    async function loadWithdrawList() {
+      const box = document.getElementById("tkWithdrawListBox");
+      if (!box) return;
+      box.innerHTML = "লোড হচ্ছে...";
+      try {
+        const snap = await getDocs(collection(db, "withdrawals"));
+        if (snap.empty) {
+          box.innerHTML = `<div class="tk-wd-card">কোনো উত্তোলন রিকোয়েস্ট নেই।</div>`;
+          return;
+        }
+        let html = "";
+        let pendingCount = 0;
+        snap.forEach((d) => {
+          const data = d.data();
+          if (!data.status || data.status === "waiting" || data.status === "processing") {
+            pendingCount++;
+            const refundAmt = data.deductedAmount || data.amount;
+            html += `
+              <div class="tk-wd-card">
+                <p>ইউজার: <strong>${data.userEmail || data.userName || "N/A"}</strong></p>
+                <p>রিকোয়েস্ট পরিমাণ (ভ্যাট বাদে): <strong>৳ ${data.amount}</strong></p>
+                <p>কাটা হয়েছিল: <strong style="color:#d97706;">৳ ${refundAmt}</strong></p>
+                <p>মেথড: <strong>${data.method || ""}</strong> (${data.account || ""})</p>
+                <p>স্ট্যাটাস: <em>${data.status || "waiting"}</em></p>
+                <button type="button" class="tk-wd-btn-ok" data-wd-id="${d.id}" data-uid="${data.userId}" data-amt="${refundAmt}" data-act="approve">এপ্রুভ</button>
+                <button type="button" class="tk-wd-btn-no" data-wd-id="${d.id}" data-uid="${data.userId}" data-amt="${refundAmt}" data-act="reject">রিজেক্ট</button>
+              </div>
+            `;
+          }
+        });
+        box.innerHTML = pendingCount ? html : `<div class="tk-wd-card">কোনো পেন্ডিং উত্তোলন রিকোয়েস্ট নেই।</div>`;
+
+        box.querySelectorAll("[data-wd-id]").forEach((btn) => {
+          btn.addEventListener("click", async () => {
+            const wid = btn.getAttribute("data-wd-id");
+            const uid = btn.getAttribute("data-uid");
+            const amt = Number(btn.getAttribute("data-amt") || 0);
+            const act = btn.getAttribute("data-act");
+            try {
+              const wRef = doc(db, "withdrawals", wid);
+              const uRef = doc(db, "users", uid);
+              if (act === "approve") {
+                await updateDoc(wRef, { status: "approved" });
+                alert("উত্তোলন সফলভাবে অনুমোদিত হয়েছে!");
+              } else {
+                const uSnap = await getDoc(uRef);
+                if (!uSnap.exists()) {
+                  alert("ইউজার ডাটা পাওয়া যায়নি!");
+                  return;
+                }
+                const currentCash = uSnap.data().taskCash || 0;
+                await updateDoc(wRef, { status: "rejected" });
+                await updateDoc(uRef, { taskCash: currentCash + amt });
+                alert("উত্তোলন রিকোয়েস্ট বাতিল করা হয়েছে এবং টাকা ইউজারের অ্যাকাউন্টে ফেরত দেওয়া হয়েছে।");
+              }
+              loadWithdrawList();
+            } catch (e) {
+              alert("সমস্যা হয়েছে: " + (e.message || "আবার চেষ্টা করুন।"));
+            }
+          });
+        });
+      } catch (e) {
+        box.innerHTML = `<div class="tk-wd-card" style="color:#dc2626;">ডেটা লোড করতে সমস্যা হয়েছে।</div>`;
+      }
+    }
+
+    window.tkRegisterFeature({
+      id: "withdraw",
+      title: "উত্তোলন রিকোয়েস্ট",
+      icon: "fa-money-bill-transfer",
+      renderRoom: (root) => {
+        root.innerHTML = `
+          <h3 style="margin:0 0 12px;color:#141517;">উত্তোলন রিকোয়েস্ট তালিকা</h3>
+          <div id="tkWithdrawListBox">লোড হচ্ছে...</div>
+        `;
+      },
+      onOpen: loadWithdrawList
+    });
+  </script>
 
 
 
@@ -1024,16 +1382,15 @@ window.db = db;
   });
 </script>
 
-
   <!-- ===== পার্ট ২.২: প্যাকেজ ম্যানেজমেন্ট (স্বতন্ত্র ব্লক) ===== -->
   <style>
     .tk-pkg-form {
       background: #ffffff;
-      border: 1px solid #e5e7eb;
-      border-radius: 12px;
+      border: 1px solid #eceef2;
+      border-radius: 14px;
       padding: 15px;
       margin-bottom: 18px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.04);
     }
     .tk-pkg-input {
       width: 100%;
@@ -1059,12 +1416,12 @@ window.db = db;
     }
     .tk-pkg-card {
       background: #ffffff;
-      border: 1px solid #e5e7eb;
+      border: 1px solid #eceef2;
       border-left: 4px solid #0284c7;
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 14px;
       margin-bottom: 12px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.04);
       font-size: 13px;
     }
     .tk-pkg-card p { margin: 4px 0; color: #374151; }
@@ -1236,6 +1593,7 @@ window.db = db;
 
 
 
+
     <!-- ===== পার্ট ৩.১: ইউজার ডিটেলস (স্বতন্ত্র ব্লক) ===== -->
   <style>
     .tk-us-search {
@@ -1251,23 +1609,23 @@ window.db = db;
     }
     .tk-us-item {
       background: #ffffff;
-      border: 1px solid #e5e7eb;
-      border-radius: 12px;
+      border: 1px solid #eceef2;
+      border-radius: 14px;
       padding: 13px 15px;
-      margin-bottom: 9px;
+      margin-bottom: 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       cursor: pointer;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
     }
     .tk-us-item:hover { border-color: #d99b26; }
     .tk-us-detail-card {
       background: #ffffff;
-      border: 1px solid #e5e7eb;
-      border-radius: 12px;
+      border: 1px solid #eceef2;
+      border-radius: 14px;
       padding: 16px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
     }
     .tk-us-table {
       width: 100%;
@@ -1686,67 +2044,112 @@ window.db = db;
 
 
 
+
+
     <!-- ===== পার্ট ৪: ইউজার সাপোর্ট চ্যাট (স্বতন্ত্র ব্লক) ===== -->
   <style>
-    .tk-sc-layout {
+    .tk-sc-phone-list {
       display: flex;
+      flex-direction: column;
       gap: 10px;
-      height: 410px;
     }
-    .tk-sc-sidebar {
-      width: 36%;
+    .tk-sc-phone-card {
       background: #ffffff;
-      border: 1px solid #e5e7eb;
-      border-radius: 12px;
-      padding: 8px;
-      overflow-y: auto;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-    }
-    .tk-sc-user-item {
-      padding: 9px 10px;
-      background: #f9fafb;
-      border: 1px solid #e5e7eb;
-      border-radius: 9px;
-      margin-bottom: 7px;
+      border: 1px solid #eceef2;
+      border-left: 4px solid #16a34a;
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       cursor: pointer;
-      font-size: 12px;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.04);
+      transition: transform 0.14s ease, border-color 0.14s ease;
     }
-    .tk-sc-user-item:hover, .tk-sc-user-item.active {
-      background: #fef3c7;
-      border-color: #d99b26;
+    .tk-sc-phone-card:hover {
+      transform: translateY(-1px);
+      border-color: #16a34a;
+    }
+    .tk-sc-phone-main {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .tk-sc-phone-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: #dcfce7;
+      color: #15803d;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+    }
+    .tk-sc-phone-num {
+      font-size: 15px;
+      font-weight: 700;
+      color: #141517;
+    }
+    .tk-sc-phone-sub {
+      font-size: 12px;
+      color: #6b7280;
+      margin-top: 2px;
     }
     .tk-sc-room {
-      width: 64%;
       background: #ffffff;
-      border: 1px solid #e5e7eb;
-      border-radius: 12px;
-      padding: 10px;
+      border: 1px solid #eceef2;
+      border-radius: 14px;
+      padding: 12px;
+      height: 440px;
       display: none;
       flex-direction: column;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+    }
+    .tk-sc-room-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid #e5e7eb;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+    }
+    .tk-sc-list-back {
+      background: #26292e;
+      color: #ffffff;
+      border: none;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
     }
     .tk-sc-head {
       font-weight: 700;
-      font-size: 13px;
+      font-size: 14px;
       color: #141517;
-      border-bottom: 1px solid #e5e7eb;
-      padding-bottom: 7px;
-      margin-bottom: 8px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .tk-sc-msgs {
       flex: 1;
       overflow-y: auto;
       background: #f6f5f0;
-      border-radius: 9px;
-      padding: 8px;
+      border-radius: 10px;
+      padding: 10px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 7px;
       font-size: 13px;
     }
     .tk-sc-bubble {
-      padding: 7px 10px;
-      border-radius: 9px;
+      padding: 8px 11px;
+      border-radius: 10px;
       max-width: 82%;
       word-break: break-word;
     }
@@ -1768,9 +2171,9 @@ window.db = db;
     }
     .tk-sc-input {
       flex: 1;
-      padding: 8px 10px;
+      padding: 9px 11px;
       border: 1px solid #d1d5db;
-      border-radius: 8px;
+      border-radius: 9px;
       font-size: 13px;
       outline: none;
     }
@@ -1778,8 +2181,8 @@ window.db = db;
       background: #16a34a;
       color: #ffffff;
       border: none;
-      padding: 8px 13px;
-      border-radius: 8px;
+      padding: 9px 14px;
+      border-radius: 9px;
       font-weight: 700;
       font-size: 13px;
       cursor: pointer;
@@ -1793,15 +2196,29 @@ window.db = db;
     let tkActiveChatUid = null;
     let tkChatUnsub = null;
 
-    function listenChatRoom(uid, label) {
+    function showPhoneListView() {
+      if (tkChatUnsub) {
+        tkChatUnsub();
+        tkChatUnsub = null;
+      }
+      tkActiveChatUid = null;
+      const room = document.getElementById("tkScRoom");
+      const listWrap = document.getElementById("tkScPhoneListWrap");
+      if (room) room.style.display = "none";
+      if (listWrap) listWrap.style.display = "block";
+    }
+
+    function listenChatRoom(uid, phoneDisplay, userName) {
       tkActiveChatUid = uid;
       const room = document.getElementById("tkScRoom");
+      const listWrap = document.getElementById("tkScPhoneListWrap");
       const head = document.getElementById("tkScActiveName");
       const msgsBox = document.getElementById("tkScMessages");
       if (!room || !head || !msgsBox) return;
 
+      if (listWrap) listWrap.style.display = "none";
       room.style.display = "flex";
-      head.textContent = "চ্যাট: " + label;
+      head.textContent = userName ? `${phoneDisplay} (${userName})` : phoneDisplay;
 
       if (tkChatUnsub) {
         tkChatUnsub();
@@ -1831,35 +2248,51 @@ window.db = db;
     }
 
     async function loadChatUsers() {
-      const sidebar = document.getElementById("tkScUserList");
-      if (!sidebar) return;
-      sidebar.innerHTML = `<div style="color:#6b7280;font-size:12px;text-align:center;margin-top:16px;">লোড হচ্ছে...</div>`;
+      showPhoneListView();
+      const listEl = document.getElementById("tkScPhoneList");
+      if (!listEl) return;
+      listEl.innerHTML = `<div style="color:#6b7280;font-size:13px;text-align:center;padding:16px;">ফোন নম্বরগুলো লোড হচ্ছে...</div>`;
       try {
-        const snap = await getDocs(collection(db, "support_chats"));
-        if (snap.empty) {
-          sidebar.innerHTML = `<div style="color:#6b7280;font-size:12px;text-align:center;margin-top:16px;">কোনো চ্যাট রিকোয়েস্ট নেই।</div>`;
+        const [chatSnap, usersSnap] = await Promise.all([
+          getDocs(collection(db, "support_chats")),
+          getDocs(collection(db, "users"))
+        ]);
+
+        if (chatSnap.empty) {
+          listEl.innerHTML = `<div style="color:#6b7280;font-size:13px;text-align:center;padding:16px;background:#fff;border-radius:12px;">কোনো চ্যাট রিকোয়েস্ট নেই।</div>`;
           return;
         }
-        sidebar.innerHTML = "";
-        snap.forEach((docSnap) => {
+
+        const userMap = {};
+        usersSnap.forEach((uDoc) => {
+          userMap[uDoc.id] = uDoc.data();
+        });
+
+        listEl.innerHTML = "";
+        chatSnap.forEach((docSnap) => {
           const uid = docSnap.id;
           const data = docSnap.data();
-          const label = data.userPhone || data.userEmail || data.userName || ("ID: " + uid.substring(0, 8));
-          const item = document.createElement("div");
-          item.className = "tk-sc-user-item";
-          item.innerHTML = `
-            <div style="font-weight:700;color:#141517;"><i class="fa-solid fa-user-shield"></i> ${label}</div>
-            <div style="font-size:10px;color:#6b7280;margin-top:2px;word-break:break-all;">${uid}</div>
+          const uInfo = userMap[uid] || {};
+          const phoneNumber = data.userPhone || uInfo.phone || data.phone || "নম্বর পাওয়া যায়নি";
+          const userName = data.userName || uInfo.name || "";
+
+          const card = document.createElement("div");
+          card.className = "tk-sc-phone-card";
+          card.innerHTML = `
+            <div class="tk-sc-phone-main">
+              <div class="tk-sc-phone-icon"><i class="fa-solid fa-phone"></i></div>
+              <div>
+                <div class="tk-sc-phone-num">${phoneNumber}</div>
+                <div class="tk-sc-phone-sub">${userName ? userName + " • " : ""}চ্যাট খুলতে চাপ দিন</div>
+              </div>
+            </div>
+            <i class="fa-solid fa-chevron-right" style="color:#6b7280;"></i>
           `;
-          item.addEventListener("click", () => {
-            sidebar.querySelectorAll(".tk-sc-user-item").forEach((el) => el.classList.remove("active"));
-            item.classList.add("active");
-            listenChatRoom(uid, label);
-          });
-          sidebar.appendChild(item);
+          card.addEventListener("click", () => listenChatRoom(uid, phoneNumber, userName));
+          listEl.appendChild(card);
         });
       } catch (e) {
-        sidebar.innerHTML = `<div style="color:#dc2626;font-size:12px;text-align:center;margin-top:16px;">লোড করতে সমস্যা হয়েছে।</div>`;
+        listEl.innerHTML = `<div style="color:#dc2626;font-size:13px;text-align:center;padding:16px;">লোড করতে সমস্যা হয়েছে।</div>`;
       }
     }
 
@@ -1870,19 +2303,26 @@ window.db = db;
       badgeText: "Live",
       renderRoom: (root) => {
         root.innerHTML = `
-          <h3 style="margin:0 0 12px;color:#141517;">ইউজার সাপোর্ট লাইভ চ্যাট</h3>
-          <div class="tk-sc-layout">
-            <div id="tkScUserList" class="tk-sc-sidebar">লোড হচ্ছে...</div>
-            <div id="tkScRoom" class="tk-sc-room">
-              <div id="tkScActiveName" class="tk-sc-head">ইউজার সিলেক্ট করুন</div>
-              <div id="tkScMessages" class="tk-sc-msgs"></div>
-              <div class="tk-sc-bar">
-                <input type="text" id="tkScReplyInput" class="tk-sc-input" placeholder="উত্তর লিখুন...">
-                <button type="button" id="tkScSendBtn" class="tk-sc-send">পাঠান</button>
-              </div>
+          <div id="tkScPhoneListWrap">
+            <h3 style="margin:0 0 12px;color:#141517;">ইউজার সাপোর্ট চ্যাট (ফোন নম্বর)</h3>
+            <div id="tkScPhoneList" class="tk-sc-phone-list">লোড হচ্ছে...</div>
+          </div>
+          <div id="tkScRoom" class="tk-sc-room">
+            <div class="tk-sc-room-top">
+              <button type="button" id="tkScBackToPhonesBtn" class="tk-sc-list-back">
+                <i class="fa-solid fa-arrow-left"></i> নম্বর তালিকা
+              </button>
+              <div id="tkScActiveName" class="tk-sc-head">চ্যাট</div>
+            </div>
+            <div id="tkScMessages" class="tk-sc-msgs"></div>
+            <div class="tk-sc-bar">
+              <input type="text" id="tkScReplyInput" class="tk-sc-input" placeholder="উত্তর লিখুন...">
+              <button type="button" id="tkScSendBtn" class="tk-sc-send">পাঠান</button>
             </div>
           </div>
         `;
+
+        document.getElementById("tkScBackToPhonesBtn").addEventListener("click", showPhoneListView);
 
         const sendMsg = async () => {
           const inp = document.getElementById("tkScReplyInput");
@@ -1911,6 +2351,8 @@ window.db = db;
 
 
 
+
+
       <!-- ===== পার্ট ৫: ছুটির দিন (উইথড্র ও কাজ) - স্বতন্ত্র ব্লক ===== -->
   <style>
     .tk-hd-tabs {
@@ -1936,10 +2378,10 @@ window.db = db;
     }
     .tk-hd-card {
       background: #ffffff;
-      border: 1px solid #e5e7eb;
-      border-radius: 12px;
+      border: 1px solid #eceef2;
+      border-radius: 14px;
       padding: 15px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.04);
       margin-bottom: 14px;
     }
     .tk-hd-days {
@@ -2164,10 +2606,10 @@ window.db = db;
   <style>
     .tk-ft-card {
       background: #ffffff;
-      border: 1px solid #e5e7eb;
-      border-radius: 12px;
+      border: 1px solid #eceef2;
+      border-radius: 14px;
       padding: 15px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.04);
     }
     .tk-ft-group {
       margin-bottom: 12px;
@@ -2204,10 +2646,10 @@ window.db = db;
 
     .tk-ft-lock-box {
       background: #ffffff;
-      border: 1px solid #e5e7eb;
-      border-radius: 12px;
+      border: 1px solid #eceef2;
+      border-radius: 14px;
       padding: 18px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.04);
       text-align: center;
     }
     .tk-ft-lock-title {
@@ -2378,10 +2820,10 @@ window.db = db;
   <style>
     .tk-rc-card {
       background: #ffffff;
-      border: 1px solid #e5e7eb;
-      border-radius: 12px;
+      border: 1px solid #eceef2;
+      border-radius: 14px;
       padding: 15px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.04);
       margin-bottom: 14px;
     }
     .tk-rc-section-title {
@@ -2435,10 +2877,10 @@ window.db = db;
 
     .tk-rc-lock-box {
       background: #ffffff;
-      border: 1px solid #e5e7eb;
-      border-radius: 12px;
+      border: 1px solid #eceef2;
+      border-radius: 14px;
       padding: 18px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.04);
       text-align: center;
     }
     .tk-rc-lock-title {
@@ -2534,7 +2976,8 @@ window.db = db;
         console.error("Referral commission settings load error:", e);
       }
     }
-        function renderReferralCommissionForm(root) {
+
+    function renderReferralCommissionForm(root) {
       root.innerHTML = `
         <h3 style="margin:0 0 12px;color:#141517;">রেফার কমিশন ও রিফান্ড নিয়ন্ত্রণ (%)</h3>
 
@@ -2654,18 +3097,14 @@ window.db = db;
     });
   </script>
 
-
-
-
-
-<!-- ===== অ্যাকাউন্ট ফ্রিজ ও আনফ্রিজ কন্ট্রোল (পাসওয়ার্ড লকসহ) - স্বতন্ত্র ব্লক ===== -->
+<!-- ===== অ্যাকাউন্ট ফ্রিজ ও আনফ্রিজ কন্ট্রোল (ফোন নম্বর সার্চ বাটন ও পাসওয়ার্ড লকসহ) - স্বতন্ত্র ব্লক ===== -->
 <style>
   .tk-af-card {
     background: #ffffff;
-    border: 1px solid #e5e7eb;
-    border-radius: 12px;
+    border: 1px solid #eceef2;
+    border-radius: 14px;
     padding: 15px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.04);
     margin-bottom: 14px;
   }
   .tk-af-section-title {
@@ -2706,12 +3145,15 @@ window.db = db;
     background: #2563eb;
     color: #ffffff;
     border: none;
-    padding: 9px 14px;
+    padding: 9px 15px;
     border-radius: 9px;
     font-size: 13px;
     font-weight: 700;
     cursor: pointer;
     white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
   }
   .tk-af-search-btn:hover { background: #1d4ed8; }
 
@@ -2785,10 +3227,10 @@ window.db = db;
 
   .tk-af-lock-box {
     background: #ffffff;
-    border: 1px solid #e5e7eb;
-    border-radius: 12px;
+    border: 1px solid #eceef2;
+    border-radius: 14px;
     padding: 18px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.04);
     text-align: center;
   }
   .tk-af-lock-title {
@@ -2854,9 +3296,20 @@ window.db = db;
     const val = (rawQuery || "").trim();
     if (!val) return null;
 
-    const directSnap = await getDoc(doc(db, "users", val));
-    if (directSnap.exists()) {
-      return { id: directSnap.id, data: directSnap.data() };
+    const byPhone = await getDocs(
+      query(collection(db, "users"), where("phone", "==", val), limit(1))
+    );
+    if (!byPhone.empty) {
+      const d = byPhone.docs[0];
+      return { id: d.id, data: d.data() };
+    }
+
+    const byMobile = await getDocs(
+      query(collection(db, "users"), where("mobile", "==", val), limit(1))
+    );
+    if (!byMobile.empty) {
+      const d = byMobile.docs[0];
+      return { id: d.id, data: d.data() };
     }
 
     const byEmail = await getDocs(
@@ -2867,12 +3320,9 @@ window.db = db;
       return { id: d.id, data: d.data() };
     }
 
-    const byPhone = await getDocs(
-      query(collection(db, "users"), where("phone", "==", val), limit(1))
-    );
-    if (!byPhone.empty) {
-      const d = byPhone.docs[0];
-      return { id: d.id, data: d.data() };
+    const directSnap = await getDoc(doc(db, "users", val));
+    if (directSnap.exists()) {
+      return { id: directSnap.id, data: directSnap.data() };
     }
 
     return null;
@@ -2880,7 +3330,7 @@ window.db = db;
 
   function renderUserInfo(container, userObj) {
     if (!userObj) {
-      container.innerHTML = `<div style="color:#6b7280;">কোনো ইউজার সিলেক্ট করা হয়নি। UID, ইমেইল বা ফোন নম্বর দিয়ে খুঁজুন।</div>`;
+      container.innerHTML = `<div style="color:#6b7280;">কোনো ইউজার সিলেক্ট করা হয়নি। ফোন নম্বর লিখে <strong>সার্চ</strong> বাটনে চাপ দিন।</div>`;
       return;
     }
 
@@ -2894,9 +3344,9 @@ window.db = db;
     container.innerHTML = `
       <div class="tk-af-user-meta">
         <strong>নাম:</strong> ${displayName}<br>
-        <strong>UID:</strong> <code>${userObj.id}</code><br>
+        <strong>ফোন:</strong> ${phone}<br>
         <strong>ইমেইল:</strong> ${email}<br>
-        <strong>ফোন:</strong> ${phone}
+        <strong>UID:</strong> <code>${userObj.id}</code>
       </div>
       <div class="tk-af-user-meta">
         <strong>স্ট্যাটাস:</strong>
@@ -2918,13 +3368,13 @@ window.db = db;
       <h3 style="margin:0 0 12px;color:#141517;">অ্যাকাউন্ট ফ্রিজ ও আনফ্রিজ নিয়ন্ত্রণ</h3>
 
       <div class="tk-af-card">
-        <div class="tk-af-section-title">🔍 ইউজার খুঁজুন</div>
+        <div class="tk-af-section-title">🔍 ফোন নম্বর দিয়ে ইউজার খুঁজুন</div>
         <div class="tk-af-field">
-          <label for="tkAfSearchInput">User UID / ইমেইল / ফোন নম্বর</label>
+          <label for="tkAfSearchInput">ফোন নম্বর লিখুন (অথবা UID / ইমেইল)</label>
           <div class="tk-af-row-btns">
-            <input type="text" id="tkAfSearchInput" placeholder="যেমন: uid অথবা user@mail.com">
+            <input type="text" id="tkAfSearchInput" placeholder="যেমন: 017xxxxxxxx">
             <button type="button" id="tkAfSearchBtn" class="tk-af-search-btn">
-              <i class="fa-solid fa-magnifying-glass"></i> খুঁজুন
+              <i class="fa-solid fa-magnifying-glass"></i> সার্চ
             </button>
           </div>
         </div>
@@ -2964,6 +3414,12 @@ window.db = db;
     renderUserInfo(userBox, null);
 
     const handleSearch = async () => {
+      if (!searchInput.value.trim()) {
+        searchStatus.style.color = "#dc2626";
+        searchStatus.textContent = "অনুগ্রহ করে ফোন নম্বর লিখুন।";
+        return;
+      }
+
       searchStatus.style.color = "#374151";
       searchStatus.textContent = "খোঁজা হচ্ছে...";
       actionStatus.textContent = "";
@@ -2974,7 +3430,7 @@ window.db = db;
           tkAfSelectedUser = null;
           renderUserInfo(userBox, null);
           searchStatus.style.color = "#dc2626";
-          searchStatus.textContent = "এই তথ্য দিয়ে কোনো ইউজার পাওয়া যায়নি।";
+          searchStatus.textContent = "এই ফোন নম্বর বা তথ্য দিয়ে কোনো ইউজার পাওয়া যায়নি।";
           return;
         }
 
@@ -2992,7 +3448,7 @@ window.db = db;
     const updateFreezeState = async (freezeValue) => {
       if (!tkAfSelectedUser) {
         actionStatus.style.color = "#dc2626";
-        actionStatus.textContent = "আগে একটি ইউজার খুঁজুন ও সিলেক্ট করুন।";
+        actionStatus.textContent = "আগে ফোন নম্বর দিয়ে ইউজার সার্চ ও সিলেক্ট করুন।";
         return;
       }
 
@@ -3007,7 +3463,7 @@ window.db = db;
               freezeReason: reasonText || "অ্যাডমিন কর্তৃক অ্যাকাউন্ট ফ্রিজ করা হয়েছে",
               frozenAt: new Date().toISOString()
             }
-          : {
+           : {
               isFrozen: false,
               freezeReason: "",
               unfrozenAt: new Date().toISOString()
@@ -3087,16 +3543,17 @@ window.db = db;
 </script>
 
 
+
 <!-- ===== স্বতন্ত্র ব্লক: স্মার্ট লিংক ম্যানেজার (পাসওয়ার্ড লকসহ) ===== -->
 <style>
   .tk-sl-box {
     background: #3b4252;
     border: 1px solid #4c566a;
-    border-radius: 12px;
+    border-radius: 14px;
     padding: 15px;
-    margin-top: 14px;
+    margin-top: 4px;
     color: #eceff4;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
   }
 
   .tk-sl-title {
@@ -3451,8 +3908,6 @@ window.db = db;
   });
 </script>
 
-
-
 <!-- ==================== APP UPDATE FEATURE MODULE ==================== -->
 <script type="module">
   import { doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
@@ -3594,16 +4049,6 @@ window.db = db;
   registerNow();
 </script>
 
-
-
-
-
-
 </body>
 </html>
 
-    
-  
-  
-  
-  
