@@ -6,49 +6,70 @@
     <title>টাকা রিচার্জ করুন</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
+        :root {
+            --bg-top: #eef2ff;
+            --bg-mid: #f8fafc;
+            --bg-bottom: #fff7ed;
+            --card-bg: #ffffff;
+            --ink: #18203a;
+            --muted: #5c6784;
+            --border: #e2e8f0;
+            --indigo: #4f46e5;
+            --purple: #7c3aed;
+            --pink: #db2777;
+            --emerald: #10b981;
+            --emerald-dark: #059669;
+            --blue: #2563eb;
+            --amber: #f59e0b;
+            --bkash: #e2136e;
+            --nagad: #f36f21;
+            --shadow-card: 0 12px 26px -6px rgba(79, 70, 229, 0.14), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+        }
+
         * {
             box-sizing: border-box;
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(180deg, #e9eef5 0%, #f5f7fa 100%);
+            font-family: system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 48%, var(--bg-bottom) 100%);
             margin: 0;
-            padding: 18px 14px 32px;
-            color: #2e3440;
+            padding: 18px 14px 36px;
+            color: var(--ink);
             min-height: 100vh;
         }
 
         .container {
-            max-width: 450px;
-            margin: 8px auto 0;
+            max-width: 480px;
+            margin: 6px auto 0;
             padding: 0;
         }
 
-        /* স্লেট-ব্লু প্রিমিয়াম কার্ড বক্স */
+        /* প্রিমিয়াম গ্লাস-কার্ড বক্স */
         .header-card-box {
-            background: #ffffff;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(10px);
             padding: 20px;
-            border-radius: 18px;
-            box-shadow: 0 12px 28px rgba(46, 52, 64, 0.10), 0 2px 6px rgba(46, 52, 64, 0.05);
-            margin-bottom: 20px;
-            border: 1px solid #dce3ec;
+            border-radius: 20px;
+            box-shadow: var(--shadow-card);
+            margin-bottom: 18px;
+            border: 1px solid #e0e7ff;
         }
 
         .top-banner {
             display: flex;
             align-items: center;
-            background: linear-gradient(135deg, #3b4252 0%, #4c566a 100%);
+            background: linear-gradient(135deg, var(--indigo) 0%, var(--purple) 62%, var(--pink) 100%);
             color: #ffffff;
             padding: 14px 16px;
-            border-radius: 13px;
-            box-shadow: 0 6px 14px rgba(59, 66, 82, 0.22);
+            border-radius: 15px;
+            box-shadow: 0 10px 20px -6px rgba(124, 58, 237, 0.34);
         }
 
         .top-banner h2 {
             margin: 0;
             font-size: 18px;
-            font-weight: 700;
+            font-weight: 800;
             margin-left: 12px;
             letter-spacing: 0.2px;
         }
@@ -56,19 +77,20 @@
         .back-btn {
             color: #ffffff;
             text-decoration: none;
-            font-size: 17px;
-            width: 34px;
-            height: 34px;
-            border-radius: 10px;
-            background: rgba(255, 255, 255, 0.14);
+            font-size: 16px;
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
+            background: rgba(255, 255, 255, 0.18);
             display: inline-flex;
             align-items: center;
             justify-content: center;
             transition: background 0.2s ease, transform 0.15s ease;
+            flex-shrink: 0;
         }
 
         .back-btn:hover {
-            background: rgba(255, 255, 255, 0.24);
+            background: rgba(255, 255, 255, 0.28);
         }
 
         .back-btn:active {
@@ -76,40 +98,149 @@
         }
 
         .notice-box {
-            background: #fff8e6;
-            color: #7c5800;
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+            color: #92400e;
             padding: 13px 14px;
-            border-radius: 11px;
+            border-radius: 13px;
             font-size: 13px;
-            margin-bottom: 18px;
+            margin-bottom: 16px;
             text-align: center;
-            border: 1px solid #f4dc9a;
-            border-left: 4px solid #e0a800;
+            border: 1px solid #fde68a;
+            border-left: 4px solid var(--amber);
             line-height: 1.55;
-            font-weight: 600;
+            font-weight: 700;
         }
 
         .form-group {
-            margin-bottom: 16px;
+            margin-bottom: 18px;
         }
 
         .form-group label {
             display: block;
-            margin-bottom: 7px;
-            font-weight: 700;
+            margin-bottom: 8px;
+            font-weight: 800;
             font-size: 13.5px;
-            color: #3b4252;
+            color: var(--ink);
+        }
+
+        /* পাশাপাশি বিকাশ ও নগদ সিলেকশন কার্ড */
+        .method-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .method-card {
+            position: relative;
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 14px 12px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+            user-select: none;
+        }
+
+        .method-card:hover {
+            transform: translateY(-2px);
+            border-color: #c7d2fe;
+            box-shadow: 0 8px 18px rgba(79, 70, 229, 0.12);
+        }
+
+        .method-logo-box {
+            width: 54px;
+            height: 54px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 14px rgba(15, 23, 42, 0.12);
+        }
+
+        .method-logo-box.bkash-box {
+            background: linear-gradient(135deg, #ff2e83 0%, var(--bkash) 100%);
+        }
+
+        .method-logo-box.nagad-box {
+            background: linear-gradient(135deg, #ff8a3d 0%, var(--nagad) 100%);
+        }
+
+        .method-name {
+            font-size: 15px;
+            font-weight: 800;
+            color: var(--ink);
+            line-height: 1.2;
+        }
+
+        .method-sub {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--muted);
+            background: #f1f5f9;
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+
+        .method-check {
+            position: absolute;
+            top: 9px;
+            right: 9px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            color: #ffffff;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .method-card.active.bkash-card {
+            border-color: var(--bkash);
+            background: linear-gradient(180deg, #fff5f9 0%, #ffffff 100%);
+            box-shadow: 0 10px 22px -6px rgba(226, 19, 110, 0.28);
+        }
+
+        .method-card.active.bkash-card .method-check {
+            background: var(--bkash);
+        }
+
+        .method-card.active.bkash-card .method-name {
+            color: var(--bkash);
+        }
+
+        .method-card.active.nagad-card {
+            border-color: var(--nagad);
+            background: linear-gradient(180deg, #fff7ed 0%, #ffffff 100%);
+            box-shadow: 0 10px 22px -6px rgba(243, 111, 33, 0.28);
+        }
+
+        .method-card.active.nagad-card .method-check {
+            background: var(--nagad);
+        }
+
+        .method-card.active.nagad-card .method-name {
+            color: #c2410c;
         }
 
         .form-group select,
         .form-group input {
             width: 100%;
             padding: 12px 14px;
-            border: 1.5px solid #cfd8e3;
-            border-radius: 10px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
             box-sizing: border-box;
             font-size: 15px;
-            color: #2e3440;
+            font-weight: 600;
+            color: var(--ink);
             background-color: #f8fafc;
             transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
         }
@@ -117,9 +248,9 @@
         .form-group select:focus,
         .form-group input:focus {
             outline: none;
-            border-color: #4c566a;
+            border-color: var(--indigo);
             background-color: #ffffff;
-            box-shadow: 0 0 0 3px rgba(76, 86, 106, 0.14);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
         }
 
         /* অ্যামাউন্ট চিপস বা বাটন ডিজাইন */
@@ -132,56 +263,57 @@
 
         .amount-chip {
             background: #f8fafc;
-            border: 1.5px solid #d5dde7;
+            border: 1.5px solid #e2e8f0;
             padding: 11px 8px;
             text-align: center;
-            border-radius: 10px;
+            border-radius: 12px;
             cursor: pointer;
-            font-weight: 700;
+            font-weight: 800;
             font-size: 14px;
-            color: #3b4252;
+            color: var(--ink);
             transition: all 0.18s ease;
-            box-shadow: 0 1px 3px rgba(46, 52, 64, 0.04);
+            box-shadow: 0 2px 5px rgba(15, 23, 42, 0.03);
+            user-select: none;
         }
 
         .amount-chip:hover {
-            border-color: #5e81ac;
-            background: #eff4fa;
+            border-color: #a5b4fc;
+            background: #eef2ff;
             transform: translateY(-1px);
         }
 
         .amount-chip.active {
-            background: linear-gradient(135deg, #3b4252 0%, #5e81ac 100%);
+            background: linear-gradient(135deg, var(--indigo) 0%, var(--purple) 100%);
             color: #ffffff;
-            border-color: #3b4252;
-            box-shadow: 0 4px 10px rgba(59, 66, 82, 0.22);
+            border-color: transparent;
+            box-shadow: 0 6px 14px rgba(79, 70, 229, 0.28);
         }
 
         .number-card {
-            background: #f8fafc;
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
             padding: 13px 15px;
-            border-radius: 11px;
+            border-radius: 14px;
             margin-bottom: 12px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border: 1.5px solid #dce3ec;
-            box-shadow: 0 2px 6px rgba(46, 52, 64, 0.04);
+            border: 1.5px solid #e2e8f0;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
         }
 
         .number-card span {
-            font-weight: 700;
+            font-weight: 800;
             font-size: 16px;
-            color: #2e3440;
+            color: var(--ink);
             letter-spacing: 0.8px;
         }
 
         .copy-btn {
-            background: linear-gradient(135deg, #4c566a 0%, #3b4252 100%);
+            background: linear-gradient(135deg, var(--indigo) 0%, var(--purple) 100%);
             color: #ffffff;
             border: none;
             padding: 8px 13px;
-            border-radius: 8px;
+            border-radius: 10px;
             cursor: pointer;
             font-size: 12.5px;
             font-weight: 700;
@@ -189,11 +321,11 @@
             align-items: center;
             gap: 5px;
             transition: transform 0.15s ease, opacity 0.2s ease;
-            box-shadow: 0 3px 8px rgba(59, 66, 82, 0.18);
+            box-shadow: 0 4px 10px rgba(79, 70, 229, 0.24);
         }
 
         .copy-btn:hover {
-            opacity: 0.94;
+            opacity: 0.95;
         }
 
         .copy-btn:active {
@@ -202,22 +334,22 @@
 
         .next-btn {
             width: 100%;
-            background: linear-gradient(135deg, #3b4252 0%, #5e81ac 100%);
+            background: linear-gradient(135deg, var(--indigo) 0%, var(--purple) 100%);
             color: #ffffff;
             border: none;
             padding: 14px;
-            border-radius: 11px;
-            font-weight: 700;
+            border-radius: 13px;
+            font-weight: 800;
             cursor: pointer;
             font-size: 15.5px;
             transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
-            margin-top: 10px;
-            box-shadow: 0 6px 14px rgba(59, 66, 82, 0.22);
+            margin-top: 8px;
+            box-shadow: 0 8px 18px rgba(79, 70, 229, 0.28);
         }
 
         .next-btn:hover {
             opacity: 0.96;
-            box-shadow: 0 8px 18px rgba(59, 66, 82, 0.28);
+            box-shadow: 0 10px 22px rgba(79, 70, 229, 0.34);
         }
 
         .next-btn:active {
@@ -226,22 +358,22 @@
 
         .submit-btn {
             width: 100%;
-            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+            background: linear-gradient(135deg, var(--emerald-dark) 0%, var(--emerald) 100%);
             color: #ffffff;
             border: none;
             padding: 14px;
-            border-radius: 11px;
-            font-weight: 700;
+            border-radius: 13px;
+            font-weight: 800;
             cursor: pointer;
             font-size: 15.5px;
             transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
             margin-top: 10px;
-            box-shadow: 0 6px 14px rgba(16, 185, 129, 0.25);
+            box-shadow: 0 8px 18px rgba(16, 185, 129, 0.28);
         }
 
         .submit-btn:hover {
             opacity: 0.96;
-            box-shadow: 0 8px 18px rgba(16, 185, 129, 0.32);
+            box-shadow: 0 10px 22px rgba(16, 185, 129, 0.34);
         }
 
         .submit-btn:active {
@@ -249,15 +381,16 @@
         }
 
         .submit-btn:disabled {
-            background: #b8c2ce;
+            background: #cbd5e1;
             box-shadow: none;
             cursor: not-allowed;
         }
 
         #displayAmount {
-            background-color: #eef2f6 !important;
-            color: #2e3440;
-            font-weight: 700;
+            background-color: #eef2ff !important;
+            color: var(--indigo);
+            font-weight: 800;
+            border-color: #c7d2fe;
         }
 
         #trxId {
@@ -275,21 +408,18 @@
             display: flex;
             justify-content: center;
         }
+
+        .ads-wrapper,
+        .ad-banner-container,
+        .taskora-banner-320x250 {
+            pointer-events: none;
+        }
     </style>
-
-.ads-wrapper,
-.ad-banner-container,
-.taskora-banner-320x250 {
-  pointer-events: none;
-}
-
-
-
 </head>
 <body>
 
     <div class="container">
-        <!-- স্লেট-ব্লু প্রিমিয়াম কার্ড বক্স -->
+        <!-- প্রিমিয়াম গ্লাস-কার্ড বক্স -->
         <div class="header-card-box">
             <div class="top-banner">
                 <a href="index.html" class="back-btn"><i class="fa-solid fa-arrow-left"></i></a>
@@ -297,16 +427,44 @@
             </div>
 
             <br>
-
             <!-- ১. প্রথম পেজ: পেমেন্ট মাধ্যম এবং অ্যামাউন্ট সিলেকশন -->
             <div id="selectMethodSection">
                 <div class="form-group">
                     <label>পেমেন্ট মাধ্যম সিলেক্ট করুন</label>
-                    <select id="paymentDropdown">
+                    <!-- লজিক ঠিক রাখার জন্য সিঙ্ককৃত হিডেন/সিঙ্ক ড্রপডাউন -->
+                    <select id="paymentDropdown" style="display: none;">
                         <option value="" disabled selected>মাধ্যম বেছে নিন</option>
                         <option value="bKash">বিকাশ (bKash)</option>
                         <option value="Nagad">নগদ (Nagad)</option>
                     </select>
+
+                    <!-- পাশাপাশি বিকাশ ও নগদ সিলেকশন কার্ড -->
+                    <div class="method-grid">
+                        <div class="method-card bkash-card" id="methodCardBkash" role="button" tabindex="0" onclick="selectPaymentMethod('bKash', this)">
+                            <div class="method-check"><i class="fa-solid fa-check"></i></div>
+                            <div class="method-logo-box bkash-box">
+                                <svg width="30" height="30" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                    <path d="M5 8L18.5 11.2L15.2 19.5L5 8Z" fill="#FFFFFF"/>
+                                    <path d="M19.4 11.5L27 13.3L19.8 21.8L16.1 20L19.4 11.5Z" fill="#FFE4F0"/>
+                                    <path d="M14.4 20.3L19 22.5L11.5 26.5L14.4 20.3Z" fill="#FFFFFF" fill-opacity="0.9"/>
+                                </svg>
+                            </div>
+                            <div class="method-name">বিকাশ</div>
+                            <div class="method-sub">bKash Send Money</div>
+                        </div>
+
+                        <div class="method-card nagad-card" id="methodCardNagad" role="button" tabindex="0" onclick="selectPaymentMethod('Nagad', this)">
+                            <div class="method-check"><i class="fa-solid fa-check"></i></div>
+                            <div class="method-logo-box nagad-box">
+                                <svg width="30" height="30" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                    <circle cx="16" cy="16" r="10.5" stroke="#FFFFFF" stroke-width="2.4"/>
+                                    <path d="M11.5 19.5V12.5L20.5 19.5V12.5" stroke="#FFF7ED" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
+                            <div class="method-name">নগদ</div>
+                            <div class="method-sub">Nagad Send Money</div>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="form-group">
@@ -331,8 +489,8 @@
             <!-- ২. দ্বিতীয় পেজ: নাম্বার কপি, ট্রানজেকশন আইডি এবং জমা দেওয়ার ফর্ম -->
             <div id="rechargeDetailsSection" class="section-box">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-                    <h3 id="selectedTitle" style="margin: 0; color: #2b2d42; font-size: 16px;">বিকাশ পার্সোনাল নম্বরসমূহ</h3>
-                    <button type="button" onclick="goBackToDropdown()" style="background: none; border: none; color: #4c566a; cursor: pointer; font-weight: bold; font-size: 13px;"><i class="fa-solid fa-rotate-left"></i> পরিবর্তন করুন</button>
+                    <h3 id="selectedTitle" style="margin: 0; color: var(--ink); font-size: 16px; font-weight: 800;">বিকাশ পার্সোনাল নম্বরসমূহ</h3>
+                    <button type="button" onclick="goBackToDropdown()" style="background: #eef2ff; border: 1px solid #c7d2fe; color: var(--indigo); padding: 6px 10px; border-radius: 9px; cursor: pointer; font-weight: 700; font-size: 12.5px;"><i class="fa-solid fa-rotate-left"></i> পরিবর্তন করুন</button>
                 </div>
 
                 <!-- নোটিশ বক্স -->
@@ -343,7 +501,7 @@
                 <!-- এজেন্ট নাম্বার ১ -->
                 <div class="number-card">
                     <div>
-                        <small style="display: block; color: #666; font-size: 11px;">নম্বর ১ (পার্সোনাল)</small>
+                        <small style="display: block; color: var(--muted); font-size: 11px; font-weight: 700;">নম্বর ১ (পার্সোনাল)</small>
                         <span id="agentNum1Display">017**-******1</span>
                     </div>
                     <button type="button" class="copy-btn" onclick="copyNum('agentNum1Real')"><i class="fa-regular fa-copy"></i> কপি</button>
@@ -354,7 +512,7 @@
                 <!-- এজেন্ট নাম্বার ২ -->
                 <div class="number-card">
                     <div>
-                        <small style="display: block; color: #666; font-size: 11px;">নম্বর ২ (পার্সোনাল)</small>
+                        <small style="display: block; color: var(--muted); font-size: 11px; font-weight: 700;">নম্বর ২ (পার্সোনাল)</small>
                         <span id="agentNum2Display">018**-******2</span>
                     </div>
                     <button type="button" class="copy-btn" onclick="copyNum('agentNum2Real')"><i class="fa-regular fa-copy"></i> কপি</button>
@@ -368,7 +526,7 @@
                 <form id="rechargeForm">
                     <div class="form-group">
                         <label>নির্বাচিত টাকার পরিমাণ (BDT)</label>
-                        <input type="number" id="displayAmount" readonly style="background-color: #e9ecef; font-weight: bold;">
+                        <input type="number" id="displayAmount" readonly style="background-color: #eef2ff; font-weight: bold;">
                     </div>
 
                     <div class="form-group">
@@ -380,7 +538,6 @@
                 </form>
             </div>
         </div>
-
     <!-- UI Scripts -->
     <script>
         let currentMethod = '';
@@ -389,6 +546,18 @@
         function normalizeDigitsToEnglish(val) {
             const bengaliDigits = { '০': '0', '১': '1', '২': '2', '৩': '3', '৪': '4', '৫': '5', '৬': '6', '৭': '7', '৮': '8', '৯': '9' };
             return String(val || "").replace(/[০-৯]/g, ch => bengaliDigits[ch]);
+        }
+
+        function selectPaymentMethod(method, cardElement) {
+            currentMethod = method;
+            const dropdown = document.getElementById('paymentDropdown');
+            if (dropdown) {
+                dropdown.value = method;
+            }
+            document.querySelectorAll('.method-card').forEach(el => el.classList.remove('active'));
+            if (cardElement) {
+                cardElement.classList.add('active');
+            }
         }
 
         function selectAmount(val, element) {
@@ -410,7 +579,7 @@
 
         function goToDetailsSection() {
             const dropdown = document.getElementById('paymentDropdown');
-            currentMethod = dropdown.value;
+            currentMethod = currentMethod || (dropdown ? dropdown.value : '');
 
             if (!currentMethod) {
                 alert("দয়া করে একটি পেমেন্ট মাধ্যম সিলেক্ট করুন।");
@@ -462,6 +631,7 @@
             selectedFinalAmount = 0;
             currentMethod = '';
             document.querySelectorAll('.amount-chip').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.method-card').forEach(el => el.classList.remove('active'));
             const customInput = document.getElementById('amountInput');
             customInput.value = '';
             customInput.style.display = 'none';
@@ -599,25 +769,25 @@
       });
     </script>
 
-       <div class="ads-wrapper">
-            <!-- ব্যানার স্লট ১ -->
-      <div class="ad-banner-container">
-        <script>
-  atOptions = {
-    'key' : 'edb0510109f6c4d56e1c54025858881c',
-    'format' : 'iframe',
-    'height' : 50,
-    'width' : 320,
-    'params' : {}
-  };
-</script>
-<script type="text/javascript" src="//www.highperformanceformat.com/edb0510109f6c4d56e1c54025858881c/invoke.js"></script>
-<script src="https://bauval.org/22/edb0510109f6c4d56e1c54025858881c"></script>
-        <span style="font-size: 11px; color: #a0aec0;"></span>
-      </div>
-       </div>
-<!-- Adsterra Popunder Script -->
-<script data-cfasync="false" src="https://abscloud.org/1/f949cf1c59ca89a989627ab501475853"></script>
-</div>
+    <div class="ads-wrapper">
+        <!-- ব্যানার স্লট ১ -->
+        <div class="ad-banner-container">
+            <script>
+              atOptions = {
+                'key' : 'edb0510109f6c4d56e1c54025858881c',
+                'format' : 'iframe',
+                'height' : 50,
+                'width' : 320,
+                'params' : {}
+              };
+            </script>
+            <script type="text/javascript" src="//www.highperformanceformat.com/edb0510109f6c4d56e1c54025858881c/invoke.js"></script>
+            <script src="https://bauval.org/22/edb0510109f6c4d56e1c54025858881c"></script>
+            <span style="font-size: 11px; color: #a0aec0;"></span>
+        </div>
+    </div>
+    <!-- Adsterra Popunder Script -->
+    <script data-cfasync="false" src="https://abscloud.org/1/f949cf1c59ca89a989627ab501475853"></script>
+    </div>
 </body>
 </html>
