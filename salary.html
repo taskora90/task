@@ -698,6 +698,7 @@
       let fullMonthlySalaryAmount = 0;
       let allowedWithdrawPercent = 50;
       let activeWindowKey = "";
+      let activeResetEpoch = 0;
       let cycleUsedAmount = 0;
       let usedInCurrentWindow = false;
       let payableSalaryAmount = 0;
@@ -728,22 +729,48 @@
         const validDocs = allUserDocs.filter(d => d.status !== "rejected");
         validDocs.sort((a, b) => extractHistoryDateInfo(a).sortTime - extractHistoryDateInfo(b).sortTime);
 
-        // বর্তমান সাইকেলের (১০০% বা নতুন রাউন্ডের পর থেকে) তোলা টাকা গণনা
+        // শুধুমাত্র যে ডকুমেন্টগুলো বর্তমান রিসেট এপোকের (বা আগের কোনো রিসেটে না পড়া) সেগুলো ধরা হবে।
+        // রিসেট বাটন চাপলে (activeResetEpoch বাড়লে) শুধুমাত্র যাদের আগের রাউন্ডে ১০০% পূর্ণ হয়েছিল,
+        // তাদের আগের ডকুমেন্টগুলো বাদ পড়ে ০% থেকে শুরু হবে; যাদের ১০০% হয়নি তাদেরগুলো থেকে যাবে।
+        let completed100Count = 0;
         let runningAmt = 0;
-        let lastCycleIndex = 0;
 
-        validDocs.forEach((d, idx) => {
-          const docCycle = Number(d.cycleNo ?? 0);
-          if (idx > 0 && docCycle > lastCycleIndex) {
-            runningAmt = 0;
-            lastCycleIndex = docCycle;
-          }
-          runningAmt += Number(d.amount || 0);
-          if (fullMonthlySalaryAmount > 0 && runningAmt >= fullMonthlySalaryAmount - 0.01) {
-            runningAmt = 0;
-            lastCycleIndex = docCycle + 1;
+        validDocs.forEach((d) => {
+          const docEpoch = Number(d.resetEpoch ?? 0);
+          if (docEpoch < activeResetEpoch) {
+            // আগের রিসেটের সময় যাচাই: যদি এই রিকোয়েস্টটি ইতিমধ্যে আগের কোনো পূর্ণ ১০০% রাউন্ডে গণনা হয়ে থাকে তবে বাদ যাবে
+            if (completed100Count < activeResetEpoch) {
+              const prevSalRef = Number(d.fullMonthlySalary || fullMonthlySalaryAmount || 0);
+              runningAmt += Number(d.amount || 0);
+              if (prevSalRef > 0 && runningAmt >= prevSalRef - 0.01) {
+                completed100Count++;
+                runningAmt = 0;
+              }
+            }
+          } else {
+            runningAmt += Number(d.amount || 0);
           }
         });
+
+        // যদি রিসেট বাটন চাপা হয়ে থাকে এবং এই ইউজারের আগের রাউন্ডের ১০০% পূর্ণ হয়ে গিয়ে থাকে,
+        // তবে তার আগের তোলা অঙ্কগুলো জিরো হয়ে নতুন ০% থেকে শুরু হবে;
+        // আর যদি ১০০% পূর্ণ না হয়ে থাকে, তবে তার আগের তোলা অঙ্ক যেমন ছিল তেমনই থাকবে।
+        let effectiveUsedAmt = 0;
+        if (activeResetEpoch > 0 && completed100Count >= activeResetEpoch) {
+          // বর্তমান activeResetEpoch-এর পর নতুন করে তোলা অঙ্কগুলো যোগ হবে
+          effectiveUsedAmt = 0;
+          validDocs.forEach((d) => {
+            if (Number(d.resetEpoch ?? 0) >= activeResetEpoch) {
+              effectiveUsedAmt += Number(d.amount || 0);
+            }
+          });
+        } else {
+          // ১০০% পূর্ণ হয়নি, তাই আগের তোলা অঙ্ক অপরিবর্তিত থাকবে (অটো ০% হবে না)
+          effectiveUsedAmt = 0;
+          validDocs.forEach((d) => {
+            effectiveUsedAmt += Number(d.amount || 0);
+          });
+        }
 
         const hasUsedInWindow = validDocs.some(d => {
           if (!activeWindowKey) return false;
@@ -751,7 +778,7 @@
         });
 
         return {
-          cycleUsedAmount: Number(runningAmt.toFixed(2)),
+          cycleUsedAmount: Number(effectiveUsedAmt.toFixed(2)),
           usedInCurrentWindow: hasUsedInWindow
         };
       }
@@ -972,6 +999,7 @@
             fullMonthlySalary: fullMonthlySalaryAmount,
             withdrawPercent: pct,
             windowKey: activeWindowKey,
+            resetEpoch: activeResetEpoch,
             withdrawMonth: monthKey,
             salaryMonth: monthLabelBn,
             status: "pending",
@@ -1029,12 +1057,12 @@
           const rawPct = parseFloat(cfg.withdrawPercent);
           allowedWithdrawPercent = (!Number.isNaN(rawPct)) ? Math.max(0, Math.min(100, rawPct)) : 50;
 
+          activeResetEpoch = Number(cfg.cycleResetEpoch || 0);
           const startIso = (cfg.withdrawStartDate || cfg.startDate || "").toString().trim();
           const endIso = (cfg.withdrawEndDate || cfg.endDate || "").toString().trim();
-          const cycleIdx = Number(cfg.cycleStartIndex || 0);
           activeWindowKey = (cfg.activeWindowKey && String(cfg.activeWindowKey).trim())
             ? String(cfg.activeWindowKey).trim()
-            : `${startIso || "any"}__${endIso || "any"}__${allowedWithdrawPercent}__c${cycleIdx}`;
+            : `${startIso || "any"}__${endIso || "any"}__${allowedWithdrawPercent}__r${activeResetEpoch}`;
 
           const scheduleSummary = buildScheduleSummary(cfg, allowedWithdrawPercent);
           document.getElementById("withdrawDateRangeText").innerText = scheduleSummary;
