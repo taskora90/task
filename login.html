@@ -5,73 +5,176 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>লগইন - Login</title>
   <style>
+    :root {
+      --bg-top: #eef2ff;
+      --bg-mid: #f8fafc;
+      --bg-bottom: #fff7ed;
+      --card-bg: #ffffff;
+      --ink: #18203a;
+      --muted: #5c6784;
+      --border: #e2e8f0;
+      --indigo: #4f46e5;
+      --purple: #7c3aed;
+      --pink: #db2777;
+      --emerald: #10b981;
+      --emerald-dark: #059669;
+      --blue: #2563eb;
+      --amber: #f59e0b;
+      --shadow-card: 0 12px 26px -6px rgba(79, 70, 229, 0.14), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
-      font-family: Arial, sans-serif;
-      background-color: #f4f6f9;
+      font-family: system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 48%, var(--bg-bottom) 100%);
+      color: var(--ink);
       margin: 0;
-      padding: 20px;
+      padding: 20px 14px 36px;
+      min-height: 100vh;
     }
+
     .login-container {
-      max-width: 400px;
-      margin: 40px auto;
-      background: #fff;
-      padding: 25px;
-      border-radius: 12px;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+      max-width: 420px;
+      margin: 24px auto 0;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      padding: 22px 20px;
+      border-radius: 20px;
+      border: 1.5px solid #e0e7ff;
+      box-shadow: var(--shadow-card);
     }
+
+    .login-header {
+      background: linear-gradient(135deg, var(--indigo) 0%, var(--purple) 62%, var(--pink) 100%);
+      color: #ffffff;
+      padding: 18px 16px;
+      border-radius: 16px;
+      text-align: center;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 20px -6px rgba(124, 58, 237, 0.34);
+    }
+
     .login-container h2 {
       text-align: center;
-      color: #2b2d42;
-      margin-bottom: 20px;
+      color: #ffffff;
+      margin: 0 0 4px;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
     }
+
+    .login-subtitle {
+      margin: 0;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
     .form-group {
-      margin-bottom: 15px;
+      margin-bottom: 16px;
     }
+
     .form-group label {
       display: block;
-      margin-bottom: 5px;
-      color: #555;
-      font-weight: bold;
-      font-size: 14px;
+      margin-bottom: 6px;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 13.5px;
     }
+
     .form-group input {
       width: 100%;
-      padding: 10px;
-      border: 1px solid #ccc;
-      border-radius: 6px;
-      box-sizing: border-box;
-      font-size: 14px;
+      padding: 12px 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 14.5px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
+
+    .form-group input:focus {
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    }
+
     .submit-btn {
       width: 100%;
-      background: #28a745;
-      color: white;
+      background: linear-gradient(135deg, var(--emerald) 0%, var(--emerald-dark) 100%);
+      color: #ffffff;
       border: none;
-      padding: 12px;
-      border-radius: 6px;
-      font-size: 16px;
-      font-weight: bold;
+      padding: 13px 16px;
+      border-radius: 13px;
+      font-size: 15.5px;
+      font-weight: 800;
       cursor: pointer;
+      box-shadow: 0 8px 18px rgba(5, 150, 105, 0.28);
+      transition: transform 0.15s ease, opacity 0.2s ease;
     }
+
     .submit-btn:hover {
-      background: #218838;
+      opacity: 0.96;
+      transform: translateY(-1px);
     }
+
+    .submit-btn:active {
+      transform: scale(0.98);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+      transform: none;
+    }
+
     .register-link {
       text-align: center;
-      margin-top: 15px;
-      font-size: 14px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--muted);
     }
+
     .register-link a {
-      color: #007bff;
+      color: var(--indigo);
       text-decoration: none;
-      font-weight: bold;
+      font-weight: 800;
+    }
+
+    .register-link a:hover {
+      text-decoration: underline;
+    }
+
+    .ad-banner-container {
+      max-width: 320px;
+      margin: 14px auto 0;
+      padding: 4px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid #e0e7ff;
+      border-radius: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      min-height: 58px;
+      pointer-events: none;
     }
   </style>
 </head>
 <body>
 
   <div class="login-container">
-    <h2>লগইন করুন</h2>
+    <div class="login-header">
+      <h2>লগইন করুন</h2>
+      <p class="login-subtitle">আপনার TaskOra অ্যাকাউন্টে প্রবেশ করুন</p>
+    </div>
 
     <form id="loginForm">
       <div class="form-group">
@@ -91,7 +194,6 @@
       অ্যাকাউন্ট নেই? <a href="register.html">নতুন অ্যাকাউন্ট তৈরি করুন</a>
     </div>
   </div>
-
   <!-- Firebase JavaScript Modular SDK -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
