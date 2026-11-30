@@ -3857,7 +3857,6 @@
   });
 </script>
 
-
 <!-- ===== স্যালারি ও উইথড্র রিকোয়েস্ট ===== -->
 <script type="module">
   import { collection, getDocs, doc, getDoc, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
@@ -3867,48 +3866,16 @@
   let tkSlUsers = [];
   let tkSlMode = "eligible";
   let tkSlCfg = {
-    withdrawPercent: 100,
+    withdrawEnabled: true,
+    withdrawPercent: 50,
     withdrawStartDate: "",
     withdrawEndDate: "",
-    monthlyWithdrawLimit: 1
+    windowKey: "",
+    cycleStartIndex: 0
   };
 
-  function getActiveWindowKey(cfg) {
-    const s = cfg.withdrawStartDate || cfg.startDate || "";
-    const e = cfg.withdrawEndDate || cfg.endDate || "";
-    const p = Number(cfg.withdrawPercent ?? 100);
-    return `${s}__${e}__${p}`;
-  }
-
-  function getUserWindowStats(userId, monthlySalary, cfg) {
-    const pct = Math.max(0, Math.min(100, Number(cfg.withdrawPercent ?? 100)));
-    const allowedAmount = Number(((Number(monthlySalary || 0) * pct) / 100).toFixed(2));
-    const winKey = getActiveWindowKey(cfg);
-
-    const matchingReqs = tkSlReqs.filter(r => {
-      if (r.userId !== userId) return false;
-      if (r.status === "rejected") return false;
-      if (r.windowKey) return r.windowKey === winKey;
-      const dt = (r.createdAt || r.approvedAt || "").slice(0, 10);
-      const s = cfg.withdrawStartDate || cfg.startDate || "";
-      const e = cfg.withdrawEndDate || cfg.endDate || "";
-      if (s && e && dt) return dt >= s && dt <= e;
-      return true;
-    });
-
-    const withdrawnAmount = Number(matchingReqs.reduce((sum, r) => sum + Number(r.amount || 0), 0).toFixed(2));
-    const withdrawnPercent = monthlySalary > 0
-      ? Number(Math.min(100, (withdrawnAmount / Number(monthlySalary)) * 100).toFixed(1))
-      : 0;
-    const remainingAmount = Math.max(0, Number((allowedAmount - withdrawnAmount).toFixed(2)));
-
-    return {
-      pct,
-      allowedAmount,
-      withdrawnAmount,
-      withdrawnPercent,
-      remainingAmount
-    };
+  function buildWindowKey(st, nd, pct, cycleStartIndex = 0) {
+    return `${st || "any"}__${nd || "any"}__${Number(pct ?? 50)}__c${Number(cycleStartIndex || 0)}`;
   }
 
   async function loadSalaryWithdraws() {
@@ -3992,25 +3959,19 @@
         document.getElementById("tkSlEnSel").value = (c.claimEnabled !== false && c.withdrawEnabled !== false) ? "true" : "false";
         document.getElementById("tkSlStart").value = c.withdrawStartDate || c.startDate || "";
         document.getElementById("tkSlEnd").value = c.withdrawEndDate || c.endDate || "";
-        document.getElementById("tkSlPct").value = c.withdrawPercent ?? 100;
-        document.getElementById("tkSlLim").value = c.monthlyWithdrawLimit || 1;
+        document.getElementById("tkSlPct").value = c.withdrawPercent ?? 50;
         document.getElementById("tkSlNote").value = c.scheduleNote || "";
         document.getElementById("tkSlNotice").value = c.noticeMessage || "";
       }
 
       const list = [];
       uSnap.forEach(d => list.push({ id: d.id, ...d.data() }));
-      tkSlUsers = list.map(u => {
-        const sal = Number(u.monthlySalary || 0);
-        const stats = getUserWindowStats(u.id, sal, tkSlCfg);
-        return {
-          id: u.id,
-          name: u.name || "নামবিহীন",
-          phone: u.phone || "নেই",
-          sal,
-          ...stats
-        };
-      });
+      tkSlUsers = list.map(u => ({
+        id: u.id,
+        name: u.name || "নামবিহীন",
+        phone: u.phone || "নেই",
+        sal: Number(u.monthlySalary || 0)
+      }));
       drawRecipientList();
     } catch (_) {}
   }
@@ -4026,14 +3987,60 @@
     });
     box.innerHTML = filtered.length ? filtered.map(u => `
       <div class="tk-ln-card">
-        <p><strong>${u.name}</strong> (${u.phone}) • মাসিক ভাতা: <strong>৳ ${u.sal}</strong></p>
-        <p style="font-size:12.5px;color:#374151;">
-          নির্ধারিত সীমা (${u.pct}%): <strong>৳ ${u.allowedAmount}</strong> •
-          তুলেছে: <strong style="color:#2563eb;">${u.withdrawnPercent}% (৳ ${u.withdrawnAmount})</strong> •
-          বাকি: <strong style="color:#16a34a;">৳ ${u.remainingAmount}</strong>
-        </p>
+        <strong>${u.name}</strong> (${u.phone}) • মাসিক ভাতা: <strong>৳ ${u.sal}</strong>
       </div>
     `).join("") : `<div class="tk-ln-card">কোনো ইউজার পাওয়া যায়নি।</div>`;
+  }
+
+  async function saveSalarySettings(startNewCycle = false) {
+    const en = document.getElementById("tkSlEnSel").value === "true";
+    const st = document.getElementById("tkSlStart").value;
+    const nd = document.getElementById("tkSlEnd").value;
+    const rawPct = parseFloat(document.getElementById("tkSlPct").value);
+    const pct = Number.isNaN(rawPct) ? 50 : Math.max(0, Math.min(100, rawPct));
+    const note = document.getElementById("tkSlNote").value.trim();
+    const notice = document.getElementById("tkSlNotice").value.trim();
+
+    let nextCycleStartIndex = Number(tkSlCfg.cycleStartIndex || 0);
+    if (startNewCycle) {
+      nextCycleStartIndex = tkSlReqs.length;
+    }
+
+    const winKey = buildWindowKey(st, nd, pct, nextCycleStartIndex);
+
+    await setDoc(doc(db, "admin_settings", "salary_page_config"), {
+      claimEnabled: en,
+      withdrawEnabled: en,
+      withdrawStartDate: st,
+      withdrawEndDate: nd,
+      startDate: st,
+      endDate: nd,
+      withdrawPercent: pct,
+      cycleStartIndex: nextCycleStartIndex,
+      windowKey: winKey,
+      activeWindowKey: winKey,
+      scheduleNote: note,
+      noticeMessage: notice,
+      updatedAt: new Date().toISOString()
+    }, { merge: true });
+
+    tkSlCfg = {
+      ...tkSlCfg,
+      claimEnabled: en,
+      withdrawEnabled: en,
+      withdrawStartDate: st,
+      withdrawEndDate: nd,
+      withdrawPercent: pct,
+      cycleStartIndex: nextCycleStartIndex,
+      windowKey: winKey,
+      activeWindowKey: winKey,
+      scheduleNote: note,
+      noticeMessage: notice
+    };
+
+    alert(startNewCycle
+      ? "নতুন স্যালারি সাইকেল চালু ও সেটিংস সেভ হয়েছে!"
+      : "স্যালারি সেটিংস সেভ হয়েছে!");
   }
 
   window.tkRegisterFeature({
@@ -4066,20 +4073,19 @@
               <option value="true">চালু (Open)</option>
               <option value="false">বন্ধ (Closed)</option>
             </select>
-            <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">শুরুর তারিখ ও শেষ তারিখ:</label>
+            <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">নির্ধারিত সময় (শুরুর তারিখ ও শেষ তারিখ):</label>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
               <input type="date" id="tkSlStart" class="tk-ln-input">
               <input type="date" id="tkSlEnd" class="tk-ln-input">
             </div>
             <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">মাসিক ভাতার কত পার্সেন্ট তুলতে পারবে (%):</label>
-            <input type="number" id="tkSlPct" class="tk-ln-input" min="0" max="100" step="1" value="100" placeholder="যেমন: 50">
-            <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">মাসে সর্বোচ্চ কতবার:</label>
-            <input type="number" id="tkSlLim" class="tk-ln-input" min="1" value="1">
+            <input type="number" id="tkSlPct" class="tk-ln-input" min="0" max="100" step="1" value="50" placeholder="যেমন: 50">
             <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">পেমেন্ট তারিখ ও নিয়ম নোট:</label>
             <input type="text" id="tkSlNote" class="tk-ln-input">
             <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">নোটিশ বার্তা:</label>
             <input type="text" id="tkSlNotice" class="tk-ln-input">
             <button type="button" id="tkSlSaveCfgBtn" class="tk-ln-save">স্যালারি সেটিংস সেভ করুন</button>
+            <button type="button" id="tkSlNewCycleBtn" class="tk-ln-save" style="margin-top:8px;background:#7c3aed;">🔄 ১০০% পূর্ণ হলে নতুন সাইকেল শুরু করুন</button>
           </div>
         </div>
       `;
@@ -4110,51 +4116,15 @@
       });
       document.getElementById("tkSlRecSearch").addEventListener("keyup", drawRecipientList);
 
-      document.getElementById("tkSlSaveCfgBtn").addEventListener("click", async () => {
-        const en = document.getElementById("tkSlEnSel").value === "true";
-        const st = document.getElementById("tkSlStart").value;
-        const nd = document.getElementById("tkSlEnd").value;
-        const rawPct = parseFloat(document.getElementById("tkSlPct").value);
-        const pct = Number.isNaN(rawPct) ? 100 : Math.max(0, Math.min(100, rawPct));
-        const lim = parseInt(document.getElementById("tkSlLim").value, 10) || 1;
-        const note = document.getElementById("tkSlNote").value.trim();
-        const notice = document.getElementById("tkSlNotice").value.trim();
-        const winKey = `${st}__${nd}__${pct}`;
-
-        await setDoc(doc(db, "admin_settings", "salary_page_config"), {
-          claimEnabled: en,
-          withdrawEnabled: en,
-          withdrawStartDate: st,
-          withdrawEndDate: nd,
-          startDate: st,
-          endDate: nd,
-          withdrawPercent: pct,
-          activeWindowKey: winKey,
-          monthlyWithdrawLimit: lim,
-          scheduleNote: note,
-          noticeMessage: notice,
-          updatedAt: new Date().toISOString()
-        }, { merge: true });
-
-        tkSlCfg = {
-          ...tkSlCfg,
-          claimEnabled: en,
-          withdrawEnabled: en,
-          withdrawStartDate: st,
-          withdrawEndDate: nd,
-          withdrawPercent: pct,
-          activeWindowKey: winKey,
-          monthlyWithdrawLimit: lim,
-          scheduleNote: note,
-          noticeMessage: notice
-        };
-        alert("স্যালারি সেটিংস সেভ হয়েছে!");
+      document.getElementById("tkSlSaveCfgBtn").addEventListener("click", () => saveSalarySettings(false));
+      document.getElementById("tkSlNewCycleBtn").addEventListener("click", () => {
+        if (!confirm("আপনি কি নতুন স্যালারি সাইকেল শুরু করতে চান? এতে আগের ১০০% পূর্ণ হওয়া হিসাবের পর নতুন করে পার্সেন্ট ও স্যালারি গণনা শুরু হবে।")) return;
+        saveSalarySettings(true);
       });
     },
     onOpen: loadSalaryWithdraws
   });
 </script>
-
 
 
 
