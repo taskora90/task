@@ -292,7 +292,7 @@
         }
 
         .pct-summary-item strong {
-            font-size: 13.5px;
+            font-size: 13px;
             font-weight: 800;
             color: var(--ink);
         }
@@ -490,16 +490,16 @@
 
             <div class="pct-summary-grid">
                 <div class="pct-summary-item">
-                    <span>উইথড্র সীমা</span>
-                    <strong id="allowedPctDisplay">১০০%</strong>
-                </div>
-                <div class="pct-summary-item">
                     <span>তুলেছেন</span>
                     <strong id="withdrawnPctDisplay">০% (৳ 0)</strong>
                 </div>
                 <div class="pct-summary-item">
-                    <span>তুলতে পারবেন</span>
-                    <strong id="remainingAmtDisplay">৳ 0</strong>
+                    <span>বাকি আছে</span>
+                    <strong id="remainingPctAmtDisplay">১০০% (৳ 0)</strong>
+                </div>
+                <div class="pct-summary-item">
+                    <span>এই সময়ে ফিক্স</span>
+                    <strong id="fixedWindowAmtDisplay">৳ 0</strong>
                 </div>
             </div>
 
@@ -508,7 +508,7 @@
             </div>
 
             <div id="monthlyLimitReachedMsg" class="monthly-limit-note">
-                এই মাসের ভাতা উত্তোলনের নির্ধারিত সীমা পূর্ণ হয়েছে।
+                এই নির্ধারিত সময়ে আপনি ইতিমধ্যে একবার ভাতা উত্তোলন করেছেন।
             </div>
 
             <form id="salaryWithdrawForm">
@@ -523,7 +523,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label id="salaryAmountFieldLabel">উত্তোলনযোগ্য ভাতার পরিমাণ (৳)</label>
+                    <label id="salaryAmountFieldLabel">নির্ধারিত ফিক্সড ভাতার পরিমাণ (৳)</label>
                     <input type="number" id="autoSalaryAmount" value="0" readonly>
                 </div>
 
@@ -599,11 +599,11 @@
         return `${day} ${monthBn}, ${year}`;
       }
 
-      function buildScheduleSummary(cfg, monthlyLimit, allowedPct) {
+      function buildScheduleSummary(cfg, allowedPct) {
         const pctVal = (allowedPct !== undefined && allowedPct !== null && !isNaN(Number(allowedPct)))
           ? Number(allowedPct)
-          : 100;
-        const pctLine = `বর্তমান উইথড্র সীমা: মাসিক ভাতার ${toBanglaDigits(pctVal)}%।`;
+          : 50;
+        const pctLine = `নির্ধারিত সীমা: ${toBanglaDigits(pctVal)}% (নির্ধারিত সময়ে একবার)।`;
 
         if (cfg.scheduleNote && String(cfg.scheduleNote).trim()) {
           const noteText = String(cfg.scheduleNote).trim();
@@ -611,17 +611,15 @@
         }
         const startBn = formatIsoDateBn(cfg.withdrawStartDate || cfg.startDate || "");
         const endBn = formatIsoDateBn(cfg.withdrawEndDate || cfg.endDate || "");
-        const limitBn = toBanglaDigits(monthlyLimit);
 
-        let dateLine = "";
         if (startBn && endBn) {
-          dateLine = `${startBn} থেকে ${endBn} পর্যন্ত টাকা তোলা যাবে।`;
+          return `${startBn} থেকে ${endBn} পর্যন্ত একবার তোলা যাবে। ${pctLine}`;
         } else if (startBn) {
-          dateLine = `${startBn} থেকে টাকা তোলা যাবে।`;
+          return `${startBn} থেকে একবার তোলা যাবে। ${pctLine}`;
         } else if (endBn) {
-          dateLine = `${endBn} পর্যন্ত টাকা তোলা যাবে।`;
+          return `${endBn} পর্যন্ত একবার তোলা যাবে। ${pctLine}`;
         }
-        return `${pctLine} ${dateLine ? dateLine + " " : ""}মাসে সর্বোচ্চ ${limitBn} বার টাকা তোলা যাবে।`.trim();
+        return `${pctLine} নির্ধারিত সময়ে একবার তোলা যাবে।`;
       }
 
       function getDhakaPartsFromDate(dateObj) {
@@ -698,19 +696,14 @@
       let withdrawProfileAccount = "";
       let hasWithdrawProfile = false;
       let fullMonthlySalaryAmount = 0;
-      let allowedWithdrawPercent = 100;
+      let allowedWithdrawPercent = 50;
       let activeWindowKey = "";
-      let activeWindowStart = "";
-      let activeWindowEnd = "";
-      let alreadyWithdrawnInWindow = 0;
+      let cycleUsedAmount = 0;
+      let usedInCurrentWindow = false;
       let payableSalaryAmount = 0;
       let withdrawAllowedByAdmin = true;
-      let monthlyWithdrawLimit = 1;
-      let currentMonthWithdrawCount = 0;
-      let alreadyWithdrewThisMonth = false;
       let isSubmittingWithdraw = false;
       let historyCheckCompleted = false;
-      let latestSalaryCfg = {};
 
       function getCurrentMonthKeyDhaka() {
         const p = getDhakaPartsFromDate(new Date());
@@ -731,73 +724,90 @@
         return "";
       }
 
-      function getDocIsoDateDhaka(docData) {
-        const rawTs = docData.createdAt || docData.requestedAt || docData.approvedAt;
-        if (rawTs && typeof rawTs.toDate === "function") {
-          const p = getDhakaPartsFromDate(rawTs.toDate());
-          if (p.year && p.month && p.day) return `${p.year}-${p.month}-${p.day}`;
-        } else if (rawTs) {
-          const parsed = new Date(rawTs);
-          if (!isNaN(parsed.getTime())) {
-            const p = getDhakaPartsFromDate(parsed);
-            if (p.year && p.month && p.day) return `${p.year}-${p.month}-${p.day}`;
-          }
-        }
-        return "";
-      }
+      function computeCycleAndWindowFromRows(allUserDocs) {
+        const validDocs = allUserDocs.filter(d => d.status !== "rejected");
+        validDocs.sort((a, b) => extractHistoryDateInfo(a).sortTime - extractHistoryDateInfo(b).sortTime);
 
-      function belongsToCurrentWindow(docData) {
-        if (docData.status === "rejected") return false;
-        if (activeWindowKey && docData.windowKey) {
-          return String(docData.windowKey) === activeWindowKey;
-        }
-        if (activeWindowStart && activeWindowEnd) {
-          const dIso = getDocIsoDateDhaka(docData);
-          if (dIso) return dIso >= activeWindowStart && dIso <= activeWindowEnd;
-        }
-        return getDocMonthKeyDhaka(docData) === getCurrentMonthKeyDhaka();
+        // বর্তমান সাইকেলের (১০০% বা নতুন রাউন্ডের পর থেকে) তোলা টাকা গণনা
+        let runningAmt = 0;
+        let lastCycleIndex = 0;
+
+        validDocs.forEach((d, idx) => {
+          const docCycle = Number(d.cycleNo ?? 0);
+          if (idx > 0 && docCycle > lastCycleIndex) {
+            runningAmt = 0;
+            lastCycleIndex = docCycle;
+          }
+          runningAmt += Number(d.amount || 0);
+          if (fullMonthlySalaryAmount > 0 && runningAmt >= fullMonthlySalaryAmount - 0.01) {
+            runningAmt = 0;
+            lastCycleIndex = docCycle + 1;
+          }
+        });
+
+        const hasUsedInWindow = validDocs.some(d => {
+          if (!activeWindowKey) return false;
+          return String(d.windowKey || "") === activeWindowKey;
+        });
+
+        return {
+          cycleUsedAmount: Number(runningAmt.toFixed(2)),
+          usedInCurrentWindow: hasUsedInWindow
+        };
       }
 
       function refreshPercentageSummaryUI() {
-        const pct = Math.max(0, Math.min(100, Number(allowedWithdrawPercent ?? 100)));
-        const maxAllowedAmt = Number(((fullMonthlySalaryAmount * pct) / 100).toFixed(2));
-        const usedAmt = Number(Math.min(maxAllowedAmt, alreadyWithdrawnInWindow).toFixed(2));
+        const pct = Math.max(0, Math.min(100, Number(allowedWithdrawPercent ?? 50)));
+        const usedAmt = Number(Math.min(fullMonthlySalaryAmount, cycleUsedAmount).toFixed(2));
         const usedPct = fullMonthlySalaryAmount > 0
           ? Number(Math.min(100, (usedAmt / fullMonthlySalaryAmount) * 100).toFixed(1))
           : 0;
-        payableSalaryAmount = Math.max(0, Number((maxAllowedAmt - usedAmt).toFixed(2)));
 
-        const pctEl = document.getElementById("allowedPctDisplay");
+        const remAmt = Math.max(0, Number((fullMonthlySalaryAmount - usedAmt).toFixed(2)));
+        const remPct = Math.max(0, Number((100 - usedPct).toFixed(1)));
+
+        const fixedSlotAmt = Number(((fullMonthlySalaryAmount * pct) / 100).toFixed(2));
+        const actualPayable = usedInCurrentWindow
+          ? 0
+          : Number(Math.min(fixedSlotAmt, remAmt).toFixed(2));
+
+        payableSalaryAmount = actualPayable;
+
         const usedEl = document.getElementById("withdrawnPctDisplay");
-        const remEl = document.getElementById("remainingAmtDisplay");
+        const remEl = document.getElementById("remainingPctAmtDisplay");
+        const fixedEl = document.getElementById("fixedWindowAmtDisplay");
         const amtInputEl = document.getElementById("autoSalaryAmount");
         const amtLabelEl = document.getElementById("salaryAmountFieldLabel");
 
-        if (pctEl) pctEl.innerText = `${toBanglaDigits(pct)}%`;
         if (usedEl) usedEl.innerText = `${toBanglaDigits(usedPct)}% (৳ ${usedAmt})`;
-        if (remEl) remEl.innerText = `৳ ${payableSalaryAmount}`;
+        if (remEl) remEl.innerText = `${toBanglaDigits(remPct)}% (৳ ${remAmt})`;
+        if (fixedEl) fixedEl.innerText = `৳ ${fixedSlotAmt}`;
         if (amtInputEl) amtInputEl.value = payableSalaryAmount;
-        if (amtLabelEl) amtLabelEl.innerText = `উত্তোলনযোগ্য ভাতার পরিমাণ (${toBanglaDigits(pct)}% অনুযায়ী ৳)`;
+        if (amtLabelEl) amtLabelEl.innerText = `নির্ধারিত ফিক্সড ভাতার পরিমাণ (${toBanglaDigits(pct)}% অনুযায়ী ৳)`;
       }
 
       function updateSubmitButtonState() {
         refreshPercentageSummaryUI();
         const btn = document.getElementById("submitSalaryWithdrawBtn");
         const limitMsg = document.getElementById("monthlyLimitReachedMsg");
-        alreadyWithdrewThisMonth = currentMonthWithdrawCount >= monthlyWithdrawLimit;
 
         if (limitMsg) {
-          limitMsg.innerText = `এই মাসের ভাতা উত্তোলনের সীমা (${toBanglaDigits(monthlyWithdrawLimit)} বার) পূর্ণ হয়েছে। আপনি এই মাসে ${toBanglaDigits(currentMonthWithdrawCount)} বার উত্তোলন করেছেন।`;
-          limitMsg.style.display = (historyCheckCompleted && alreadyWithdrewThisMonth) ? "block" : "none";
+          if (usedInCurrentWindow) {
+            limitMsg.innerText = "এই নির্ধারিত সময়ে আপনি ইতিমধ্যে একবার ভাতা উত্তোলন করেছেন। পরবর্তীতে নতুন সময় দিলে আবার তুলতে পারবেন।";
+            limitMsg.style.display = historyCheckCompleted ? "block" : "none";
+          } else {
+            limitMsg.style.display = "none";
+          }
         }
+
         if (btn) {
           btn.disabled = !(
             historyCheckCompleted &&
             !isSubmittingWithdraw &&
             withdrawAllowedByAdmin &&
             hasWithdrawProfile &&
-            payableSalaryAmount > 0 &&
-            !alreadyWithdrewThisMonth
+            !usedInCurrentWindow &&
+            payableSalaryAmount > 0
           );
         }
       }
@@ -822,10 +832,8 @@
 
       async function loadSalaryHistory(uid) {
         const listEl = document.getElementById("salaryHistoryList");
-        const currentMonthKey = getCurrentMonthKeyDhaka();
-        currentMonthWithdrawCount = 0;
-        alreadyWithdrawnInWindow = 0;
-        alreadyWithdrewThisMonth = false;
+        cycleUsedAmount = 0;
+        usedInCurrentWindow = false;
         historyCheckCompleted = false;
         updateSubmitButtonState();
 
@@ -841,18 +849,17 @@
           }
 
           const rows = [];
+          const rawDocs = [];
           snap.forEach((docSnap) => {
             const d = docSnap.data();
-            const reqMonthKey = getDocMonthKeyDhaka(d);
-            if (reqMonthKey === currentMonthKey && d.status !== "rejected") {
-              currentMonthWithdrawCount++;
-            }
-            if (belongsToCurrentWindow(d)) {
-              alreadyWithdrawnInWindow += Number(d.amount || 0);
-            }
+            rawDocs.push(d);
             const dateInfo = extractHistoryDateInfo(d);
             rows.push({ data: d, dateInfo });
           });
+
+          const calc = computeCycleAndWindowFromRows(rawDocs);
+          cycleUsedAmount = calc.cycleUsedAmount;
+          usedInCurrentWindow = calc.usedInCurrentWindow;
 
           rows.sort((a, b) => b.dateInfo.sortTime - a.dateInfo.sortTime);
 
@@ -894,72 +901,64 @@
       document.getElementById("salaryWithdrawForm").addEventListener("submit", async (e) => {
         e.preventDefault();
         if (!currentAuthUser || !currentUserData) return;
-        if (isSubmittingWithdraw) return;
+        if (isSubmittingWithdraw || usedInCurrentWindow) return;
 
+        // রিকোয়েস্ট দেওয়ার সাথে সাথেই তাৎক্ষণিক ব্লক
         isSubmittingWithdraw = true;
+        usedInCurrentWindow = true;
         const btn = document.getElementById("submitSalaryWithdrawBtn");
         btn.disabled = true;
         btn.innerText = "রিকোয়েস্ট পাঠানো হচ্ছে...";
+        updateSubmitButtonState();
 
         try {
-          if (!historyCheckCompleted) {
-            await loadSalaryHistory(currentAuthUser.uid);
-          }
-
           if (!withdrawAllowedByAdmin) {
+            usedInCurrentWindow = false;
             alert("এই মুহূর্তে ভাতা উত্তোলন বন্ধ রয়েছে বা নির্ধারিত তারিখের বাইরে রয়েছে।");
             return;
           }
 
-          if (currentMonthWithdrawCount >= monthlyWithdrawLimit) {
-            alert(`আপনি এই মাসে ইতিমধ্যে ${monthlyWithdrawLimit} বার ভাতা উত্তোলনের রিকোয়েস্ট করেছেন।`);
-            return;
-          }
-
           if (!hasWithdrawProfile || !withdrawProfileAccount) {
+            usedInCurrentWindow = false;
             alert("আগে উইথড্র প্রোফাইল তৈরি করুন।");
             return;
           }
 
           if (payableSalaryAmount <= 0) {
+            usedInCurrentWindow = false;
             alert("এই সময়ের জন্য আপনার উত্তোলনযোগ্য ভাতার পরিমাণ ৳ 0 রয়েছে।");
+            return;
+          }
+
+          const existingSnap = await getDocs(query(collection(db, SALARY_COLLECTION), where("userId", "==", currentAuthUser.uid)));
+          const existingDocs = [];
+          existingSnap.forEach((docSnap) => existingDocs.push(docSnap.data()));
+
+          const latestCalc = computeCycleAndWindowFromRows(existingDocs);
+          if (latestCalc.usedInCurrentWindow) {
+            usedInCurrentWindow = true;
+            cycleUsedAmount = latestCalc.cycleUsedAmount;
+            updateSubmitButtonState();
+            alert("এই নির্ধারিত সময়ে আপনি ইতিমধ্যে একবার ভাতা উত্তোলন করেছেন।");
+            return;
+          }
+
+          const pct = Math.max(0, Math.min(100, Number(allowedWithdrawPercent ?? 50)));
+          const fixedSlotAmt = Number(((fullMonthlySalaryAmount * pct) / 100).toFixed(2));
+          const remAmt = Math.max(0, Number((fullMonthlySalaryAmount - latestCalc.cycleUsedAmount).toFixed(2)));
+          const finalPayable = Number(Math.min(fixedSlotAmt, remAmt).toFixed(2));
+
+          if (finalPayable <= 0) {
+            usedInCurrentWindow = false;
+            alert("আপনার অবশিষ্ট ভাতার সীমা ৳ 0 রয়েছে।");
             return;
           }
 
           const monthKey = getCurrentMonthKeyDhaka();
           const monthLabelBn = formatMonthYearLabelFromKey(monthKey);
-          const existingSnap = await getDocs(query(collection(db, SALARY_COLLECTION), where("userId", "==", currentAuthUser.uid)));
-          let monthCount = 0;
-          let windowUsedAmt = 0;
 
-          existingSnap.forEach((docSnap) => {
-            const d = docSnap.data();
-            if (getDocMonthKeyDhaka(d) === monthKey && d.status !== "rejected") {
-              monthCount++;
-            }
-            if (belongsToCurrentWindow(d)) {
-              windowUsedAmt += Number(d.amount || 0);
-            }
-          });
-
-          if (monthCount >= monthlyWithdrawLimit) {
-            currentMonthWithdrawCount = monthCount;
-            updateSubmitButtonState();
-            alert(`আপনি এই মাসে ইতিমধ্যে ${monthlyWithdrawLimit} বার ভাতা উত্তোলনের রিকোয়েস্ট করেছেন।`);
-            return;
-          }
-
-          const maxAllowedAmt = Number(((fullMonthlySalaryAmount * allowedWithdrawPercent) / 100).toFixed(2));
-          const finalPayable = Math.max(0, Number((maxAllowedAmt - windowUsedAmt).toFixed(2)));
-          if (finalPayable <= 0) {
-            alreadyWithdrawnInWindow = windowUsedAmt;
-            updateSubmitButtonState();
-            alert("এই নির্ধারিত শতকরা সীমার মধ্যে আপনার ভাতা উত্তোলন সম্পন্ন হয়েছে।");
-            return;
-          }
-
-          currentMonthWithdrawCount = monthCount + 1;
-          alreadyWithdrawnInWindow = windowUsedAmt + finalPayable;
+          cycleUsedAmount = Number((latestCalc.cycleUsedAmount + finalPayable).toFixed(2));
+          usedInCurrentWindow = true;
           updateSubmitButtonState();
 
           await addDoc(collection(db, SALARY_COLLECTION), {
@@ -971,7 +970,7 @@
             accountNumber: withdrawProfileAccount,
             amount: finalPayable,
             fullMonthlySalary: fullMonthlySalaryAmount,
-            withdrawPercent: allowedWithdrawPercent,
+            withdrawPercent: pct,
             windowKey: activeWindowKey,
             withdrawMonth: monthKey,
             salaryMonth: monthLabelBn,
@@ -1026,21 +1025,18 @@
 
           const cfgSnap = await getDoc(doc(db, "admin_settings", "salary_page_config"));
           const cfg = cfgSnap.exists() ? cfgSnap.data() : {};
-          latestSalaryCfg = cfg;
-
-          const parsedLimit = parseInt(cfg.monthlyWithdrawLimit, 10);
-          monthlyWithdrawLimit = (!Number.isNaN(parsedLimit) && parsedLimit >= 1) ? parsedLimit : 1;
 
           const rawPct = parseFloat(cfg.withdrawPercent);
-          allowedWithdrawPercent = (!Number.isNaN(rawPct)) ? Math.max(0, Math.min(100, rawPct)) : 100;
+          allowedWithdrawPercent = (!Number.isNaN(rawPct)) ? Math.max(0, Math.min(100, rawPct)) : 50;
 
-          activeWindowStart = (cfg.withdrawStartDate || cfg.startDate || "").toString().trim();
-          activeWindowEnd = (cfg.withdrawEndDate || cfg.endDate || "").toString().trim();
+          const startIso = (cfg.withdrawStartDate || cfg.startDate || "").toString().trim();
+          const endIso = (cfg.withdrawEndDate || cfg.endDate || "").toString().trim();
+          const cycleIdx = Number(cfg.cycleStartIndex || 0);
           activeWindowKey = (cfg.activeWindowKey && String(cfg.activeWindowKey).trim())
             ? String(cfg.activeWindowKey).trim()
-            : `${activeWindowStart}__${activeWindowEnd}__${allowedWithdrawPercent}`;
+            : `${startIso || "any"}__${endIso || "any"}__${allowedWithdrawPercent}__c${cycleIdx}`;
 
-          const scheduleSummary = buildScheduleSummary(cfg, monthlyWithdrawLimit, allowedWithdrawPercent);
+          const scheduleSummary = buildScheduleSummary(cfg, allowedWithdrawPercent);
           document.getElementById("withdrawDateRangeText").innerText = scheduleSummary;
 
           const customNotice = (cfg.noticeMessage || "").toString().trim();
