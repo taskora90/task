@@ -222,6 +222,7 @@
             <p class="no-data">লোড হচ্ছে...</p>
         </div>
     </div>
+
     <!-- Firebase Logic to Fetch All Earning Histories -->
     <script type="module">
       import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
@@ -269,7 +270,7 @@
 
                 allEarnings.push({
                   title: data.title || `টাস্ক #${data.taskNumber || 'কম্প্লিট'}`,
-                  desc: data.desc || "ডেইলি ভিডিও টাস্ক সম্পন্ন হয়েছে", // ডাটাবেজ থেকে ডাইনামিক বিবরণ পাবে
+                  desc: data.desc || "ডেইলি ভিডিও টাস্ক সম্পন্ন হয়েছে",
                   amount: Number(data.amount || 0),
                   timestamp: data.timestamp,
                   icon: itemIcon,
@@ -327,6 +328,27 @@
               } catch (e) {
                 // স্কিপ করবে
               }
+            }
+
+            // ৪. বিনিয়োগের মেয়াদ শেষে অ্যাডমিন অ্যাপ্রুভ করলে জমাট টাকা ফেচ করা
+            try {
+              const investRef = collection(db, "users", user.uid, "investmentHistory");
+              const investSnap = await getDocs(investRef);
+              investSnap.forEach((docItem) => {
+                const data = docItem.data();
+                if (data.status === "approved" || !data.status) {
+                  allEarnings.push({
+                    title: data.title || "বিনিয়োগ রিটার্ন",
+                    desc: data.desc || "বিনিয়োগের মেয়াদ শেষে জমাট টাকা",
+                    amount: Number(data.amount || data.totalReturn || 0),
+                    timestamp: data.timestamp || data.approvedAt,
+                    icon: 'fa-sack-dollar',
+                    cardClass: 'cat-bonus'
+                  });
+                }
+              });
+            } catch (e) {
+              console.log("Investment history not found");
             }
 
             // যদি কোনো হিস্ট্রি না পাওয়া যায়
