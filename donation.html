@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>দান ও সদকা - TaskOra TasK Point</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg-page: #f3f1f8;
+      --bg-grad-top: #ece9f6;
+      --bg-grad-bot: #f6f5fa;
+      --card: #ffffff;
+      --ink: #2b2d42;
+      --muted: #5a6072;
+      --violet-1: #5b3df5;
+      --violet-2: #7c3aed;
+      --violet-3: #9333ea;
+      --emerald: #059669;
+      --emerald-bg: #ecfdf5;
+      --border: #e5e2f0;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 14px 12px 94px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, var(--bg-grad-top) 0%, var(--bg-page) 45%, var(--bg-grad-bot) 100%);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .top-header {
+      background: linear-gradient(135deg, var(--violet-1) 0%, var(--violet-2) 55%, var(--violet-3) 100%);
+      color: #fff;
+      padding: 15px 16px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 10px 24px rgba(109, 40, 217, 0.24);
+      margin-bottom: 12px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .header-title {
+      margin: 0;
+      font-size: 17.5px;
+      font-weight: 800;
+    }
+
+    .header-sub {
+      margin: 2px 0 0;
+      font-size: 11.5px;
+      opacity: 0.92;
+    }
+
+    .back-pill {
+      background: #ffffff;
+      color: var(--violet-2);
+      text-decoration: none;
+      padding: 8px 12px;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    .notice-pill {
+      background: linear-gradient(90deg, var(--violet-1), var(--violet-2), var(--violet-3));
+      color: #fff;
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 6px 16px rgba(124, 58, 237, 0.18);
+    }
+
+    .notice-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 6px 18px rgba(43, 45, 66, 0.05);
+    }
+
+    .wallet-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: linear-gradient(135deg, #ffffff 0%, #f5f3ff 100%);
+    }
+
+    .wallet-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .wallet-icon-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+      box-shadow: 0 6px 14px rgba(16, 185, 129, 0.24);
+    }
+
+    .wallet-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .wallet-amount {
+      font-size: 23px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .wallet-tag {
+      background: #ede9fe;
+      color: var(--violet-2);
+      border: 1px solid #ddd6fe;
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .sec-title {
+      margin: 0 0 11px;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .sec-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .amt-chip {
+      border: 1.5px solid #e2def2;
+      background: #faf9fd;
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 10px 6px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .amt-chip.active {
+      background: linear-gradient(135deg, var(--violet-1), var(--violet-2));
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 6px 14px rgba(109, 40, 217, 0.25);
+    }
+
+    .input-wrap {
+      position: relative;
+      margin-bottom: 14px;
+    }
+
+    .currency-prefix {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-weight: 900;
+      color: var(--violet-2);
+      font-size: 16px;
+    }
+
+    .amt-input {
+      width: 100%;
+      padding: 12px 14px 12px 34px;
+      border-radius: 12px;
+      border: 1.5px solid #dcd7ee;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+      outline: none;
+      background: #fff;
+    }
+
+    .amt-input:focus {
+      border-color: var(--violet-2);
+    }
+
+    .cat-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 15px;
+    }
+
+    .cat-pill {
+      border: 1.5px solid #e5e2f0;
+      background: #faf9fd;
+      color: var(--muted);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .cat-pill.active {
+      background: #ede9fe;
+      color: var(--violet-2);
+      border-color: var(--violet-2);
+      font-weight: 800;
+    }
+
+    .donate-btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 16px;
+      background: linear-gradient(135deg, var(--violet-1) 0%, var(--violet-2) 55%, var(--violet-3) 100%);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 10px 20px rgba(109, 40, 217, 0.25);
+      transition: transform 0.15s ease;
+    }
+
+    .donate-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .donate-btn:active {
+      transform: scale(0.98);
+    }
+
+    .status-msg {
+      margin-top: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      min-height: 18px;
+      text-align: center;
+    }
+
+    .status-err { color: #dc2626; }
+    .status-ok { color: var(--emerald); }
+
+    .hist-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 0;
+      border-bottom: 1px dashed #e5e2f0;
+    }
+
+    .hist-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .hist-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hist-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #ec4899, #a855f7);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .hist-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .hist-time {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .hist-right {
+      text-align: right;
+    }
+
+    .hist-amt {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: var(--violet-2);
+    }
+
+    .hist-badge {
+      display: inline-block;
+      margin-top: 2px;
+      font-size: 10px;
+      font-weight: 800;
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 24, 46, 0.5);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 99;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 360px;
+      background: #fff;
+      border-radius: 20px;
+      padding: 20px 18px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-summary {
+      background: #f8f7fc;
+      border: 1px solid #e5e2f0;
+      border-radius: 14px;
+      padding: 12px;
+      margin: 14px 0 16px;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    .modal-summary div {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .modal-summary div:last-child {
+      margin-bottom: 0;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-cancel {
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 11px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-confirm {
+      border: none;
+      background: linear-gradient(135deg, var(--violet-1), var(--violet-2));
+      color: #fff;
+      border-radius: 12px;
+      padding: 11px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      bottom: 10px;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 456px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 7px 6px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      box-shadow: 0 8px 22px rgba(43, 45, 66, 0.1);
+    }
+
+    .nav-item {
+      text-align: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 5px 4px;
+      border-radius: 12px;
+      text-decoration: none;
+    }
+
+    .nav-item i {
+      display: block;
+      font-size: 15px;
+      margin-bottom: 3px;
+    }
+
+    .nav-item.active {
+      background: linear-gradient(135deg, var(--violet-1), var(--violet-2));
+      color: #fff;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="top-header">
+      <div class="header-left">
+        <div class="header-badge"><i class="fa-solid fa-hand-holding-heart"></i></div>
+        <div>
+          <h1 class="header-title">দান ও সদকা</h1>
+          <p class="header-sub">TaskCash ব্যালেন্স থেকে সরাসরি দান করুন</p>
+        </div>
+      </div>
+      <a href="extra.html" class="back-pill">
+        <i class="fa-solid fa-arrow-left"></i> ফিরে যান
+      </a>
+    </div>
+
+    <div class="notice-pill">
+      <span class="notice-icon"><i class="fa-solid fa-bullhorn"></i></span>
+      <span>আপনার দান সরাসরি TaskCash ওয়ালেট থেকে সমন্বয় করা হবে।</span>
+    </div>
+
+    <div class="card wallet-box">
+      <div class="wallet-left">
+        <div class="wallet-icon-badge"><i class="fa-solid fa-wallet"></i></div>
+        <div>
+          <div class="wallet-label">বর্তমান TaskCash ব্যালেন্স</div>
+          <div class="wallet-amount" id="walletBalanceText">লোড হচ্ছে...</div>
+        </div>
+      </div>
+      <div class="wallet-tag">
+        <i class="fa-solid fa-shield-check"></i> TaskCash
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="sec-title">
+        <span class="sec-icon" style="background:linear-gradient(135deg,#10b981,#059669);"><i class="fa-solid fa-coins"></i></span>
+        <span>দানের পরিমাণ</span>
+      </h2>
+
+      <div class="quick-grid" id="quickAmounts">
+        <button type="button" class="amt-chip" data-amt="10">৳ ১০</button>
+        <button type="button" class="amt-chip active" data-amt="25">৳ ২৫</button>
+        <button type="button" class="amt-chip" data-amt="50">৳ ৫০</button>
+        <button type="button" class="amt-chip" data-amt="100">৳ ১০০</button>
+        <button type="button" class="amt-chip" data-amt="200">৳ ২০০</button>
+        <button type="button" class="amt-chip" id="otherAmountChip" data-other="1">অন্যান্য</button>
+      </div>
+
+      <div class="input-wrap">
+        <span class="currency-prefix">৳</span>
+        <input type="number" id="customAmountInput" class="amt-input" value="25" min="1" step="any" placeholder="যেকোনো পরিমাণ লিখুন">
+      </div>
+
+      <h2 class="sec-title">
+        <span class="sec-icon" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8);"><i class="fa-solid fa-seedling"></i></span>
+        <span>দানের খাত</span>
+      </h2>
+      <div class="cat-list" id="categoryList">
+        <button type="button" class="cat-pill active" data-cat="সাধারণ দান">
+          <i class="fa-solid fa-heart"></i> সাধারণ দান
+        </button>
+        <button type="button" class="cat-pill" data-cat="এতিম ও অসহায়">
+          <i class="fa-solid fa-hands-helping"></i> এতিম ও অসহায়
+        </button>
+        <button type="button" class="cat-pill" data-cat="শিক্ষা সহায়তা">
+          <i class="fa-solid fa-book-open"></i> শিক্ষা সহায়তা
+        </button>
+      </div>
+
+      <button type="button" class="donate-btn" id="openConfirmBtn">
+        <i class="fa-solid fa-circle-check"></i> এখনই দান করুন
+      </button>
+
+      <div id="statusMsg" class="status-msg"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="sec-title">
+        <span class="sec-icon" style="background:linear-gradient(135deg,#f97316,#ea580c);"><i class="fa-solid fa-clock-rotate-left"></i></span>
+        <span>সাম্প্রতিক দানের ইতিহাস</span>
+      </h2>
+      <div id="historyList">
+        <div style="font-size:12.5px;color:#5a6072;">হিস্ট্রি লোড হচ্ছে...</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal-box">
+      <div style="width:50px;height:50px;margin:0 auto 10px;border-radius:16px;background:#ede9fe;color:#7c3aed;display:flex;align-items:center;justify-content:center;font-size:22px;">
+        <i class="fa-solid fa-hand-holding-heart"></i>
+      </div>
+      <h3 style="margin:0 0 4px;font-size:17px;font-weight:800;">দান নিশ্চিত করুন</h3>
+      <p style="margin:0;font-size:12.5px;color:#5a6072;">নিচের পরিমাণ টাকা আপনার TaskCash থেকে কাটা হবে।</p>
+
+      <div class="modal-summary">
+        <div><span>দানের খাত:</span><strong id="sumCategory">সাধারণ দান</strong></div>
+        <div><span>দানের পরিমাণ:</span><strong id="sumAmount" style="color:#7c3aed;">৳ ২৫.০০</strong></div>
+        <div><span>দান পরবর্তী ব্যালেন্স:</span><strong id="sumAfter">৳ ০.০০</strong></div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" id="cancelModalBtn">বাতিল</button>
+        <button type="button" class="btn-confirm" id="confirmDonateBtn">নিশ্চিত করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <a href="index.html" class="nav-item"><i class="fa-solid fa-house"></i>হোম</a>
+    <a href="tasks.html" class="nav-item"><i class="fa-solid fa-list-check"></i>টাস্ক</a>
+    <a href="team.html" class="nav-item"><i class="fa-solid fa-users"></i>টিম</a>
+    <a href="extra.html" class="nav-item active"><i class="fa-solid fa-layer-group"></i>এক্সট্রা</a>
+    <a href="profile.html" class="nav-item"><i class="fa-solid fa-user"></i>প্রোফাইল</a>
+  </div>
+  <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      onSnapshot,
+      runTransaction,
+      collection,
+      addDoc,
+      query,
+      orderBy,
+      limit,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBITIN70jLaM8XCXhCjYKbg2uhdG6yFOS4",
+      authDomain: "taskora-b2b29.firebaseapp.com",
+      projectId: "taskora-b2b29",
+      storageBucket: "taskora-b2b29.firebasestorage.app",
+      messagingSenderId: "376297360134",
+      appId: "1:376297360134:web:ba6ab17055df42a8e36c87",
+      measurementId: "G-9803M7DPM5"
+    };
+
+    const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentUser = null;
+    let currentTaskCash = 0;
+    let selectedCategory = "সাধারণ দান";
+    let pendingAmount = 0;
+    let isSubmitting = false;
+    let unsubUser = null;
+    let unsubHistory = null;
+
+    const balanceEl = document.getElementById("walletBalanceText");
+    const amtInput = document.getElementById("customAmountInput");
+    const otherChip = document.getElementById("otherAmountChip");
+    const statusEl = document.getElementById("statusMsg");
+    const modal = document.getElementById("confirmModal");
+    const historyList = document.getElementById("historyList");
+    const openConfirmBtn = document.getElementById("openConfirmBtn");
+    const confirmDonateBtn = document.getElementById("confirmDonateBtn");
+
+    function formatBdt(num) {
+      return "৳ " + Number(num || 0).toLocaleString("bn-BD", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function formatTime(ts) {
+      try {
+        const d = ts && typeof ts.toDate === "function" ? ts.toDate() : (ts ? new Date(ts) : new Date());
+        return d.toLocaleString("bn-BD", {
+          day: "numeric",
+          month: "short",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+      } catch (_) {
+        return "সম্প্রতি";
+      }
+    }
+
+    function renderHistory(items) {
+      if (!items.length) {
+        historyList.innerHTML = `<div style="font-size:12.5px;color:#5a6072;">এখনো কোনো দানের রেকর্ড নেই।</div>`;
+        return;
+      }
+
+      historyList.innerHTML = items.map(item => `
+        <div class="hist-item">
+          <div class="hist-left">
+            <div class="hist-icon"><i class="fa-solid fa-heart"></i></div>
+            <div>
+              <div class="hist-title">${item.category || "সাধারণ দান"}</div>
+              <div class="hist-time">${formatTime(item.createdAt)}${item.receiptId ? " • #" + item.receiptId : ""}</div>
+            </div>
+          </div>
+          <div class="hist-right">
+            <div class="hist-amt">-${formatBdt(item.amount)}</div>
+            <span class="hist-badge">সফল</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      if (unsubUser) { unsubUser(); unsubUser = null; }
+      if (unsubHistory) { unsubHistory(); unsubHistory = null; }
+
+      currentUser = user;
+      if (!user) {
+        currentTaskCash = 0;
+        balanceEl.textContent = "৳ ০.০০";
+        openConfirmBtn.disabled = true;
+        statusEl.className = "status-msg status-err";
+        statusEl.textContent = "দান করতে অনুগ্রহ করে আগে লগইন করুন।";
+        historyList.innerHTML = `<div style="font-size:12.5px;color:#5a6072;">লগইন করলে দানের ইতিহাস দেখা যাবে।</div>`;
+        return;
+      }
+
+      openConfirmBtn.disabled = false;
+      const userRef = doc(db, "users", user.uid);
+
+      unsubUser = onSnapshot(userRef, (snap) => {
+        if (snap.exists()) {
+          const data = snap.data() || {};
+          currentTaskCash = Number(data.taskCash || 0);
+          balanceEl.textContent = formatBdt(currentTaskCash);
+        } else {
+          currentTaskCash = 0;
+          balanceEl.textContent = "৳ ০.০০";
+        }
+      }, () => {
+        statusEl.className = "status-msg status-err";
+        statusEl.textContent = "ব্যালেন্স লোড করতে সমস্যা হয়েছে।";
+      });
+
+      const histQuery = query(
+        collection(db, "users", user.uid, "donations"),
+        orderBy("createdAt", "desc"),
+        limit(10)
+      );
+
+      unsubHistory = onSnapshot(histQuery, (snap) => {
+        const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderHistory(list);
+      }, () => {
+        renderHistory([]);
+      });
+    });
+
+    document.querySelectorAll(".amt-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll(".amt-chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        statusEl.textContent = "";
+
+        if (chip.hasAttribute("data-other")) {
+          amtInput.value = "";
+          amtInput.placeholder = "নিজের পছন্দমতো পরিমাণ লিখুন";
+          amtInput.focus();
+        } else {
+          amtInput.value = chip.getAttribute("data-amt");
+        }
+      });
+    });
+
+    amtInput.addEventListener("input", () => {
+      const raw = amtInput.value.trim();
+      const val = Number(raw);
+      const presetChips = Array.from(document.querySelectorAll(".amt-chip[data-amt]"));
+      const matched = presetChips.find(c => Number(c.getAttribute("data-amt")) === val && raw !== "");
+
+      document.querySelectorAll(".amt-chip").forEach(c => c.classList.remove("active"));
+      if (matched) {
+        matched.classList.add("active");
+      } else {
+        otherChip.classList.add("active");
+      }
+      statusEl.textContent = "";
+    });
+
+    document.querySelectorAll(".cat-pill").forEach(pill => {
+      pill.addEventListener("click", () => {
+        document.querySelectorAll(".cat-pill").forEach(p => p.classList.remove("active"));
+        pill.classList.add("active");
+        selectedCategory = pill.getAttribute("data-cat");
+      });
+    });
+
+    openConfirmBtn.addEventListener("click", () => {
+      statusEl.className = "status-msg status-err";
+
+      if (!currentUser) {
+        statusEl.textContent = "আগে আপনার অ্যাকাউন্টে লগইন করুন।";
+        return;
+      }
+
+      const amount = Number(amtInput.value);
+      if (!Number.isFinite(amount) || amount <= 0) {
+        statusEl.textContent = "দয়া করে সঠিক পরিমাণ টাকা লিখুন।";
+        return;
+      }
+      if (amount > currentTaskCash) {
+        statusEl.textContent = "আপনার TaskCash ব্যালেন্স পর্যাপ্ত নয়।";
+        return;
+      }
+
+      pendingAmount = Number(amount.toFixed(2));
+      document.getElementById("sumCategory").textContent = selectedCategory;
+      document.getElementById("sumAmount").textContent = formatBdt(pendingAmount);
+      document.getElementById("sumAfter").textContent = formatBdt(Math.max(0, currentTaskCash - pendingAmount));
+      modal.classList.add("show");
+    });
+
+    document.getElementById("cancelModalBtn").addEventListener("click", () => {
+      if (!isSubmitting) modal.classList.remove("show");
+    });
+
+    confirmDonateBtn.addEventListener("click", async () => {
+      if (!currentUser || isSubmitting || pendingAmount <= 0) return;
+
+      isSubmitting = true;
+      confirmDonateBtn.disabled = true;
+      confirmDonateBtn.textContent = "প্রসেসিং...";
+      statusEl.textContent = "";
+
+      const userRef = doc(db, "users", currentUser.uid);
+      const receiptId = "TK-" + Math.floor(100000 + Math.random() * 900000);
+
+      try {
+        await runTransaction(db, async (tx) => {
+          const snap = await tx.get(userRef);
+          if (!snap.exists()) {
+            throw new Error("USER_NOT_FOUND");
+          }
+          const latestCash = Number(snap.data().taskCash || 0);
+          if (pendingAmount > latestCash) {
+            throw new Error("INSUFFICIENT_BALANCE");
+          }
+          const nextCash = Number((latestCash - pendingAmount).toFixed(2));
+          tx.update(userRef, {
+            taskCash: nextCash,
+            updatedAt: serverTimestamp()
+          });
+        });
+
+        await addDoc(collection(db, "users", currentUser.uid, "donations"), {
+          uid: currentUser.uid,
+          category: selectedCategory,
+          amount: pendingAmount,
+          wallet: "taskCash",
+          receiptId,
+          status: "success",
+          createdAt: serverTimestamp()
+        });
+
+        modal.classList.remove("show");
+        statusEl.className = "status-msg status-ok";
+        statusEl.textContent = `মাশাআল্লাহ! ${formatBdt(pendingAmount)} দান সফলভাবে সম্পন্ন হয়েছে।`;
+      } catch (err) {
+        modal.classList.remove("show");
+        statusEl.className = "status-msg status-err";
+        if (err && err.message === "INSUFFICIENT_BALANCE") {
+          statusEl.textContent = "আপনার TaskCash ব্যালেন্স পর্যাপ্ত নয়।";
+        } else {
+          statusEl.textContent = "দান সম্পন্ন করা যায়নি। আবার চেষ্টা করুন।";
+        }
+      } finally {
+        isSubmitting = false;
+        confirmDonateBtn.disabled = false;
+        confirmDonateBtn.textContent = "নিশ্চিত করুন";
+      }
+    });
+  </script>
+</body>
+</html>
