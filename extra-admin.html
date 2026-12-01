@@ -602,10 +602,9 @@ async function loadExtraAdminRoom() {
 
 
 
-
   <!-- ===== ব্লক ২: দান ও সদকা রিপোর্ট ===== -->
   <script type="module">
-    import { collectionGroup, getDocs, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { collection, collectionGroup, getDocs, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
     const { db } = window.tkExtraFirebase;
     let allDonationsCache = [];
@@ -632,6 +631,24 @@ async function loadExtraAdminRoom() {
         });
       } catch (_) {
         return "সময় উল্লেখ নেই";
+      }
+    }
+
+    async function fetchAllDonationDocs() {
+      try {
+        const cgSnap = await getDocs(collectionGroup(db, "donations"));
+        return cgSnap.docs;
+      } catch (cgErr) {
+        console.warn("collectionGroup(donations) fallback to users:", cgErr);
+        const usersSnap = await getDocs(collection(db, "users"));
+        const collected = [];
+        for (const uDoc of usersSnap.docs) {
+          try {
+            const subSnap = await getDocs(collection(db, "users", uDoc.id, "donations"));
+            subSnap.forEach((d) => collected.push(d));
+          } catch (_) {}
+        }
+        return collected;
       }
     }
 
@@ -682,12 +699,12 @@ async function loadExtraAdminRoom() {
       }
 
       try {
-        const snap = await getDocs(collectionGroup(db, "donations"));
+        const docsList = await fetchAllDonationDocs();
         const userCache = new Map();
         const rows = [];
         let totalAmount = 0;
 
-        for (const docSnap of snap.docs) {
+        for (const docSnap of docsList) {
           const data = docSnap.data() || {};
           const uid = data.uid || docSnap.ref.parent?.parent?.id || "";
           const amount = Number(data.amount || 0);
@@ -742,7 +759,7 @@ async function loadExtraAdminRoom() {
       } catch (err) {
         console.error("দান রিপোর্ট লোড করতে সমস্যা:", err);
         if (listEl) {
-          listEl.innerHTML = `<div class="tk-ln-card" style="text-align:center;color:#dc2626;font-weight:700;">দান রিপোর্ট লোড করা যায়নি (Firestore Rules বা Index চেক করুন)।</div>`;
+          listEl.innerHTML = `<div class="tk-ln-card" style="text-align:center;color:#dc2626;font-weight:700;">দান রিপোর্ট লোড করা যায়নি (${err.code || err.message || "ত্রুটি"})।</div>`;
         }
       }
     }
@@ -783,6 +800,9 @@ async function loadExtraAdminRoom() {
   </script>
 
 
+
+
+
   <!-- ===== ব্লক ৩: বিনিয়োগ কন্ট্রোল ===== -->
   <script type="module">
     import {
@@ -807,6 +827,24 @@ async function loadExtraAdminRoom() {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
       });
+    }
+
+    async function fetchAllInvestmentDocs() {
+      try {
+        const cgSnap = await getDocs(collectionGroup(db, "investments"));
+        return cgSnap.docs;
+      } catch (cgErr) {
+        console.warn("collectionGroup(investments) fallback to users:", cgErr);
+        const usersSnap = await getDocs(collection(db, "users"));
+        const collected = [];
+        for (const uDoc of usersSnap.docs) {
+          try {
+            const subSnap = await getDocs(collection(db, "users", uDoc.id, "investments"));
+            subSnap.forEach((d) => collected.push(d));
+          } catch (_) {}
+        }
+        return collected;
+      }
     }
 
     function renderAdminPlansList() {
@@ -856,7 +894,7 @@ async function loadExtraAdminRoom() {
         renderAdminPlansList();
       } catch (err) {
         console.error(err);
-        if (pBox) pBox.innerHTML = `<div class="tk-ln-card" style="color:#dc2626;">প্ল্যান লোড করা যায়নি।</div>`;
+        if (pBox) pBox.innerHTML = `<div class="tk-ln-card" style="color:#dc2626;">প্ল্যান লোড করা যায়নি (${err.code || err.message || "ত্রুটি"})।</div>`;
       }
 
       try {
@@ -870,96 +908,97 @@ async function loadExtraAdminRoom() {
         const reqBadge = document.getElementById("tkInvReqCnt");
         if (reqBadge) reqBadge.textContent = pendingReqs.length;
 
-        if (!wBox) return;
-        if (!pendingReqs.length) {
-          wBox.innerHTML = `<div class="tk-ln-card" style="color:var(--muted);">মেয়াদ শেষে কোনো উইথড্র রিকোয়েস্ট পেন্ডিং নেই।</div>`;
-        } else {
-          wBox.innerHTML = pendingReqs.map((req) => `
-            <div class="tk-ln-card">
-              <div style="font-weight:800;font-size:14px;">${req.planTitle || "বিনিয়োগ"}</div>
-              <div style="font-size:11.5px;color:#4f46e5;font-weight:700;margin-top:2px;">UID: ${req.uid}</div>
-              <div style="font-size:12px;color:var(--muted);margin-top:3px;">
-                মূল: ${fmtBdt(req.investAmount)} • বোনাস: ${req.profitPercent || 0}% • জমাট টাকা: <strong style="color:#059669;">${fmtBdt(req.totalReturnAmount)}</strong>
+        if (wBox) {
+          if (!pendingReqs.length) {
+            wBox.innerHTML = `<div class="tk-ln-card" style="color:var(--muted);">মেয়াদ শেষে কোনো উইথড্র রিকোয়েস্ট পেন্ডিং নেই।</div>`;
+          } else {
+            wBox.innerHTML = pendingReqs.map((req) => `
+              <div class="tk-ln-card">
+                <div style="font-weight:800;font-size:14px;">${req.planTitle || "বিনিয়োগ"}</div>
+                <div style="font-size:11.5px;color:#4f46e5;font-weight:700;margin-top:2px;">UID: ${req.uid}</div>
+                <div style="font-size:12px;color:var(--muted);margin-top:3px;">
+                  মূল: ${fmtBdt(req.investAmount)} • বোনাস: ${req.profitPercent || 0}% • জমাট টাকা: <strong style="color:#059669;">${fmtBdt(req.totalReturnAmount)}</strong>
+                </div>
+                <div style="display:flex;gap:8px;margin-top:10px;">
+                  <button type="button" class="tk-ln-save tk-inv-approve" data-rid="${req.id}" data-uid="${req.uid}" data-iid="${req.investmentId}" data-amt="${req.totalReturnAmount}" data-title="${req.planTitle || "বিনিয়োগ"}" style="background:#059669;padding:8px 13px;font-size:12px;">
+                    অ্যাপ্রুভ
+                  </button>
+                  <button type="button" class="tk-ln-no tk-inv-reject" data-rid="${req.id}" data-uid="${req.uid}" data-iid="${req.investmentId}">
+                    রিজেক্ট
+                  </button>
+                </div>
               </div>
-              <div style="display:flex;gap:8px;margin-top:10px;">
-                <button type="button" class="tk-ln-save tk-inv-approve" data-rid="${req.id}" data-uid="${req.uid}" data-iid="${req.investmentId}" data-amt="${req.totalReturnAmount}" data-title="${req.planTitle || "বিনিয়োগ"}" style="background:#059669;padding:8px 13px;font-size:12px;">
-                  অ্যাপ্রুভ
-                </button>
-                <button type="button" class="tk-ln-no tk-inv-reject" data-rid="${req.id}" data-uid="${req.uid}" data-iid="${req.investmentId}">
-                  রিজেক্ট
-                </button>
-              </div>
-            </div>
-          `).join("");
+            `).join("");
 
-          wBox.querySelectorAll(".tk-inv-approve").forEach((btn) => {
-            btn.addEventListener("click", async () => {
-              const rid = btn.getAttribute("data-rid");
-              const uid = btn.getAttribute("data-uid");
-              const iid = btn.getAttribute("data-iid");
-              const payout = Number(btn.getAttribute("data-amt") || 0);
-              const title = btn.getAttribute("data-title");
+            wBox.querySelectorAll(".tk-inv-approve").forEach((btn) => {
+              btn.addEventListener("click", async () => {
+                const rid = btn.getAttribute("data-rid");
+                const uid = btn.getAttribute("data-uid");
+                const iid = btn.getAttribute("data-iid");
+                const payout = Number(btn.getAttribute("data-amt") || 0);
+                const title = btn.getAttribute("data-title");
 
-              await runTransaction(db, async (tx) => {
-                const uRef = doc(db, "users", uid);
-                const uSnap = await tx.get(uRef);
-                if (!uSnap.exists()) throw new Error("NO_USER");
-                const curCash = Number(uSnap.data().taskCash || 0);
-                tx.update(uRef, { taskCash: Number((curCash + payout).toFixed(2)) });
-                tx.update(doc(db, "users", uid, "investments", iid), {
-                  status: "approved",
-                  payoutStatus: "approved"
+                await runTransaction(db, async (tx) => {
+                  const uRef = doc(db, "users", uid);
+                  const uSnap = await tx.get(uRef);
+                  if (!uSnap.exists()) throw new Error("NO_USER");
+                  const curCash = Number(uSnap.data().taskCash || 0);
+                  tx.update(uRef, { taskCash: Number((curCash + payout).toFixed(2)) });
+                  tx.update(doc(db, "users", uid, "investments", iid), {
+                    status: "approved",
+                    payoutStatus: "approved"
+                  });
+                  tx.update(doc(db, "investmentRequests", rid), {
+                    status: "approved",
+                    approvedAt: serverTimestamp()
+                  });
+                  tx.set(doc(collection(db, "users", uid, "investmentHistory")), {
+                    title: `বিনিয়োগ জমাট টাকা - ${title}`,
+                    desc: "বিনিয়োগের মেয়াদ শেষে অ্যাডমিন অনুমোদিত",
+                    amount: payout,
+                    status: "approved",
+                    timestamp: serverTimestamp()
+                  });
                 });
-                tx.update(doc(db, "investmentRequests", rid), {
-                  status: "approved",
-                  approvedAt: serverTimestamp()
-                });
-                tx.set(doc(collection(db, "users", uid, "investmentHistory")), {
-                  title: `বিনিয়োগ জমাট টাকা - ${title}`,
-                  desc: "বিনিয়োগের মেয়াদ শেষে অ্যাডমিন অনুমোদিত",
-                  amount: payout,
-                  status: "approved",
-                  timestamp: serverTimestamp()
-                });
+
+                alert("অ্যাপ্রুভ হয়েছে! টাকা TaskCash ও সকল আয়ের বিবরণে যুক্ত হয়েছে।");
+                loadInvestmentControlData();
               });
-
-              alert("অ্যাপ্রুভ হয়েছে! টাকা TaskCash ও সকল আয়ের বিবরণে যুক্ত হয়েছে।");
-              loadInvestmentControlData();
             });
-          });
 
-          wBox.querySelectorAll(".tk-inv-reject").forEach((btn) => {
-            btn.addEventListener("click", async () => {
-              const rid = btn.getAttribute("data-rid");
-              const uid = btn.getAttribute("data-uid");
-              const iid = btn.getAttribute("data-iid");
+            wBox.querySelectorAll(".tk-inv-reject").forEach((btn) => {
+              btn.addEventListener("click", async () => {
+                const rid = btn.getAttribute("data-rid");
+                const uid = btn.getAttribute("data-uid");
+                const iid = btn.getAttribute("data-iid");
 
-              await setDoc(doc(db, "users", uid, "investments", iid), {
-                status: "rejected",
-                payoutStatus: "rejected"
-              }, { merge: true });
+                await setDoc(doc(db, "users", uid, "investments", iid), {
+                  status: "rejected",
+                  payoutStatus: "rejected"
+                }, { merge: true });
 
-              await setDoc(doc(db, "investmentRequests", rid), {
-                status: "rejected",
-                rejectedAt: serverTimestamp()
-              }, { merge: true });
+                await setDoc(doc(db, "investmentRequests", rid), {
+                  status: "rejected",
+                  rejectedAt: serverTimestamp()
+                }, { merge: true });
 
-              alert("রিজেক্ট করা হয়েছে। এটি বিনিয়োগ পেজেই থেকে যাবে।");
-              loadInvestmentControlData();
+                alert("রিজেক্ট করা হয়েছে। এটি বিনিয়োগ পেজেই থেকে যাবে।");
+                loadInvestmentControlData();
+              });
             });
-          });
+          }
         }
       } catch (err) {
         console.error(err);
-        if (wBox) wBox.innerHTML = `<div class="tk-ln-card" style="color:#dc2626;">উইথড্র রিকোয়েস্ট লোড করা যায়নি।</div>`;
+        if (wBox) wBox.innerHTML = `<div class="tk-ln-card" style="color:#dc2626;">উইথড্র রিকোয়েস্ট লোড করা যায়নি (${err.code || err.message || "ত্রুটি"})।</div>`;
       }
 
       try {
-        const iSnap = await getDocs(collectionGroup(db, "investments"));
+        const docsList = await fetchAllInvestmentDocs();
         const uMap = new Map();
         const invList = [];
 
-        for (const d of iSnap.docs) {
+        for (const d of docsList) {
           const data = d.data() || {};
           const uid = data.uid || d.ref.parent?.parent?.id || "";
           let uInfo = uMap.get(uid);
@@ -1034,7 +1073,7 @@ async function loadExtraAdminRoom() {
         }
       } catch (err) {
         console.error(err);
-        if (dBox) dBox.innerHTML = `<div class="tk-ln-card" style="color:#dc2626;">বিনিয়োগ ডিটেলস লোড করা যায়নি।</div>`;
+        if (dBox) dBox.innerHTML = `<div class="tk-ln-card" style="color:#dc2626;">বিনিয়োগ ডিটেলস লোড করা যায়নি (${err.code || err.message || "ত্রুটি"})।</div>`;
       }
     }
 
