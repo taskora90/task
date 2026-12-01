@@ -595,6 +595,430 @@ async function loadExtraAdminRoom() {
     });
   </script>
 
+
+<!-- =========================================================
+     স্বতন্ত্র ব্লক: দান ও সদকা রিপোর্ট (মোট দান + দাতাদের তালিকা)
+     ========================================================= -->
+<style>
+  .tk-admin-donation-wrap {
+    max-width: 920px;
+    margin: 18px auto 36px;
+    padding: 0 12px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+
+  .tk-don-panel {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 12px 28px rgba(79, 70, 229, 0.1);
+  }
+
+  .tk-don-head {
+    background: linear-gradient(135deg, #5b3df5 0%, #7c3aed 55%, #db2777 100%);
+    color: #ffffff;
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .tk-don-head-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .tk-don-refresh-btn {
+    border: none;
+    background: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+    padding: 8px 13px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .tk-don-body {
+    padding: 16px;
+    background: linear-gradient(180deg, #faf8ff 0%, #ffffff 100%);
+  }
+
+  .tk-don-hero-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .tk-don-total-card {
+    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 65%, #9333ea 100%);
+    color: #ffffff;
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: 0 10px 22px rgba(109, 40, 217, 0.22);
+  }
+
+  .tk-don-total-label {
+    font-size: 12.5px;
+    font-weight: 700;
+    opacity: 0.92;
+    margin-bottom: 6px;
+  }
+
+  .tk-don-total-amount {
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: 0.3px;
+  }
+
+  .tk-don-stat-card {
+    background: linear-gradient(135deg, #ecfdf5 0%, #ffffff 100%);
+    border: 1.5px solid #a7f3d0;
+    border-radius: 18px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .tk-don-stat-label {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #047857;
+    margin-bottom: 6px;
+  }
+
+  .tk-don-stat-val {
+    font-size: 22px;
+    font-weight: 900;
+    color: #065f46;
+  }
+
+  .tk-don-search {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 12px;
+    border: 1.5px solid #dcd7ee;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #1e293b;
+    background: #ffffff;
+    margin-bottom: 14px;
+    outline: none;
+  }
+
+  .tk-don-search:focus {
+    border-color: #7c3aed;
+  }
+
+  .tk-don-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .tk-don-row {
+    background: #ffffff;
+    border: 1px solid #e9e4f7;
+    border-left: 5px solid #7c3aed;
+    border-radius: 15px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+  }
+
+  .tk-don-row-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .tk-don-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #ec4899, #8b5cf6);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+
+  .tk-don-name {
+    font-size: 14px;
+    font-weight: 800;
+    color: #18203a;
+    word-break: break-word;
+  }
+
+  .tk-don-phone {
+    font-size: 12px;
+    font-weight: 700;
+    color: #4f46e5;
+    margin-top: 2px;
+  }
+
+  .tk-don-meta {
+    font-size: 11px;
+    color: #64748b;
+    margin-top: 3px;
+  }
+
+  .tk-don-row-right {
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .tk-don-amt {
+    font-size: 15px;
+    font-weight: 900;
+    color: #7c3aed;
+  }
+
+  .tk-don-cat-badge {
+    display: inline-block;
+    margin-top: 4px;
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #059669;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .tk-don-empty {
+    text-align: center;
+    padding: 24px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #64748b;
+  }
+</style>
+
+<section class="tk-admin-donation-wrap" id="tkAdminDonationSection">
+  <div class="tk-don-panel">
+    <div class="tk-don-head">
+      <h3 class="tk-don-head-title">
+        <i class="fa-solid fa-hand-holding-heart"></i>
+        <span>দান ও সদকা রিপোর্ট (অ্যাডমিন)</span>
+      </h3>
+      <button type="button" class="tk-don-refresh-btn" id="tkDonRefreshBtn">
+        <i class="fa-solid fa-rotate-right"></i> রিফ্রেশ করুন
+      </button>
+    </div>
+
+    <div class="tk-don-body">
+      <div class="tk-don-hero-grid">
+        <div class="tk-don-total-card">
+          <div class="tk-don-total-label">মোট দানের পরিমাণ</div>
+          <div class="tk-don-total-amount" id="tkTotalDonationAmount">৳ ০.০০</div>
+        </div>
+        <div class="tk-don-stat-card">
+          <div class="tk-don-stat-label">মোট দান সম্পন্ন</div>
+          <div class="tk-don-stat-val" id="tkTotalDonationCount">০ টি</div>
+        </div>
+      </div>
+
+      <input type="text" id="tkDonSearchInput" class="tk-don-search" placeholder="নাম, ফোন নাম্বার বা দানের খাত দিয়ে খুঁজুন...">
+
+      <div class="tk-don-list" id="tkAdminDonationList">
+        <div class="tk-don-empty">দানের হিসাব লোড হচ্ছে...</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script type="module">
+  import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+  import {
+    getFirestore,
+    collectionGroup,
+    getDocs,
+    doc,
+    getDoc
+  } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBITIN70jLaM8XCXhCjYKbg2uhdG6yFOS4",
+    authDomain: "taskora-b2b29.firebaseapp.com",
+    projectId: "taskora-b2b29",
+    storageBucket: "taskora-b2b29.firebasestorage.app",
+    messagingSenderId: "376297360134",
+    appId: "1:376297360134:web:ba6ab17055df42a8e36c87",
+    measurementId: "G-9803M7DPM5"
+  };
+
+  const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  const totalAmountEl = document.getElementById("tkTotalDonationAmount");
+  const totalCountEl = document.getElementById("tkTotalDonationCount");
+  const listEl = document.getElementById("tkAdminDonationList");
+  const searchEl = document.getElementById("tkDonSearchInput");
+  const refreshBtn = document.getElementById("tkDonRefreshBtn");
+
+  let allDonationsCache = [];
+
+  function fmtBdt(n) {
+    return "৳ " + Number(n || 0).toLocaleString("bn-BD", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+  }
+
+  function fmtBnCount(n) {
+    return Number(n || 0).toLocaleString("bn-BD") + " টি";
+  }
+
+  function fmtDate(ts) {
+    try {
+      const d = ts && typeof ts.toDate === "function" ? ts.toDate() : (ts ? new Date(ts) : null);
+      if (!d || Number.isNaN(d.getTime())) return "সময় নেই";
+      return d.toLocaleString("bn-BD", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    } catch (_) {
+      return "সময় নেই";
+    }
+  }
+
+  function renderFilteredList(keyword = "") {
+    const q = keyword.trim().toLowerCase();
+    const filtered = !q
+      ? allDonationsCache
+      : allDonationsCache.filter(item =>
+          (item.donorName || "").toLowerCase().includes(q) ||
+          (item.donorPhone || "").toLowerCase().includes(q) ||
+          (item.category || "").toLowerCase().includes(q) ||
+          (item.receiptId || "").toLowerCase().includes(q)
+        );
+
+    if (!filtered.length) {
+      listEl.innerHTML = `<div class="tk-don-empty">কোনো দানের রেকর্ড পাওয়া যায়নি।</div>`;
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(item => `
+      <div class="tk-don-row">
+        <div class="tk-don-row-left">
+          <div class="tk-don-avatar"><i class="fa-solid fa-heart"></i></div>
+          <div>
+            <div class="tk-don-name">${item.donorName}</div>
+            <div class="tk-don-phone"><i class="fa-solid fa-phone"></i> ${item.donorPhone}</div>
+            <div class="tk-don-meta">${fmtDate(item.createdAt)}${item.receiptId ? " • #" + item.receiptId : ""}</div>
+          </div>
+        </div>
+        <div class="tk-don-row-right">
+          <div class="tk-don-amt">${fmtBdt(item.amount)}</div>
+          <span class="tk-don-cat-badge">${item.category}</span>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  async function loadAllDonations() {
+    listEl.innerHTML = `<div class="tk-don-empty">দানের হিসাব লোড হচ্ছে...</div>`;
+    refreshBtn.disabled = true;
+
+    try {
+      const snap = await getDocs(collectionGroup(db, "donations"));
+      const userCache = new Map();
+      let totalSum = 0;
+      const rows = [];
+
+      for (const docSnap of snap.docs) {
+        const data = docSnap.data() || {};
+        const uid = data.uid || docSnap.ref.parent?.parent?.id || "";
+        const amt = Number(data.amount || 0);
+        totalSum += amt;
+
+        let userInfo = userCache.get(uid);
+        if (!userInfo && uid) {
+          try {
+            const uSnap = await getDoc(doc(db, "users", uid));
+            userInfo = uSnap.exists() ? (uSnap.data() || {}) : {};
+          } catch (_) {
+            userInfo = {};
+          }
+          userCache.set(uid, userInfo);
+        }
+
+        const donorName =
+          data.donorName ||
+          userInfo?.name ||
+          userInfo?.fullName ||
+          userInfo?.displayName ||
+          "নাম যুক্ত নয়";
+
+        const donorPhone =
+          data.donorPhone ||
+          userInfo?.phone ||
+          userInfo?.phoneNumber ||
+          userInfo?.mobile ||
+          "ফোন নাম্বার যুক্ত নয়";
+
+        const sortMillis =
+          data.createdAt && typeof data.createdAt.toMillis === "function"
+            ? data.createdAt.toMillis()
+            : 0;
+
+        rows.push({
+          id: docSnap.id,
+          amount: amt,
+          category: data.category || "সাধারণ দান",
+          receiptId: data.receiptId || "",
+          createdAt: data.createdAt,
+          sortMillis,
+          donorName,
+          donorPhone
+        });
+      }
+
+      rows.sort((a, b) => b.sortMillis - a.sortMillis);
+      allDonationsCache = rows;
+
+      totalAmountEl.textContent = fmtBdt(totalSum);
+      totalCountEl.textContent = fmtBnCount(rows.length);
+      renderFilteredList(searchEl.value || "");
+    } catch (err) {
+      console.error("Admin donations load error:", err);
+      listEl.innerHTML = `<div class="tk-don-empty">দানের রিপোর্ট লোড করতে সমস্যা হয়েছে (Firestore rules বা index চেক করুন)।</div>`;
+    } finally {
+      refreshBtn.disabled = false;
+    }
+  }
+
+  searchEl.addEventListener("input", () => renderFilteredList(searchEl.value));
+  refreshBtn.addEventListener("click", loadAllDonations);
+
+  loadAllDonations();
+</script>
+
+
+
+
   <!-- ===== ভবিষ্যতে নতুন ফিচারের ব্লক এখানে নিচে বসাবেন ===== -->
 </body>
 </html>
