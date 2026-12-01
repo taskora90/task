@@ -2017,6 +2017,46 @@
       });
     }
 
+        function extractPhoneAndName(chatData = {}, userDocData = {}, fallbackId = "") {
+      const rawPhone =
+        chatData.userPhone ||
+        chatData.phone ||
+        chatData.phoneNumber ||
+        chatData.mobile ||
+        userDocData.phone ||
+        userDocData.userPhone ||
+        userDocData.phoneNumber ||
+        userDocData.mobile ||
+        "";
+
+      const rawEmail = chatData.userEmail || chatData.email || userDocData.email || "";
+      const emailPrefix = rawEmail && rawEmail.includes("@") ? rawEmail.split("@")[0].trim() : "";
+
+      let cleanPhone = String(rawPhone || "").trim();
+      if (!cleanPhone && /^\d{10,15}$/.test(emailPrefix)) {
+        cleanPhone = emailPrefix;
+      }
+
+      const rawName =
+        chatData.userName ||
+        chatData.name ||
+        chatData.fullName ||
+        userDocData.name ||
+        userDocData.userName ||
+        userDocData.fullName ||
+        "";
+
+      let cleanName = String(rawName || "").trim();
+      if (!cleanName && emailPrefix && !/^\d{10,15}$/.test(emailPrefix)) {
+        cleanName = emailPrefix;
+      }
+
+      return {
+        phoneNumber: cleanPhone || (emailPrefix ? emailPrefix : "নম্বর পাওয়া যায়নি"),
+        userName: cleanName || (fallbackId ? `ID: ${fallbackId.slice(0, 8)}` : "")
+      };
+    }
+
     async function loadChatUsers() {
       showPhoneListView();
       const listEl = document.getElementById("tkScPhoneList");
@@ -2035,16 +2075,15 @@
 
         const userMap = {};
         usersSnap.forEach((uDoc) => {
-          userMap[uDoc.id] = uDoc.data();
+          userMap[uDoc.id] = uDoc.data() || {};
         });
 
         listEl.innerHTML = "";
         chatSnap.forEach((docSnap) => {
           const uid = docSnap.id;
-          const data = docSnap.data();
+          const data = docSnap.data() || {};
           const uInfo = userMap[uid] || {};
-          const phoneNumber = data.userPhone || uInfo.phone || data.phone || "নম্বর পাওয়া যায়নি";
-          const userName = data.userName || uInfo.name || "";
+          const { phoneNumber, userName } = extractPhoneAndName(data, uInfo, uid);
 
           const card = document.createElement("div");
           card.className = "tk-sc-phone-card";
@@ -2065,6 +2104,7 @@
         listEl.innerHTML = `<div class="tk-pv-card" style="color:#dc2626;">লোড করতে সমস্যা হয়েছে।</div>`;
       }
     }
+
 
     window.tkRegisterFeature({
       id: "supportChat",
