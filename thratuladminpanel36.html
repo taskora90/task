@@ -1380,7 +1380,6 @@
   </script>
 
 
-
   <!-- ===== পার্ট ৩.১: ইউজার ডিটেলস ===== -->
   <style>
     .tk-us-search {
@@ -1477,6 +1476,20 @@
 
     const { db } = window.tkFirebase;
     let tkUsersCache = [];
+    const USER_SUBCOLLECTIONS = ["investments", "donations", "investmentHistory", "spinHistory", "taskHistory"];
+
+    async function deleteUserSubcollections(uid) {
+      for (const subName of USER_SUBCOLLECTIONS) {
+        try {
+          const subSnap = await getDocs(collection(db, "users", uid, subName));
+          for (const itemDoc of subSnap.docs) {
+            await deleteDoc(doc(db, "users", uid, subName, itemDoc.id));
+          }
+        } catch (err) {
+          console.warn(`Subcollection ${subName} cleanup warning:`, err);
+        }
+      }
+    }
 
     function renderUsersList(list) {
       const box = document.getElementById("tkUsersListBox");
@@ -1582,8 +1595,9 @@
         const secondConfirm = prompt(`নিশ্চিত করতে "DELETE" অথবা ইউজারের নাম (${uName}) লিখুন:`);
         if (secondConfirm && (secondConfirm.trim() === "DELETE" || secondConfirm.trim() === uName.trim())) {
           try {
+            await deleteUserSubcollections(uid);
             await deleteDoc(doc(db, "users", uid));
-            alert("অ্যাকাউন্টটি সফলভাবে ডিলিট করা হয়েছে!");
+            alert("অ্যাকাউন্ট ও সংশ্লিষ্ট সাব-কালেকশন সফলভাবে ডিলিট করা হয়েছে!");
             if (searchEl) searchEl.style.display = "block";
             loadUsersList();
           } catch (e) {
@@ -1637,6 +1651,7 @@
       onOpen: loadUsersList
     });
   </script>
+
 
   <!-- ===== পার্ট ৩.২: ইউজার উইথড্র প্রোফাইল ম্যানেজমেন্ট ===== -->
   <style>
