@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>এক্সট্রা অ্যাডমিন প্যানেল - TaskOra TasK</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --ink: #3b4252;
+      --muted: #4c566a;
+      --primary: #4f46e5;
+      --accent: #7c3aed;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 14px 12px 44px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .wrap {
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: #fff;
+      padding: 15px 16px;
+      border-radius: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.22);
+    }
+
+    .top-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .top-sub {
+      margin: 3px 0 0;
+      font-size: 12px;
+      opacity: 0.92;
+    }
+
+    .btn-back, .btn-lock {
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      background: #fff;
+      color: #4f46e5;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* লক স্ক্রিন */
+    .lock-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px 18px;
+      text-align: center;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+      margin-top: 24px;
+    }
+
+    .lock-icon {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 12px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+
+    .lock-input {
+      width: 100%;
+      max-width: 260px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1.5px solid #cbd5e1;
+      font-size: 15px;
+      font-weight: 700;
+      text-align: center;
+      margin: 12px auto;
+      display: block;
+    }
+
+    .lock-err {
+      color: #dc2626;
+      font-size: 12.5px;
+      font-weight: 700;
+      min-height: 18px;
+      margin-bottom: 8px;
+    }
+
+    /* মূল অ্যাডমিন প্যানেলের মতো আলাদা আলাদা বাটন/কার্ড গ্রিড */
+    .feat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 11px;
+      margin-bottom: 14px;
+    }
+
+    .feat-btn-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 14px 12px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--ink);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.05);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      width: 100%;
+    }
+
+    .feat-btn-card:active {
+      transform: scale(0.97);
+    }
+
+    .feat-btn-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+      box-shadow: 0 5px 12px rgba(79, 70, 229, 0.24);
+    }
+
+    .feat-btn-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      line-height: 1.3;
+      word-break: break-word;
+    }
+
+    .room-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 14px;
+      margin-bottom: 12px;
+    }
+
+    .room-header-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .btn-all-feats {
+      border: none;
+      cursor: pointer;
+      background: #eef2ff;
+      color: #4f46e5;
+      padding: 7px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* আপনার আগের অ্যাডমিন স্টাইলের সাথে মিল রেখে কার্ড/ইনপুট/বাটন */
+    .tk-ln-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+
+    .tk-ln-input, .tk-ln-select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-size: 13px;
+      margin-bottom: 10px;
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .tk-ln-save {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: #fff;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .tk-ln-no {
+      background: #ef4444;
+      color: #fff;
+      border: none;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top-bar">
+      <div>
+        <h1 class="top-title"><i class="fa-solid fa-sliders"></i> এক্সট্রা অ্যাডমিন প্যানেল</h1>
+        <p class="top-sub">এক্সট্রা ফিচার ও সেকশন কন্ট্রোল</p>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" id="tkLockNowBtn" class="btn-lock" style="display:none;"><i class="fa-solid fa-lock"></i> লক</button>
+        <a href="admin.html" class="btn-back"><i class="fa-solid fa-arrow-left"></i> মূল অ্যাডমিন</a>
+      </div>
+    </div>
+
+    <!-- লক স্ক্রিন -->
+    <div id="tkExtraLockScreen" class="lock-card">
+      <div class="lock-icon"><i class="fa-solid fa-shield-halved"></i></div>
+      <h2 style="margin:0 0 6px;font-size:18px;">প্যানেলটি লক করা আছে</h2>
+      <p style="margin:0;font-size:13px;color:var(--muted);">এক্সট্রা অ্যাডমিন প্যানেলে প্রবেশ করতে সিকিউরিটি পিন/পাসকোড দিন।</p>
+      <input type="password" id="tkExtraPassInput" class="lock-input" placeholder="পাসকোড লিখুন">
+      <div id="tkExtraLockErr" class="lock-err"></div>
+      <button type="button" id="tkExtraUnlockBtn" class="tk-ln-save" style="width:100%;max-width:260px;">আনলক করুন</button>
+    </div>
+
+    <!-- আনলক হলে আলাদা আলাদা বাটন গ্রিড ও রুম দেখাবে -->
+    <div id="tkExtraPanelBody" style="display:none;">
+      <div id="tkExtraButtonsGrid" class="feat-grid"></div>
+
+      <div id="tkExtraActiveRoomWrap" style="display:none;">
+        <div class="room-header">
+          <h2 id="tkExtraActiveRoomTitle" class="room-header-title">ফিচার</h2>
+          <button type="button" id="tkBackToAllFeatsBtn" class="btn-all-feats">
+            <i class="fa-solid fa-grid-2"></i> সব বাটন
+          </button>
+        </div>
+        <div id="tkExtraRoomRoot"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase ইনিশিয়ালাইজেশন -->
+  <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getFirestore } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBITIN70jLaM8XCXhCjYKbg2uhdG6yFOS4",
+      authDomain: "taskora-b2b29.firebaseapp.com",
+      projectId: "taskora-b2b29",
+      storageBucket: "taskora-b2b29.firebasestorage.app",
+      messagingSenderId: "376297360134",
+      appId: "1:376297360134:web:ba6ab17055df42a8e36c87",
+      measurementId: "G-9803M7DPM5"
+    };
+
+    const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    window.tkExtraFirebase = { app, db };
+
+    const EXTRA_ADMIN_PASSCODE = "NIRJONA@36";
+    const AUTH_KEY = "tk_extra_admin_unlocked_v1";
+
+    const lockScreen = document.getElementById("tkExtraLockScreen");
+    const panelBody = document.getElementById("tkExtraPanelBody");
+    const passInput = document.getElementById("tkExtraPassInput");
+    const unlockBtn = document.getElementById("tkExtraUnlockBtn");
+    const lockErr = document.getElementById("tkExtraLockErr");
+    const lockNowBtn = document.getElementById("tkLockNowBtn");
+
+    const gridEl = document.getElementById("tkExtraButtonsGrid");
+    const activeRoomWrap = document.getElementById("tkExtraActiveRoomWrap");
+    const activeRoomTitle = document.getElementById("tkExtraActiveRoomTitle");
+    const backToAllBtn = document.getElementById("tkBackToAllFeatsBtn");
+    const roomRoot = document.getElementById("tkExtraRoomRoot");
+
+    const registeredFeatures = [];
+
+    const badgeGradients = [
+      "linear-gradient(135deg, #10b981, #059669)",
+      "linear-gradient(135deg, #3b82f6, #1d4ed8)",
+      "linear-gradient(135deg, #f97316, #ea580c)",
+      "linear-gradient(135deg, #ec4899, #a855f7)",
+      "linear-gradient(135deg, #6366f1, #4338ca)",
+      "linear-gradient(135deg, #f59e0b, #b45309)"
+    ];
+
+    function showButtonList() {
+      activeRoomWrap.style.display = "none";
+      gridEl.style.display = "grid";
+      roomRoot.innerHTML = "";
+    }
+
+    function openFeatureRoom(id) {
+      const feat = registeredFeatures.find(f => f.id === id);
+      if (!feat) return;
+
+      gridEl.style.display = "none";
+      activeRoomWrap.style.display = "block";
+      activeRoomTitle.textContent = feat.title || "ফিচার";
+      roomRoot.innerHTML = "";
+
+      if (typeof feat.renderRoom === "function") {
+        feat.renderRoom(roomRoot);
+      }
+      if (typeof feat.onOpen === "function") {
+        feat.onOpen();
+      }
+    }
+
+    function renderFeatureButtonsGrid() {
+      gridEl.innerHTML = registeredFeatures.map((f, idx) => {
+        const bg = badgeGradients[idx % badgeGradients.length];
+        return `
+          <button type="button" class="feat-btn-card" data-fid="${f.id}">
+            <span class="feat-btn-icon" style="background:${bg};">
+              <i class="fa-solid ${f.icon || "fa-cube"}"></i>
+            </span>
+            <span class="feat-btn-title">${f.title}</span>
+          </button>
+        `;
+      }).join("");
+
+      gridEl.querySelectorAll(".feat-btn-card").forEach(btn => {
+        btn.addEventListener("click", () => openFeatureRoom(btn.getAttribute("data-fid")));
+      });
+    }
+
+    // ভবিষ্যতে নতুন ফিচারের ব্লক যুক্ত করার জন্য গ্লোবাল ফাংশন
+    window.tkExtraRegisterFeature = function (feat) {
+      if (!feat || !feat.id) return;
+      const idx = registeredFeatures.findIndex(x => x.id === feat.id);
+      if (idx >= 0) {
+        registeredFeatures[idx] = feat;
+      } else {
+        registeredFeatures.push(feat);
+      }
+      renderFeatureButtonsGrid();
+    };
+
+    function applyLockState() {
+      const unlocked = sessionStorage.getItem(AUTH_KEY) === "1";
+      lockScreen.style.display = unlocked ? "none" : "block";
+      panelBody.style.display = unlocked ? "block" : "none";
+      lockNowBtn.style.display = unlocked ? "inline-flex" : "none";
+      if (unlocked) {
+        showButtonList();
+        renderFeatureButtonsGrid();
+      }
+    }
+
+    backToAllBtn.addEventListener("click", showButtonList);
+
+    unlockBtn.addEventListener("click", () => {
+      const val = passInput.value.trim();
+      if (val === EXTRA_ADMIN_PASSCODE) {
+        sessionStorage.setItem(AUTH_KEY, "1");
+        lockErr.textContent = "";
+        passInput.value = "";
+        applyLockState();
+      } else {
+        lockErr.textContent = "ভুল পাসকোড! আবার চেষ্টা করুন।";
+      }
+    });
+
+    passInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") unlockBtn.click();
+    });
+
+    lockNowBtn.addEventListener("click", () => {
+      sessionStorage.removeItem(AUTH_KEY);
+      applyLockState();
+    });
+
+    applyLockState();
+  </script>
+
+  <!-- ===== ব্লক ১: এক্সট্রা পেজ ও নোটিশ ম্যানেজমেন্ট ===== -->
+  <script type="module">
+    import { doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    const { db } = window.tkExtraFirebase;
+    const EX_DOC = doc(db, "admin_settings", "extra_buttons");
+
+    const DEFAULT_EX_TITLE = "এখনো কোনো ফিচার এখানে যুক্ত করা হয়নি।";
+    const DEFAULT_EX_DESC = "ভবিষ্যতে নতুন কোনো বিশেষ সুবিধা বা ফিচার যুক্ত হলে এখানেই আপডেট দেওয়া হবে।";
+
+    let tkExButtons = [];
+    let tkExCfg = {
+      showNoticeOnly: true,
+      noticeTitle: DEFAULT_EX_TITLE,
+      noticeDesc: DEFAULT_EX_DESC
+    };
+
+    function renderExtraButtonsAdmin() {
+      const box = document.getElementById("tkExListBox");
+      if (!box) return;
+      if (!tkExButtons.length) {
+        box.innerHTML = `<div class="tk-ln-card">এখনো কোনো এক্সট্রা বাটন যুক্ত করা হয়নি।</div>`;
+        return;
+      }
+
+      box.innerHTML = tkExButtons.map((item, idx) => `
+        <div class="tk-ln-card">
+          <p><strong>${idx + 1}. ${item.title || "নতুন ফিচার"}</strong></p>
+          <p style="font-size:12px;word-break:break-all;color:#4c566a;">সংযুক্ত ফাইল/লিংক: ${item.link || "#"}</p>
+          <p style="font-size:12px;color:#4f46e5;">
+            থিম: ${item.theme || "অটো (নাম অনুযায়ী)"} ${item.imageUrl ? "• কাস্টম ইমেজ যুক্ত" : "• অটো আইকন"}
+          </p>
+          <div style="margin-top:8px;">
+            <button type="button" class="tk-ln-no" data-ex-del="${item.id}">ডিলিট</button>
+          </div>
+        </div>
+      `).join("");
+
+      box.querySelectorAll("[data-ex-del]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          if (!confirm("আপনি কি এই এক্সট্রা বাটনটি ডিলিট করতে চান?")) return;
+          const id = btn.getAttribute("data-ex-del");
+          tkExButtons = tkExButtons.filter(x => x.id !== id);
+          await setDoc(EX_DOC, {
+            buttons: tkExButtons,
+            updatedAt: new Date().toISOString()
+          }, { merge: true });
+          renderExtraButtonsAdmin();
+          alert("ডিলিট করা হয়েছে!");
+        });
+      });
+    }
+
+    async function loadExtraAdminRoom() {
+      const box = document.getElementById("tkExListBox");
+      if (box) box.innerHTML = `<div class="tk-ln-card">লোড হচ্ছে...</div>`;
+      try {
+        const snap = await getDoc(EX_DOC);
+        if (snap.exists()) {
+          const data = snap.data() || {};
+          tkExCfg = {
+            showNoticeOnly: data.showNoticeOnly !== undefined ? Boolean(data.showNoticeOnly) : true,
+            noticeTitle: data.noticeTitle || DEFAULT_EX_TITLE,
+            noticeDesc: data.noticeDesc || DEFAULT_EX_DESC
+          };
+          tkExButtons = Array.isArray(data.buttons) ? data.buttons : [];
+        }
+      } catch (_) {
+        tkExButtons = [];
+      }
+
+      const chkEl = document.getElementById("tkExNoticeOnlyChk");
+      const titleInp = document.getElementById("tkExNoticeTitleInp");
+      const descInp = document.getElementById("tkExNoticeDescInp");
+
+      if (chkEl) chkEl.checked = tkExCfg.showNoticeOnly;
+      if (titleInp) titleInp.value = tkExCfg.noticeTitle;
+      if (descInp) descInp.value = tkExCfg.noticeDesc;
+
+      renderExtraButtonsAdmin();
+    }
+
+    window.tkExtraRegisterFeature({
+      id: "extraFeatures",
+      title: "এক্সট্রা পেজ ও নোটিশ",
+      icon: "fa-layer-group",
+      renderRoom: (root) => {
+        root.innerHTML = `
+          <div class="tk-ln-card">
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;margin-bottom:8px;cursor:pointer;">
+              <input type="checkbox" id="tkExNoticeOnlyChk" checked style="width:16px;height:16px;">
+              <span>নোটিশ বোর্ড চালু রাখুন (টিক দিলে বাটনগুলো লুকানো থাকবে)</span>
+            </label>
+
+            <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">নোটিশের মূল লেখা:</label>
+            <input type="text" id="tkExNoticeTitleInp" class="tk-ln-input" placeholder="যেমন: এখনো কোনো ফিচার এখানে যুক্ত করা হয়নি।">
+
+            <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">নোটিশের বিস্তারিত বার্তা:</label>
+            <input type="text" id="tkExNoticeDescInp" class="tk-ln-input" placeholder="যেমন: ভবিষ্যতে নতুন কোনো বিশেষ সুবিধা যুক্ত হলে এখানেই আপডেট দেওয়া হবে।">
+
+            <button type="button" id="tkExSaveNoticeBtn" class="tk-ln-save">নোটিশ ও মোড সেভ করুন</button>
+          </div>
+
+          <div class="tk-ln-card">
+            <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">বাটনের নাম (যেমন: যাকাত, বিনিয়োগ):</label>
+            <input type="text" id="tkExBtnTitleInp" class="tk-ln-input" placeholder="যেমন: যাকাত">
+
+            <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">সংযুক্ত HTML ফাইল বা লিংক:</label>
+            <input type="text" id="tkExBtnLinkInp" class="tk-ln-input" placeholder="যেমন: zakat.html">
+
+            <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">রঙের থিম (ঐচ্ছিক):</label>
+            <select id="tkExBtnThemeInp" class="tk-ln-select">
+              <option value="">অটো কালার ও আইকন (নাম অনুযায়ী)</option>
+              <option value="tk-theme-emerald">সবুজ (Emerald)</option>
+              <option value="tk-theme-blue">নীল (Blue)</option>
+              <option value="tk-theme-orange">কমলা (Orange)</option>
+              <option value="tk-theme-pink">পিঙ্ক-পার্পল (Pink)</option>
+              <option value="tk-theme-indigo">ইন্ডিজো (Indigo)</option>
+              <option value="tk-theme-amber">সোনালি (Amber)</option>
+              <option value="tk-theme-rose">লালচে গোলাপি (Rose)</option>
+            </select>
+
+            <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">ইমেজ লিংক (ঐচ্ছিক):</label>
+            <input type="text" id="tkExBtnImgInp" class="tk-ln-input" placeholder="ইমেজ URL দিলে আইকনের বদলে ইমেজ দেখাবে">
+
+            <button type="button" id="tkExAddBtn" class="tk-ln-save">+ এক্সট্রা বাটন যুক্ত করুন</button>
+          </div>
+
+          <div id="tkExListBox"></div>
+        `;
+
+        document.getElementById("tkExSaveNoticeBtn").addEventListener("click", async () => {
+          const showNoticeOnly = Boolean(document.getElementById("tkExNoticeOnlyChk").checked);
+          const noticeTitle = document.getElementById("tkExNoticeTitleInp").value.trim() || DEFAULT_EX_TITLE;
+          const noticeDesc = document.getElementById("tkExNoticeDescInp").value.trim() || DEFAULT_EX_DESC;
+
+          tkExCfg = { showNoticeOnly, noticeTitle, noticeDesc };
+          await setDoc(EX_DOC, {
+            showNoticeOnly,
+            noticeTitle,
+            noticeDesc,
+            updatedAt: new Date().toISOString()
+          }, { merge: true });
+
+          alert("নোটিশ ও ডিসপ্লে মোড সেভ হয়েছে!");
+        });
+
+        document.getElementById("tkExAddBtn").addEventListener("click", async () => {
+          const title = document.getElementById("tkExBtnTitleInp").value.trim();
+          const link = document.getElementById("tkExBtnLinkInp").value.trim();
+          const theme = document.getElementById("tkExBtnThemeInp").value;
+          const imageUrl = document.getElementById("tkExBtnImgInp").value.trim();
+
+          if (!title) return alert("বাটনের নাম লিখুন!");
+          if (!link) return alert("সংযুক্ত HTML ফাইল বা লিংক লিখুন!");
+
+          tkExButtons.push({
+            id: "ex_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+            title,
+            link,
+            theme,
+            imageUrl
+          });
+
+          await setDoc(EX_DOC, {
+            buttons: tkExButtons,
+            updatedAt: new Date().toISOString()
+          }, { merge: true });
+
+          document.getElementById("tkExBtnTitleInp").value = "";
+          document.getElementById("tkExBtnLinkInp").value = "";
+          document.getElementById("tkE
