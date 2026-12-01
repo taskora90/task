@@ -594,634 +594,547 @@ async function loadExtraAdminRoom() {
       onOpen: loadExtraAdminRoom
     });
   </script>
+  <!-- ===== ব্লক ২: দান ও সদকা রিপোর্ট ===== -->
+  <script type="module">
+    import { getAuth } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import { collectionGroup, getDocs, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-<!-- =========================================================
-     স্বতন্ত্র ব্লক (বাটন): দান ও সদকা রিপোর্ট
-     ========================================================= -->
-<style>
-  .tk-adm-sec-wrap {
-    max-width: 920px;
-    margin: 14px auto;
-    padding: 0 12px;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  }
+    const { app, db } = window.tkExtraFirebase;
+    const auth = getAuth(app);
 
-  .tk-adm-launch-card {
-    width: 100%;
-    background: #ffffff;
-    border: 1.5px solid #e2e8f0;
-    border-radius: 16px;
-    padding: 15px 16px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    cursor: pointer;
-    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.05);
-    text-align: left;
-  }
+    let allDonationsCache = [];
 
-  .tk-adm-launch-left {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .tk-adm-launch-icon {
-    width: 42px;
-    height: 42px;
-    border-radius: 12px;
-    background: linear-gradient(135deg, #ec4899, #7c3aed);
-    color: #ffffff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 17px;
-    flex-shrink: 0;
-  }
-
-  .tk-adm-launch-title {
-    font-size: 15px;
-    font-weight: 800;
-    color: #18203a;
-  }
-
-  .tk-adm-launch-sub {
-    font-size: 12px;
-    color: #64748b;
-    margin-top: 2px;
-    font-weight: 600;
-  }
-
-  .tk-adm-panel {
-    margin-top: 12px;
-    background: #ffffff;
-    border: 1.5px solid #e2e8f0;
-    border-radius: 18px;
-    overflow: hidden;
-    box-shadow: 0 12px 26px rgba(79, 70, 229, 0.1);
-  }
-
-  .tk-adm-head {
-    background: linear-gradient(135deg, #5b3df5 0%, #7c3aed 55%, #db2777 100%);
-    color: #ffffff;
-    padding: 14px 16px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-
-  .tk-adm-body {
-    padding: 15px;
-    background: #faf8ff;
-  }
-
-  .tk-adm-total-box {
-    background: linear-gradient(135deg, #4f46e5, #7c3aed);
-    color: #ffffff;
-    border-radius: 15px;
-    padding: 15px;
-    margin-bottom: 10px;
-  }
-
-  .tk-adm-count-box {
-    background: #ecfdf5;
-    border: 1.5px solid #a7f3d0;
-    color: #065f46;
-    border-radius: 15px;
-    padding: 14px;
-    margin-bottom: 12px;
-  }
-
-  .tk-adm-search {
-    width: 100%;
-    padding: 11px 13px;
-    border-radius: 12px;
-    border: 1.5px solid #dcd7ee;
-    font-size: 13px;
-    margin-bottom: 12px;
-    background: #ffffff;
-  }
-
-  .tk-adm-row {
-    background: #ffffff;
-    border: 1px solid #e9e4f7;
-    border-left: 4px solid #7c3aed;
-    border-radius: 14px;
-    padding: 12px;
-    margin-bottom: 9px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-  }
-</style>
-
-<div class="tk-adm-sec-wrap" id="tkDonationAdminGate" style="display:none;">
-  <button type="button" class="tk-adm-launch-card" id="tkToggleDonationBtn">
-    <div class="tk-adm-launch-left">
-      <div class="tk-adm-launch-icon"><i class="fa-solid fa-hand-holding-heart"></i></div>
-      <div>
-        <div class="tk-adm-launch-title">দান ও সদকা রিপোর্ট</div>
-        <div class="tk-adm-launch-sub">মোট দানের পরিমাণ ও দাতাদের তালিকা দেখুন</div>
-      </div>
-    </div>
-    <i class="fa-solid fa-chevron-down" id="tkDonChevron" style="color:#64748b;"></i>
-  </button>
-
-  <div class="tk-adm-panel" id="tkDonationAdminPanel" style="display:none;">
-    <div class="tk-adm-head">
-      <strong style="font-size:15px;"><i class="fa-solid fa-hand-holding-heart"></i> দান ও সদকা রিপোর্ট</strong>
-      <button type="button" id="tkDonRefreshBtn" style="border:none;background:rgba(255,255,255,0.22);color:#fff;padding:7px 12px;border-radius:9px;font-size:12px;font-weight:800;cursor:pointer;">
-        <i class="fa-solid fa-rotate-right"></i> রিফ্রেশ
-      </button>
-    </div>
-
-    <div class="tk-adm-body">
-      <div class="tk-adm-total-box">
-        <div style="font-size:12px;opacity:0.9;">মোট দানের পরিমাণ</div>
-        <div style="font-size:25px;font-weight:900;margin-top:4px;" id="tkTotalDonationAmount">৳ ০.০০</div>
-      </div>
-
-      <div class="tk-adm-count-box">
-        <div style="font-size:12px;font-weight:800;">মোট দান সম্পন্ন</div>
-        <div style="font-size:20px;font-weight:900;margin-top:2px;" id="tkTotalDonationCount">০ টি</div>
-      </div>
-
-      <input type="text" id="tkDonSearchInput" class="tk-adm-search" placeholder="নাম, ফোন নাম্বার বা দানের খাত দিয়ে খুঁজুন...">
-
-      <div id="tkAdminDonationList">
-        <div style="text-align:center;color:#64748b;font-size:12.5px;padding:12px;">বাটনে চাপলে রিপোর্ট লোড হবে</div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<script type="module">
-  import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-  import { getFirestore, collectionGroup, getDocs, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyBITIN70jLaM8XCXhCjYKbg2uhdG6yFOS4",
-    authDomain: "taskora-b2b29.firebaseapp.com",
-    projectId: "taskora-b2b29",
-    storageBucket: "taskora-b2b29.firebasestorage.app",
-    messagingSenderId: "376297360134",
-    appId: "1:376297360134:web:ba6ab17055df42a8e36c87",
-    measurementId: "G-9803M7DPM5"
-  };
-
-  const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
-  const db = getFirestore(app);
-
-  const gateEl = document.getElementById("tkDonationAdminGate");
-  const toggleBtn = document.getElementById("tkToggleDonationBtn");
-  const panelEl = document.getElementById("tkDonationAdminPanel");
-  const chevronEl = document.getElementById("tkDonChevron");
-  const listEl = document.getElementById("tkAdminDonationList");
-  const totalAmtEl = document.getElementById("tkTotalDonationAmount");
-  const totalCntEl = document.getElementById("tkTotalDonationCount");
-  const searchEl = document.getElementById("tkDonSearchInput");
-  const refreshBtn = document.getElementById("tkDonRefreshBtn");
-
-  let cacheRows = [];
-  let loadedOnce = false;
-
-  function fmtBdt(n) {
-    return "৳ " + Number(n || 0).toLocaleString("bn-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  }
-
-  function fmtDate(ts) {
-    try {
-      const d = ts && typeof ts.toDate === "function" ? ts.toDate() : (ts ? new Date(ts) : null);
-      if (!d || Number.isNaN(d.getTime())) return "সময় নেই";
-      return d.toLocaleString("bn-BD", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-    } catch (_) {
-      return "সময় নেই";
-    }
-  }
-
-  function renderRows(q = "") {
-    const key = q.trim().toLowerCase();
-    const list = !key ? cacheRows : cacheRows.filter(r =>
-      r.donorName.toLowerCase().includes(key) ||
-      r.donorPhone.toLowerCase().includes(key) ||
-      r.category.toLowerCase().includes(key)
-    );
-
-    if (!list.length) {
-      listEl.innerHTML = `<div style="text-align:center;color:#64748b;font-size:12.5px;padding:14px;">কোনো দানের রেকর্ড পাওয়া যায়নি।</div>`;
-      return;
+    function formatBdt(val) {
+      return "৳ " + Number(val || 0).toLocaleString("bn-BD", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
     }
 
-    listEl.innerHTML = list.map(r => `
-      <div class="tk-adm-row">
-        <div>
-          <div style="font-size:13.5px;font-weight:800;color:#18203a;">${r.donorName}</div>
-          <div style="font-size:12px;font-weight:700;color:#4f46e5;margin-top:2px;"><i class="fa-solid fa-phone"></i> ${r.donorPhone}</div>
-          <div style="font-size:11px;color:#64748b;margin-top:2px;">${fmtDate(r.createdAt)} • ${r.category}</div>
-        </div>
-        <div style="text-align:right;">
-          <div style="font-size:14.5px;font-weight:900;color:#7c3aed;">${fmtBdt(r.amount)}</div>
-        </div>
-      </div>
-    `).join("");
-  }
-
-  async function loadDonations() {
-    listEl.innerHTML = `<div style="text-align:center;color:#64748b;font-size:12.5px;padding:14px;">লোড হচ্ছে...</div>`;
-    try {
-      const snap = await getDocs(collectionGroup(db, "donations"));
-      const uMap = new Map();
-      let sum = 0;
-      const rows = [];
-
-      for (const d of snap.docs) {
-        const data = d.data() || {};
-        const uid = data.uid || d.ref.parent?.parent?.id || "";
-        const amt = Number(data.amount || 0);
-        sum += amt;
-
-        let uData = uMap.get(uid);
-        if (!uData && uid) {
-          try {
-            const uSnap = await getDoc(doc(db, "users", uid));
-            uData = uSnap.exists() ? (uSnap.data() || {}) : {};
-          } catch (_) {
-            uData = {};
-          }
-          uMap.set(uid, uData);
-        }
-
-        rows.push({
-          id: d.id,
-          amount: amt,
-          category: data.category || "সাধারণ দান",
-          createdAt: data.createdAt,
-          sortMs: data.createdAt && typeof data.createdAt.toMillis === "function" ? data.createdAt.toMillis() : 0,
-          donorName: data.donorName || uData?.name || uData?.fullName || "নাম যুক্ত নয়",
-          donorPhone: data.donorPhone || uData?.phone || uData?.phoneNumber || "নম্বর যুক্ত নয়"
+    function formatDateTime(ts) {
+      try {
+        const d = ts && typeof ts.toDate === "function"
+          ? ts.toDate()
+          : (ts ? new Date(ts) : null);
+        if (!d || Number.isNaN(d.getTime())) return "সময় উল্লেখ নেই";
+        return d.toLocaleString("bn-BD", {
+          year: "numeric",
+          month: "short",
+          day: "numeric",
+          hour: "2-digit",
+          minute: "2-digit"
         });
+      } catch (_) {
+        return "সময় উল্লেখ নেই";
+      }
+    }
+
+    function renderDonationList(searchText = "") {
+      const listEl = document.getElementById("tkDonListBox");
+      if (!listEl) return;
+
+      const q = searchText.trim().toLowerCase();
+      const filtered = !q
+        ? allDonationsCache
+        : allDonationsCache.filter((item) =>
+            (item.donorName || "").toLowerCase().includes(q) ||
+            (item.donorPhone || "").toLowerCase().includes(q) ||
+            (item.category || "").toLowerCase().includes(q)
+          );
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="tk-ln-card" style="text-align:center;color:var(--muted);">কোনো দানের রেকর্ড পাওয়া যায়নি।</div>`;
+        return;
       }
 
-      rows.sort((a, b) => b.sortMs - a.sortMs);
-      cacheRows = rows;
-      totalAmtEl.textContent = fmtBdt(sum);
-      totalCntEl.textContent = Number(rows.length).toLocaleString("bn-BD") + " টি";
-      renderRows(searchEl.value || "");
-      loadedOnce = true;
-    } catch (e) {
-      console.error(e);
-      listEl.innerHTML = `<div style="text-align:center;color:#dc2626;font-size:12px;padding:14px;">ডাটা লোড করা যায়নি (Firestore Rules চেক করুন)।</div>`;
-    }
-  }
-
-  function syncUnlockGate() {
-    const unlocked = sessionStorage.getItem("tk_extra_admin_unlocked_v1") === "1";
-    gateEl.style.display = unlocked ? "block" : "none";
-    if (!unlocked) {
-      panelEl.style.display = "none";
-    }
-  }
-
-  toggleBtn.addEventListener("click", () => {
-    const open = panelEl.style.display !== "none";
-    panelEl.style.display = open ? "none" : "block";
-    chevronEl.className = open ? "fa-solid fa-chevron-down" : "fa-solid fa-chevron-up";
-    if (!open && !loadedOnce) loadDonations();
-  });
-
-  refreshBtn.addEventListener("click", loadDonations);
-  searchEl.addEventListener("input", () => renderRows(searchEl.value));
-
-  syncUnlockGate();
-  window.addEventListener("storage", syncUnlockGate);
-  document.addEventListener("click", () => setTimeout(syncUnlockGate, 50));
-</script>
-
-
-
-
-<!-- =========================================================
-     স্বতন্ত্র ব্লক (বাটন): বিনিয়োগ কন্ট্রোল (প্ল্যান, মেয়াদ শেষে উইথড্র ও ডিটেলস)
-     ========================================================= -->
-<div class="tk-adm-sec-wrap" id="tkInvestAdminGate" style="display:none;">
-  <button type="button" class="tk-adm-launch-card" id="tkToggleInvestBtn">
-    <div class="tk-adm-launch-left">
-      <div class="tk-adm-launch-icon" style="background:linear-gradient(135deg,#4f46e5,#9333ea);"><i class="fa-solid fa-sack-dollar"></i></div>
-      <div>
-        <div class="tk-adm-launch-title">বিনিয়োগ কন্ট্রোল</div>
-        <div class="tk-adm-launch-sub">প্ল্যান সেট, মেয়াদ শেষে উইথড্র অ্যাপ্রুভ ও বিনিয়োগ ডিটেলস</div>
-      </div>
-    </div>
-    <i class="fa-solid fa-chevron-down" id="tkInvChevron" style="color:#64748b;"></i>
-  </button>
-
-  <div class="tk-adm-panel" id="tkInvestAdminPanel" style="display:none;">
-    <div class="tk-adm-head">
-      <strong style="font-size:15px;"><i class="fa-solid fa-sack-dollar"></i> বিনিয়োগ কন্ট্রোল</strong>
-      <span style="font-size:11.5px;opacity:0.92;">প্ল্যান • উইথড্র • ডিটেলস</span>
-    </div>
-
-    <div class="tk-adm-body">
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-        <button type="button" class="tk-inv-subtab active" data-sub="tkSubPlans" style="border:1.5px solid #7c3aed;background:#7c3aed;color:#fff;padding:8px 12px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;">
-          প্ল্যান সেট
-        </button>
-        <button type="button" class="tk-inv-subtab" data-sub="tkSubWithdraw" style="border:1.5px solid #dcd6f7;background:#fff;color:#18203a;padding:8px 12px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;">
-          মেয়াদ শেষে উইথড্র (<span id="tkInvReqBadge">0</span>)
-        </button>
-        <button type="button" class="tk-inv-subtab" data-sub="tkSubDetails" style="border:1.5px solid #dcd6f7;background:#fff;color:#18203a;padding:8px 12px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;">
-          বিনিয়োগের ডিটেলস (<span id="tkInvAllBadge">0</span>)
-        </button>
-      </div>
-
-      <div id="tkSubPlans">
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:10px;">
-          <input type="text" id="tkNewPlanName" class="tk-adm-search" style="margin:0;" placeholder="প্ল্যানের নাম">
-          <input type="number" id="tkNewPlanAmt" class="tk-adm-search" style="margin:0;" placeholder="টাকার পরিমাণ" min="1">
-          <input type="number" id="tkNewPlanDays" class="tk-adm-search" style="margin:0;" placeholder="মেয়াদ (দিন)" min="1">
-          <input type="number" id="tkNewPlanPct" class="tk-adm-search" style="margin:0;" placeholder="বোনাস %" min="0" step="any">
-        </div>
-        <button type="button" id="tkSavePlanBtn" style="border:none;background:linear-gradient(135deg,#5b3df5,#7c3aed);color:#fff;padding:10px 14px;border-radius:11px;font-size:12.5px;font-weight:800;cursor:pointer;">
-          প্ল্যান যুক্ত ও সেভ করুন
-        </button>
-        <div id="tkAdminPlanList" style="margin-top:12px;"></div>
-      </div>
-
-      <div id="tkSubWithdraw" style="display:none;">
-        <div id="tkAdminWithdrawList">লোড হচ্ছে...</div>
-      </div>
-
-      <div id="tkSubDetails" style="display:none;">
-        <div id="tkAdminDetailsList">লোড হচ্ছে...</div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<script type="module">
-  import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-  import {
-    getFirestore,
-    doc,
-    getDoc,
-    setDoc,
-    collection,
-    collectionGroup,
-    getDocs,
-    deleteDoc,
-    runTransaction,
-    serverTimestamp
-  } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyBITIN70jLaM8XCXhCjYKbg2uhdG6yFOS4",
-    authDomain: "taskora-b2b29.firebaseapp.com",
-    projectId: "taskora-b2b29",
-    storageBucket: "taskora-b2b29.firebasestorage.app",
-    messagingSenderId: "376297360134",
-    appId: "1:376297360134:web:ba6ab17055df42a8e36c87",
-    measurementId: "G-9803M7DPM5"
-  };
-
-  const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
-  const db = getFirestore(app);
-
-  const gateEl = document.getElementById("tkInvestAdminGate");
-  const toggleBtn = document.getElementById("tkToggleInvestBtn");
-  const panelEl = document.getElementById("tkInvestAdminPanel");
-  const chevronEl = document.getElementById("tkInvChevron");
-  const plansRef = doc(db, "admin_settings", "investment_plans");
-
-  let plansData = [];
-  let loadedOnce = false;
-
-  function fmtBdt(n) {
-    return "৳ " + Number(n || 0).toLocaleString("bn-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  }
-
-  document.querySelectorAll(".tk-inv-subtab").forEach(tab => {
-    tab.addEventListener("click", () => {
-      document.querySelectorAll(".tk-inv-subtab").forEach(t => {
-        t.style.background = "#fff";
-        t.style.color = "#18203a";
-        t.style.borderColor = "#dcd6f7";
-      });
-      tab.style.background = "#7c3aed";
-      tab.style.color = "#fff";
-      tab.style.borderColor = "#7c3aed";
-
-      ["tkSubPlans", "tkSubWithdraw", "tkSubDetails"].forEach(id => {
-        document.getElementById(id).style.display = id === tab.getAttribute("data-sub") ? "block" : "none";
-      });
-    });
-  });
-
-  function renderPlans() {
-    const wrap = document.getElementById("tkAdminPlanList");
-    if (!plansData.length) {
-      wrap.innerHTML = `<div style="font-size:12px;color:#64748b;">কোনো প্ল্যান যুক্ত করা হয়নি।</div>`;
-      return;
-    }
-    wrap.innerHTML = plansData.map((p, i) => `
-      <div class="tk-adm-row">
-        <div>
-          <strong>${p.name}</strong>
-          <div style="font-size:12px;color:#5a6072;">${fmtBdt(p.amount)} • ${p.days} দিন • বোনাস ${p.profitPercent}%</div>
-        </div>
-        <button type="button" data-del-p="${i}" style="border:none;background:#e11d48;color:#fff;padding:6px 10px;border-radius:8px;font-size:11.5px;font-weight:800;cursor:pointer;">মুছুন</button>
-      </div>
-    `).join("");
-
-    wrap.querySelectorAll("[data-del-p]").forEach(btn => {
-      btn.addEventListener("click", async () => {
-        plansData.splice(Number(btn.getAttribute("data-del-p")), 1);
-        await setDoc(plansRef, { plans: plansData, updatedAt: serverTimestamp() }, { merge: true });
-        renderPlans();
-      });
-    });
-  }
-
-  document.getElementById("tkSavePlanBtn").addEventListener("click", async () => {
-    const name = document.getElementById("tkNewPlanName").value.trim();
-    const amount = Number(document.getElementById("tkNewPlanAmt").value);
-    const days = Number(document.getElementById("tkNewPlanDays").value);
-    const profitPercent = Number(document.getElementById("tkNewPlanPct").value);
-
-    if (!name || amount <= 0 || days <= 0 || profitPercent < 0) {
-      alert("প্ল্যানের নাম, পরিমাণ, দিন ও বোনাস % সঠিকভাবে দিন।");
-      return;
-    }
-    plansData.push({ id: "plan_" + Date.now(), name, amount, days, profitPercent });
-    await setDoc(plansRef, { plans: plansData, updatedAt: serverTimestamp() }, { merge: true });
-    document.getElementById("tkNewPlanName").value = "";
-    document.getElementById("tkNewPlanAmt").value = "";
-    document.getElementById("tkNewPlanDays").value = "";
-    document.getElementById("tkNewPlanPct").value = "";
-    renderPlans();
-    alert("প্ল্যান সেভ হয়েছে!");
-  });
-
-  async function refreshAllInvestAdmin() {
-    const pSnap = await getDoc(plansRef);
-    plansData = pSnap.exists() && Array.isArray(pSnap.data().plans) ? pSnap.data().plans : [];
-    renderPlans();
-
-    const rSnap = await getDocs(collection(db, "investmentRequests"));
-    const pendingReqs = [];
-    rSnap.forEach(d => {
-      const data = d.data() || {};
-      if (data.status === "pending") pendingReqs.push({ id: d.id, ...data });
-    });
-    document.getElementById("tkInvReqBadge").textContent = pendingReqs.length;
-
-    const wWrap = document.getElementById("tkAdminWithdrawList");
-    if (!pendingReqs.length) {
-      wWrap.innerHTML = `<div style="font-size:12px;color:#64748b;">কোনো উইথড্র রিকোয়েস্ট পেন্ডিং নেই।</div>`;
-    } else {
-      wWrap.innerHTML = pendingReqs.map(req => `
-        <div class="tk-adm-row">
-          <div>
-            <strong>${req.planTitle || "বিনিয়োগ"}</strong>
-            <div style="font-size:11.5px;color:#4f46e5;">UID: ${req.uid}</div>
-            <div style="font-size:12px;color:#059669;font-weight:800;">জমাট টাকা: ${fmtBdt(req.totalReturnAmount)}</div>
-          </div>
-          <div style="display:flex;gap:6px;">
-            <button type="button" class="tk-ap-btn" data-rid="${req.id}" data-uid="${req.uid}" data-iid="${req.investmentId}" data-amt="${req.totalReturnAmount}" data-title="${req.planTitle || "বিনিয়োগ"}" style="border:none;background:#059669;color:#fff;padding:7px 11px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;">অ্যাপ্রুভ</button>
-            <button type="button" class="tk-rj-btn" data-rid="${req.id}" data-uid="${req.uid}" data-iid="${req.investmentId}" style="border:none;background:#e11d48;color:#fff;padding:7px 11px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;">রিজেক্ট</button>
+      listEl.innerHTML = filtered.map((item) => `
+        <div class="tk-ln-card" style="border-left:4px solid #4f46e5;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+            <div>
+              <div style="font-size:14px;font-weight:800;color:var(--ink);">${item.donorName}</div>
+              <div style="font-size:12px;font-weight:700;color:#4f46e5;margin-top:2px;">
+                <i class="fa-solid fa-phone"></i> ${item.donorPhone}
+              </div>
+              <div style="font-size:11.5px;color:var(--muted);margin-top:3px;">
+                ${formatDateTime(item.createdAt)} • ${item.category}
+              </div>
+            </div>
+            <div style="text-align:right;flex-shrink:0;">
+              <div style="font-size:15px;font-weight:900;color:#059669;">${formatBdt(item.amount)}</div>
+            </div>
           </div>
         </div>
       `).join("");
+    }
 
-      wWrap.querySelectorAll(".tk-ap-btn").forEach(btn => {
+    async function loadDonationReport() {
+      const listEl = document.getElementById("tkDonListBox");
+      const totalAmtEl = document.getElementById("tkDonTotalAmt");
+      const totalCntEl = document.getElementById("tkDonTotalCnt");
+      if (listEl) {
+        listEl.innerHTML = `<div class="tk-ln-card" style="text-align:center;color:var(--muted);">লোড হচ্ছে...</div>`;
+      }
+
+      try {
+        if (!auth.currentUser) {
+          if (listEl) {
+            listEl.innerHTML = `<div class="tk-ln-card" style="text-align:center;color:#dc2626;font-weight:700;">দয়া করে অ্যাডমিন অ্যাকাউন্টে লগইন করুন।</div>`;
+          }
+          return;
+        }
+
+        const snap = await getDocs(collectionGroup(db, "donations"));
+        const userCache = new Map();
+        const rows = [];
+        let totalAmount = 0;
+
+        for (const docSnap of snap.docs) {
+          const data = docSnap.data() || {};
+          const uid = data.uid || docSnap.ref.parent?.parent?.id || "";
+          const amount = Number(data.amount || 0);
+          totalAmount += amount;
+
+          let userData = userCache.get(uid);
+          if (!userData && uid) {
+            try {
+              const uSnap = await getDoc(doc(db, "users", uid));
+              userData = uSnap.exists() ? (uSnap.data() || {}) : {};
+            } catch (_) {
+              userData = {};
+            }
+            userCache.set(uid, userData);
+          }
+
+          const donorName =
+            data.donorName ||
+            data.userName ||
+            userData?.name ||
+            userData?.fullName ||
+            "নাম যুক্ত নয়";
+
+          const donorPhone =
+            data.donorPhone ||
+            data.phone ||
+            userData?.phone ||
+            userData?.phoneNumber ||
+            "নম্বর যুক্ত নয়";
+
+          rows.push({
+            id: docSnap.id,
+            amount,
+            donorName,
+            donorPhone,
+            category: data.category || "সাধারণ দান",
+            createdAt: data.createdAt,
+            sortTime: data.createdAt && typeof data.createdAt.toMillis === "function"
+              ? data.createdAt.toMillis()
+              : 0
+          });
+        }
+
+        rows.sort((a, b) => b.sortTime - a.sortTime);
+        allDonationsCache = rows;
+
+        if (totalAmtEl) totalAmtEl.textContent = formatBdt(totalAmount);
+        if (totalCntEl) totalCntEl.textContent = Number(rows.length).toLocaleString("bn-BD") + " টি";
+
+        const searchInp = document.getElementById("tkDonSearchInp");
+        renderDonationList(searchInp ? searchInp.value : "");
+      } catch (err) {
+        console.error("দান রিপোর্ট লোড করতে সমস্যা:", err);
+        if (listEl) {
+          listEl.innerHTML = `<div class="tk-ln-card" style="text-align:center;color:#dc2626;font-weight:700;">দান রিপোর্ট লোড করা যায়নি (Firestore Rules বা Auth চেক করুন)।</div>`;
+        }
+      }
+    }
+
+    window.tkExtraRegisterFeature({
+      id: "donationReport",
+      title: "দান ও সদকা রিপোর্ট",
+      icon: "fa-hand-holding-heart",
+      renderRoom: (root) => {
+        root.innerHTML = `
+          <div class="tk-ln-card" style="background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;border:none;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+              <span style="font-size:12.5px;opacity:0.92;font-weight:700;">মোট দানের পরিমাণ</span>
+              <button type="button" id="tkDonRefreshBtn" style="border:none;background:rgba(255,255,255,0.22);color:#fff;padding:6px 11px;border-radius:9px;font-size:12px;font-weight:800;cursor:pointer;">
+                <i class="fa-solid fa-rotate-right"></i> রিফ্রেশ
+              </button>
+            </div>
+            <div id="tkDonTotalAmt" style="font-size:25px;font-weight:900;">৳ ০.০০</div>
+          </div>
+
+          <div class="tk-ln-card" style="background:#ecfdf5;border-color:#a7f3d0;color:#065f46;">
+            <div style="font-size:12px;font-weight:800;">মোট দান সম্পন্ন</div>
+            <div id="tkDonTotalCnt" style="font-size:20px;font-weight:900;margin-top:3px;">০ টি</div>
+          </div>
+
+          <input type="text" id="tkDonSearchInp" class="tk-ln-input" placeholder="নাম, ফোন নাম্বার বা দানের খাত দিয়ে খুঁজুন...">
+
+          <div id="tkDonListBox"></div>
+        `;
+
+        document.getElementById("tkDonRefreshBtn").addEventListener("click", loadDonationReport);
+        document.getElementById("tkDonSearchInp").addEventListener("input", (e) => {
+          renderDonationList(e.target.value);
+        });
+      },
+      onOpen: loadDonationReport
+    });
+  </script>
+
+
+
+  <!-- ===== ব্লক ৩: বিনিয়োগ কন্ট্রোল ===== -->
+  <script type="module">
+    import { getAuth } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import {
+      doc,
+      getDoc,
+      setDoc,
+      collection,
+      collectionGroup,
+      getDocs,
+      deleteDoc,
+      runTransaction,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    const { app, db } = window.tkExtraFirebase;
+    const auth = getAuth(app);
+    const plansDocRef = doc(db, "admin_settings", "investment_plans");
+
+    let plansCache = [];
+
+    function fmtBdt(n) {
+      return "৳ " + Number(n || 0).toLocaleString("bn-BD", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function renderAdminPlansList() {
+      const box = document.getElementById("tkInvPlanListBox");
+      if (!box) return;
+
+      if (!plansCache.length) {
+        box.innerHTML = `<div class="tk-ln-card" style="font-size:12.5px;color:var(--muted);">এখনো কোনো বিনিয়োগ প্ল্যান সেট করা হয়নি।</div>`;
+        return;
+      }
+
+      box.innerHTML = plansCache.map((p, idx) => `
+        <div class="tk-ln-card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <div>
+            <div style="font-weight:800;font-size:14px;">${p.name}</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px;">
+              পরিমাণ: <strong>${fmtBdt(p.amount)}</strong> • মেয়াদ: <strong>${p.days} দিন</strong> • বোনাস: <strong>${p.profitPercent}%</strong>
+            </div>
+          </div>
+          <button type="button" class="tk-ln-no" data-del-plan-idx="${idx}">মুছুন</button>
+        </div>
+      `).join("");
+
+      box.querySelectorAll("[data-del-plan-idx]").forEach((btn) => {
         btn.addEventListener("click", async () => {
-          const rid = btn.getAttribute("data-rid");
-          const uid = btn.getAttribute("data-uid");
-          const iid = btn.getAttribute("data-iid");
-          const payout = Number(btn.getAttribute("data-amt") || 0);
-          const title = btn.getAttribute("data-title");
+          const idx = Number(btn.getAttribute("data-del-plan-idx"));
+          plansCache.splice(idx, 1);
+          await setDoc(plansDocRef, { plans: plansCache, updatedAt: serverTimestamp() }, { merge: true });
+          renderAdminPlansList();
+          alert("প্ল্যান মুছে ফেলা হয়েছে!");
+        });
+      });
+    }
 
-          await runTransaction(db, async (tx) => {
-            const uSnap = await tx.get(doc(db, "users", uid));
-            if (!uSnap.exists()) throw new Error("NO_USER");
-            const cur = Number(uSnap.data().taskCash || 0);
-            tx.update(doc(db, "users", uid), { taskCash: Number((cur + payout).toFixed(2)) });
-            tx.update(doc(db, "users", uid, "investments", iid), { status: "approved", payoutStatus: "approved" });
-            tx.update(doc(db, "investmentRequests", rid), { status: "approved", approvedAt: serverTimestamp() });
-            tx.set(doc(collection(db, "users", uid, "investmentHistory")), {
-              title: `বিনিয়োগ জমাট টাকা - ${title}`,
-              desc: "বিনিয়োগের মেয়াদ শেষে অ্যাডমিন অনুমোদিত",
-              amount: payout,
-              status: "approved",
-              timestamp: serverTimestamp()
+    async function loadInvestmentControlData() {
+      const wBox = document.getElementById("tkInvWithdrawBox");
+      const dBox = document.getElementById("tkInvDetailsBox");
+      const pBox = document.getElementById("tkInvPlanListBox");
+
+      if (pBox) pBox.innerHTML = `<div class="tk-ln-card">লোড হচ্ছে...</div>`;
+      if (wBox) wBox.innerHTML = `<div class="tk-ln-card">লোড হচ্ছে...</div>`;
+      if (dBox) dBox.innerHTML = `<div class="tk-ln-card">লোড হচ্ছে...</div>`;
+
+      if (!auth.currentUser) {
+        const msg = `<div class="tk-ln-card" style="color:#dc2626;font-weight:700;">দয়া করে অ্যাডমিন অ্যাকাউন্টে লগইন করুন।</div>`;
+        if (pBox) pBox.innerHTML = msg;
+        if (wBox) wBox.innerHTML = msg;
+        if (dBox) dBox.innerHTML = msg;
+        return;
+      }
+
+      try {
+        const pSnap = await getDoc(plansDocRef);
+        plansCache = pSnap.exists() && Array.isArray(pSnap.data().plans) ? pSnap.data().plans : [];
+        renderAdminPlansList();
+      } catch (err) {
+        console.error(err);
+        if (pBox) pBox.innerHTML = `<div class="tk-ln-card" style="color:#dc2626;">প্ল্যান লোড করা যায়নি।</div>`;
+      }
+
+      try {
+        const rSnap = await getDocs(collection(db, "investmentRequests"));
+        const pendingReqs = [];
+        rSnap.forEach((d) => {
+          const data = d.data() || {};
+          if (data.status === "pending") pendingReqs.push({ id: d.id, ...data });
+        });
+
+        const reqBadge = document.getElementById("tkInvReqCnt");
+        if (reqBadge) reqBadge.textContent = pendingReqs.length;
+
+        if (!wBox) return;
+        if (!pendingReqs.length) {
+          wBox.innerHTML = `<div class="tk-ln-card" style="color:var(--muted);">মেয়াদ শেষে কোনো উইথড্র রিকোয়েস্ট পেন্ডিং নেই।</div>`;
+        } else {
+          wBox.innerHTML = pendingReqs.map((req) => `
+            <div class="tk-ln-card">
+              <div style="font-weight:800;font-size:14px;">${req.planTitle || "বিনিয়োগ"}</div>
+              <div style="font-size:11.5px;color:#4f46e5;font-weight:700;margin-top:2px;">UID: ${req.uid}</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:3px;">
+                মূল: ${fmtBdt(req.investAmount)} • বোনাস: ${req.profitPercent || 0}% • জমাট টাকা: <strong style="color:#059669;">${fmtBdt(req.totalReturnAmount)}</strong>
+              </div>
+              <div style="display:flex;gap:8px;margin-top:10px;">
+                <button type="button" class="tk-ln-save tk-inv-approve" data-rid="${req.id}" data-uid="${req.uid}" data-iid="${req.investmentId}" data-amt="${req.totalReturnAmount}" data-title="${req.planTitle || "বিনিয়োগ"}" style="background:#059669;padding:8px 13px;font-size:12px;">
+                  অ্যাপ্রুভ
+                </button>
+                <button type="button" class="tk-ln-no tk-inv-reject" data-rid="${req.id}" data-uid="${req.uid}" data-iid="${req.investmentId}">
+                  রিজেক্ট
+                </button>
+              </div>
+            </div>
+          `).join("");
+
+          wBox.querySelectorAll(".tk-inv-approve").forEach((btn) => {
+            btn.addEventListener("click", async () => {
+              const rid = btn.getAttribute("data-rid");
+              const uid = btn.getAttribute("data-uid");
+              const iid = btn.getAttribute("data-iid");
+              const payout = Number(btn.getAttribute("data-amt") || 0);
+              const title = btn.getAttribute("data-title");
+
+              await runTransaction(db, async (tx) => {
+                const uRef = doc(db, "users", uid);
+                const uSnap = await tx.get(uRef);
+                if (!uSnap.exists()) throw new Error("NO_USER");
+                const curCash = Number(uSnap.data().taskCash || 0);
+                tx.update(uRef, { taskCash: Number((curCash + payout).toFixed(2)) });
+                tx.update(doc(db, "users", uid, "investments", iid), {
+                  status: "approved",
+                  payoutStatus: "approved"
+                });
+                tx.update(doc(db, "investmentRequests", rid), {
+                  status: "approved",
+                  approvedAt: serverTimestamp()
+                });
+                tx.set(doc(collection(db, "users", uid, "investmentHistory")), {
+                  title: `বিনিয়োগ জমাট টাকা - ${title}`,
+                  desc: "বিনিয়োগের মেয়াদ শেষে অ্যাডমিন অনুমোদিত",
+                  amount: payout,
+                  status: "approved",
+                  timestamp: serverTimestamp()
+                });
+              });
+
+              alert("অ্যাপ্রুভ হয়েছে! টাকা TaskCash ও সকল আয়ের বিবরণে যুক্ত হয়েছে।");
+              loadInvestmentControlData();
             });
           });
 
-          alert("অ্যাপ্রুভ হয়েছে! TaskCash ও সকল আয়ের বিবরণে যুক্ত হয়েছে।");
-          refreshAllInvestAdmin();
-        });
-      });
+          wBox.querySelectorAll(".tk-inv-reject").forEach((btn) => {
+            btn.addEventListener("click", async () => {
+              const rid = btn.getAttribute("data-rid");
+              const uid = btn.getAttribute("data-uid");
+              const iid = btn.getAttribute("data-iid");
 
-      wWrap.querySelectorAll(".tk-rj-btn").forEach(btn => {
-        btn.addEventListener("click", async () => {
-          const rid = btn.getAttribute("data-rid");
-          const uid = btn.getAttribute("data-uid");
-          const iid = btn.getAttribute("data-iid");
-          await setDoc(doc(db, "users", uid, "investments", iid), { status: "rejected", payoutStatus: "rejected" }, { merge: true });
-          await setDoc(doc(db, "investmentRequests", rid), { status: "rejected", rejectedAt: serverTimestamp() }, { merge: true });
-          alert("রিজেক্ট করা হয়েছে। এটি বিনিয়োগ পেজেই থেকে যাবে।");
-          refreshAllInvestAdmin();
-        });
-      });
-    }
+              await setDoc(doc(db, "users", uid, "investments", iid), {
+                status: "rejected",
+                payoutStatus: "rejected"
+              }, { merge: true });
 
-    const iSnap = await getDocs(collectionGroup(db, "investments"));
-    const uCache = new Map();
-    const invRows = [];
-    for (const d of iSnap.docs) {
-      const data = d.data() || {};
-      const uid = data.uid || d.ref.parent?.parent?.id || "";
-      let uInfo = uCache.get(uid);
-      if (!uInfo && uid) {
-        const uSnap = await getDoc(doc(db, "users", uid));
-        uInfo = uSnap.exists() ? (uSnap.data() || {}) : {};
-        uCache.set(uid, uInfo);
+              await setDoc(doc(db, "investmentRequests", rid), {
+                status: "rejected",
+                rejectedAt: serverTimestamp()
+              }, { merge: true });
+
+              alert("রিজেক্ট করা হয়েছে। এটি বিনিয়োগ পেজেই থেকে যাবে।");
+              loadInvestmentControlData();
+            });
+          });
+        }
+      } catch (err) {
+        console.error(err);
+        if (wBox) wBox.innerHTML = `<div class="tk-ln-card" style="color:#dc2626;">উইথড্র রিকোয়েস্ট লোড করা যায়নি।</div>`;
       }
-      invRows.push({
-        id: d.id,
-        uid,
-        name: uInfo?.name || uInfo?.fullName || "নাম নেই",
-        phone: uInfo?.phone || uInfo?.phoneNumber || "নম্বর নেই",
-        ...data
-      });
-    }
-    document.getElementById("tkInvAllBadge").textContent = invRows.length;
 
-    const dWrap = document.getElementById("tkAdminDetailsList");
-    if (!invRows.length) {
-      dWrap.innerHTML = `<div style="font-size:12px;color:#64748b;">কোনো বিনিয়োগ হয়নি।</div>`;
-    } else {
-      dWrap.innerHTML = invRows.map(inv => {
-        const paused = inv.status === "paused";
-        return `
-          <div class="tk-adm-row">
-            <div>
-              <strong>${inv.name}</strong> • <span style="color:#4f46e5;font-weight:700;">${inv.phone}</span>
-              <div style="font-size:12px;color:#5a6072;">${inv.planTitle} • ${fmtBdt(inv.investAmount)} • ${inv.days} দিন • বোনাস ${inv.profitPercent}%</div>
-              <div style="font-size:11px;font-weight:800;color:#7c3aed;">স্ট্যাটাস: ${inv.status || "active"}</div>
+      try {
+        const iSnap = await getDocs(collectionGroup(db, "investments"));
+        const uMap = new Map();
+        const invList = [];
+
+        for (const d of iSnap.docs) {
+          const data = d.data() || {};
+          const uid = data.uid || d.ref.parent?.parent?.id || "";
+          let uInfo = uMap.get(uid);
+          if (!uInfo && uid) {
+            try {
+              const uSnap = await getDoc(doc(db, "users", uid));
+              uInfo = uSnap.exists() ? (uSnap.data() || {}) : {};
+            } catch (_) {
+              uInfo = {};
+            }
+            uMap.set(uid, uInfo);
+          }
+
+          invList.push({
+            id: d.id,
+            uid,
+            name: uInfo?.name || uInfo?.fullName || "নাম নেই",
+            phone: uInfo?.phone || uInfo?.phoneNumber || "নম্বর নেই",
+            ...data
+          });
+        }
+
+        const allBadge = document.getElementById("tkInvAllCnt");
+        if (allBadge) allBadge.textContent = invList.length;
+
+        if (!dBox) return;
+        if (!invList.length) {
+          dBox.innerHTML = `<div class="tk-ln-card" style="color:var(--muted);">এখনো কোনো বিনিয়োগ হয়নি।</div>`;
+        } else {
+          dBox.innerHTML = invList.map((inv) => {
+            const isPaused = inv.status === "paused";
+            return `
+              <div class="tk-ln-card">
+                <div style="font-weight:800;font-size:14px;">${inv.name} • <span style="color:#4f46e5;">${inv.phone}</span></div>
+                <div style="font-size:12px;color:var(--muted);margin-top:3px;">
+                  প্ল্যান: <strong>${inv.planTitle}</strong> • বিনিয়োগ: <strong>${fmtBdt(inv.investAmount)}</strong> • মেয়াদ: <strong>${inv.days} দিন</strong> • বোনাস: <strong>${inv.profitPercent}%</strong>
+                </div>
+                <div style="font-size:11.5px;font-weight:800;color:#7c3aed;margin-top:3px;">
+                  স্ট্যাটাস: ${inv.status || "active"}
+                </div>
+                <div style="display:flex;gap:8px;margin-top:10px;">
+                  <button type="button" class="tk-ln-save tk-inv-pause-btn" data-uid="${inv.uid}" data-iid="${inv.id}" data-st="${inv.status || "active"}" style="background:#d97706;padding:7px 12px;font-size:12px;">
+                    ${isPaused ? "রিজিউম করুন" : "পজ করুন"}
+                  </button>
+                  <button type="button" class="tk-ln-no tk-inv-del-btn" data-uid="${inv.uid}" data-iid="${inv.id}">
+                    ডিলিট
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join("");
+
+          dBox.querySelectorAll(".tk-inv-pause-btn").forEach((btn) => {
+            btn.addEventListener("click", async () => {
+              const uid = btn.getAttribute("data-uid");
+              const iid = btn.getAttribute("data-iid");
+              const nextStatus = btn.getAttribute("data-st") === "paused" ? "active" : "paused";
+              await setDoc(doc(db, "users", uid, "investments", iid), { status: nextStatus }, { merge: true });
+              loadInvestmentControlData();
+            });
+          });
+
+          dBox.querySelectorAll(".tk-inv-del-btn").forEach((btn) => {
+            btn.addEventListener("click", async () => {
+              if (!confirm("আপনি কি এই বিনিয়োগটি ডিলিট করতে চান?")) return;
+              const uid = btn.getAttribute("data-uid");
+              const iid = btn.getAttribute("data-iid");
+              await deleteDoc(doc(db, "users", uid, "investments", iid));
+              loadInvestmentControlData();
+            });
+          });
+        }
+      } catch (err) {
+        console.error(err);
+        if (dBox) dBox.innerHTML = `<div class="tk-ln-card" style="color:#dc2626;">বিনিয়োগ ডিটেলস লোড করা যায়নি।</div>`;
+      }
+    }
+
+    window.tkExtraRegisterFeature({
+      id: "investmentControl",
+      title: "বিনিয়োগ কন্ট্রোল",
+      icon: "fa-sack-dollar",
+      renderRoom: (root) => {
+        root.innerHTML = `
+          <div class="tk-ln-card" style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button type="button" class="tk-ln-save tk-inv-tab" data-t="tkInvTabPlans" style="padding:8px 12px;font-size:12px;">
+              প্ল্যান, মেয়াদ ও বোনাস
+            </button>
+            <button type="button" class="tk-back tk-inv-tab" data-t="tkInvTabWithdraw" style="border:1px solid #cbd5e1;padding:8px 12px;">
+              মেয়াদ শেষে উইথড্র (<span id="tkInvReqCnt">0</span>)
+            </button>
+            <button type="button" class="tk-back tk-inv-tab" data-t="tkInvTabDetails" style="border:1px solid #cbd5e1;padding:8px 12px;">
+              বিনিয়োগের ডিটেলস (<span id="tkInvAllCnt">0</span>)
+            </button>
+          </div>
+
+          <div id="tkInvTabPlans" class="tk-inv-pane">
+            <div class="tk-ln-card">
+              <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">প্ল্যানের নাম:</label>
+              <input type="text" id="tkInvPlanName" class="tk-ln-input" placeholder="যেমন: স্টার্টার প্ল্যান">
+
+              <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">টাকার পরিমাণ:</label>
+              <input type="number" id="tkInvPlanAmt" class="tk-ln-input" placeholder="যেমন: 1000" min="1">
+
+              <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">মেয়াদ কত দিন:</label>
+              <input type="number" id="tkInvPlanDays" class="tk-ln-input" placeholder="যেমন: 10" min="1">
+
+              <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">বোনাস / লাভ (%):</label>
+              <input type="number" id="tkInvPlanPct" class="tk-ln-input" placeholder="যেমন: 20" min="0" step="any">
+
+              <button type="button" id="tkInvAddPlanBtn" class="tk-ln-save">+ প্ল্যান যুক্ত ও সেভ করুন</button>
             </div>
-            <div style="display:flex;gap:6px;">
-              <button type="button" class="tk-ps-btn" data-uid="${inv.uid}" data-iid="${inv.id}" data-st="${inv.status || "active"}" style="border:none;background:#d97706;color:#fff;padding:6px 10px;border-radius:8px;font-size:11.5px;font-weight:800;cursor:pointer;">${paused ? "রিজিউম" : "পজ"}</button>
-              <button type="button" class="tk-dl-btn" data-uid="${inv.uid}" data-iid="${inv.id}" style="border:none;background:#475569;color:#fff;padding:6px 10px;border-radius:8px;font-size:11.5px;font-weight:800;cursor:pointer;">ডিলিট</button>
-            </div>
+            <div id="tkInvPlanListBox"></div>
+          </div>
+
+          <div id="tkInvTabWithdraw" class="tk-inv-pane" style="display:none;">
+            <div id="tkInvWithdrawBox"></div>
+          </div>
+
+          <div id="tkInvTabDetails" class="tk-inv-pane" style="display:none;">
+            <div id="tkInvDetailsBox"></div>
           </div>
         `;
-      }).join("");
 
-      dWrap.querySelectorAll(".tk-ps-btn").forEach(btn => {
-        btn.addEventListener("click", async () => {
-          const next = btn.getAttribute("data-st") === "paused" ? "active" : "paused";
-          await setDoc(doc(db, "users", btn.getAttribute("data-uid"), "investments", btn.getAttribute("data-iid")), { status: next }, { merge: true });
-          refreshAllInvestAdmin();
+        root.querySelectorAll(".tk-inv-tab").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const targetId = btn.getAttribute("data-t");
+            root.querySelectorAll(".tk-inv-pane").forEach((pane) => {
+              pane.style.display = pane.id === targetId ? "block" : "none";
+            });
+          });
         });
-      });
 
-      dWrap.querySelectorAll(".tk-dl-btn").forEach(btn => {
-        btn.addEventListener("click", async () => {
-          if (!confirm("এই বিনিয়োগটি ডিলিট করতে চান?")) return;
-          await deleteDoc(doc(db, "users", btn.getAttribute("data-uid"), "investments", btn.getAttribute("data-iid")));
-          refreshAllInvestAdmin();
+        document.getElementById("tkInvAddPlanBtn").addEventListener("click", async () => {
+          const name = document.getElementById("tkInvPlanName").value.trim();
+          const amount = Number(document.getElementById("tkInvPlanAmt").value);
+          const days = Number(document.getElementById("tkInvPlanDays").value);
+          const profitPercent = Number(document.getElementById("tkInvPlanPct").value);
+
+          if (!name || amount <= 0 || days <= 0 || profitPercent < 0) {
+            return alert("প্ল্যানের নাম, টাকার পরিমাণ, মেয়াদ (দিন) ও বোনাস % সঠিকভাবে দিন।");
+          }
+
+          plansCache.push({
+            id: "plan_" + Date.now(),
+            name,
+            amount,
+            days,
+            profitPercent
+          });
+
+          await setDoc(plansDocRef, { plans: plansCache, updatedAt: serverTimestamp() }, { merge: true });
+          document.getElementById("tkInvPlanName").value = "";
+          document.getElementById("tkInvPlanAmt").value = "";
+          document.getElementById("tkInvPlanDays").value = "";
+          document.getElementById("tkInvPlanPct").value = "";
+          renderAdminPlansList();
+          alert("প্ল্যান সেভ হয়েছে!");
         });
-      });
-    }
-    loadedOnce = true;
-  }
-
-  function syncUnlockGate() {
-    const unlocked = sessionStorage.getItem("tk_extra_admin_unlocked_v1") === "1";
-    gateEl.style.display = unlocked ? "block" : "none";
-    if (!unlocked) {
-      panelEl.style.display = "none";
-    }
-  }
-
-  toggleBtn.addEventListener("click", () => {
-    const open = panelEl.style.display !== "none";
-    panelEl.style.display = open ? "none" : "block";
-    chevronEl.className = open ? "fa-solid fa-chevron-down" : "fa-solid fa-chevron-up";
-    if (!open && !loadedOnce) refreshAllInvestAdmin();
-  });
-
-  syncUnlockGate();
-  window.addEventListener("storage", syncUnlockGate);
-  document.addEventListener("click", () => setTimeout(syncUnlockGate, 50));
-</script>
-
-
-
+      },
+      onOpen: loadInvestmentControlData
+    });
+  </script>
 
 
 
