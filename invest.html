@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>বিনিয়োগ ও ইনভেস্ট - TaskOra TasK Point</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg-page: #f3f1f8;
+      --bg-grad-top: #ece9f6;
+      --bg-grad-bot: #f6f5fa;
+      --card: #ffffff;
+      --ink: #2b2d42;
+      --muted: #5a6072;
+      --violet-1: #5b3df5;
+      --violet-2: #7c3aed;
+      --violet-3: #9333ea;
+      --emerald: #059669;
+      --emerald-bg: #ecfdf5;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --rose: #e11d48;
+      --rose-bg: #fff1f2;
+      --border: #e5e2f0;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 14px 12px 96px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, var(--bg-grad-top) 0%, var(--bg-page) 45%, var(--bg-grad-bot) 100%);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .top-header {
+      background: linear-gradient(135deg, var(--violet-1) 0%, var(--violet-2) 55%, var(--violet-3) 100%);
+      color: #fff;
+      padding: 15px 16px;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 10px 24px rgba(109, 40, 217, 0.24);
+      margin-bottom: 12px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .header-title {
+      margin: 0;
+      font-size: 17.5px;
+      font-weight: 800;
+    }
+
+    .header-sub {
+      margin: 2px 0 0;
+      font-size: 11.5px;
+      opacity: 0.92;
+    }
+
+    .back-pill {
+      background: #ffffff;
+      color: var(--violet-2);
+      border: none;
+      text-decoration: none;
+      padding: 8px 12px;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    .notice-pill {
+      background: linear-gradient(90deg, var(--violet-1), var(--violet-2), var(--violet-3));
+      color: #fff;
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 6px 16px rgba(124, 58, 237, 0.18);
+    }
+
+    .notice-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 6px 18px rgba(43, 45, 66, 0.05);
+    }
+
+    .wallet-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: linear-gradient(135deg, #ffffff 0%, #f5f3ff 100%);
+    }
+
+    .wallet-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .wallet-icon-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+      box-shadow: 0 6px 14px rgba(16, 185, 129, 0.24);
+    }
+
+    .wallet-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+
+    .wallet-amount {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .wallet-tag {
+      background: #ede9fe;
+      color: var(--violet-2);
+      border: 1px solid #ddd6fe;
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .sec-title {
+      margin: 0 0 12px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .sec-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .plan-btn-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .plan-big-btn {
+      width: 100%;
+      text-align: left;
+      border: 1.5px solid #e2def2;
+      background: linear-gradient(135deg, #ffffff 0%, #faf8ff 100%);
+      border-radius: 16px;
+      padding: 15px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 6px 16px rgba(79, 70, 229, 0.06);
+      transition: all 0.16s ease;
+    }
+
+    .plan-big-btn:hover {
+      border-color: var(--violet-2);
+      transform: translateY(-1px);
+    }
+
+    .plan-big-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .plan-badge-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+
+    .plan-big-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .plan-big-meta {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .plan-big-right {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .plan-big-amt {
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--violet-2);
+    }
+
+    .plan-big-profit {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--emerald);
+      margin-top: 2px;
+    }
+
+    .active-inv-btn {
+      width: 100%;
+      text-align: left;
+      border: 1.5px solid #ddd6fe;
+      border-left: 5px solid var(--violet-2);
+      background: linear-gradient(135deg, #ffffff 0%, #f5f3ff 100%);
+      border-radius: 16px;
+      padding: 14px 15px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 6px 14px rgba(79, 70, 229, 0.06);
+    }
+
+    .active-inv-btn:last-child {
+      margin-bottom: 0;
+    }
+
+    .status-pill {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-top: 4px;
+    }
+
+    .pill-running { background: #ede9fe; color: var(--violet-2); }
+    .pill-paused { background: #f1f5f9; color: #475569; }
+    .pill-matured { background: var(--emerald-bg); color: var(--emerald); }
+    .pill-pending { background: var(--amber-bg); color: var(--amber); }
+    .pill-rejected { background: var(--rose-bg); color: var(--rose); }
+    .pill-approved { background: #e0f2fe; color: #0284c7; }
+
+    .detail-summary-box {
+      background: #f8f7fc;
+      border: 1px solid #e5e2f0;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 0;
+      border-bottom: 1px dashed #e5e2f0;
+    }
+
+    .detail-row:last-child {
+      border-bottom: none;
+    }
+
+    .note-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .note-item {
+      border: 1px solid #e5e2f0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: #faf9fd;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+    }
+
+    .note-item.done {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+    }
+
+    .action-btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 16px;
+      background: linear-gradient(135deg, var(--violet-1) 0%, var(--violet-2) 55%, var(--violet-3) 100%);
+      color: #fff;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 12px;
+      box-shadow: 0 10px 20px rgba(109, 40, 217, 0.24);
+    }
+
+    .action-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .status-msg {
+      margin-top: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: center;
+      min-height: 18px;
+    }
+
+    .status-err { color: #dc2626; }
+    .status-ok { color: var(--emerald); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 24, 46, 0.52);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 99;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 370px;
+      background: #fff;
+      border-radius: 20px;
+      padding: 20px 18px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.22);
+    }
+
+    .modal-summary {
+      background: #f8f7fc;
+      border: 1px solid #e5e2f0;
+      border-radius: 14px;
+      padding: 12px;
+      margin: 14px 0 16px;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    .modal-summary div {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 7px;
+    }
+
+    .modal-summary div:last-child {
+      margin-bottom: 0;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-cancel {
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 11px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-confirm {
+      border: none;
+      background: linear-gradient(135deg, var(--violet-1), var(--violet-2));
+      color: #fff;
+      border-radius: 12px;
+      padding: 11px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      bottom: 10px;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 456px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 7px 6px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      box-shadow: 0 8px 22px rgba(43, 45, 66, 0.1);
+    }
+
+    .nav-item {
+      text-align: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 5px 4px;
+      border-radius: 12px;
+      text-decoration: none;
+    }
+
+    .nav-item i {
+      display: block;
+      font-size: 15px;
+      margin-bottom: 3px;
+    }
+
+    .nav-item.active {
+      background: linear-gradient(135deg, var(--violet-1), var(--violet-2));
+      color: #fff;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="top-header">
+      <div class="header-left">
+        <div class="header-badge"><i class="fa-solid fa-sack-dollar"></i></div>
+        <div>
+          <h1 class="header-title" id="topHeaderTitle">বিনিয়োগ ও ইনভেস্ট</h1>
+          <p class="header-sub" id="topHeaderSub">TaskCash থেকে বিনিয়োগ করুন ও মেয়াদ শেষে লাভ নিন</p>
+        </div>
+      </div>
+      <button type="button" class="back-pill" id="topBackBtn">
+        <i class="fa-solid fa-arrow-left"></i> <span id="topBackText">ফিরে যান</span>
+      </button>
+    </div>
+
+    <div class="notice-pill">
+      <span class="notice-icon"><i class="fa-solid fa-bullhorn"></i></span>
+      <span>প্রতিদিনের লাভের হিসাব শুধু বিনিয়োগ পেজেই দেখানো হয়। মেয়াদ শেষে অ্যাপ্রুভ হলে জমাট টাকা TaskCash ও সকল আয়ের বিবরণে যাবে।</span>
+    </div>
+
+    <div class="card wallet-box">
+      <div class="wallet-left">
+        <div class="wallet-icon-badge"><i class="fa-solid fa-wallet"></i></div>
+        <div>
+          <div class="wallet-label">বর্তমান TaskCash ব্যালেন্স</div>
+          <div class="wallet-amount" id="walletBalanceText">লোড হচ্ছে...</div>
+        </div>
+      </div>
+      <div class="wallet-tag">
+        <i class="fa-solid fa-shield-check"></i> TaskCash
+      </div>
+    </div>
+
+    <div id="listScreen">
+      <div class="card">
+        <h2 class="sec-title">
+          <span class="sec-icon" style="background:linear-gradient(135deg,#5b3df5,#9333ea);"><i class="fa-solid fa-layer-group"></i></span>
+          <span>বিনিয়োগ প্যাকেজসমূহ</span>
+        </h2>
+        <div class="plan-btn-list" id="planButtonsWrap">
+          <div style="font-size:12.5px;color:#5a6072;">প্ল্যান লোড হচ্ছে...</div>
+        </div>
+        <div id="listStatusMsg" class="status-msg"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="sec-title">
+          <span class="sec-icon" style="background:linear-gradient(135deg,#10b981,#059669);"><i class="fa-solid fa-briefcase"></i></span>
+          <span>আপনার বিনিয়োগসমূহ (চাপ দিয়ে ডিটেইলস দেখুন)</span>
+        </h2>
+        <div id="myInvestmentsWrap">
+          <div style="font-size:12.5px;color:#5a6072;">বিনিয়োগ লোড হচ্ছে...</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="detailScreen" style="display:none;">
+      <div class="card" id="investmentDetailCard"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="planPopupModal">
+    <div class="modal-box">
+      <div style="width:52px;height:52px;margin:0 auto 10px;border-radius:16px;background:#ede9fe;color:#7c3aed;display:flex;align-items:center;justify-content:center;font-size:22px;">
+        <i class="fa-solid fa-coins"></i>
+      </div>
+      <h3 style="margin:0 0 4px;font-size:17.5px;font-weight:800;" id="popPlanTitle">প্ল্যান বিবরণ</h3>
+      <p style="margin:0;font-size:12.5px;color:#5a6072;">বিনিয়োগ নিশ্চিত করলে TaskCash থেকে টাকা কাটা হবে।</p>
+
+      <div class="modal-summary">
+        <div><span>বিনিয়োগের পরিমাণ:</span><strong id="popInvestAmt">৳ ০.০০</strong></div>
+        <div><span>মেয়াদ:</span><strong id="popDays">০ দিন</strong></div>
+        <div><span>বোনাস / লাভের হার:</span><strong id="popRate" style="color:#059669;">০%</strong></div>
+        <div><span>মোট লাভ:</span><strong id="popProfitAmt" style="color:#059669;">৳ ০.০০</strong></div>
+        <div><span>প্রতিদিন যুক্ত হবে:</span><strong id="popDailyAmt" style="color:#4f46e5;">৳ ০.০০</strong></div>
+        <div><span>মেয়াদ শেষে জমাট টাকা:</span><strong id="popTotalReturn" style="color:#7c3aed;">৳ ০.০০</strong></div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" id="closePopupBtn">বাতিল</button>
+        <button type="button" class="btn-confirm" id="confirmInvestBtn">বিনিয়োগ করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <a href="index.html" class="nav-item"><i class="fa-solid fa-house"></i>হোম</a>
+    <a href="tasks.html" class="nav-item"><i class="fa-solid fa-list-check"></i>টাস্ক</a>
+    <a href="team.html" class="nav-item"><i class="fa-solid fa-users"></i>টিম</a>
+    <a href="extra.html" class="nav-item active"><i class="fa-solid fa-layer-group"></i>এক্সট্রা</a>
+    <a href="profile.html" class="nav-item"><i class="fa-solid fa-user"></i>প্রোফাইল</a>
+  </div>
+  <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      onSnapshot,
+      runTransaction,
+      collection,
+      addDoc,
+      setDoc,
+      query,
+      orderBy,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBITIN70jLaM8XCXhCjYKbg2uhdG6yFOS4",
+      authDomain: "taskora-b2b29.firebaseapp.com",
+      projectId: "taskora-b2b29",
+      storageBucket: "taskora-b2b29.firebasestorage.app",
+      messagingSenderId: "376297360134",
+      appId: "1:376297360134:web:ba6ab17055df42a8e36c87",
+      measurementId: "G-9803M7DPM5"
+    };
+
+    const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const GRADIENTS = [
+      "linear-gradient(135deg,#4f46e5,#7c3aed)",
+      "linear-gradient(135deg,#059669,#10b981)",
+      "linear-gradient(135deg,#db2777,#9333ea)",
+      "linear-gradient(135deg,#d97706,#f59e0b)",
+      "linear-gradient(135deg,#2563eb,#4f46e5)"
+    ];
+
+    let adminPlans = [];
+    let currentUser = null;
+    let currentTaskCash = 0;
+    let selectedPlan = null;
+    let userInvestments = [];
+    let selectedDetailId = null;
+    let isInvesting = false;
+    let unsubUser = null;
+    let unsubInv = null;
+    let unsubPlans = null;
+
+    const balanceEl = document.getElementById("walletBalanceText");
+    const planButtonsWrap = document.getElementById("planButtonsWrap");
+    const myInvestmentsWrap = document.getElementById("myInvestmentsWrap");
+    const listStatusMsg = document.getElementById("listStatusMsg");
+    const listScreen = document.getElementById("listScreen");
+    const detailScreen = document.getElementById("detailScreen");
+    const detailCard = document.getElementById("investmentDetailCard");
+    const topHeaderTitle = document.getElementById("topHeaderTitle");
+    const topHeaderSub = document.getElementById("topHeaderSub");
+    const topBackBtn = document.getElementById("topBackBtn");
+    const topBackText = document.getElementById("topBackText");
+    const popupModal = document.getElementById("planPopupModal");
+    const confirmInvestBtn = document.getElementById("confirmInvestBtn");
+
+    function fmtBdt(n) {
+      return "৳ " + Number(n || 0).toLocaleString("bn-BD", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function computePlanCalc(plan) {
+      const investAmount = Number(plan.amount || 0);
+      const days = Math.max(1, Number(plan.days || 1));
+      const profitPercent = Number(plan.profitPercent || 0);
+      const profitAmount = Number(((investAmount * profitPercent) / 100).toFixed(2));
+      const totalReturnAmount = Number((investAmount + profitAmount).toFixed(2));
+      const dailyProfit = Number((profitAmount / days).toFixed(2));
+      return { investAmount, days, profitPercent, profitAmount, totalReturnAmount, dailyProfit };
+    }
+
+    function getElapsedDays(createdAt) {
+      if (!createdAt || typeof createdAt.toMillis !== "function") return 0;
+      const diffMs = Math.max(0, Date.now() - createdAt.toMillis());
+      return Math.floor(diffMs / (24 * 60 * 60 * 1000));
+    }
+
+    function renderPlanButtons() {
+      if (!adminPlans.length) {
+        planButtonsWrap.innerHTML = `<div style="font-size:12.5px;color:#5a6072;">অ্যাডমিন প্যানেল থেকে এখনো কোনো বিনিয়োগ প্ল্যান যুক্ত করা হয়নি।</div>`;
+        return;
+      }
+
+      planButtonsWrap.innerHTML = adminPlans.map((p, idx) => {
+        const calc = computePlanCalc(p);
+        const bg = p.color || GRADIENTS[idx % GRADIENTS.length];
+        return `
+          <button type="button" class="plan-big-btn" data-plan-idx="${idx}">
+            <div class="plan-big-left">
+              <div class="plan-badge-icon" style="background:${bg};"><i class="fa-solid fa-chart-line"></i></div>
+              <div>
+                <div class="plan-big-name">${p.name || `প্ল্যান ${idx + 1}`}</div>
+                <div class="plan-big-meta">মেয়াদ: ${calc.days} দিন • বোনাস: ${calc.profitPercent}% • দৈনিক ~${fmtBdt(calc.dailyProfit)}</div>
+              </div>
+            </div>
+            <div class="plan-big-right">
+              <div class="plan-big-amt">${fmtBdt(calc.investAmount)}</div>
+              <div class="plan-big-profit">+${fmtBdt(calc.profitAmount)} লাভ</div>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      planButtonsWrap.querySelectorAll(".plan-big-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.getAttribute("data-plan-idx"));
+          openPlanPopup(adminPlans[idx]);
+        });
+      });
+    }
+
+    function getStatusBadge(inv) {
+      if (inv.status === "paused") {
+        return `<span class="status-pill pill-paused">পজ করা আছে</span>`;
+      }
+      if (inv.payoutStatus === "approved" || inv.status === "approved") {
+        return `<span class="status-pill pill-approved">অ্যাপ্রুভড</span>`;
+      }
+      if (inv.payoutStatus === "rejected" || inv.status === "rejected") {
+        return `<span class="status-pill pill-rejected">রিজেক্টেড (বিনিয়োগ পেজে আছে)</span>`;
+      }
+      if (inv.payoutStatus === "pending") {
+        return `<span class="status-pill pill-pending">অ্যাডমিন অনুমোদনের অপেক্ষায়</span>`;
+      }
+      const elapsed = Math.min(inv.days, getElapsedDays(inv.createdAt));
+      if (elapsed >= inv.days) {
+        return `<span class="status-pill pill-matured">মেয়াদ শেষ • উইথড্র রিকোয়েস্ট দিন</span>`;
+      }
+      return `<span class="status-pill pill-running">চলমান (${elapsed}/${inv.days} দিন)</span>`;
+    }
+
+    function renderInvestmentsList() {
+      if (!currentUser) {
+        myInvestmentsWrap.innerHTML = `<div style="font-size:12.5px;color:#5a6072;">লগইন করলে আপনার বিনিয়োগ দেখা যাবে।</div>`;
+        return;
+      }
+      if (!userInvestments.length) {
+        myInvestmentsWrap.innerHTML = `<div style="font-size:12.5px;color:#5a6072;">আপনি এখনো কোনো বিনিয়োগ করেননি।</div>`;
+        return;
+      }
+
+      myInvestmentsWrap.innerHTML = userInvestments.map(inv => {
+        const elapsed = Math.min(inv.days, getElapsedDays(inv.createdAt));
+        const runningProfit = Number(Math.min(inv.profitAmount, elapsed * inv.dailyProfit).toFixed(2));
+        return `
+          <button type="button" class="active-inv-btn" data-inv-id="${inv.id}">
+            <div>
+              <div class="plan-big-name">${inv.planTitle}</div>
+              <div class="plan-big-meta">বিনিয়োগ: ${fmtBdt(inv.investAmount)} • আজ পর্যন্ত যুক্ত লাভ: ${fmtBdt(runningProfit)}</div>
+              ${getStatusBadge(inv)}
+            </div>
+            <div class="plan-big-right">
+              <div class="plan-big-amt">${fmtBdt(inv.totalReturnAmount)}</div>
+              <div class="plan-big-profit">মেয়াদ শেষে জমাট</div>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      myInvestmentsWrap.querySelectorAll(".active-inv-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          openDetailScreen(btn.getAttribute("data-inv-id"));
+        });
+      });
+    }
+
+    function openDetailScreen(invId) {
+      const inv = userInvestments.find(x => x.id === invId);
+      if (!inv) return;
+
+      selectedDetailId = invId;
+      listScreen.style.display = "none";
+      detailScreen.style.display = "block";
+      topHeaderTitle.textContent = `${inv.planTitle} — ডিটেইলস`;
+      topHeaderSub.textContent = "প্রতিদিনের লাভের নোট ও মেয়াদ শেষের উইথড্র রিকোয়েস্ট";
+      topBackText.textContent = "তালিকা";
+
+      const elapsed = Math.min(inv.days, getElapsedDays(inv.createdAt));
+      const matured = elapsed >= inv.days;
+      const isPaused = inv.status === "paused";
+      const accruedProfit = Number(Math.min(inv.profitAmount, elapsed * inv.dailyProfit).toFixed(2));
+
+      let notesHtml = "";
+      let runningNoteTotal = Number(inv.investAmount);
+      for (let day = 1; day <= inv.days; day++) {
+        const isDone = day <= elapsed;
+        const dayProfit = day === inv.days
+          ? Number(Math.max(0, inv.profitAmount - inv.dailyProfit * (inv.days - 1)).toFixed(2))
+          : inv.dailyProfit;
+        runningNoteTotal = Number((runningNoteTotal + dayProfit).toFixed(2));
+
+        notesHtml += `
+          <div class="note-item ${isDone ? "done" : ""}">
+            <div>
+              <strong>নোট #${day} (দিন ${day})</strong>
+              <div style="font-size:11px;color:#5a6072;">${isDone ? "আজকের হিসাবে যুক্ত হয়েছে" : "পরবর্তী দিনের হিসাব"}</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-weight:800;color:#059669;">+${fmtBdt(dayProfit)}</div>
+              <div style="font-size:11px;color:#4f46e5;">মোট: ${fmtBdt(runningNoteTotal)}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      const canRequest = matured && !isPaused && inv.payoutStatus !== "pending" && inv.payoutStatus !== "approved";
+
+      detailCard.innerHTML = `
+        <h2 class="sec-title">
+          <span class="sec-icon" style="background:linear-gradient(135deg,#5b3df5,#9333ea);"><i class="fa-solid fa-file-lines"></i></span>
+          <span>${inv.planTitle} বিস্তারিত</span>
+        </h2>
+
+        <div class="detail-summary-box">
+          <div class="detail-row"><span>বিনিয়োগের পরিমাণ:</span><strong>${fmtBdt(inv.investAmount)}</strong></div>
+          <div class="detail-row"><span>বোনাস / লাভ (${inv.profitPercent}%):</span><strong style="color:#059669;">${fmtBdt(inv.profitAmount)}</strong></div>
+          <div class="detail-row"><span>মেয়াদ:</span><strong>${inv.days} দিন (${elapsed}/${inv.days} দিন সম্পন্ন)</strong></div>
+          <div class="detail-row"><span>বিনিয়োগ পেজে যুক্ত লাভ:</span><strong style="color:#4f46e5;">${fmtBdt(accruedProfit)}</strong></div>
+          <div class="detail-row"><span>মেয়াদ শেষে জমাট টাকা:</span><strong style="color:#7c3aed;">${fmtBdt(inv.totalReturnAmount)}</strong></div>
+          <div class="detail-row"><span>বর্তমান অবস্থা:</span><span>${getStatusBadge(inv)}</span></div>
+        </div>
+
+        <h3 style="margin:12px 0 6px;font-size:13.5px;font-weight:800;">দিনভিত্তিক যুক্ত হওয়ার নোটসমূহ (শুধু এই পেজে)</h3>
+        <div class="note-list">${notesHtml}</div>
+
+        <button type="button" class="action-btn" id="requestPayoutBtn" ${canRequest ? "" : "disabled"}>
+          <i class="fa-solid fa-paper-plane"></i>
+          ${
+            inv.payoutStatus === "approved"
+              ? "অ্যাডমিন অ্যাপ্রুভ করেছেন"
+              : inv.payoutStatus === "pending"
+                ? "অ্যাডমিনের কাছে উইথড্র রিকোয়েস্ট পাঠানো হয়েছে"
+                : isPaused
+                  ? "বিনিয়োগটি বর্তমানে পজ করা আছে"
+                  : matured
+                    ? "মেয়াদ শেষ — অ্যাডমিনের কাছে উইথড্র রিকোয়েস্ট পাঠান"
+                    : `মেয়াদ শেষ হলে বাটন সক্রিয় হবে (${inv.days - elapsed} দিন বাকি)`
+          }
+        </button>
+        <div id="detailStatusMsg" class="status-msg"></div>
+      `;
+
+      const reqBtn = document.getElementById("requestPayoutBtn");
+      if (reqBtn && canRequest) {
+        reqBtn.addEventListener("click", () => sendMaturityRequestToAdmin(inv));
+      }
+    }
+
+    async function sendMaturityRequestToAdmin(inv) {
+      if (!currentUser) return;
+      const dStatus = document.getElementById("detailStatusMsg");
+      const reqBtn = document.getElementById("requestPayoutBtn");
+      reqBtn.disabled = true;
+      reqBtn.textContent = "রিকোয়েস্ট পাঠানো হচ্ছে...";
+
+      try {
+        await addDoc(collection(db, "investmentRequests"), {
+          uid: currentUser.uid,
+          investmentId: inv.id,
+          planTitle: inv.planTitle,
+          investAmount: inv.investAmount,
+          profitPercent: inv.profitPercent,
+          profitAmount: inv.profitAmount,
+          totalReturnAmount: inv.totalReturnAmount,
+          days: inv.days,
+          status: "pending",
+          createdAt: serverTimestamp()
+        });
+
+        await setDoc(doc(db, "users", currentUser.uid, "investments", inv.id), {
+          payoutStatus: "pending",
+          requestedAt: serverTimestamp()
+        }, { merge: true });
+
+        if (dStatus) {
+          dStatus.className = "status-msg status-ok";
+          dStatus.textContent = "অ্যাডমিনের মেয়াদ শেষের উইথড্র বাটনে রিকোয়েস্ট গেছে। অ্যাপ্রুভ হলে TaskCash ও সকল আয়ের বিবরণে যুক্ত হবে।";
+        }
+      } catch (err) {
+        console.error("Request error:", err);
+        if (dStatus) {
+          dStatus.className = "status-msg status-err";
+          dStatus.textContent = "রিকোয়েস্ট পাঠাতে সমস্যা হয়েছে।";
+        }
+        reqBtn.disabled = false;
+      }
+    }
+
+    function backToListScreen() {
+      selectedDetailId = null;
+      detailScreen.style.display = "none";
+      listScreen.style.display = "block";
+      topHeaderTitle.textContent = "বিনিয়োগ ও ইনভেস্ট";
+      topHeaderSub.textContent = "TaskCash থেকে বিনিয়োগ করুন ও মেয়াদ শেষে লাভ নিন";
+      topBackText.textContent = "ফিরে যান";
+    }
+
+    topBackBtn.addEventListener("click", () => {
+      if (detailScreen.style.display !== "none") {
+        backToListScreen();
+      } else {
+        window.location.href = "extra.html";
+      }
+    });
+
+    function openPlanPopup(plan) {
+      selectedPlan = plan;
+      const calc = computePlanCalc(plan);
+      document.getElementById("popPlanTitle").textContent = plan.name || "বিনিয়োগ প্ল্যান";
+      document.getElementById("popInvestAmt").textContent = fmtBdt(calc.investAmount);
+      document.getElementById("popDays").textContent = `${calc.days} দিন`;
+      document.getElementById("popRate").textContent = `${calc.profitPercent}%`;
+      document.getElementById("popProfitAmt").textContent = fmtBdt(calc.profitAmount);
+      document.getElementById("popDailyAmt").textContent = fmtBdt(calc.dailyProfit);
+      document.getElementById("popTotalReturn").textContent = fmtBdt(calc.totalReturnAmount);
+      popupModal.classList.add("show");
+    }
+
+    document.getElementById("closePopupBtn").addEventListener("click", () => {
+      if (!isInvesting) popupModal.classList.remove("show");
+    });
+
+    confirmInvestBtn.addEventListener("click", async () => {
+      if (!currentUser || !selectedPlan || isInvesting) return;
+
+      const calc = computePlanCalc(selectedPlan);
+      listStatusMsg.className = "status-msg status-err";
+
+      if (calc.investAmount <= 0) {
+        popupModal.classList.remove("show");
+        listStatusMsg.textContent = "এই প্ল্যানের পরিমাণ সঠিক নয়।";
+        return;
+      }
+      if (calc.investAmount > currentTaskCash) {
+        popupModal.classList.remove("show");
+        listStatusMsg.textContent = "আপনার TaskCash ব্যালেন্স পর্যাপ্ত নয়।";
+        return;
+      }
+
+      isInvesting = true;
+      confirmInvestBtn.disabled = true;
+      confirmInvestBtn.textContent = "প্রসেসিং...";
+
+      const userRef = doc(db, "users", currentUser.uid);
+      const newInvRef = doc(collection(db, "users", currentUser.uid, "investments"));
+
+      try {
+        await runTransaction(db, async (tx) => {
+          const uSnap = await tx.get(userRef);
+          if (!uSnap.exists()) throw new Error("NO_USER");
+          const latestCash = Number(uSnap.data().taskCash || 0);
+          if (calc.investAmount > latestCash) {
+            throw new Error("LOW_BALANCE");
+          }
+
+          tx.update(userRef, {
+            taskCash: Number((latestCash - calc.investAmount).toFixed(2)),
+            updatedAt: serverTimestamp()
+          });
+
+          tx.set(newInvRef, {
+            uid: currentUser.uid,
+            planId: selectedPlan.id || "",
+            planTitle: selectedPlan.name || "বিনিয়োগ প্ল্যান",
+            investAmount: calc.investAmount,
+            profitPercent: calc.profitPercent,
+            profitAmount: calc.profitAmount,
+            dailyProfit: calc.dailyProfit,
+            totalReturnAmount: calc.totalReturnAmount,
+            days: calc.days,
+            status: "active",
+            payoutStatus: "none",
+            createdAt: serverTimestamp()
+          });
+        });
+
+        popupModal.classList.remove("show");
+        listStatusMsg.className = "status-msg status-ok";
+        listStatusMsg.textContent = `${selectedPlan.name || "বিনিয়োগ"} সফলভাবে চালু হয়েছে! নিচের বাটনে চাপ দিয়ে ডিটেইলস দেখুন।`;
+      } catch (err) {
+        popupModal.classList.remove("show");
+        listStatusMsg.className = "status-msg status-err";
+        if (err && err.message === "LOW_BALANCE") {
+          listStatusMsg.textContent = "আপনার TaskCash ব্যালেন্স পর্যাপ্ত নয়।";
+        } else {
+          listStatusMsg.textContent = "বিনিয়োগ সম্পন্ন করা যায়নি। আবার চেষ্টা করুন।";
+        }
+      } finally {
+        isInvesting = false;
+        confirmInvestBtn.disabled = false;
+        confirmInvestBtn.textContent = "বিনিয়োগ করুন";
+      }
+    });
+
+    unsubPlans = onSnapshot(doc(db, "admin_settings", "investment_plans"), (snap) => {
+      if (snap.exists() && Array.isArray(snap.data().plans)) {
+        adminPlans = snap.data().plans;
+      } else {
+        adminPlans = [];
+      }
+      renderPlanButtons();
+    }, () => {
+      adminPlans = [];
+      renderPlanButtons();
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      if (unsubUser) { unsubUser(); unsubUser = null; }
+      if (unsubInv) { unsubInv(); unsubInv = null; }
+
+      currentUser = user;
+      if (!user) {
+        currentTaskCash = 0;
+        balanceEl.textContent = "৳ ০.০০";
+        renderInvestmentsList();
+        return;
+      }
+
+      unsubUser = onSnapshot(doc(db, "users", user.uid), (snap) => {
+        currentTaskCash = snap.exists() ? Number(snap.data().taskCash || 0) : 0;
+        balanceEl.textContent = fmtBdt(currentTaskCash);
+      });
+
+      const invQuery = query(
+        collection(db, "users", user.uid, "investments"),
+        orderBy("createdAt", "desc")
+      );
+
+      unsubInv = onSnapshot(invQuery, (snap) => {
+        userInvestments = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderInvestmentsList();
+        if (selectedDetailId && detailScreen.style.display !== "none") {
+          openDetailScreen(selectedDetailId);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
