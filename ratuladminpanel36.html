@@ -880,7 +880,7 @@
       }
     }
 
-    async function getUserPhoneAndName(uid, chatData = {}) {
+        async function getUserPhoneAndName(uid, chatData = {}) {
       let phone =
         chatData.userPhone ||
         chatData.phone ||
@@ -908,15 +908,26 @@
         console.error("User lookup failed:", err);
       }
 
+      if (!String(phone).trim() && chatData.userEmail) {
+        const prefix = String(chatData.userEmail).split("@")[0];
+        if (/^\d{10,15}$/.test(prefix)) {
+          phone = prefix;
+        }
+      }
+
       const cleanPhone = String(phone || "").trim();
-      const cleanName = String(name || "").trim() || "নাম নেই";
+      const cleanName = String(name || "").trim();
+      const fallbackId = chatData.userEmail
+        ? String(chatData.userEmail).split("@")[0]
+        : uid.substring(0, 10);
 
       return {
         uid,
-        phone: cleanPhone || "ফোন নম্বর নেই",
-        name: cleanName
+        phone: cleanPhone || ("গেস্ট আইডি: " + fallbackId),
+        name: cleanName || "রেজিস্টার্ড নাম নেই"
       };
     }
+
 
     function openChatPage(userInfo) {
       tkActiveChatUser = userInfo;
