@@ -4488,6 +4488,188 @@
 </script>
 
 
+<!-- ===== এক্সট্রা পেজ ও নোটিশ ম্যানেজমেন্ট ===== -->
+<script type="module">
+  import { doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+  const { db } = window.tkFirebase;
+  const EX_DOC = doc(db, "admin_settings", "extra_buttons");
+
+  const DEFAULT_EX_TITLE = "এখনো কোনো ফিচার এখানে যুক্ত করা হয়নি।";
+  const DEFAULT_EX_DESC = "ভবিষ্যতে নতুন কোনো বিশেষ সুবিধা বা ফিচার যুক্ত হলে এখানেই আপডেট দেওয়া হবে।";
+
+  let tkExButtons = [];
+  let tkExCfg = {
+    showNoticeOnly: true,
+    noticeTitle: DEFAULT_EX_TITLE,
+    noticeDesc: DEFAULT_EX_DESC
+  };
+
+  function renderExtraButtonsAdmin() {
+    const box = document.getElementById("tkExListBox");
+    if (!box) return;
+    if (!tkExButtons.length) {
+      box.innerHTML = `<div class="tk-ln-card">এখনো কোনো এক্সট্রা বাটন যুক্ত করা হয়নি।</div>`;
+      return;
+    }
+
+    box.innerHTML = tkExButtons.map((item, idx) => `
+      <div class="tk-ln-card">
+        <p><strong>${idx + 1}. ${item.title || "নতুন ফিচার"}</strong></p>
+        <p style="font-size:12px;word-break:break-all;color:#4c566a;">সংযুক্ত ফাইল/লিংক: ${item.link || "#"}</p>
+        <p style="font-size:12px;color:#4f46e5;">
+          থিম: ${item.theme || "অটো (নাম অনুযায়ী)"} ${item.imageUrl ? "• কাস্টম ইমেজ যুক্ত" : "• অটো আইকন"}
+        </p>
+        <div style="margin-top:8px;">
+          <button type="button" class="tk-ln-no" data-ex-del="${item.id}">ডিলিট</button>
+        </div>
+      </div>
+    `).join("");
+
+    box.querySelectorAll("[data-ex-del]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        if (!confirm("আপনি কি এই এক্সট্রা বাটনটি ডিলিট করতে চান?")) return;
+        const id = btn.getAttribute("data-ex-del");
+        tkExButtons = tkExButtons.filter(x => x.id !== id);
+        await setDoc(EX_DOC, {
+          buttons: tkExButtons,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+        renderExtraButtonsAdmin();
+        alert("ডিলিট করা হয়েছে!");
+      });
+    });
+  }
+
+  async function loadExtraAdminRoom() {
+    const box = document.getElementById("tkExListBox");
+    if (box) box.innerHTML = `<div class="tk-ln-card">লোড হচ্ছে...</div>`;
+    try {
+      const snap = await getDoc(EX_DOC);
+      if (snap.exists()) {
+        const data = snap.data() || {};
+        tkExCfg = {
+          showNoticeOnly: data.showNoticeOnly !== undefined ? Boolean(data.showNoticeOnly) : true,
+          noticeTitle: data.noticeTitle || DEFAULT_EX_TITLE,
+          noticeDesc: data.noticeDesc || DEFAULT_EX_DESC
+        };
+        tkExButtons = Array.isArray(data.buttons) ? data.buttons : [];
+      }
+    } catch (_) {
+      tkExButtons = [];
+    }
+
+    const chkEl = document.getElementById("tkExNoticeOnlyChk");
+    const titleInp = document.getElementById("tkExNoticeTitleInp");
+    const descInp = document.getElementById("tkExNoticeDescInp");
+
+    if (chkEl) chkEl.checked = tkExCfg.showNoticeOnly;
+    if (titleInp) titleInp.value = tkExCfg.noticeTitle;
+    if (descInp) descInp.value = tkExCfg.noticeDesc;
+
+    renderExtraButtonsAdmin();
+  }
+
+  window.tkRegisterFeature({
+    id: "extraFeatures",
+    title: "এক্সট্রা পেজ ও নোটিশ",
+    icon: "fa-layer-group",
+    badgeText: "নতুন",
+    renderRoom: (root) => {
+      root.innerHTML = `
+        <div class="tk-ln-card">
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;margin-bottom:8px;cursor:pointer;">
+            <input type="checkbox" id="tkExNoticeOnlyChk" checked style="width:16px;height:16px;">
+            <span>নোটিশ বোর্ড চালু রাখুন (টিক দিলে বাটনগুলো লুকানো থাকবে)</span>
+          </label>
+
+          <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">নোটিশের মূল লেখা:</label>
+          <input type="text" id="tkExNoticeTitleInp" class="tk-ln-input" placeholder="যেমন: এখনো কোনো ফিচার এখানে যুক্ত করা হয়নি।">
+
+          <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">নোটিশের বিস্তারিত বার্তা:</label>
+          <input type="text" id="tkExNoticeDescInp" class="tk-ln-input" placeholder="যেমন: ভবিষ্যতে নতুন কোনো বিশেষ সুবিধা যুক্ত হলে এখানেই আপডেট দেওয়া হবে।">
+
+          <button type="button" id="tkExSaveNoticeBtn" class="tk-ln-save">নোটিশ ও মোড সেভ করুন</button>
+        </div>
+
+        <div class="tk-ln-card">
+          <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">বাটনের নাম (যেমন: যাকাত, বিনিয়োগ):</label>
+          <input type="text" id="tkExBtnTitleInp" class="tk-ln-input" placeholder="যেমন: যাকাত">
+
+          <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">সংযুক্ত HTML ফাইল বা লিংক:</label>
+          <input type="text" id="tkExBtnLinkInp" class="tk-ln-input" placeholder="যেমন: zakat.html">
+
+          <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">রঙের থিম (ঐচ্ছিক):</label>
+          <select id="tkExBtnThemeInp" class="tk-ln-select">
+            <option value="">অটো কালার ও আইকন (নাম অনুযায়ী)</option>
+            <option value="tk-theme-emerald">সবুজ (Emerald)</option>
+            <option value="tk-theme-blue">নীল (Blue)</option>
+            <option value="tk-theme-orange">কমলা (Orange)</option>
+            <option value="tk-theme-pink">পিঙ্ক-পার্পল (Pink)</option>
+            <option value="tk-theme-indigo">ইন্ডিজো (Indigo)</option>
+            <option value="tk-theme-amber">সোনালি (Amber)</option>
+            <option value="tk-theme-rose">লালচে গোলাপি (Rose)</option>
+          </select>
+
+          <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">ইমেজ লিংক (ঐচ্ছিক):</label>
+          <input type="text" id="tkExBtnImgInp" class="tk-ln-input" placeholder="ইমেজ URL দিলে আইকনের বদলে ইমেজ দেখাবে">
+
+          <button type="button" id="tkExAddBtn" class="tk-ln-save">+ এক্সট্রা বাটন যুক্ত করুন</button>
+        </div>
+
+        <div id="tkExListBox"></div>
+      `;
+
+      document.getElementById("tkExSaveNoticeBtn").addEventListener("click", async () => {
+        const showNoticeOnly = Boolean(document.getElementById("tkExNoticeOnlyChk").checked);
+        const noticeTitle = document.getElementById("tkExNoticeTitleInp").value.trim() || DEFAULT_EX_TITLE;
+        const noticeDesc = document.getElementById("tkExNoticeDescInp").value.trim() || DEFAULT_EX_DESC;
+
+        tkExCfg = { showNoticeOnly, noticeTitle, noticeDesc };
+        await setDoc(EX_DOC, {
+          showNoticeOnly,
+          noticeTitle,
+          noticeDesc,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+
+        alert("নোটিশ ও ডিসপ্লে মোড সেভ হয়েছে!");
+      });
+
+      document.getElementById("tkExAddBtn").addEventListener("click", async () => {
+        const title = document.getElementById("tkExBtnTitleInp").value.trim();
+        const link = document.getElementById("tkExBtnLinkInp").value.trim();
+        const theme = document.getElementById("tkExBtnThemeInp").value;
+        const imageUrl = document.getElementById("tkExBtnImgInp").value.trim();
+
+        if (!title) return alert("বাটনের নাম লিখুন!");
+        if (!link) return alert("সংযুক্ত HTML ফাইল বা লিংক লিখুন!");
+
+        tkExButtons.push({
+          id: "ex_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          title,
+          link,
+          theme,
+          imageUrl
+        });
+
+        await setDoc(EX_DOC, {
+          buttons: tkExButtons,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+
+        document.getElementById("tkExBtnTitleInp").value = "";
+        document.getElementById("tkExBtnLinkInp").value = "";
+        document.getElementById("tkExBtnThemeInp").value = "";
+        document.getElementById("tkExBtnImgInp").value = "";
+
+        renderExtraButtonsAdmin();
+        alert("এক্সট্রা বাটন যুক্ত হয়েছে!");
+      });
+    },
+    onOpen: loadExtraAdminRoom
+  });
+</script>
 
 
 
