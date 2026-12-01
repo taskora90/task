@@ -336,8 +336,10 @@
     .detail-row {
       display: flex;
       justify-content: space-between;
-      padding: 5px 0;
+      align-items: center;
+      padding: 6px 0;
       border-bottom: 1px dashed #e5e2f0;
+      gap: 8px;
     }
 
     .detail-row:last-child {
@@ -352,10 +354,10 @@
     }
 
     .note-item {
-      border: 1px solid #e5e2f0;
+      border: 1px solid #bbf7d0;
       border-radius: 12px;
       padding: 10px 12px;
-      background: #faf9fd;
+      background: #f0fdf4;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -363,9 +365,14 @@
       font-size: 12.5px;
     }
 
-    .note-item.done {
-      background: #f0fdf4;
-      border-color: #bbf7d0;
+    .note-empty-box {
+      border: 1px dashed #cbd5e1;
+      border-radius: 12px;
+      padding: 12px;
+      background: #faf9fd;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
     }
 
     .action-btn {
@@ -599,7 +606,6 @@
       </div>
     </div>
   </div>
-
   <div class="bottom-nav">
     <a href="index.html" class="nav-item"><i class="fa-solid fa-house"></i>হোম</a>
     <a href="tasks.html" class="nav-item"><i class="fa-solid fa-list-check"></i>টাস্ক</a>
@@ -607,6 +613,7 @@
     <a href="extra.html" class="nav-item active"><i class="fa-solid fa-layer-group"></i>এক্সট্রা</a>
     <a href="profile.html" class="nav-item"><i class="fa-solid fa-user"></i>প্রোফাইল</a>
   </div>
+
   <script type="module">
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
@@ -693,6 +700,24 @@
       return Math.floor(diffMs / (24 * 60 * 60 * 1000));
     }
 
+    function getDayProfitAmount(inv, dayNum) {
+      const days = Math.max(1, Number(inv.days || 1));
+      const profitAmount = Number(inv.profitAmount || 0);
+      const dailyProfit = Number(inv.dailyProfit || 0);
+      if (dayNum === days) {
+        return Number(Math.max(0, profitAmount - dailyProfit * (days - 1)).toFixed(2));
+      }
+      return dailyProfit;
+    }
+
+    function getAccruedProfitByDays(inv, completedDays) {
+      let sum = 0;
+      for (let d = 1; d <= completedDays; d++) {
+        sum = Number((sum + getDayProfitAmount(inv, d)).toFixed(2));
+      }
+      return sum;
+    }
+
     function renderPlanButtons() {
       if (!adminPlans.length) {
         planButtonsWrap.innerHTML = `<div style="font-size:12.5px;color:#5a6072;">অ্যাডমিন প্যানেল থেকে এখনো কোনো বিনিয়োগ প্ল্যান যুক্ত করা হয়নি।</div>`;
@@ -708,12 +733,12 @@
               <div class="plan-badge-icon" style="background:${bg};"><i class="fa-solid fa-chart-line"></i></div>
               <div>
                 <div class="plan-big-name">${p.name || `প্ল্যান ${idx + 1}`}</div>
-                <div class="plan-big-meta">মেয়াদ: ${calc.days} দিন • বোনাস: ${calc.profitPercent}% • দৈনিক ~${fmtBdt(calc.dailyProfit)}</div>
+                <div class="plan-big-meta">মেয়াদ: ${calc.days} দিন • বোনাস: ${calc.profitPercent}% • প্রতিদিন যুক্ত হবে: ${fmtBdt(calc.dailyProfit)}</div>
               </div>
             </div>
             <div class="plan-big-right">
               <div class="plan-big-amt">${fmtBdt(calc.investAmount)}</div>
-              <div class="plan-big-profit">+${fmtBdt(calc.profitAmount)} লাভ</div>
+              <div class="plan-big-profit">মোট: ${fmtBdt(calc.totalReturnAmount)}</div>
             </div>
           </button>
         `;
@@ -759,17 +784,19 @@
 
       myInvestmentsWrap.innerHTML = userInvestments.map(inv => {
         const elapsed = Math.min(inv.days, getElapsedDays(inv.createdAt));
-        const runningProfit = Number(Math.min(inv.profitAmount, elapsed * inv.dailyProfit).toFixed(2));
+        const runningProfit = getAccruedProfitByDays(inv, elapsed);
+        const currentPageTotal = Number((Number(inv.investAmount || 0) + runningProfit).toFixed(2));
         return `
           <button type="button" class="active-inv-btn" data-inv-id="${inv.id}">
             <div>
               <div class="plan-big-name">${inv.planTitle}</div>
-              <div class="plan-big-meta">বিনিয়োগ: ${fmtBdt(inv.investAmount)} • আজ পর্যন্ত যুক্ত লাভ: ${fmtBdt(runningProfit)}</div>
+              <div class="plan-big-meta">বিনিয়োগ: ${fmtBdt(inv.investAmount)} • প্রতিদিন: +${fmtBdt(inv.dailyProfit)}</div>
+              <div class="plan-big-meta" style="color:#059669;">যুক্ত লাভ: +${fmtBdt(runningProfit)} • এই পেজে মোট: <strong>${fmtBdt(currentPageTotal)}</strong></div>
               ${getStatusBadge(inv)}
             </div>
             <div class="plan-big-right">
-              <div class="plan-big-amt">${fmtBdt(inv.totalReturnAmount)}</div>
-              <div class="plan-big-profit">মেয়াদ শেষে জমাট</div>
+              <div class="plan-big-amt">${fmtBdt(currentPageTotal)}</div>
+              <div class="plan-big-profit">বর্তমান মোট</div>
             </div>
           </button>
         `;
@@ -781,7 +808,6 @@
         });
       });
     }
-
     function openDetailScreen(invId) {
       const inv = userInvestments.find(x => x.id === invId);
       if (!inv) return;
@@ -790,35 +816,40 @@
       listScreen.style.display = "none";
       detailScreen.style.display = "block";
       topHeaderTitle.textContent = `${inv.planTitle} — ডিটেইলস`;
-      topHeaderSub.textContent = "প্রতিদিনের লাভের নোট ও মেয়াদ শেষের উইথড্র রিকোয়েস্ট";
+      topHeaderSub.textContent = "এই পেজে বিনিয়োগের টাকা ও দিনভিত্তিক যুক্ত হওয়ার হিসাব";
       topBackText.textContent = "তালিকা";
 
       const elapsed = Math.min(inv.days, getElapsedDays(inv.createdAt));
       const matured = elapsed >= inv.days;
       const isPaused = inv.status === "paused";
-      const accruedProfit = Number(Math.min(inv.profitAmount, elapsed * inv.dailyProfit).toFixed(2));
+      const accruedProfit = getAccruedProfitByDays(inv, elapsed);
+      const currentPageTotal = Number((Number(inv.investAmount || 0) + accruedProfit).toFixed(2));
 
       let notesHtml = "";
-      let runningNoteTotal = Number(inv.investAmount);
-      for (let day = 1; day <= inv.days; day++) {
-        const isDone = day <= elapsed;
-        const dayProfit = day === inv.days
-          ? Number(Math.max(0, inv.profitAmount - inv.dailyProfit * (inv.days - 1)).toFixed(2))
-          : inv.dailyProfit;
-        runningNoteTotal = Number((runningNoteTotal + dayProfit).toFixed(2));
-
-        notesHtml += `
-          <div class="note-item ${isDone ? "done" : ""}">
-            <div>
-              <strong>নোট #${day} (দিন ${day})</strong>
-              <div style="font-size:11px;color:#5a6072;">${isDone ? "আজকের হিসাবে যুক্ত হয়েছে" : "পরবর্তী দিনের হিসাব"}</div>
-            </div>
-            <div style="text-align:right;">
-              <div style="font-weight:800;color:#059669;">+${fmtBdt(dayProfit)}</div>
-              <div style="font-size:11px;color:#4f46e5;">মোট: ${fmtBdt(runningNoteTotal)}</div>
-            </div>
+      if (elapsed <= 0) {
+        notesHtml = `
+          <div class="note-empty-box">
+            এখনো ১ দিন পূর্ণ হয়নি। ১ দিন পূর্ণ হলেই <strong>দিন #১</strong>-এর যুক্ত হওয়া টাকা এখানে বাটন/নোট হিসেবে যুক্ত হবে।
           </div>
         `;
+      } else {
+        let runningNoteTotal = Number(inv.investAmount || 0);
+        for (let day = 1; day <= elapsed; day++) {
+          const dayProfit = getDayProfitAmount(inv, day);
+          runningNoteTotal = Number((runningNoteTotal + dayProfit).toFixed(2));
+          notesHtml += `
+            <div class="note-item">
+              <div>
+                <strong>দিন #${day} যুক্ত হয়েছে</strong>
+                <div style="font-size:11px;color:#059669;font-weight:700;">আজকের হিসাবে যুক্ত হয়েছে</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-weight:900;color:#059669;">+${fmtBdt(dayProfit)}</div>
+                <div style="font-size:11.5px;font-weight:800;color:#4f46e5;">মোট টাকা: ${fmtBdt(runningNoteTotal)}</div>
+              </div>
+            </div>
+          `;
+        }
       }
 
       const canRequest = matured && !isPaused && inv.payoutStatus !== "pending" && inv.payoutStatus !== "approved";
@@ -831,14 +862,14 @@
 
         <div class="detail-summary-box">
           <div class="detail-row"><span>বিনিয়োগের পরিমাণ:</span><strong>${fmtBdt(inv.investAmount)}</strong></div>
-          <div class="detail-row"><span>বোনাস / লাভ (${inv.profitPercent}%):</span><strong style="color:#059669;">${fmtBdt(inv.profitAmount)}</strong></div>
+          <div class="detail-row"><span>প্রতিদিন যুক্ত হচ্ছে:</span><strong style="color:#4f46e5;">+${fmtBdt(inv.dailyProfit)}</strong></div>
+          <div class="detail-row"><span>এখন পর্যন্ত যুক্ত লাভ:</span><strong style="color:#059669;">+${fmtBdt(accruedProfit)}</strong></div>
+          <div class="detail-row"><span>এই পেজে বর্তমান মোট টাকা:</span><strong style="color:#7c3aed;font-size:14.5px;">${fmtBdt(currentPageTotal)}</strong></div>
           <div class="detail-row"><span>মেয়াদ:</span><strong>${inv.days} দিন (${elapsed}/${inv.days} দিন সম্পন্ন)</strong></div>
-          <div class="detail-row"><span>বিনিয়োগ পেজে যুক্ত লাভ:</span><strong style="color:#4f46e5;">${fmtBdt(accruedProfit)}</strong></div>
-          <div class="detail-row"><span>মেয়াদ শেষে জমাট টাকা:</span><strong style="color:#7c3aed;">${fmtBdt(inv.totalReturnAmount)}</strong></div>
           <div class="detail-row"><span>বর্তমান অবস্থা:</span><span>${getStatusBadge(inv)}</span></div>
         </div>
 
-        <h3 style="margin:12px 0 6px;font-size:13.5px;font-weight:800;">দিনভিত্তিক যুক্ত হওয়ার নোটসমূহ (শুধু এই পেজে)</h3>
+        <h3 style="margin:12px 0 6px;font-size:13.5px;font-weight:800;">প্রতিদিন যুক্ত হওয়া হিসাব (শুধু এই পেজে)</h3>
         <div class="note-list">${notesHtml}</div>
 
         <button type="button" class="action-btn" id="requestPayoutBtn" ${canRequest ? "" : "disabled"}>
@@ -870,7 +901,6 @@
       const reqBtn = document.getElementById("requestPayoutBtn");
       reqBtn.disabled = true;
       reqBtn.textContent = "রিকোয়েস্ট পাঠানো হচ্ছে...";
-
       try {
         await addDoc(collection(db, "investmentRequests"), {
           uid: currentUser.uid,
@@ -1052,6 +1082,15 @@
         }
       });
     });
+
+    setInterval(() => {
+      if (userInvestments.length) {
+        renderInvestmentsList();
+        if (selectedDetailId && detailScreen.style.display !== "none") {
+          openDetailScreen(selectedDetailId);
+        }
+      }
+    }, 60 * 1000);
   </script>
 </body>
 </html>
