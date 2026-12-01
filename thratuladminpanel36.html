@@ -3154,6 +3154,26 @@
       font-weight: 600;
       min-height: 18px;
     }
+    .tk-sl-divider {
+      border: none;
+      border-top: 1px dashed #e5e7eb;
+      margin: 16px 0;
+    }
+    .tk-sl-sec-title {
+      margin: 0 0 6px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #141517;
+    }
+    .tk-sl-timer-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .tk-sl-timer-input {
+      width: 120px;
+      margin-bottom: 0;
+    }
   </style>
 
   <script type="module">
@@ -3161,6 +3181,7 @@
 
     const { db } = window.tkFirebase;
     const smartLinkDocRef = doc(db, "settings", "smartLink");
+    const taskTimerDocRef = doc(db, "settings", "taskTimer");
 
     function isValidHttpUrl(rawUrl) {
       try {
@@ -3192,6 +3213,30 @@
       }
     }
 
+    async function loadCurrentTaskTimer(timerInputEl, timerStatusEl) {
+      if (!timerInputEl || !timerStatusEl) return;
+      timerStatusEl.style.color = "#6b7280";
+      timerStatusEl.textContent = "টাইমার সেকেন্ড লোড হচ্ছে...";
+      try {
+        const snap = await getDoc(taskTimerDocRef);
+        if (snap.exists() && snap.data().seconds !== undefined) {
+          const sec = Number(snap.data().seconds);
+          if (!Number.isNaN(sec) && sec >= 1 && sec <= 300) {
+            timerInputEl.value = Math.floor(sec);
+            timerStatusEl.style.color = "#15803d";
+            timerStatusEl.textContent = `বর্তমান টাস্ক টাইমার: ${Math.floor(sec)} সেকেন্ড।`;
+            return;
+          }
+        }
+        timerInputEl.value = 10;
+        timerStatusEl.style.color = "#b45309";
+        timerStatusEl.textContent = "ডিফল্ট ১০ সেকেন্ড সক্রিয় আছে।";
+      } catch (err) {
+        timerStatusEl.style.color = "#dc2626";
+        timerStatusEl.textContent = "টাইমার লোড করতে সমস্যা হয়েছে: " + err.message;
+      }
+    }
+
     window.tkRegisterFeature({
       id: "smartLinkManager",
       title: "স্মার্ট লিংক",
@@ -3216,6 +3261,17 @@
               </a>
             </div>
             <div id="tkSmartLinkStatus" class="tk-sl-status"></div>
+
+            <hr class="tk-sl-divider">
+            <h4 class="tk-sl-sec-title">টাস্ক ওয়েটিং টাইমার (সেকেন্ড)</h4>
+            <p class="tk-sl-sub">বিজ্ঞাপনে ক্লিক করার পর ইউজার কত সেকেন্ড অপেক্ষা করবে তা সেট করুন (ডিফল্ট ১০ সেকেন্ড)।</p>
+            <div class="tk-sl-timer-row">
+              <input type="number" id="tkTaskTimerInput" class="tk-sl-input tk-sl-timer-input" min="1" max="300" placeholder="10" value="10">
+              <button type="button" id="tkSaveTaskTimerBtn" class="tk-sl-save-btn">
+                <i class="fa-solid fa-clock"></i> টাইমার সেভ
+              </button>
+            </div>
+            <div id="tkTaskTimerStatus" class="tk-sl-status"></div>
           </div>
         `;
 
@@ -3223,6 +3279,9 @@
         const saveBtn = document.getElementById("tkSaveSmartLinkBtn");
         const testLinkEl = document.getElementById("tkTestSmartLinkBtn");
         const statusEl = document.getElementById("tkSmartLinkStatus");
+        const timerInputEl = document.getElementById("tkTaskTimerInput");
+        const saveTimerBtn = document.getElementById("tkSaveTaskTimerBtn");
+        const timerStatusEl = document.getElementById("tkTaskTimerStatus");
         let selectedNetwork = "Adsterra";
 
         root.querySelectorAll(".tk-sl-preset-btn").forEach((btn) => {
@@ -3269,15 +3328,49 @@
             saveBtn.disabled = false;
           }
         });
+
+        saveTimerBtn.addEventListener("click", async () => {
+          const sec = Number(timerInputEl.value);
+          if (Number.isNaN(sec) || sec < 1 || sec > 300) {
+            timerStatusEl.style.color = "#dc2626";
+            timerStatusEl.textContent = "১ থেকে ৩০০ সেকেন্ডের মধ্যে সঠিক সংখ্যা দিন।";
+            return;
+          }
+
+          const cleanSec = Math.floor(sec);
+          saveTimerBtn.disabled = true;
+          timerStatusEl.style.color = "#374151";
+          timerStatusEl.textContent = "টাইমার সেভ হচ্ছে...";
+
+          try {
+            await setDoc(taskTimerDocRef, {
+              seconds: cleanSec,
+              updatedAt: new Date().toISOString()
+            }, { merge: true });
+
+            timerInputEl.value = cleanSec;
+            timerStatusEl.style.color = "#15803d";
+            timerStatusEl.textContent = `✅ টাস্ক টাইমার (${cleanSec} সেকেন্ড) সেভ হয়েছে!`;
+          } catch (err) {
+            timerStatusEl.style.color = "#dc2626";
+            timerStatusEl.textContent = "টাইমার সেভ করতে সমস্যা হয়েছে: " + err.message;
+          } finally {
+            saveTimerBtn.disabled = false;
+          }
+        });
       },
       onOpen: () => {
         const inputEl = document.getElementById("tkSmartLinkInput");
         const statusEl = document.getElementById("tkSmartLinkStatus");
         const testLinkEl = document.getElementById("tkTestSmartLinkBtn");
+        const timerInputEl = document.getElementById("tkTaskTimerInput");
+        const timerStatusEl = document.getElementById("tkTaskTimerStatus");
         if (inputEl && statusEl) loadCurrentSmartLink(inputEl, statusEl, testLinkEl);
+        if (timerInputEl && timerStatusEl) loadCurrentTaskTimer(timerInputEl, timerStatusEl);
       }
     });
   </script>
+
 
   <!-- ===== অ্যাপ আপডেট মডিউল ===== -->
   <style>
