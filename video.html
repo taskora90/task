@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ভিডিও নির্দেশিকা - TaskOra</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f4f5f7;
+      color: #3b4252;
+      padding: 16px;
+    }
+    .vg-wrap {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+    .vg-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #ffffff;
+      padding: 14px 16px;
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      margin-bottom: 16px;
+    }
+    .vg-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #3b4252;
+    }
+    .vg-back {
+      text-decoration: none;
+      background: #4c566a;
+      color: #ffffff;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .vg-btn-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .vg-item-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 15px 16px;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .vg-item-btn:active {
+      transform: scale(0.99);
+    }
+    .vg-item-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .vg-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: #ef4444;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .vg-heading {
+      font-size: 15px;
+      font-weight: 700;
+      color: #3b4252;
+    }
+    .vg-player-box {
+      display: none;
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+      border: 1px solid #e5e7eb;
+    }
+    .vg-player-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .vg-player-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #3b4252;
+    }
+    .vg-close-btn {
+      border: none;
+      background: #ef4444;
+      color: #ffffff;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .vg-frame-wrap {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      background: #141517;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .vg-frame-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .vg-ext-link {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #2563eb;
+      text-decoration: none;
+    }
+    .vg-empty {
+      background: #ffffff;
+      padding: 18px;
+      border-radius: 14px;
+      text-align: center;
+      font-size: 14px;
+      color: #4c566a;
+    }
+  </style>
+</head>
+<body>
+  <div class="vg-wrap">
+    <div class="vg-top">
+      <div class="vg-title"><i class="fa-brands fa-youtube" style="color:#ef4444;"></i> ভিডিও নির্দেশিকা</div>
+      <a href="index.html" class="vg-back">হোমে ফিরুন</a>
+    </div>
+
+    <div id="vgPlayerBox" class="vg-player-box">
+      <div class="vg-player-head">
+        <div id="vgPlayerTitle" class="vg-player-title"></div>
+        <button type="button" id="vgClosePlayer" class="vg-close-btn">বন্ধ করুন</button>
+      </div>
+      <div class="vg-frame-wrap">
+        <iframe
+          id="vgIframe"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen>
+        </iframe>
+      </div>
+      <a id="vgWatchExternal" href="#" target="_blank" rel="noopener" class="vg-ext-link">
+        YouTube-এ ওপেন করুন <i class="fa-solid fa-arrow-up-right-from-square"></i>
+      </a>
+    </div>
+
+    <div id="vgBtnList" class="vg-btn-list">
+      <div class="vg-empty">লোড হচ্ছে...</div>
+    </div>
+  </div>
+
+  <!-- প্রয়োজন অনুযায়ী আপনার মূল পেজের Firebase init স্ক্রিপ্টের সাথে মিলিয়ে নিন -->
+  <script type="module">
+    import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    const db = window.tkFirebase && window.tkFirebase.db;
+    const listEl = document.getElementById("vgBtnList");
+    const playerBox = document.getElementById("vgPlayerBox");
+    const playerTitle = document.getElementById("vgPlayerTitle");
+    const iframeEl = document.getElementById("vgIframe");
+    const watchExternal = document.getElementById("vgWatchExternal");
+    const closeBtn = document.getElementById("vgClosePlayer");
+
+    function extractYouTubeId(rawUrl) {
+      if (!rawUrl) return "";
+      const str = String(rawUrl).trim();
+      const patterns = [
+        /(?:youtube\.com\/watch\?v=|youtube\.com\/embed\/|youtube\.com\/v\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{6,})/,
+        /youtu\.be\/([A-Za-z0-9_-]{6,})/
+      ];
+      for (const re of patterns) {
+        const m = str.match(re);
+        if (m && m[1]) return m[1];
+      }
+      return "";
+    }
+
+    function openVideo(item) {
+      const vid = extractYouTubeId(item.url);
+      if (!vid) {
+        alert("এই ভিডিওর লিংকটি সঠিক নয়।");
+        return;
+      }
+      playerTitle.textContent = item.title || "ভিডিও নির্দেশিকা";
+      iframeEl.src = `https://www.youtube.com/embed/${vid}?autoplay=1&rel=0`;
+      watchExternal.href = `https://www.youtube.com/watch?v=${vid}`;
+      playerBox.style.display = "block";
+      playerBox.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function closeVideo() {
+      iframeEl.src = "";
+      playerBox.style.display = "none";
+    }
+
+    closeBtn.addEventListener("click", closeVideo);
+
+    async function loadVideos() {
+      if (!db) {
+        listEl.innerHTML = `<div class="vg-empty">Firebase সংযোগ পাওয়া যায়নি।</div>`;
+        return;
+      }
+      try {
+        const snap = await getDoc(doc(db, "admin_settings", "video_guides"));
+        const videos = (snap.exists() && Array.isArray(snap.data().videos)) ? snap.data().videos : [];
+        if (!videos.length) {
+          listEl.innerHTML = `<div class="vg-empty">এখনো কোনো ভিডিও নির্দেশিকা যুক্ত করা হয়নি।</div>`;
+          return;
+        }
+        listEl.innerHTML = "";
+        videos.forEach((v) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "vg-item-btn";
+          btn.innerHTML = `
+            <span class="vg-item-left">
+              <span class="vg-icon"><i class="fa-solid fa-play"></i></span>
+              <span class="vg-heading">${v.title || "ভিডিও"}</span>
+            </span>
+            <i class="fa-solid fa-chevron-right" style="color:#4c566a;"></i>
+          `;
+          btn.addEventListener("click", () => openVideo(v));
+          listEl.appendChild(btn);
+        });
+      } catch (_) {
+        listEl.innerHTML = `<div class="vg-empty">ভিডিও তালিকা লোড করতে সমস্যা হয়েছে।</div>`;
+      }
+    }
+
+    loadVideos();
+  </script>
+</body>
+</html>
