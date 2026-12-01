@@ -461,7 +461,9 @@
                 const styleInfo = resolveSmartStyle(title, idx, btn.theme, btn.icon);
 
                 const anchor = document.createElement("a");
-                anchor.href = link;
+                const targetPage = encodeURIComponent(link);
+                const targetTitle = encodeURIComponent(title);
+                anchor.href = `extra-view.html?page=${targetPage}&title=${targetTitle}`;
                 anchor.className = "tk-quick-link";
 
                 const badgeInner = imageUrl
