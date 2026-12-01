@@ -229,7 +229,7 @@
                 <span class="tk-header-icon"><i class="fa-solid fa-cubes"></i></span>
                 <div>
                     <h1 id="tkViewHeaderTitle" class="tk-header-title">ফিচার</h1>
-                    <p class="tk-header-sub">রেফারেন্স পেজ যাচাই হচ্ছে</p>
+                    <p class="tk-header-sub">ফিচার স্ট্যাটাস</p>
                 </div>
             </div>
             <a href="extra.html" class="tk-back-btn"><i class="fa-solid fa-arrow-left"></i> ফিরে যান</a>
@@ -238,8 +238,8 @@
         <div id="tkViewBox" class="tk-status-showcase">
             <div class="tk-badge-box"><i class="fa-solid fa-spinner fa-spin"></i></div>
             <div class="tk-pill"><i class="fa-solid fa-circle-info"></i> অপেক্ষা করুন</div>
-            <h2 class="tk-heading">পেজটি যাচাই করা হচ্ছে...</h2>
-            <p class="tk-desc">সংযুক্ত রেফারেন্স পেজটি পাওয়া গেলে স্বয়ংক্রিয়ভাবে ওপেন হবে।</p>
+            <h2 class="tk-heading">লোড হচ্ছে...</h2>
+            <p class="tk-desc">অনুগ্রহ করে একটু অপেক্ষা করুন।</p>
         </div>
     </div>
 
@@ -283,7 +283,7 @@
                     <div class="tk-pill"><i class="fa-solid fa-circle-info"></i> স্ট্যাটাস নোটিশ</div>
                     <h2 class="tk-heading">কোনো ফিচার যুক্ত হয়নি।</h2>
                     <p class="tk-desc">
-                        "${title}" ফিচারের রেফারেন্স পেজ (${rawPage || "নির্ধারিত নয়"}) এখনো যুক্ত করা হয়নি। পেজ যুক্ত হলে এটি স্বয়ংক্রিয়ভাবে ওপেন হবে।
+                        "${title}" ফিচারটি এখনো যুক্ত করা হয়নি। নতুন ফিচার যুক্ত হলে এখানেই আপডেট দেওয়া হবে।
                     </p>
                     <a href="extra.html" class="tk-action-btn">
                         <i class="fa-solid fa-arrow-left"></i> এক্সট্রা পেজে ফিরে যান
@@ -296,13 +296,11 @@
                 return;
             }
 
-            // বাহ্যিক http/https লিংক হলে সরাসরি ওপেন হবে
             if (/^https?:\/\//i.test(rawPage)) {
                 window.location.replace(rawPage);
                 return;
             }
 
-            // একই ডোমেইনের HTML ফাইল আছে কি না চেক করা
             const cleanPath = rawPage.split("?")[0].split("#")[0];
             try {
                 let res = await fetch(cleanPath, { method: "HEAD", cache: "no-store" });
@@ -311,7 +309,6 @@
                 }
 
                 const contentType = (res.headers.get("content-type") || "").toLowerCase();
-                // GitHub Pages কাস্টম বা ডিফল্ট 404 HTML রিটার্ন করলে status 404 আসে
                 if (res.ok && contentType.includes("text/html")) {
                     window.location.replace(rawPage);
                 } else {
