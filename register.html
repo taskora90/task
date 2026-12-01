@@ -213,10 +213,11 @@
       ইতিমধ্যে অ্যাকাউন্ট আছে? <a href="login.html">লগইন করুন</a>
     </div>
   </div>
+
   <!-- Firebase JavaScript Modular SDK -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getAuth, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, updatePassword, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
     import { getFirestore, doc, setDoc, getDoc, updateDoc, arrayUnion, collection, query, where, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -263,6 +264,45 @@
       return null;
     }
 
+    async function createFreshUserProfile({ user, name, phone, password, refCode }) {
+      const cleanRef = (refCode && refCode !== "none" && refCode !== user.uid) ? refCode : "none";
+
+      await setDoc(doc(db, "users", user.uid), {
+        uid: user.uid,
+        name: name,
+        phone: phone,
+        password: password,
+        taskCash: 0,
+        myCash: 0,
+        totalEarnings: 0,
+        teamCommission: 0,
+        dailyTaskCount: 0,
+        dailyTaskIncome: 0,
+        luckySpinCount: 0,
+        package: "none",
+        referredBy: cleanRef,
+        createdAt: serverTimestamp()
+      });
+
+      if (cleanRef !== "none") {
+        try {
+          const uplineRef = await findUplineDocRef(cleanRef);
+          if (uplineRef && uplineRef.id !== user.uid) {
+            await updateDoc(uplineRef, {
+              teamMembers: arrayUnion({
+                uid: user.uid,
+                name: name,
+                phone: phone,
+                joinedAt: new Date().toISOString()
+              })
+            });
+          }
+        } catch (refErr) {
+          console.error("রেফারার আপডেট করতে সমস্যা:", refErr);
+        }
+      }
+    }
+
     const registerForm = document.getElementById('registerForm');
     registerForm.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -299,53 +339,73 @@
       submitBtn.innerText = "প্রসেসিং হচ্ছে...";
 
       try {
-        // ১. ফায়ারবেস অথ-এ অ্যাকাউন্ট তৈরি
+        // ১. ফায়ারবেস অথ-এ নতুন অ্যাকাউন্ট তৈরি
         const userCredential = await createUserWithEmailAndPassword(auth, virtualEmail, password);
         const user = userCredential.user;
 
-        const cleanRef = (refCode && refCode !== "none" && refCode !== user.uid) ? refCode : "none";
-
-        // ২. ফায়ারস্টোরে নতুন ইউজারের নিজস্ব ডাটা তৈরি
-        await setDoc(doc(db, "users", user.uid), {
-          uid: user.uid,
-          name: name,
-          phone: phone,
-          password: password,
-          taskCash: 0,
-          myCash: 0,
-          totalEarnings: 0,
-          teamCommission: 0,
-          dailyTaskCount: 0,
-          dailyTaskIncome: 0,
-          luckySpinCount: 0,
-          package: "none",
-          referredBy: cleanRef,
-          createdAt: serverTimestamp()
-        });
-
-        // ৩. রেফারার ডাটা আপডেট (UID অথবা referralCode উভয় ক্ষেত্রেই কাজ করবে)
-        if (cleanRef !== "none") {
-          try {
-            const uplineRef = await findUplineDocRef(cleanRef);
-            if (uplineRef && uplineRef.id !== user.uid) {
-              await updateDoc(uplineRef, {
-                teamMembers: arrayUnion({
-                  uid: user.uid,
-                  name: name,
-                  phone: phone,
-                  joinedAt: new Date().toISOString()
-                })
-              });
-            }
-          } catch (refErr) {
-            console.error("রেফারার আপডেট করতে সমস্যা:", refErr);
-          }
-        }
+        // ২. ফায়ারস্টোরে একদম নতুন ইউজারের ডাটা তৈরি
+        await createFreshUserProfile({ user, name, phone, password, refCode });
 
         alert("রেজিস্ট্রেশন সফল হয়েছে!");
         window.location.href = "index.html";
 
       } catch (error) {
+        // আগে ডিলিট করা ইউজার একই নম্বর দিয়ে আবার রেজিস্ট্রেশন করলে auth/email-already-in-use আসতে পারে
+        if (error && error.code === "auth/email-already-in-use") {
+          try {
+            let signedInUser = null;
+            let passwordToSave = password;
+
+            // আগে বর্তমান পাসওয়ার্ড দিয়ে লগইন চেষ্টা
+            try {
+              const loginCred = await signInWithEmailAndPassword(auth, virtualEmail, password);
+              signedInUser = loginCred.user;
+            } catch (loginErr) {
+              // ইউজার হয়তো আগের পাসওয়ার্ড দিয়ে চেষ্টা করছে—Firestore-এ পুরনো password থাকলে সেটি দিয়ে চেষ্টা
+              const existingPhoneQuery = query(collection(db, "users"), where("phone", "==", phone));
+              const existingPhoneSnap = await getDocs(existingPhoneQuery);
+
+              if (!existingPhoneSnap.empty) {
+                const oldData = existingPhoneSnap.docs[0].data();
+                if (oldData.password) {
+                  const oldCred = await signInWithEmailAndPassword(auth, virtualEmail, oldData.password);
+                  signedInUser = oldCred.user;
+                  if (password !== oldData.password) {
+                    await updatePassword(signedInUser, password);
+                  }
+                }
+              }
+            }
+
+            if (signedInUser) {
+              const userDocSnap = await getDoc(doc(db, "users", signedInUser.uid));
+              if (!userDocSnap.exists()) {
+                // Firestore ডকুমেন্ট ডিলিট করা হয়েছিল—এখন একদম নতুন প্রোফাইল তৈরি হবে
+                await createFreshUserProfile({
+                  user: signedInUser,
+                  name,
+                  phone,
+                  password: passwordToSave,
+                  refCode
+                });
+
+                alert("রেজিস্ট্রেশন সফল হয়েছে!");
+                window.location.href = "index.html";
+                return;
+              } else {
+                // প্রোফাইল এখনো Firestore-এ সক্রিয় আছে, তাই ডুপ্লিকেট রেজিস্ট্রেশন আটকে দেওয়া হলো
+                await signOut(auth);
+                alert("এই নম্বর দিয়ে ইতিমধ্যে একটি সক্রিয় অ্যাকাউন্ট রয়েছে। দয়া করে লগইন করুন।");
+                submitBtn.disabled = false;
+                submitBtn.innerText = "রেজিস্ট্রেশন করুন";
+                return;
+              }
+            }
+          } catch (recoveryErr) {
+            console.error("অটো রিকভারি ব্যর্থ:", recoveryErr);
+          }
+        }
+
         console.error(error);
         alert("রেজিস্ট্রেশন ব্যর্থ হয়েছে: " + error.message);
         submitBtn.disabled = false;
