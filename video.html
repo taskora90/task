@@ -1,263 +1,460 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ভিডিও নির্দেশিকা - TaskOra</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #f4f5f7;
-      color: #3b4252;
-      padding: 16px;
-    }
-    .vg-wrap {
-      max-width: 640px;
-      margin: 0 auto;
-    }
-    .vg-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #ffffff;
-      padding: 14px 16px;
-      border-radius: 14px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-      margin-bottom: 16px;
-    }
-    .vg-title {
-      font-size: 18px;
-      font-weight: 700;
-      color: #3b4252;
-    }
-    .vg-back {
-      text-decoration: none;
-      background: #4c566a;
-      color: #ffffff;
-      padding: 8px 14px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 600;
-    }
-    .vg-btn-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .vg-item-btn {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      background: #ffffff;
-      border: 1px solid #e5e7eb;
-      border-radius: 14px;
-      padding: 15px 16px;
-      text-align: left;
-      cursor: pointer;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
-      transition: transform 0.15s ease, border-color 0.15s ease;
-    }
-    .vg-item-btn:active {
-      transform: scale(0.99);
-    }
-    .vg-item-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .vg-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: #ef4444;
-      color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 18px;
-      flex-shrink: 0;
-    }
-    .vg-heading {
-      font-size: 15px;
-      font-weight: 700;
-      color: #3b4252;
-    }
-    .vg-player-box {
-      display: none;
-      background: #ffffff;
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 16px;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.08);
-      border: 1px solid #e5e7eb;
-    }
-    .vg-player-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-    .vg-player-title {
-      font-size: 15px;
-      font-weight: 700;
-      color: #3b4252;
-    }
-    .vg-close-btn {
-      border: none;
-      background: #ef4444;
-      color: #ffffff;
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .vg-frame-wrap {
-      position: relative;
-      width: 100%;
-      padding-top: 56.25%;
-      background: #141517;
-      border-radius: 10px;
-      overflow: hidden;
-    }
-    .vg-frame-wrap iframe {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      border: 0;
-    }
-    .vg-ext-link {
-      display: inline-block;
-      margin-top: 10px;
-      font-size: 13px;
-      font-weight: 600;
-      color: #2563eb;
-      text-decoration: none;
-    }
-    .vg-empty {
-      background: #ffffff;
-      padding: 18px;
-      border-radius: 14px;
-      text-align: center;
-      font-size: 14px;
-      color: #4c566a;
-    }
-  </style>
-</head>
-<body>
-  <div class="vg-wrap">
-    <div class="vg-top">
-      <div class="vg-title"><i class="fa-brands fa-youtube" style="color:#ef4444;"></i> ভিডিও নির্দেশিকা</div>
-      <a href="index.html" class="vg-back">হোমে ফিরুন</a>
-    </div>
-
-    <div id="vgPlayerBox" class="vg-player-box">
-      <div class="vg-player-head">
-        <div id="vgPlayerTitle" class="vg-player-title"></div>
-        <button type="button" id="vgClosePlayer" class="vg-close-btn">বন্ধ করুন</button>
-      </div>
-      <div class="vg-frame-wrap">
-        <iframe
-          id="vgIframe"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowfullscreen>
-        </iframe>
-      </div>
-      <a id="vgWatchExternal" href="#" target="_blank" rel="noopener" class="vg-ext-link">
-        YouTube-এ ওপেন করুন <i class="fa-solid fa-arrow-up-right-from-square"></i>
-      </a>
-    </div>
-
-    <div id="vgBtnList" class="vg-btn-list">
-      <div class="vg-empty">লোড হচ্ছে...</div>
-    </div>
-  </div>
-
-  <!-- প্রয়োজন অনুযায়ী আপনার মূল পেজের Firebase init স্ক্রিপ্টের সাথে মিলিয়ে নিন -->
-  <script type="module">
-    import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-
-    const db = window.tkFirebase && window.tkFirebase.db;
-    const listEl = document.getElementById("vgBtnList");
-    const playerBox = document.getElementById("vgPlayerBox");
-    const playerTitle = document.getElementById("vgPlayerTitle");
-    const iframeEl = document.getElementById("vgIframe");
-    const watchExternal = document.getElementById("vgWatchExternal");
-    const closeBtn = document.getElementById("vgClosePlayer");
-
-    function extractYouTubeId(rawUrl) {
-      if (!rawUrl) return "";
-      const str = String(rawUrl).trim();
-      const patterns = [
-        /(?:youtube\.com\/watch\?v=|youtube\.com\/embed\/|youtube\.com\/v\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{6,})/,
-        /youtu\.be\/([A-Za-z0-9_-]{6,})/
-      ];
-      for (const re of patterns) {
-        const m = str.match(re);
-        if (m && m[1]) return m[1];
-      }
-      return "";
-    }
-
-    function openVideo(item) {
-      const vid = extractYouTubeId(item.url);
-      if (!vid) {
-        alert("এই ভিডিওর লিংকটি সঠিক নয়।");
-        return;
-      }
-      playerTitle.textContent = item.title || "ভিডিও নির্দেশিকা";
-      iframeEl.src = `https://www.youtube.com/embed/${vid}?autoplay=1&rel=0`;
-      watchExternal.href = `https://www.youtube.com/watch?v=${vid}`;
-      playerBox.style.display = "block";
-      playerBox.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-
-    function closeVideo() {
-      iframeEl.src = "";
-      playerBox.style.display = "none";
-    }
-
-    closeBtn.addEventListener("click", closeVideo);
-
-    async function loadVideos() {
-      if (!db) {
-        listEl.innerHTML = `<div class="vg-empty">Firebase সংযোগ পাওয়া যায়নি।</div>`;
-        return;
-      }
-      try {
-        const snap = await getDoc(doc(db, "admin_settings", "video_guides"));
-        const videos = (snap.exists() && Array.isArray(snap.data().videos)) ? snap.data().videos : [];
-        if (!videos.length) {
-          listEl.innerHTML = `<div class="vg-empty">এখনো কোনো ভিডিও নির্দেশিকা যুক্ত করা হয়নি।</div>`;
-          return;
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ভিডিও নির্দেশিকা - TaskOra TasK</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --tk-bg-start: #eef2ff;
+            --tk-bg-mid: #f8fafc;
+            --tk-bg-end: #fff7ed;
+            --tk-card: #ffffff;
+            --tk-text: #18203a;
+            --tk-muted: #5c6784;
+            --tk-indigo: #4f46e5;
+            --tk-purple: #7c3aed;
+            --tk-pink: #db2777;
+            --tk-shadow: 0 10px 24px -6px rgba(79, 70, 229, 0.14), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
         }
-        listEl.innerHTML = "";
-        videos.forEach((v) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "vg-item-btn";
-          btn.innerHTML = `
-            <span class="vg-item-left">
-              <span class="vg-icon"><i class="fa-solid fa-play"></i></span>
-              <span class="vg-heading">${v.title || "ভিডিও"}</span>
-            </span>
-            <i class="fa-solid fa-chevron-right" style="color:#4c566a;"></i>
-          `;
-          btn.addEventListener("click", () => openVideo(v));
-          listEl.appendChild(btn);
-        });
-      } catch (_) {
-        listEl.innerHTML = `<div class="vg-empty">ভিডিও তালিকা লোড করতে সমস্যা হয়েছে।</div>`;
-      }
-    }
 
-    loadVideos();
-  </script>
+        * {
+            box-sizing: border-box;
+        }
+
+        body.tk-video-body {
+            margin: 0;
+            padding: 0 0 88px 0;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            background: linear-gradient(180deg, var(--tk-bg-start) 0%, var(--tk-bg-mid) 48%, var(--tk-bg-end) 100%);
+            color: var(--tk-text);
+            min-height: 100vh;
+            width: 100%;
+            overflow-x: hidden;
+        }
+
+        .tk-app-wrap {
+            max-width: 480px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 10px 12px 18px;
+        }
+
+        .tk-page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 58%, #db2777 100%);
+            color: #ffffff;
+            padding: 13px 14px;
+            border-radius: 16px;
+            box-shadow: 0 8px 18px rgba(124, 58, 237, 0.22);
+            margin-bottom: 12px;
+        }
+
+        .tk-header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tk-header-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.2);
+            color: #fde047;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .tk-header-title {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 800;
+            line-height: 1.25;
+        }
+
+        .tk-header-sub {
+            margin: 2px 0 0;
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 600;
+        }
+
+        .tk-home-btn {
+            text-decoration: none;
+            background: rgba(255, 255, 255, 0.95);
+            color: #4f46e5;
+            padding: 7px 12px;
+            border-radius: 11px;
+            font-size: 12px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.14);
+            flex-shrink: 0;
+        }
+
+        .tk-player-card {
+            display: none;
+            background: var(--tk-card);
+            border-radius: 16px;
+            padding: 13px;
+            margin-bottom: 14px;
+            box-shadow: var(--tk-shadow);
+            border: 1px solid #e0e7ff;
+        }
+
+        .tk-player-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .tk-player-heading {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--tk-text);
+            line-height: 1.3;
+        }
+
+        .tk-close-player {
+            border: none;
+            background: linear-gradient(135deg, #f43f5e, #e11d48);
+            color: #ffffff;
+            padding: 6px 11px;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(225, 29, 72, 0.25);
+            flex-shrink: 0;
+        }
+
+        .tk-video-frame-box {
+            position: relative;
+            width: 100%;
+            padding-top: 56.25%;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #0f172a;
+            box-shadow: 0 6px 14px rgba(15, 23, 42, 0.16);
+        }
+
+        .tk-video-frame-box iframe {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
+        .tk-player-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .tk-yt-link {
+            text-decoration: none;
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: #ffffff;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 5px 12px rgba(239, 68, 68, 0.25);
+        }
+
+        .tk-video-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .tk-video-btn {
+            width: 100%;
+            background: var(--tk-card);
+            border: 1px solid #e2e8f0;
+            border-radius: 15px;
+            padding: 11px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            cursor: pointer;
+            text-align: left;
+            box-shadow: var(--tk-shadow);
+            transition: transform 0.16s ease, box-shadow 0.16s ease;
+        }
+
+        .tk-video-btn:active {
+            transform: scale(0.97);
+        }
+
+        .tk-video-btn-left {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-width: 0;
+        }
+
+        .tk-icon-badge {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 15px;
+            flex-shrink: 0;
+        }
+
+        .tk-vbadge-0 { background: linear-gradient(135deg, #ef4444, #dc2626); box-shadow: 0 5px 12px rgba(239, 68, 68, 0.28); }
+        .tk-vbadge-1 { background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 5px 12px rgba(16, 185, 129, 0.28); }
+        .tk-vbadge-2 { background: linear-gradient(135deg, #3b82f6, #1d4ed8); box-shadow: 0 5px 12px rgba(59, 130, 246, 0.28); }
+        .tk-vbadge-3 { background: linear-gradient(135deg, #ec4899, #a855f7); box-shadow: 0 5px 12px rgba(236, 72, 153, 0.28); }
+        .tk-vbadge-4 { background: linear-gradient(135deg, #f97316, #ea580c); box-shadow: 0 5px 12px rgba(249, 115, 22, 0.28); }
+        .tk-vbadge-5 { background: linear-gradient(135deg, #6366f1, #4338ca); box-shadow: 0 5px 12px rgba(99, 102, 241, 0.28); }
+
+        .tk-video-btn-title {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: var(--tk-text);
+            line-height: 1.3;
+            word-break: break-word;
+        }
+
+        .tk-play-pill {
+            background: #eef2ff;
+            color: #4f46e5;
+            padding: 6px 10px;
+            border-radius: 9px;
+            font-size: 11.5px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .tk-status-card {
+            background: var(--tk-card);
+            border-radius: 15px;
+            padding: 15px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--tk-muted);
+            box-shadow: var(--tk-shadow);
+            border: 1px solid #e2e8f0;
+        }
+
+        nav.bottom-nav.tk-bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 7px 6px 9px;
+            border-top: 1px solid #e2e8f0;
+            box-shadow: 0 -6px 20px rgba(79, 70, 229, 0.1);
+            z-index: 999;
+        }
+
+        nav.bottom-nav.tk-bottom-nav .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            text-decoration: none;
+            color: #5c6784;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 11px;
+        }
+
+        nav.bottom-nav.tk-bottom-nav .nav-item.active {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: #ffffff;
+            box-shadow: 0 5px 12px rgba(79, 70, 229, 0.28);
+        }
+    </style>
+</head>
+<body class="tk-video-body">
+    <div class="tk-app-wrap">
+        <div class="tk-page-header">
+            <div class="tk-header-left">
+                <span class="tk-header-icon"><i class="fa-brands fa-youtube"></i></span>
+                <div>
+                    <h1 class="tk-header-title">ভিডিও নির্দেশিকা</h1>
+                    <p class="tk-header-sub">যেকোনো বাটনে চাপ দিয়ে ভিডিও দেখুন</p>
+                </div>
+            </div>
+            <a href="index.html" class="tk-home-btn"><i class="fa-solid fa-house"></i> হোম</a>
+        </div>
+
+        <div id="tkPlayerCard" class="tk-player-card">
+            <div class="tk-player-top">
+                <h2 id="tkPlayerTitle" class="tk-player-heading">ভিডিও প্লেয়ার</h2>
+                <button type="button" id="tkClosePlayerBtn" class="tk-close-player"><i class="fa-solid fa-xmark"></i> বন্ধ</button>
+            </div>
+            <div class="tk-video-frame-box">
+                <iframe
+                    id="tkVideoIframe"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowfullscreen>
+                </iframe>
+            </div>
+            <div class="tk-player-actions">
+                <a id="tkWatchYtBtn" href="#" target="_blank" rel="noopener noreferrer" class="tk-yt-link">
+                    <i class="fa-brands fa-youtube"></i> YouTube-এ ওপেন করুন
+                </a>
+            </div>
+        </div>
+
+        <div id="tkVideoList" class="tk-video-list">
+            <div class="tk-status-card">ভিডিও নির্দেশিকা লোড হচ্ছে...</div>
+        </div>
+    </div>
+
+    <nav class="bottom-nav tk-bottom-nav">
+        <a href="index.html" class="nav-item">
+            <i class="fa-solid fa-house"></i>
+            <span>হোম</span>
+        </a>
+        <a href="task.html" class="nav-item">
+            <i class="fa-solid fa-list-check"></i>
+            <span>টাস্ক</span>
+        </a>
+        <a href="team.html" class="nav-item">
+            <i class="fa-solid fa-users"></i>
+            <span>টিম</span>
+        </a>
+        <a href="package.html" class="nav-item">
+            <i class="fa-solid fa-box"></i>
+            <span>প্যাকেজ</span>
+        </a>
+        <a href="profile.html" class="nav-item">
+            <i class="fa-solid fa-user"></i>
+            <span>প্রোফাইল</span>
+        </a>
+    </nav>
+
+    <script type="module">
+        import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBITIN70jLaM8XCXhCjYKbg2uhdG6yFOS4",
+            authDomain: "taskora-b2b29.firebaseapp.com",
+            projectId: "taskora-b2b29",
+            storageBucket: "taskora-b2b29.firebasestorage.app",
+            messagingSenderId: "376297360134",
+            appId: "1:376297360134:web:ba6ab17055df42a8e36c87",
+            measurementId: "G-9803M7DPM5"
+        };
+
+        const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        const listEl = document.getElementById("tkVideoList");
+        const playerCard = document.getElementById("tkPlayerCard");
+        const playerTitle = document.getElementById("tkPlayerTitle");
+        const iframeEl = document.getElementById("tkVideoIframe");
+        const watchYtBtn = document.getElementById("tkWatchYtBtn");
+        const closePlayerBtn = document.getElementById("tkClosePlayerBtn");
+
+        function extractYouTubeId(rawUrl) {
+            if (!rawUrl) return "";
+            const str = String(rawUrl).trim();
+            const patterns = [
+                /(?:youtube\.com\/watch\?v=|youtube\.com\/embed\/|youtube\.com\/v\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{6,})/,
+                /youtu\.be\/([A-Za-z0-9_-]{6,})/
+            ];
+            for (const re of patterns) {
+                const m = str.match(re);
+                if (m && m[1]) return m[1];
+            }
+            return "";
+        }
+
+        function openVideoPlayer(item) {
+            const vid = extractYouTubeId(item.url);
+            if (!vid) {
+                alert("এই ভিডিওর লিংকটি সঠিক নয়।");
+                return;
+            }
+            playerTitle.textContent = item.title || "ভিডিও নির্দেশিকা";
+            iframeEl.src = `https://www.youtube.com/embed/${vid}?autoplay=1&rel=0`;
+            watchYtBtn.href = `https://www.youtube.com/watch?v=${vid}`;
+            playerCard.style.display = "block";
+            playerCard.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+
+        function closeVideoPlayer() {
+            iframeEl.src = "";
+            playerCard.style.display = "none";
+        }
+
+        closePlayerBtn.addEventListener("click", closeVideoPlayer);
+
+        async function loadVideoGuides() {
+            try {
+                const snap = await getDoc(doc(db, "admin_settings", "video_guides"));
+                const videos = (snap.exists() && Array.isArray(snap.data().videos)) ? snap.data().videos : [];
+
+                if (!videos.length) {
+                    listEl.innerHTML = `<div class="tk-status-card">এখনো কোনো ভিডিও নির্দেশিকা যুক্ত করা হয়নি।</div>`;
+                    return;
+                }
+
+                listEl.innerHTML = "";
+                videos.forEach((item, index) => {
+                    const badgeClass = `tk-vbadge-${index % 6}`;
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "tk-video-btn";
+                    btn.innerHTML = `
+                        <span class="tk-video-btn-left">
+                            <span class="tk-icon-badge ${badgeClass}"><i class="fa-solid fa-play"></i></span>
+                            <span class="tk-video-btn-title">${item.title || "ভিডিও নির্দেশিকা"}</span>
+                        </span>
+                        <span class="tk-play-pill"><i class="fa-solid fa-circle-play"></i> দেখুন</span>
+                    `;
+                    btn.addEventListener("click", () => openVideoPlayer(item));
+                    listEl.appendChild(btn);
+                });
+            } catch (err) {
+                listEl.innerHTML = `<div class="tk-status-card" style="color:#e11d48;">ভিডিও তালিকা লোড করতে সমস্যা হয়েছে।</div>`;
+            }
+        }
+
+        loadVideoGuides();
+    </script>
 </body>
 </html>
