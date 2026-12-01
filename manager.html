@@ -438,9 +438,10 @@
   </div>
 
   <!-- ফায়ারবেস ও চ্যাট লজিক স্ক্রিপ্ট -->
-  <script type="module">
+    <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getFirestore, collection, addDoc, doc, setDoc, query, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import { getFirestore, collection, addDoc, doc, getDoc, setDoc, query, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBITIN70jLaM8XCXhCjYKbg2uhdG6yFOS4",
@@ -453,16 +454,18 @@
     };
 
     const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
     const db = getFirestore(app);
 
-    let currentUserId = localStorage.getItem('taskora_user_id') || "user_" + Math.random().toString(36).substr(2, 9);
+    let currentUserId = localStorage.getItem('taskora_user_id') || ("user_" + Math.random().toString(36).substr(2, 9));
     localStorage.setItem('taskora_user_id', currentUserId);
 
+    let currentUserPhone = localStorage.getItem('user_phone') || "";
+    let currentUserName = localStorage.getItem('user_name') || "";
     let unsubChat = null;
     let lastAdminMsgCount = 0;
     let isInitialLoad = true;
 
-    // টেলিগ্রাম/হোয়াটসঅ্যাপ সাব-মেনু টগল
     window.toggleSubmenu = function(id) {
       const box = document.getElementById(id);
       const otherId = id === 'telegramSub' ? 'whatsappSub' : 'telegramSub';
@@ -470,7 +473,6 @@
       box.style.display = box.style.display === 'block' ? 'none' : 'block';
     }
 
-    // সরাসরি কথোপকথন চ্যাট বক্স টগল
     window.toggleDirectChatBox = function() {
       const container = document.getElementById('directChatContainer');
       document.getElementById('telegramSub').style.display = 'none';
@@ -493,7 +495,6 @@
       messagesArea.scrollTop = messagesArea.scrollHeight;
     }
 
-    // ব্যাকগ্রাউন্ডে সবসময় রিয়েল-টাইমে চ্যাট লোড করা এবং নোটিফিকেশন চেক করা
     function initBackgroundChatListener() {
       const messagesArea = document.getElementById('chatMessagesArea');
       const q = query(collection(db, "support_chats", currentUserId, "messages"), orderBy("timestamp", "asc"));
@@ -513,10 +514,7 @@
         snapshot.forEach((docSnap) => {
           const data = docSnap.data();
           const isUser = data.sender === 'user';
-
-          if (!isUser) {
-            adminMsgTotal++;
-          }
+          if (!isUser) adminMsgTotal++;
 
           messagesArea.innerHTML += `
             <div class="message-item ${isUser ? 'user-msg' : 'admin-msg'}">
@@ -528,7 +526,6 @@
           `;
         });
 
-        // যদি পেজ লোড হওয়ার পরের ঘটনা হয় এবং চ্যাট বক্স বন্ধ থাকে, তবে পপআপ দেখাবে
         const chatContainer = document.getElementById('directChatContainer');
         const isChatOpen = chatContainer && chatContainer.style.display === 'block';
 
@@ -542,33 +539,60 @@
       });
     }
 
-    // পেজ ওপেন হওয়ার সাথেই ব্যাকগ্রাউন্ড লিসেনার চালু করা
-    document.addEventListener("DOMContentLoaded", () => {
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        currentUserId = user.uid;
+        localStorage.setItem('taskora_user_id', user.uid);
+
+        if (user.email && user.email.includes('@')) {
+          const emailPrefix = user.email.split('@')[0];
+          if (/^\d{10,15}$/.test(emailPrefix)) {
+            currentUserPhone = emailPrefix;
+          }
+        }
+
+        try {
+          const uSnap = await getDoc(doc(db, "users", user.uid));
+          if (uSnap.exists()) {
+            const uData = uSnap.data() || {};
+            if (uData.phone) currentUserPhone = String(uData.phone).trim();
+            if (uData.name) currentUserName = String(uData.name).trim();
+          }
+        } catch (err) {
+          console.error("User profile fetch error:", err);
+        }
+
+        if (currentUserPhone) localStorage.setItem('user_phone', currentUserPhone);
+        if (currentUserName) localStorage.setItem('user_name', currentUserName);
+      }
+
+      isInitialLoad = true;
+      lastAdminMsgCount = 0;
       initBackgroundChatListener();
     });
 
-    // এন্টার প্রেস করে মেসেজ পাঠানোর সুবিধা
     window.handleChatKeypress = function(e) {
       if (e.key === 'Enter') sendChatMessage();
     }
 
-    // মেসেজ পাঠানো ও অ্যাডমিন প্যানেলের জন্য ইউজারের ইমেইল ফরম্যাট সংরক্ষণ করা
     window.sendChatMessage = async function() {
       const inputEl = document.getElementById('chatMessageInput');
       const text = inputEl.value.trim();
       if (!text) return;
 
       try {
-        const rawPhone = localStorage.getItem('user_phone') || currentUserId;
-        const userEmailFormat = rawPhone.includes('@') ? rawPhone : `${rawPhone}@taskora90.app`;
+        const phoneToSave = currentUserPhone || localStorage.getItem('user_phone') || "";
+        const nameToSave = currentUserName || localStorage.getItem('user_name') || "";
+        const emailToSave = phoneToSave ? `${phoneToSave}@taskora.app` : `${currentUserId}@taskora90.app`;
 
-        // রুট ডকুমেন্টে ইমেইল ফরম্যাট এবং সময় সেভ করা (যাতে অ্যাডমিন প্যানেল চ্যাট লিস্টে দেখতে পায়)
         await setDoc(doc(db, "support_chats", currentUserId), {
-          userEmail: userEmailFormat,
+          uid: currentUserId,
+          userPhone: phoneToSave,
+          userName: nameToSave,
+          userEmail: emailToSave,
           lastUpdated: serverTimestamp()
         }, { merge: true });
 
-        // সাব-কালেকশনে মূল মেসেজ পাঠানো
         await addDoc(collection(db, "support_chats", currentUserId, "messages"), {
           sender: 'user',
           text: text,
