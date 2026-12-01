@@ -1815,8 +1815,7 @@
   </script>
 
 
-
-  <!-- ===== পার্ট ৪: ইউজার সাপোর্ট চ্যাট ===== -->
+<!-- ===== পার্ট ৪: ইউজার সাপোর্ট চ্যাট ===== -->
   <style>
     .tk-sc-phone-list {
       display: flex;
@@ -1832,9 +1831,14 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
       cursor: pointer;
       box-shadow: 0 6px 16px rgba(15, 23, 42, 0.04);
       transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .tk-sc-phone-card.is-unread {
+      border-left-color: #dc2626;
+      background: #fffafa;
     }
     .tk-sc-phone-card:hover {
       transform: translateY(-1px);
@@ -1844,6 +1848,8 @@
       display: flex;
       align-items: center;
       gap: 12px;
+      min-width: 0;
+      flex: 1;
     }
     .tk-sc-phone-icon {
       width: 38px;
@@ -1854,16 +1860,60 @@
       display: grid;
       place-items: center;
       font-size: 16px;
+      flex-shrink: 0;
+    }
+    .tk-sc-phone-card.is-unread .tk-sc-phone-icon {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+    .tk-sc-phone-num-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
     }
     .tk-sc-phone-num {
       font-size: 15px;
       font-weight: 700;
       color: #141517;
     }
+    .tk-sc-unread-badge {
+      background: #dc2626;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
     .tk-sc-phone-sub {
       font-size: 12px;
       color: #6b7280;
       margin-top: 2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .tk-sc-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .tk-sc-del-btn {
+      background: #fef2f2;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .tk-sc-del-btn:hover {
+      background: #dc2626;
+      color: #ffffff;
     }
     .tk-sc-room {
       background: #ffffff;
@@ -1960,7 +2010,7 @@
   </style>
 
   <script type="module">
-    import { collection, getDocs, addDoc, query, orderBy, serverTimestamp, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { collection, getDocs, addDoc, doc, setDoc, deleteDoc, query, orderBy, serverTimestamp, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
     const { db } = window.tkFirebase;
     let tkActiveChatUid = null;
@@ -1976,6 +2026,32 @@
       const listWrap = document.getElementById("tkScPhoneListWrap");
       if (room) room.style.display = "none";
       if (listWrap) listWrap.style.display = "block";
+      loadChatUsers(true);
+    }
+
+    async function markChatRead(uid) {
+      try {
+        await setDoc(doc(db, "support_chats", uid), {
+          adminLastReadAt: serverTimestamp(),
+          unreadByAdmin: false
+        }, { merge: true });
+      } catch (e) {}
+    }
+
+    async function deleteChatThread(uid, label) {
+      if (!confirm(`"${label}"-এর সম্পূর্ণ চ্যাট ইতিহাস মুছে ফেলতে চান?`)) return;
+      try {
+        const msgSnap = await getDocs(collection(db, "support_chats", uid, "messages"));
+        await Promise.all(msgSnap.docs.map((d) => deleteDoc(d.ref)));
+        await deleteDoc(doc(db, "support_chats", uid));
+        if (tkActiveChatUid === uid) {
+          showPhoneListView();
+        } else {
+          loadChatUsers();
+        }
+      } catch (e) {
+        alert("চ্যাট ডিলিট করতে সমস্যা হয়েছে: " + e.message);
+      }
     }
 
     function listenChatRoom(uid, phoneDisplay, userName) {
@@ -1989,6 +2065,7 @@
       if (listWrap) listWrap.style.display = "none";
       room.style.display = "flex";
       head.textContent = userName ? `${phoneDisplay} (${userName})` : phoneDisplay;
+      markChatRead(uid);
 
       if (tkChatUnsub) {
         tkChatUnsub();
@@ -2014,42 +2091,27 @@
           msgsBox.appendChild(div);
         });
         msgsBox.scrollTop = msgsBox.scrollHeight;
+        markChatRead(uid);
       });
     }
 
-        function extractPhoneAndName(chatData = {}, userDocData = {}, fallbackId = "") {
+    function extractPhoneAndName(chatData = {}, userDocData = {}, fallbackId = "") {
       const rawPhone =
-        chatData.userPhone ||
-        chatData.phone ||
-        chatData.phoneNumber ||
-        chatData.mobile ||
-        userDocData.phone ||
-        userDocData.userPhone ||
-        userDocData.phoneNumber ||
-        userDocData.mobile ||
-        "";
+        chatData.userPhone || chatData.phone || chatData.phoneNumber || chatData.mobile ||
+        userDocData.phone || userDocData.userPhone || userDocData.phoneNumber || userDocData.mobile || "";
 
       const rawEmail = chatData.userEmail || chatData.email || userDocData.email || "";
       const emailPrefix = rawEmail && rawEmail.includes("@") ? rawEmail.split("@")[0].trim() : "";
 
       let cleanPhone = String(rawPhone || "").trim();
-      if (!cleanPhone && /^\d{10,15}$/.test(emailPrefix)) {
-        cleanPhone = emailPrefix;
-      }
+      if (!cleanPhone && /^\d{10,15}$/.test(emailPrefix)) cleanPhone = emailPrefix;
 
       const rawName =
-        chatData.userName ||
-        chatData.name ||
-        chatData.fullName ||
-        userDocData.name ||
-        userDocData.userName ||
-        userDocData.fullName ||
-        "";
+        chatData.userName || chatData.name || chatData.fullName ||
+        userDocData.name || userDocData.userName || userDocData.fullName || "";
 
       let cleanName = String(rawName || "").trim();
-      if (!cleanName && emailPrefix && !/^\d{10,15}$/.test(emailPrefix)) {
-        cleanName = emailPrefix;
-      }
+      if (!cleanName && emailPrefix && !/^\d{10,15}$/.test(emailPrefix)) cleanName = emailPrefix;
 
       return {
         phoneNumber: cleanPhone || (emailPrefix ? emailPrefix : "নম্বর পাওয়া যায়নি"),
@@ -2057,11 +2119,19 @@
       };
     }
 
-    async function loadChatUsers() {
-      showPhoneListView();
+    function toMillis(ts) {
+      if (!ts) return 0;
+      if (typeof ts.toMillis === "function") return ts.toMillis();
+      if (ts.seconds) return ts.seconds * 1000;
+      return Number(ts) || 0;
+    }
+
+    async function loadChatUsers(silent = false) {
+      if (!silent) showPhoneListView();
       const listEl = document.getElementById("tkScPhoneList");
       if (!listEl) return;
-      listEl.innerHTML = `<div class="tk-pv-card">ফোন নম্বরগুলো লোড হচ্ছে...</div>`;
+      if (!silent) listEl.innerHTML = `<div class="tk-pv-card">ফোন নম্বরগুলো লোড হচ্ছে...</div>`;
+
       try {
         const [chatSnap, usersSnap] = await Promise.all([
           getDocs(collection(db, "support_chats")),
@@ -2074,37 +2144,70 @@
         }
 
         const userMap = {};
-        usersSnap.forEach((uDoc) => {
-          userMap[uDoc.id] = uDoc.data() || {};
-        });
+        usersSnap.forEach((uDoc) => { userMap[uDoc.id] = uDoc.data() || {}; });
 
-        listEl.innerHTML = "";
-        chatSnap.forEach((docSnap) => {
+        const rows = await Promise.all(chatSnap.docs.map(async (docSnap) => {
           const uid = docSnap.id;
           const data = docSnap.data() || {};
           const uInfo = userMap[uid] || {};
           const { phoneNumber, userName } = extractPhoneAndName(data, uInfo, uid);
 
+          const msgsSnap = await getDocs(collection(db, "support_chats", uid, "messages"));
+          let lastMsg = null;
+          let lastUserTime = 0;
+          msgsSnap.forEach((mDoc) => {
+            const m = mDoc.data() || {};
+            const t = toMillis(m.timestamp);
+            if (!lastMsg || t >= toMillis(lastMsg.timestamp)) lastMsg = m;
+            if (m.sender !== "admin" && t > lastUserTime) lastUserTime = t;
+          });
+
+          const adminReadTime = toMillis(data.adminLastReadAt);
+          const isUnread = data.unreadByAdmin === true || (lastMsg && lastMsg.sender !== "admin" && lastUserTime > adminReadTime);
+
+          return {
+            uid,
+            phoneNumber,
+            userName,
+            isUnread,
+            lastText: lastMsg?.text || "",
+            sortTime: Math.max(toMillis(lastMsg?.timestamp), toMillis(data.updatedAt))
+          };
+        }));
+
+        rows.sort((a, b) => (b.isUnread - a.isUnread) || (b.sortTime - a.sortTime));
+
+        listEl.innerHTML = "";
+        rows.forEach((item) => {
           const card = document.createElement("div");
-          card.className = "tk-sc-phone-card";
+          card.className = "tk-sc-phone-card" + (item.isUnread ? " is-unread" : "");
           card.innerHTML = `
             <div class="tk-sc-phone-main">
               <div class="tk-sc-phone-icon"><i class="fa-solid fa-phone"></i></div>
-              <div>
-                <div class="tk-sc-phone-num">${phoneNumber}</div>
-                <div class="tk-sc-phone-sub">${userName ? userName + " • " : ""}চ্যাট খুলতে চাপ দিন</div>
+              <div style="min-width:0;">
+                <div class="tk-sc-phone-num-row">
+                  <span class="tk-sc-phone-num">${item.phoneNumber}</span>
+                  ${item.isUnread ? `<span class="tk-sc-unread-badge">নতুন মেসেজ</span>` : ""}
+                </div>
+                <div class="tk-sc-phone-sub">${item.userName ? item.userName + " • " : ""}${item.lastText || "চ্যাট খুলতে চাপ দিন"}</div>
               </div>
             </div>
-            <i class="fa-solid fa-chevron-right" style="color:#6b7280;"></i>
+            <div class="tk-sc-card-actions">
+              <button type="button" class="tk-sc-del-btn" title="চ্যাট ডিলিট করুন"><i class="fa-solid fa-trash"></i></button>
+              <i class="fa-solid fa-chevron-right" style="color:#6b7280;"></i>
+            </div>
           `;
-          card.addEventListener("click", () => listenChatRoom(uid, phoneNumber, userName));
+          card.querySelector(".tk-sc-del-btn").addEventListener("click", (e) => {
+            e.stopPropagation();
+            deleteChatThread(item.uid, item.phoneNumber);
+          });
+          card.addEventListener("click", () => listenChatRoom(item.uid, item.phoneNumber, item.userName));
           listEl.appendChild(card);
         });
       } catch (e) {
         listEl.innerHTML = `<div class="tk-pv-card" style="color:#dc2626;">লোড করতে সমস্যা হয়েছে।</div>`;
       }
     }
-
 
     window.tkRegisterFeature({
       id: "supportChat",
@@ -2143,6 +2246,7 @@
               text: txt,
               timestamp: serverTimestamp()
             });
+            await markChatRead(tkActiveChatUid);
             inp.value = "";
           } catch (e) {
             alert("মেসেজ পাঠাতে সমস্যা হয়েছে: " + e.message);
@@ -2154,10 +2258,9 @@
           if (e.key === "Enter") sendMsg();
         });
       },
-      onOpen: loadChatUsers
+      onOpen: () => loadChatUsers(false)
     });
   </script>
-
 
 
   <!-- ===== পার্ট ৫: ছুটির দিন (উইথড্র ও কাজ) ===== -->
