@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>অন্যান্য-TaskOra TasK</title>
+    <title>অন্যান্য - TaskOra TasK</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
@@ -51,7 +51,7 @@
             padding: 18px 16px;
             border-radius: 18px;
             box-shadow: 0 10px 22px rgba(124, 58, 237, 0.24);
-            margin-bottom: 18px;
+            margin-bottom: 16px;
             min-height: 78px;
         }
 
@@ -102,6 +102,77 @@
             gap: 6px;
             box-shadow: 0 4px 10px rgba(15, 23, 42, 0.14);
             flex-shrink: 0;
+        }
+
+        .tk-actions-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            width: 100%;
+        }
+
+        .tk-quick-link {
+            text-decoration: none;
+            color: var(--tk-text);
+            display: block;
+            width: 100%;
+            min-width: 0;
+        }
+
+        .action-card {
+            background: var(--tk-card);
+            border-radius: 15px;
+            padding: 12px 11px;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            justify-content: flex-start;
+            text-align: left;
+            gap: 10px;
+            box-shadow: var(--tk-shadow);
+            border: 1px solid #e2e8f0;
+            min-height: 64px;
+            width: 100%;
+            transition: transform 0.16s ease, box-shadow 0.16s ease;
+        }
+
+        .action-card:active {
+            transform: scale(0.97);
+        }
+
+        .tk-icon-badge {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 16px;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .tk-icon-badge img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .tk-theme-emerald { background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 5px 12px rgba(16, 185, 129, 0.28); }
+        .tk-theme-orange  { background: linear-gradient(135deg, #f97316, #ea580c); box-shadow: 0 5px 12px rgba(249, 115, 22, 0.28); }
+        .tk-theme-blue    { background: linear-gradient(135deg, #3b82f6, #1d4ed8); box-shadow: 0 5px 12px rgba(59, 130, 246, 0.28); }
+        .tk-theme-pink    { background: linear-gradient(135deg, #ec4899, #a855f7); box-shadow: 0 5px 12px rgba(236, 72, 153, 0.28); }
+        .tk-theme-indigo  { background: linear-gradient(135deg, #6366f1, #4338ca); box-shadow: 0 5px 12px rgba(99, 102, 241, 0.28); }
+        .tk-theme-amber   { background: linear-gradient(135deg, #f59e0b, #b45309); box-shadow: 0 5px 12px rgba(245, 158, 11, 0.28); }
+        .tk-theme-rose    { background: linear-gradient(135deg, #f43f5e, #e11d48); box-shadow: 0 5px 12px rgba(244, 63, 94, 0.28); }
+
+        .tk-card-title {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: var(--tk-text);
+            line-height: 1.25;
+            word-break: break-word;
         }
 
         .tk-notice-showcase {
@@ -168,6 +239,7 @@
             font-weight: 600;
             color: var(--tk-muted);
             line-height: 1.55;
+            white-space: pre-line;
         }
 
         .tk-back-home-card-btn {
@@ -183,11 +255,18 @@
             font-size: 13px;
             font-weight: 800;
             box-shadow: 0 8px 18px rgba(79, 70, 229, 0.28);
-            transition: transform 0.15s ease;
         }
 
-        .tk-back-home-card-btn:active {
-            transform: scale(0.97);
+        .tk-loading-card {
+            background: var(--tk-card);
+            border-radius: 16px;
+            padding: 18px;
+            text-align: center;
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--tk-muted);
+            box-shadow: var(--tk-shadow);
+            border: 1px solid #e2e8f0;
         }
 
         nav.bottom-nav.tk-bottom-nav {
@@ -241,23 +320,8 @@
             <a href="index.html" class="tk-home-btn"><i class="fa-solid fa-house"></i> হোম</a>
         </div>
 
-        <div class="tk-notice-showcase">
-            <div class="tk-extra-badge">
-                <i class="fa-solid fa-wand-magic-sparkles"></i>
-            </div>
-
-            <div class="tk-notice-tag">
-                <i class="fa-solid fa-circle-info"></i> বিশেষ নোটিশ
-            </div>
-
-            <h2 class="tk-notice-heading">এখনো কোনো ফিচার এখানে যুক্ত করা হয়নি।</h2>
-            <p class="tk-notice-desc">
-                ভবিষ্যতে নতুন কোনো বিশেষ সুবিধা বা ফিচার যুক্ত হলে এখানেই আপডেট দেওয়া হবে।
-            </p>
-
-            <a href="index.html" class="tk-back-home-card-btn">
-                <i class="fa-solid fa-arrow-left"></i> হোমে ফিরে যান
-            </a>
+        <div id="tkExtraContainer">
+            <div class="tk-loading-card">লোড হচ্ছে...</div>
         </div>
     </div>
 
@@ -283,5 +347,141 @@
             <span>প্রোফাইল</span>
         </a>
     </nav>
+
+    <script type="module">
+        import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBITIN70jLaM8XCXhCjYKbg2uhdG6yFOS4",
+            authDomain: "taskora-b2b29.firebaseapp.com",
+            projectId: "taskora-b2b29",
+            storageBucket: "taskora-b2b29.firebasestorage.app",
+            messagingSenderId: "376297360134",
+            appId: "1:376297360134:web:ba6ab17055df42a8e36c87",
+            measurementId: "G-9803M7DPM5"
+        };
+
+        const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const container = document.getElementById("tkExtraContainer");
+
+        const DEFAULT_NOTICE_TITLE = "এখনো কোনো ফিচার এখানে যুক্ত করা হয়নি।";
+        const DEFAULT_NOTICE_DESC = "ভবিষ্যতে নতুন কোনো বিশেষ সুবিধা বা ফিচার যুক্ত হলে এখানেই আপডেট দেওয়া হবে।";
+
+        const themes = [
+            "tk-theme-emerald",
+            "tk-theme-blue",
+            "tk-theme-orange",
+            "tk-theme-pink",
+            "tk-theme-indigo",
+            "tk-theme-amber",
+            "tk-theme-rose"
+        ];
+
+        function resolveSmartStyle(title, index, customTheme, customIcon) {
+            const name = String(title || "").toLowerCase();
+            let autoIcon = "fa-solid fa-star";
+            let autoTheme = themes[index % themes.length];
+
+            if (name.includes("যাকাত") || name.includes("zakat") || name.includes("দান") || name.includes("সদকা")) {
+                autoIcon = "fa-solid fa-hand-holding-heart";
+                autoTheme = "tk-theme-emerald";
+            } else if (name.includes("বিনিয়োগ") || name.includes("বিনিয়োগ") || name.includes("invest")) {
+                autoIcon = "fa-solid fa-chart-line";
+                autoTheme = "tk-theme-blue";
+            } else if (name.includes("বোনাস") || name.includes("bonus") || name.includes("গিফট") || name.includes("উপহার")) {
+                autoIcon = "fa-solid fa-gift";
+                autoTheme = "tk-theme-pink";
+            } else if (name.includes("লটারি") || name.includes("স্পিন") || name.includes("গেম") || name.includes("game")) {
+                autoIcon = "fa-solid fa-trophy";
+                autoTheme = "tk-theme-amber";
+            } else if (name.includes("নোটিশ") || name.includes("আপডেট") || name.includes("খবর")) {
+                autoIcon = "fa-solid fa-bullhorn";
+                autoTheme = "tk-theme-orange";
+            } else if (name.includes("সাপোর্ট") || name.includes("হেল্প") || name.includes("কমিউনিটি")) {
+                autoIcon = "fa-solid fa-headset";
+                autoTheme = "tk-theme-rose";
+            }
+
+            return {
+                icon: (customIcon && customIcon.trim()) ? customIcon.trim() : autoIcon,
+                theme: (customTheme && customTheme.trim()) ? customTheme.trim() : autoTheme
+            };
+        }
+
+        function renderNoticeBoard(noticeTitle, noticeDesc) {
+            const titleText = (noticeTitle && String(noticeTitle).trim()) ? String(noticeTitle).trim() : DEFAULT_NOTICE_TITLE;
+            const descText = (noticeDesc !== undefined && noticeDesc !== null && String(noticeDesc).trim() !== "")
+                ? String(noticeDesc).trim()
+                : DEFAULT_NOTICE_DESC;
+
+            container.innerHTML = `
+                <div class="tk-notice-showcase">
+                    <div class="tk-extra-badge">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </div>
+                    <div class="tk-notice-tag">
+                        <i class="fa-solid fa-circle-info"></i> বিশেষ নোটিশ
+                    </div>
+                    <h2 class="tk-notice-heading">${titleText}</h2>
+                    <p class="tk-notice-desc">${descText}</p>
+                    <a href="index.html" class="tk-back-home-card-btn">
+                        <i class="fa-solid fa-arrow-left"></i> হোমে ফিরে যান
+                    </a>
+                </div>
+            `;
+        }
+
+        onSnapshot(doc(db, "admin_settings", "extra_buttons"), (snap) => {
+            if (!snap.exists()) {
+                renderNoticeBoard(DEFAULT_NOTICE_TITLE, DEFAULT_NOTICE_DESC);
+                return;
+            }
+
+            const data = snap.data() || {};
+            // ডিফল্টভাবে true ধরা হয়েছে যাতে টিক দেওয়া থাকলে নোটিশ বোর্ড দেখায় ও বাটন লুকানো থাকে
+            const showNoticeOnly = data.showNoticeOnly !== undefined ? Boolean(data.showNoticeOnly) : true;
+            const noticeTitle = data.noticeTitle || DEFAULT_NOTICE_TITLE;
+            const noticeDesc = data.noticeDesc || DEFAULT_NOTICE_DESC;
+            const buttons = Array.isArray(data.buttons) ? data.buttons : [];
+
+            if (showNoticeOnly || !buttons.length) {
+                renderNoticeBoard(noticeTitle, noticeDesc);
+                return;
+            }
+
+            const grid = document.createElement("section");
+            grid.className = "tk-actions-grid";
+
+            buttons.forEach((btn, idx) => {
+                const title = btn.title || "নতুন ফিচার";
+                const link = btn.link || "#";
+                const imageUrl = (btn.imageUrl || "").trim();
+                const styleInfo = resolveSmartStyle(title, idx, btn.theme, btn.icon);
+
+                const anchor = document.createElement("a");
+                anchor.href = link;
+                anchor.className = "tk-quick-link";
+
+                const badgeInner = imageUrl
+                    ? `<img src="${imageUrl}" alt="${title}">`
+                    : `<i class="${styleInfo.icon}"></i>`;
+
+                anchor.innerHTML = `
+                    <div class="action-card">
+                        <span class="tk-icon-badge ${styleInfo.theme}">${badgeInner}</span>
+                        <span class="tk-card-title">${title}</span>
+                    </div>
+                `;
+                grid.appendChild(anchor);
+            });
+
+            container.innerHTML = "";
+            container.appendChild(grid);
+        }, () => {
+            renderNoticeBoard(DEFAULT_NOTICE_TITLE, DEFAULT_NOTICE_DESC);
+        });
+    </script>
 </body>
 </html>
