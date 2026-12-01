@@ -594,14 +594,20 @@ async function loadExtraAdminRoom() {
       onOpen: loadExtraAdminRoom
     });
   </script>
+
+
+
+
+
+
+
+
+
   <!-- ===== ব্লক ২: দান ও সদকা রিপোর্ট ===== -->
   <script type="module">
-    import { getAuth } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
     import { collectionGroup, getDocs, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-    const { app, db } = window.tkExtraFirebase;
-    const auth = getAuth(app);
-
+    const { db } = window.tkExtraFirebase;
     let allDonationsCache = [];
 
     function formatBdt(val) {
@@ -676,13 +682,6 @@ async function loadExtraAdminRoom() {
       }
 
       try {
-        if (!auth.currentUser) {
-          if (listEl) {
-            listEl.innerHTML = `<div class="tk-ln-card" style="text-align:center;color:#dc2626;font-weight:700;">দয়া করে অ্যাডমিন অ্যাকাউন্টে লগইন করুন।</div>`;
-          }
-          return;
-        }
-
         const snap = await getDocs(collectionGroup(db, "donations"));
         const userCache = new Map();
         const rows = [];
@@ -743,7 +742,7 @@ async function loadExtraAdminRoom() {
       } catch (err) {
         console.error("দান রিপোর্ট লোড করতে সমস্যা:", err);
         if (listEl) {
-          listEl.innerHTML = `<div class="tk-ln-card" style="text-align:center;color:#dc2626;font-weight:700;">দান রিপোর্ট লোড করা যায়নি (Firestore Rules বা Auth চেক করুন)।</div>`;
+          listEl.innerHTML = `<div class="tk-ln-card" style="text-align:center;color:#dc2626;font-weight:700;">দান রিপোর্ট লোড করা যায়নি (Firestore Rules বা Index চেক করুন)।</div>`;
         }
       }
     }
@@ -784,10 +783,8 @@ async function loadExtraAdminRoom() {
   </script>
 
 
-
   <!-- ===== ব্লক ৩: বিনিয়োগ কন্ট্রোল ===== -->
   <script type="module">
-    import { getAuth } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
     import {
       doc,
       getDoc,
@@ -800,8 +797,7 @@ async function loadExtraAdminRoom() {
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-    const { app, db } = window.tkExtraFirebase;
-    const auth = getAuth(app);
+    const { db } = window.tkExtraFirebase;
     const plansDocRef = doc(db, "admin_settings", "investment_plans");
 
     let plansCache = [];
@@ -853,14 +849,6 @@ async function loadExtraAdminRoom() {
       if (pBox) pBox.innerHTML = `<div class="tk-ln-card">লোড হচ্ছে...</div>`;
       if (wBox) wBox.innerHTML = `<div class="tk-ln-card">লোড হচ্ছে...</div>`;
       if (dBox) dBox.innerHTML = `<div class="tk-ln-card">লোড হচ্ছে...</div>`;
-
-      if (!auth.currentUser) {
-        const msg = `<div class="tk-ln-card" style="color:#dc2626;font-weight:700;">দয়া করে অ্যাডমিন অ্যাকাউন্টে লগইন করুন।</div>`;
-        if (pBox) pBox.innerHTML = msg;
-        if (wBox) wBox.innerHTML = msg;
-        if (dBox) dBox.innerHTML = msg;
-        return;
-      }
 
       try {
         const pSnap = await getDoc(plansDocRef);
@@ -1135,7 +1123,6 @@ async function loadExtraAdminRoom() {
       onOpen: loadInvestmentControlData
     });
   </script>
-
 
 
   <!-- ===== ভবিষ্যতে নতুন ফিচারের ব্লক এখানে নিচে বসাবেন ===== -->
