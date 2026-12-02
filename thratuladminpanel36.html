@@ -2278,6 +2278,9 @@
   </script>
 
 
+
+
+
   <!-- ===== পার্ট ৫: ছুটির দিন (উইথড্র ও কাজ) ===== -->
   <style>
     .tk-hd-card {
@@ -2497,112 +2500,447 @@
       onOpen: loadHolidaySettings
     });
   </script>
+<!-- ===== পার্ট ৬: ফ্রি ট্রায়াল (দিন, দৈনিক কাজ ও প্রতি কাজের মান) ===== -->
+<style>
+  .tk-ft-card {
+    background: #ffffff;
+    border: 1px solid #eceef2;
+    border-radius: 14px;
+    padding: 15px;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.04);
+  }
+  .tk-ft-group { margin-bottom: 12px; }
+  .tk-ft-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: #141517;
+    margin-bottom: 6px;
+  }
+  .tk-ft-input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 9px;
+    font-size: 14px;
+    background: #fafafa;
+    color: #18191b;
+    outline: none;
+    box-sizing: border-box;
+  }
+  .tk-ft-save {
+    width: 100%;
+    background: #141517;
+    color: #f5b942;
+    border: none;
+    padding: 11px 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tk-ft-save:hover { background: #26292e; }
+</style>
 
-  <!-- ===== পার্ট ৬: ফ্রি ট্রায়াল ===== -->
-  <style>
-    .tk-ft-card {
-      background: #ffffff;
-      border: 1px solid #eceef2;
-      border-radius: 14px;
-      padding: 15px;
-      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.04);
-    }
-    .tk-ft-group { margin-bottom: 12px; }
-    .tk-ft-label {
-      display: block;
-      font-size: 13px;
-      font-weight: 700;
-      color: #141517;
-      margin-bottom: 6px;
-    }
-    .tk-ft-input {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #d1d5db;
-      border-radius: 9px;
-      font-size: 14px;
-      background: #fafafa;
-      color: #18191b;
-      outline: none;
-    }
-    .tk-ft-save {
-      width: 100%;
-      background: #141517;
-      color: #f5b942;
-      border: none;
-      padding: 11px 14px;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .tk-ft-save:hover { background: #26292e; }
-  </style>
+<script type="module">
+  import { doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-  <script type="module">
-    import { doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+  const { db } = window.tkFirebase;
 
-    const { db } = window.tkFirebase;
+  async function loadFreeTrialSettings() {
+    try {
+      const snap = await getDoc(doc(db, "admin_settings", "free_trial"));
+      if (!snap.exists()) return;
+      const data = snap.data();
+      const tasksInp = document.getElementById("tkFtDailyTasks");
+      const daysInp = document.getElementById("tkFtTotalDays");
+      const rewardInp = document.getElementById("tkFtReward");
 
-    async function loadFreeTrialSettings() {
-      try {
-        const snap = await getDoc(doc(db, "admin_settings", "free_trial"));
-        if (!snap.exists()) return;
-        const data = snap.data();
-        const tasksInp = document.getElementById("tkFtDailyTasks");
-        const daysInp = document.getElementById("tkFtTotalDays");
-        if (tasksInp && data.dailyTasks !== undefined) tasksInp.value = data.dailyTasks;
-        if (daysInp && data.totalDays !== undefined) daysInp.value = data.totalDays;
-      } catch (e) {
-        console.error("Free trial load error:", e);
-      }
+      if (tasksInp && data.dailyTasks !== undefined) tasksInp.value = data.dailyTasks;
+      if (daysInp && data.totalDays !== undefined) daysInp.value = data.totalDays;
+      const savedReward = data.reward ?? data.taskReward ?? data.amount ?? data.rate;
+      if (rewardInp && savedReward !== undefined) rewardInp.value = savedReward;
+    } catch (e) {
+      console.error("Free trial load error:", e);
     }
+  }
 
-    window.tkRegisterFeature({
-      id: "freeTrial",
-      title: "ফ্রি ট্রায়াল",
-      icon: "fa-gift",
-      badgeText: "নতুন",
-      renderRoom: (root) => {
-        root.innerHTML = `
-          <div class="tk-ft-card">
-            <div class="tk-ft-group">
-              <label for="tkFtDailyTasks" class="tk-ft-label">প্রতিদিন কয়টা কাজ</label>
-              <input type="number" id="tkFtDailyTasks" class="tk-ft-input" min="0" placeholder="যেমন: 5">
-            </div>
-            <div class="tk-ft-group">
-              <label for="tkFtTotalDays" class="tk-ft-label">কয়দিন চলবে</label>
-              <input type="number" id="tkFtTotalDays" class="tk-ft-input" min="0" placeholder="যেমন: 3">
-            </div>
-            <button type="button" id="tkFtSaveBtn" class="tk-ft-save">
-              <i class="fa-solid fa-floppy-disk"></i> ফ্রি ট্রায়াল সেটিংস সেভ করুন
-            </button>
+  window.tkRegisterFeature({
+    id: "freeTrial",
+    title: "ফ্রি ট্রায়াল",
+    icon: "fa-gift",
+    badgeText: "নতুন",
+    renderRoom: (root) => {
+      root.innerHTML = `
+        <div class="tk-ft-card">
+          <div class="tk-ft-group">
+            <label for="tkFtTotalDays" class="tk-ft-label">কয়দিন ফ্রি করতে পারবে (দিন)</label>
+            <input type="number" id="tkFtTotalDays" class="tk-ft-input" min="0" placeholder="যেমন: 3">
           </div>
-        `;
+          <div class="tk-ft-group">
+            <label for="tkFtDailyTasks" class="tk-ft-label">প্রতিদিন কয়টা কাজ করতে পারবে</label>
+            <input type="number" id="tkFtDailyTasks" class="tk-ft-input" min="0" placeholder="যেমন: 5">
+          </div>
+          <div class="tk-ft-group">
+            <label for="tkFtReward" class="tk-ft-label">প্রতি কাজের মান / পয়েন্ট বা টাকা</label>
+            <input type="number" id="tkFtReward" class="tk-ft-input" min="0" step="any" placeholder="যেমন: 5">
+          </div>
+          <button type="button" id="tkFtSaveBtn" class="tk-ft-save">
+            <i class="fa-solid fa-floppy-disk"></i> ফ্রি ট্রায়াল সেটিংস সেভ করুন
+          </button>
+        </div>
+      `;
 
-        document.getElementById("tkFtSaveBtn").addEventListener("click", async () => {
-          const dailyTasks = Number(document.getElementById("tkFtDailyTasks").value);
-          const totalDays = Number(document.getElementById("tkFtTotalDays").value);
+      document.getElementById("tkFtSaveBtn").addEventListener("click", async () => {
+        const totalDays = Number(document.getElementById("tkFtTotalDays").value);
+        const dailyTasks = Number(document.getElementById("tkFtDailyTasks").value);
+        const reward = Number(document.getElementById("tkFtReward").value);
 
-          if (Number.isNaN(dailyTasks) || dailyTasks < 0 || Number.isNaN(totalDays) || totalDays < 0) {
-            alert("অনুগ্রহ করে সঠিক সংখ্যা দিন!");
-            return;
-          }
+        if (
+          Number.isNaN(totalDays) || totalDays < 0 ||
+          Number.isNaN(dailyTasks) || dailyTasks < 0 ||
+          Number.isNaN(reward) || reward < 0
+        ) {
+          alert("অনুগ্রহ করে দিন, কাজের সংখ্যা ও কাজের মানের সঠিক সংখ্যা দিন!");
+          return;
+        }
 
-          try {
-            await setDoc(doc(db, "admin_settings", "free_trial"), {
-              dailyTasks,
-              totalDays
-            }, { merge: true });
-            alert("✅ ফ্রি ট্রায়ালের দৈনিক কাজ ও দিন সেভ হয়েছে!");
-          } catch (e) {
-            alert("সেভ করতে সমস্যা হয়েছে: " + e.message);
+        try {
+          await setDoc(doc(db, "admin_settings", "free_trial"), {
+            totalDays,
+            dailyTasks,
+            reward
+          }, { merge: true });
+          alert("✅ ফ্রি ট্রায়ালের দিন, দৈনিক কাজ ও প্রতি কাজের মান সেভ হয়েছে!");
+        } catch (e) {
+          alert("সেভ করতে সমস্যা হয়েছে: " + e.message);
+        }
+      });
+    },
+    onOpen: loadFreeTrialSettings
+  });
+</script>
+
+
+
+
+
+
+<!-- ===== পার্ট ৭: মাইক্রো-টাস্ক প্রশ্ন ও লিংক ম্যানেজমেন্ট ===== -->
+<style>
+  .tk-mt-card {
+    background: #ffffff;
+    border: 1px solid #eceef2;
+    border-radius: 14px;
+    padding: 15px;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.04);
+  }
+  .tk-mt-group { margin-bottom: 12px; }
+  .tk-mt-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: #141517;
+    margin-bottom: 6px;
+  }
+  .tk-mt-input, .tk-mt-select, .tk-mt-textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 9px;
+    font-size: 13.5px;
+    background: #fafafa;
+    color: #18191b;
+    outline: none;
+    box-sizing: border-box;
+    font-family: inherit;
+  }
+  .tk-mt-textarea { min-height: 70px; resize: vertical; }
+  .tk-mt-btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tk-mt-btn {
+    background: #141517;
+    color: #f5b942;
+    border: none;
+    padding: 10px 14px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tk-mt-btn.secondary {
+    background: #eef2ff;
+    color: #1e3a8a;
+  }
+  .tk-mt-btn.danger {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+  .tk-mt-list {
+    margin-top: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .tk-mt-item {
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 10px 12px;
+    background: #f9fafb;
+  }
+  .tk-mt-item-q {
+    font-size: 13px;
+    font-weight: 700;
+    color: #111827;
+    margin: 0 0 4px;
+  }
+  .tk-mt-item-meta {
+    font-size: 11.5px;
+    color: #4b5563;
+    margin-bottom: 8px;
+  }
+</style>
+
+<script type="module">
+  import { doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+  const { db } = window.tkFirebase;
+
+  const ADMIN_TASK_TYPES = [
+    { key: "ui_ux_feedback", label: "UI/UX ফিডব্যাক টাস্ক" },
+    { key: "content_rating", label: "কন্টেন্ট রেটিং" },
+    { key: "page_load", label: "পেজ লোড" },
+    { key: "search_relevance", label: "সার্চ রেজাল্ট রেলেভেন্স চেক" },
+    { key: "notification_ab", label: "নোটিফিকেশন মেসেজ A/B টেস্ট" }
+  ];
+
+  const ADMIN_DEFAULT_QUESTIONS = {
+    ui_ux_feedback: [
+      { question: "অ্যাপের মূল মেনু বাটনগুলো কি সহজে চোখে পড়ছে ও বোঝা যাচ্ছে?", context: "হোম ও নেভিগেশন লেআউট পর্যালোচনা", options: ["হ্যাঁ, একদম পরিষ্কার", "মোটামুটি ভালো", "আরও বড় বা স্পষ্ট হওয়া উচিত"] },
+      { question: "প্রোফাইল ও ওয়ালেট কার্ডের লেখা ও রঙের কনট্রাস্ট কেমন মনে হয়েছে?", context: "ব্যালেন্স ও স্ট্যাটাস কার্ড ডিজাইন চেক", options: ["খুবই আরামদায়ক ও পঠনযোগ্য", "সাধারণ, ঠিক আছে", "রঙ বা ফন্ট বদলানো দরকার"] },
+      { question: "মোবাইল স্ক্রিনে বাটনগুলোতে চাপ দিতে কোনো অসুবিধা হচ্ছে কি?", context: "টাচ এরিয়া ও স্পেসিং যাচাই", options: ["কোনো অসুবিধা নেই", "সামান্য ঘন মনে হয়েছে", "বাটনের দূরত্ব বাড়ানো উচিত"] },
+      { question: "নতুন ইউজার ঢুকলে কোন সেকশনটি সবচেয়ে দ্রুত বুঝতে পারবে?", context: "ফার্স্ট-ইম্প্রেশন লেআউট যাচাই", options: ["টাস্ক ও প্যাকেজ কার্ড", "উপরের ব্যালেন্স সারাংশ", "নিচের নেভিগেশন বার"] },
+      { question: "পপআপ বা নোটিফিকেশন বক্সের ডিজাইন কতটা গোছানো মনে হয়েছে?", context: "মডাল ও অ্যালার্ট ইউজার এক্সপেরিয়েন্স", options: ["খুব গোছানো ও আধুনিক", "মোটামুটি গ্রহণযোগ্য", "আরও সহজ করা প্রয়োজন"] }
+    ],
+    content_rating: [
+      { question: "একটি প্রমোশনাল পোস্টের হেডলাইন ও ছবি কতটা সামঞ্জস্যপূর্ণ?", context: "সোশ্যাল পোস্ট কনটেন্ট মান যাচাই", options: ["খুব ভালোভাবে মিলেছে", "মাঝারি মানের", "সংশোধন প্রয়োজন"] },
+      { question: "ছোট ভিডিও বা রিলসের ক্যাপশন পড়ে মূল বিষয়টি কি পরিষ্কার বোঝা যায়?", context: "ক্যাপশন পঠনযোগ্যতা রেটিং", options: ["হ্যাঁ, একদম স্পষ্ট", "আংশিক বোঝা যায়", "অস্পষ্ট বা অগোছালো"] },
+      { question: "কোন ধরনের পোস্ট ইউজারদের বেশি আকৃষ্ট করতে পারে?", context: "কনটেন্ট এনগেজমেন্ট যাচাই", options: ["সংক্ষিপ্ত ও সরাসরি তথ্যবহুল পোস্ট", "বড় বর্ণনাসহ বিস্তারিত পোস্ট", "শুধু ছবি বা ব্যানারভিত্তিক পোস্ট"] },
+      { question: "পোস্টের শেষে কল-টু-অ্যাকশন (CTA) বাক্যটি কতটা স্বাভাবিক?", context: "CTA ভাষা ও টোন যাচাই", options: ["খুব স্বাভাবিক ও মানানসই", "মোটামুটি ঠিক আছে", "অতিরিক্ত প্রচারণামূলক মনে হয়েছে"] },
+      { question: "দৈনন্দিন আপডেট পোস্টে ইমোজি ও পয়েন্ট ব্যবহারের মাত্রা কেমন হওয়া উচিত?", context: "ফরম্যাটিং স্টাইল রেটিং", options: ["সীমিত ও পরিচ্ছন্ন", "মাঝারি মাত্রায়", "ইমোজি ছাড়া সাদামাটা"] }
+    ],
+    page_load: [
+      { question: "নির্ধারিত পেজটি খোলার পর কি কোনো এরর ছাড়া সম্পূর্ণ লোড হয়েছে?", context: "পেজ লোড স্ট্যাটাস যাচাই", url: "https://example.com", options: ["হ্যাঁ, পুরো পেজ ঠিকমতো লোড হয়েছে", "একটু সময় নিয়ে লোড হয়েছে", "লোড হতে সমস্যা হয়েছে"] },
+      { question: "মোবাইল নেটওয়ার্কে পেজটি ওপেন করার অভিজ্ঞতা কেমন ছিল?", context: "পেজ লোড স্পিড ও রেসপন্সিভনেস", url: "https://example.com", options: ["দ্রুত ও মসৃণভাবে খুলেছে", "মোটামুটি গতিতে খুলেছে", "খুব ধীরগতির ছিল"] },
+      { question: "পেজের ভেতরের লেখা ও ছবি কি স্ক্রিনের মাপে ঠিকমতো বসেছে?", context: "পেজ লেআউট ফিট যাচাই", url: "https://example.com", options: ["হ্যাঁ, স্ক্রিনে ঠিকমতো ফিট হয়েছে", "সামান্য স্ক্রল করতে হয়েছে", "লেআউট ভেঙে গেছে"] },
+      { question: "পেজ লোড হওয়ার সময় কি কোনো অপ্রত্যাশিত রিডাইরেক্ট বা আটকে যাওয়ার ঘটনা ঘটেছে?", context: "পেজ লোড স্থিতিশীলতা চেক", url: "https://example.com", options: ["না, কোনো সমস্যা হয়নি", "একবার সামান্য আটকেছিল", "হ্যাঁ, সমস্যা দেখা দিয়েছে"] },
+      { question: "পেজটি খোলার পর মূল কন্টেন্ট কি দ্রুত দৃশ্যমান হয়েছে?", context: "First Contentful View যাচাই", url: "https://example.com", options: ["হ্যাঁ, দ্রুত দৃশ্যমান হয়েছে", "কয়েক সেকেন্ড পর এসেছে", "খুব দেরিতে এসেছে"] }
+    ],
+    search_relevance: [
+      { question: "সার্চ কিওয়ার্ড: \"অনলাইন কোর্স\" — কোন রেজাল্টটি সবচেয়ে মানানসই?", context: "সার্চ কিওয়ার্ড রেলেভেন্স যাচাই", options: ["বিকল্প A: হাতেকলমে ওয়েব ডিজাইন ও স্কিল কোর্স তালিকা", "বিকল্প B: পুরনো মোবাইল ফোনের পুরনো বিজ্ঞাপন"] },
+      { question: "সার্চ কিওয়ার্ড: \"দৈনিক বাজেট হিসাব\" — কোন রেজাল্টটি সঠিক?", context: "সার্চ রেজাল্ট নির্ভুলতা চেক", options: ["বিকল্প A: মাসিক ও দৈনিক আয়-ব্যয় ট্র্যাকার গাইড", "বিকল্প B: রান্নার রেসিপি ও মসলার তালিকা"] },
+      { question: "সার্চ কিওয়ার্ড: \"নতুন অ্যাপ আপডেট\" — কোন রেজাল্টটি প্রাসঙ্গিক?", context: "কনটেন্ট ম্যাচিং যাচাই", options: ["বিকল্প A: সর্বশেষ ভার্সনের নতুন ফিচার ও ফিক্স নোট", "বিকল্প B: আবহাওয়ার সাপ্তাহিক পূর্বাভাস"] },
+      { question: "সার্চ কিওয়ার্ড: \"হেল্প সেন্টার\" — কোন রেজাল্টটি ইউজারকে সঠিক সাহায্য দেবে?", context: "সাপোর্ট রেজাল্ট যাচাই", options: ["বিকল্প A: সাধারণ প্রশ্নোত্তর ও সাপোর্ট যোগাযোগ পেজ", "বিকল্প B: খেলার স্কোরবোর্ড সারসংক্ষেপ"] },
+      { question: "সার্চ কিওয়ার্ড: \"প্যাকেজ তথ্য\" — কোন রেজাল্টটি সবচেয়ে উপযুক্ত?", context: "তথ্য অনুসন্ধান যাচাই", options: ["বিকল্প A: সক্রিয় প্যাকেজের সুবিধা ও সীমার বিবরণ", "বিকল্প B: ছুটির দিনের ছবির গ্যালারি"] }
+    ],
+    notification_ab: [
+      { question: "কোন নোটিফিকেশন মেসেজটি পড়তে বেশি পরিষ্কার ও বিশ্বাসযোগ্য?", context: "নোটিফিকেশন মেসেজ A/B তুলনা", options: ["মেসেজ A: \"আপনার আজকের টাস্ক আপডেট হয়েছে। সময়মতো কাজ সম্পন্ন করুন।\"", "মেসেজ B: \"তাড়াতাড়ি ঢুকুন!! বিশাল সুযোগ মিস করবেন না!!!\""] },
+      { question: "রিমাইন্ডার বার্তার জন্য কোন রূপটি বেশি উপযুক্ত?", context: "রিমাইন্ডার টোন A/B যাচাই", options: ["মেসেজ A: \"আপনার নির্ধারিত কাজগুলো এখনো বাকি আছে। সুবিধামতো সম্পন্ন করুন।\"", "মেসেজ B: \"কাজ না করলে সব শেষ হয়ে যাবে এখনই দেখুন!\""] },
+      { question: "আপডেট নোটিফিকেশনের জন্য কোন বার্তাটি বেশি স্পষ্ট?", context: "সিস্টেম আপডেট মেসেজ A/B টেস্ট", options: ["মেসেজ A: \"সিস্টেমে নতুন উন্নয়ন যুক্ত করা হয়েছে। বিস্তারিত দেখতে পেজটি ভিজিট করুন।\"", "মেসেজ B: \"নতুন কিছু একটা আসছে, ক্লিক করে দেখে নিন।\""] },
+      { question: "অ্যাকাউন্ট স্ট্যাটাস বার্তার কোন ধরনটি বেশি পেশাদার?", context: "স্ট্যাটাস মেসেজ A/B তুলনা", options: ["মেসেজ A: \"আপনার বর্তমান প্যাকেজ স্ট্যাটাস সক্রিয় রয়েছে।\"", "মেসেজ B: \"আপনার অ্যাকাউন্ট একদম ওকে আছে বস!\""] },
+      { question: "কোন নোটিফিকেশনটি ইউজারকে বিভ্রান্ত না করে সঠিক তথ্য দেয়?", context: "স্বচ্ছতা ও বিশ্বাসযোগ্যতা যাচাই", options: ["মেসেজ A: \"আজকের নির্ধারিত টাস্ক তালিকা প্রস্তুত রয়েছে।\"", "মেসেজ B: \"অবিশ্বাস্য আপডেট এসেছে, এক্ষুণি চেক করুন!\""] }
+    ]
+  };
+
+  let adminQuestionsMap = JSON.parse(JSON.stringify(ADMIN_DEFAULT_QUESTIONS));
+  let editingIndex = null;
+
+  async function loadAdminMicroTasksData() {
+    try {
+      const snap = await getDoc(doc(db, "admin_settings", "micro_tasks"));
+      adminQuestionsMap = JSON.parse(JSON.stringify(ADMIN_DEFAULT_QUESTIONS));
+      if (snap.exists() && snap.data() && typeof snap.data().questionsByType === "object") {
+        const saved = snap.data().questionsByType;
+        ADMIN_TASK_TYPES.forEach((t) => {
+          if (Array.isArray(saved[t.key]) && saved[t.key].length > 0) {
+            adminQuestionsMap[t.key] = saved[t.key];
           }
         });
-      },
-      onOpen: loadFreeTrialSettings
-    });
-  </script>
+      }
+      renderAdminQuestionList();
+    } catch (e) {
+      console.error("Micro tasks admin load error:", e);
+      renderAdminQuestionList();
+    }
+  }
+
+  function renderAdminQuestionList() {
+    const typeSelect = document.getElementById("tkMtTypeSelect");
+    const listWrap = document.getElementById("tkMtQuestionList");
+    const urlGroup = document.getElementById("tkMtUrlGroup");
+    if (!typeSelect || !listWrap) return;
+
+    const selectedType = typeSelect.value;
+    if (urlGroup) {
+      urlGroup.style.display = selectedType === "page_load" ? "block" : "none";
+    }
+
+    const items = adminQuestionsMap[selectedType] || [];
+    if (items.length === 0) {
+      listWrap.innerHTML = `<div style="font-size:12.5px; color:#6b7280; padding:8px;">এই ক্যাটাগরিতে কোনো প্রশ্ন নেই।</div>`;
+      return;
+    }
+
+    listWrap.innerHTML = items.map((item, idx) => `
+      <div class="tk-mt-item">
+        <p class="tk-mt-item-q">#${idx + 1} — ${item.question}</p>
+        <div class="tk-mt-item-meta">
+          অপশন: ${(item.options || []).join(" | ")}
+          ${item.url ? `<br>লিংক: ${item.url}` : ""}
+        </div>
+        <div class="tk-mt-btn-row">
+          <button type="button" class="tk-mt-btn secondary" onclick="window.__tkEditMicroQ(${idx})">এডিট</button>
+          <button type="button" class="tk-mt-btn danger" onclick="window.__tkDeleteMicroQ(${idx})">ডিলিট</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function resetMicroForm() {
+    editingIndex = null;
+    const qInp = document.getElementById("tkMtQuestion");
+    const ctxInp = document.getElementById("tkMtContext");
+    const optInp = document.getElementById("tkMtOptions");
+    const urlInp = document.getElementById("tkMtUrl");
+    const saveBtn = document.getElementById("tkMtAddOrUpdateBtn");
+    if (qInp) qInp.value = "";
+    if (ctxInp) ctxInp.value = "";
+    if (optInp) optInp.value = "";
+    if (urlInp) urlInp.value = "";
+    if (saveBtn) saveBtn.innerHTML = `<i class="fa-solid fa-plus"></i> প্রশ্ন লিস্টে যুক্ত করুন`;
+  }
+
+  window.__tkEditMicroQ = (idx) => {
+    const selectedType = document.getElementById("tkMtTypeSelect").value;
+    const item = (adminQuestionsMap[selectedType] || [])[idx];
+    if (!item) return;
+    editingIndex = idx;
+    document.getElementById("tkMtQuestion").value = item.question || "";
+    document.getElementById("tkMtContext").value = item.context || "";
+    document.getElementById("tkMtOptions").value = Array.isArray(item.options) ? item.options.join(" | ") : "";
+    const urlInp = document.getElementById("tkMtUrl");
+    if (urlInp) urlInp.value = item.url || "";
+    document.getElementById("tkMtAddOrUpdateBtn").innerHTML = `<i class="fa-solid fa-pen"></i> প্রশ্ন আপডেট করুন`;
+  };
+
+  window.__tkDeleteMicroQ = async (idx) => {
+    const selectedType = document.getElementById("tkMtTypeSelect").value;
+    const list = adminQuestionsMap[selectedType] || [];
+    if (!list[idx]) return;
+    if (!confirm("এই প্রশ্নটি কি ডিলিট করতে চান?")) return;
+    list.splice(idx, 1);
+    adminQuestionsMap[selectedType] = list;
+    await persistMicroTasksToFirestore();
+    renderAdminQuestionList();
+  };
+
+  async function persistMicroTasksToFirestore() {
+    await setDoc(doc(db, "admin_settings", "micro_tasks"), {
+      questionsByType: adminQuestionsMap
+    }, { merge: true });
+  }
+
+  window.tkRegisterFeature({
+    id: "microTasks",
+    title: "মাইক্রো-টাস্ক প্রশ্ন",
+    icon: "fa-clipboard-question",
+    badgeText: "নতুন",
+    renderRoom: (root) => {
+      const optsHtml = ADMIN_TASK_TYPES.map(t => `<option value="${t.key}">${t.label}</option>`).join("");
+      root.innerHTML = `
+        <div class="tk-mt-card">
+          <div class="tk-mt-group">
+            <label for="tkMtTypeSelect" class="tk-mt-label">কাজের ধরন নির্বাচন করুন</label>
+            <select id="tkMtTypeSelect" class="tk-mt-select">${optsHtml}</select>
+          </div>
+          <div class="tk-mt-group">
+            <label for="tkMtQuestion" class="tk-mt-label">প্রশ্ন বা নির্দেশনা</label>
+            <textarea id="tkMtQuestion" class="tk-mt-textarea" placeholder="যেমন: এই লেআউটের বাটনগুলো কি স্পষ্ট?"></textarea>
+          </div>
+          <div class="tk-mt-group">
+            <label for="tkMtContext" class="tk-mt-label">ছোট নোট / কনটেক্সট (ঐচ্ছিক)</label>
+            <input type="text" id="tkMtContext" class="tk-mt-input" placeholder="যেমন: ড্যাশবোর্ড লেআউট যাচাই">
+          </div>
+          <div class="tk-mt-group" id="tkMtUrlGroup" style="display:none;">
+            <label for="tkMtUrl" class="tk-mt-label">পেজ লোড লিংক (শুধু পেজ লোড কাজের জন্য)</label>
+            <input type="url" id="tkMtUrl" class="tk-mt-input" placeholder="https://example.com">
+          </div>
+          <div class="tk-mt-group">
+            <label for="tkMtOptions" class="tk-mt-label">অপশনসমূহ (একাধিক অপশন হলে | চিহ্ন দিয়ে আলাদা লিখুন)</label>
+            <input type="text" id="tkMtOptions" class="tk-mt-input" placeholder="হ্যাঁ, পরিষ্কার | মোটামুটি | পরিবর্তন দরকার">
+          </div>
+          <div class="tk-mt-btn-row">
+            <button type="button" id="tkMtAddOrUpdateBtn" class="tk-mt-btn">
+              <i class="fa-solid fa-plus"></i> প্রশ্ন লিস্টে যুক্ত করুন
+            </button>
+            <button type="button" id="tkMtResetBtn" class="tk-mt-btn secondary">ফর্ম ক্লিয়ার</button>
+          </div>
+          <div class="tk-mt-list" id="tkMtQuestionList"></div>
+        </div>
+      `;
+
+      document.getElementById("tkMtTypeSelect").addEventListener("change", () => {
+        resetMicroForm();
+        renderAdminQuestionList();
+      });
+
+      document.getElementById("tkMtResetBtn").addEventListener("click", resetMicroForm);
+
+      document.getElementById("tkMtAddOrUpdateBtn").addEventListener("click", async () => {
+        const selectedType = document.getElementById("tkMtTypeSelect").value;
+        const question = document.getElementById("tkMtQuestion").value.trim();
+        const context = document.getElementById("tkMtContext").value.trim();
+        const rawOpts = document.getElementById("tkMtOptions").value.trim();
+        const url = (document.getElementById("tkMtUrl")?.value || "").trim();
+
+        if (!question) {
+          alert("অনুগ্রহ করে প্রশ্ন লিখুন!");
+          return;
+        }
+
+        const options = rawOpts
+          ? rawOpts.split("|").map(s => s.trim()).filter(Boolean)
+          : ["হ্যাঁ, ঠিক আছে", "মোটামুটি", "সংশোধন প্রয়োজন"];
+
+        const newItem = { question, context, options };
+        if (selectedType === "page_load" && url) {
+          newItem.url = url;
+        }
+
+        if (!Array.isArray(adminQuestionsMap[selectedType])) {
+          adminQuestionsMap[selectedType] = [];
+        }
+
+        if (editingIndex !== null && adminQuestionsMap[selectedType][editingIndex]) {
+          adminQuestionsMap[selectedType][editingIndex] = newItem;
+        } else {
+          adminQuestionsMap[selectedType].push(newItem);
+        }
+
+        try {
+          await persistMicroTasksToFirestore();
+          resetMicroForm();
+          renderAdminQuestionList();
+          alert("✅ প্রশ্নটি সেভ হয়েছে!");
+        } catch (e) {
+          alert("সেভ করতে সমস্যা হয়েছে: " + e.message);
+        }
+      });
+
+      renderAdminQuestionList();
+    },
+    onOpen: loadAdminMicroTasksData
+  });
+</script>
 
 
   <!-- ===== রেফার কমিশন ও প্যাকেজ রিফান্ড কন্ট্রোল ===== -->
