@@ -539,19 +539,20 @@
 
     <div class="notice-pill">
       <span class="notice-icon"><i class="fa-solid fa-bullhorn"></i></span>
-      <span>প্রতিদিনের লাভের হিসাব শুধু বিনিয়োগ পেজেই দেখানো হয়। মেয়াদ শেষে অ্যাপ্রুভ হলে জমাট টাকা TaskCash ও সকল আয়ের বিবরণে যাবে।</span>
+      <span>প্রতিদিনের লাভের হিসাব বুঝে নিন, দেখে নিন ।
+মেয়াদ শেষ হওয়ার পর উইথড্র করলে সেটা মাই ক্যাশ এ জমা হবে।</span>
     </div>
 
     <div class="card wallet-box">
       <div class="wallet-left">
         <div class="wallet-icon-badge"><i class="fa-solid fa-wallet"></i></div>
         <div>
-          <div class="wallet-label">বর্তমান TaskCash ব্যালেন্স</div>
+          <div class="wallet-label">মাই ক্যাশ ব্যালেন্স</div>
           <div class="wallet-amount" id="walletBalanceText">লোড হচ্ছে...</div>
         </div>
       </div>
       <div class="wallet-tag">
-        <i class="fa-solid fa-shield-check"></i> TaskCash
+        <i class="fa-solid fa-shield-check"></i> মাই ক্যাশ
       </div>
     </div>
 
@@ -570,7 +571,7 @@
       <div class="card">
         <h2 class="sec-title">
           <span class="sec-icon" style="background:linear-gradient(135deg,#10b981,#059669);"><i class="fa-solid fa-briefcase"></i></span>
-          <span>আপনার বিনিয়োগসমূহ (চাপ দিয়ে ডিটেইলস দেখুন)</span>
+          <span>আপনার বিনিয়োগসমূহ (ডিটেলস দেখুন)</span>
         </h2>
         <div id="myInvestmentsWrap">
           <div style="font-size:12.5px;color:#5a6072;">বিনিয়োগ লোড হচ্ছে...</div>
@@ -589,7 +590,7 @@
         <i class="fa-solid fa-coins"></i>
       </div>
       <h3 style="margin:0 0 4px;font-size:17.5px;font-weight:800;" id="popPlanTitle">প্ল্যান বিবরণ</h3>
-      <p style="margin:0;font-size:12.5px;color:#5a6072;">বিনিয়োগ নিশ্চিত করলে TaskCash থেকে টাকা কাটা হবে।</p>
+      <p style="margin:0;font-size:12.5px;color:#5a6072;">বিনিয়োগ নিশ্চিত করলে মাইক্যাশ থেকে টাকা কাটা হবে।</p>
 
       <div class="modal-summary">
         <div><span>বিনিয়োগের পরিমাণ:</span><strong id="popInvestAmt">৳ ০.০০</strong></div>
@@ -883,7 +884,7 @@
                   ? "বিনিয়োগটি বর্তমানে পজ করা আছে"
                   : matured
                     ? "মেয়াদ শেষ — অ্যাডমিনের কাছে উইথড্র রিকোয়েস্ট পাঠান"
-                    : `মেয়াদ শেষ হলে বাটন সক্রিয় হবে (${inv.days - elapsed} দিন বাকি)`
+                    : `মেয়াদ শেষ হতে (${inv.days - elapsed} দিন বাকি)`
           }
         </button>
         <div id="detailStatusMsg" class="status-msg"></div>
@@ -922,7 +923,7 @@
 
         if (dStatus) {
           dStatus.className = "status-msg status-ok";
-          dStatus.textContent = "অ্যাডমিনের মেয়াদ শেষের উইথড্র বাটনে রিকোয়েস্ট গেছে। অ্যাপ্রুভ হলে TaskCash ও সকল আয়ের বিবরণে যুক্ত হবে।";
+          dStatus.textContent = "অ্যাডমিনের মেয়াদ শেষের উইথড্র বাটনে রিকোয়েস্ট গেছে। অ্যাপ্রুভ হলে মাই ক্যাশ এ যুক্ত হবে।";
         }
       } catch (err) {
         console.error("Request error:", err);
@@ -939,7 +940,7 @@
       detailScreen.style.display = "none";
       listScreen.style.display = "block";
       topHeaderTitle.textContent = "বিনিয়োগ ও ইনভেস্ট";
-      topHeaderSub.textContent = "TaskCash থেকে বিনিয়োগ করুন ও মেয়াদ শেষে লাভ নিন";
+      topHeaderSub.textContent = "MyCash থেকে বিনিয়োগ করুন ও মেয়াদ শেষে লাভ নিন";
       topBackText.textContent = "ফিরে যান";
     }
 
