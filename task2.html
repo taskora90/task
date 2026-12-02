@@ -38,20 +38,26 @@
             min-height: 100vh;
         }
 
-        /* পেজের একদম ওপরে ব্যানার অ্যাড স্লট */
+       /* পেজের একদম নিচে ব্যানার অ্যাড স্লট */
         .top-banner-wrap {
+            position: fixed;
+            bottom: 62px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 24px);
             max-width: 480px;
-            margin: 0 auto 12px auto;
+            margin: 0;
             background: linear-gradient(135deg, #ffffff 0%, #eef2ff 100%);
             border: 1px solid #c7d2fe;
             border-radius: 14px;
             padding: 6px;
-            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.1);
+            box-shadow: 0 6px 16px rgba(79, 70, 229, 0.14);
             display: flex;
             align-items: center;
             justify-content: center;
             min-height: 62px;
             overflow: hidden;
+            z-index: 999;
         }
 
         .task-container {
