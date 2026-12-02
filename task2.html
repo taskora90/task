@@ -12,42 +12,56 @@
     <link rel="stylesheet" href="style.css">
     <style>
         :root {
-            --bg-top: #eef2ff;
-            --bg-mid: #f8fafc;
-            --bg-bottom: #fff7ed;
+            --ash-dark: #3b4252;
+            --ash-mid: #4c566a;
+            --ash-soft: #e5e9f0;
+            --bg-page: #f4f5f7;
             --card-bg: #ffffff;
-            --ink: #18203a;
-            --muted: #5c6784;
-            --border: #e2e8f0;
-            --indigo: #4f46e5;
-            --purple: #7c3aed;
-            --pink: #db2777;
-            --emerald: #10b981;
-            --emerald-dark: #059669;
-            --blue: #2563eb;
-            --amber: #f59e0b;
-            --rose: #e11d48;
-            --shadow-card: 0 12px 26px -6px rgba(79, 70, 229, 0.16), 0 4px 12px -2px rgba(15, 23, 42, 0.07);
+            --ink: #242933;
+            --muted: #5c6578;
+            --border: #dfe3ea;
+            --success: #0f766e;
+            --success-bg: #ecfdf5;
+            --success-border: #99f6e4;
+            --danger: #be123c;
+            --danger-bg: #fff1f2;
+            --shadow-card: 0 10px 24px -8px rgba(59, 66, 82, 0.14), 0 3px 10px -2px rgba(36, 41, 51, 0.06);
         }
 
         * { box-sizing: border-box; }
         body {
             font-family: system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
-            background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 48%, var(--bg-bottom) 100%);
+            background: var(--bg-page);
             margin: 0;
-            padding: 14px 14px 96px 14px;
+            padding: 12px 12px 96px 12px;
             color: var(--ink);
             min-height: 100vh;
         }
+
+        /* পেজের একদম ওপরে ব্যানার অ্যাড স্লট */
+        .top-banner-wrap {
+            max-width: 480px;
+            margin: 0 auto 12px auto;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 6px;
+            box-shadow: 0 4px 12px rgba(59, 66, 82, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 62px;
+            overflow: hidden;
+        }
+
         .task-container {
             max-width: 480px;
             margin: 0 auto;
-            background: rgba(255, 255, 255, 0.9);
-            backdrop-filter: blur(10px);
+            background: var(--card-bg);
             padding: 16px;
             border-radius: 18px;
             box-shadow: var(--shadow-card);
-            border: 1px solid #e0e7ff;
+            border: 1px solid var(--border);
         }
 
         /* Header */
@@ -58,7 +72,7 @@
             gap: 10px;
             margin-bottom: 14px;
             padding-bottom: 12px;
-            border-bottom: 1px solid #eef2ff;
+            border-bottom: 1px solid var(--border);
         }
         .header-left {
             display: flex;
@@ -68,15 +82,14 @@
         .header-icon {
             width: 44px;
             height: 44px;
-            border-radius: 14px;
-            background: linear-gradient(135deg, var(--indigo), var(--purple));
+            border-radius: 13px;
+            background: var(--ash-dark);
             color: #ffffff;
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 18px;
             flex-shrink: 0;
-            box-shadow: 0 6px 14px rgba(79, 70, 229, 0.25);
         }
         .task-header h2 {
             margin: 0;
@@ -91,9 +104,9 @@
             font-weight: 500;
         }
         .pkg-badge-top {
-            background: linear-gradient(135deg, #eef2ff, #fae8ff);
-            color: var(--indigo);
-            border: 1px solid #c7d2fe;
+            background: var(--ash-soft);
+            color: var(--ash-dark);
+            border: 1px solid #cbd5e1;
             padding: 6px 11px;
             border-radius: 999px;
             font-size: 11px;
@@ -106,12 +119,12 @@
 
         /* ডায়নামিক স্ট্যাটাস ও নোটিশ বক্স */
         #dynamic-status-box {
-            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 58%, #db2777 100%);
-            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: var(--ash-dark);
+            border: 1px solid var(--ash-mid);
             border-radius: 16px;
             padding: 14px 15px;
             margin-bottom: 14px;
-            box-shadow: 0 10px 22px -6px rgba(124, 58, 237, 0.28);
+            box-shadow: 0 8px 18px -6px rgba(59, 66, 82, 0.22);
             color: #ffffff;
         }
 
@@ -126,28 +139,19 @@
             border-radius: 14px;
             padding: 12px 8px;
             text-align: center;
-            border: 1px solid transparent;
-            box-shadow: 0 6px 14px -4px rgba(15, 23, 42, 0.08);
-        }
-        .stat-total {
-            background: #ffffff;
-            border-color: #c7d2fe;
-            color: var(--indigo);
+            border: 1px solid var(--border);
+            background: #f8fafc;
+            color: var(--ash-dark);
         }
         .stat-done {
-            background: linear-gradient(135deg, #10b981, #059669);
-            border-color: transparent;
+            background: var(--ash-mid);
+            border-color: var(--ash-dark);
             color: #ffffff;
-        }
-        .stat-left {
-            background: #ffffff;
-            border-color: #c7d2fe;
-            color: var(--indigo);
         }
         .stat-label {
             font-size: 11px;
             font-weight: 700;
-            opacity: 0.94;
+            opacity: 0.92;
             margin-bottom: 3px;
             display: block;
         }
@@ -161,189 +165,185 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 12px;
-            font-size: 13.5px;
+            margin-bottom: 14px;
+            font-size: 14px;
             font-weight: 800;
             color: var(--ink);
         }
         .list-section-header span.rate-pill {
-            background: linear-gradient(135deg, #10b981, #059669);
-            color: #ffffff;
-            padding: 4px 10px;
+            background: var(--ash-soft);
+            color: var(--ash-dark);
+            border: 1px solid #cbd5e1;
+            padding: 5px 11px;
             border-radius: 999px;
-            font-size: 11px;
+            font-size: 11.5px;
             font-weight: 800;
-            box-shadow: 0 4px 10px rgba(16, 185, 129, 0.22);
         }
 
-        /* সিরিয়াল টাস্ক বাটন কার্ড (বড় ও মোটা) */
+        /* ডেমো স্টাইলের বড় ও মোটা টাস্ক কার্ড */
         .serial-task-list {
             display: flex;
             flex-direction: column;
-            gap: 14px;
+            gap: 16px;
         }
-        .serial-task-btn {
-            position: relative;
+        .demo-task-card {
             width: 100%;
-            min-height: 96px !important;
-            height: auto !important;
+            background: #ffffff;
+            border: 1.5px solid var(--border);
+            border-radius: 20px;
+            padding: 18px;
+            box-shadow: var(--shadow-card);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+        }
+        .demo-task-card:hover {
+            transform: translateY(-2px);
+            border-color: #b8c2d1;
+            box-shadow: 0 14px 28px -8px rgba(59, 66, 82, 0.18);
+        }
+        .demo-task-card.state-completed {
+            background: #f8fafc;
+            border-color: #cbd5e1;
+        }
+        .demo-task-card.state-holiday {
+            background: var(--danger-bg);
+            border-color: #fecdd3;
+        }
+
+        .demo-card-top {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
-            padding: 18px 16px !important;
-            border-radius: 18px;
-            border: 1.5px solid #c7d2fe;
-            background: #ffffff;
-            color: var(--ink);
-            cursor: pointer;
-            text-align: left;
-            transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.2s ease;
-            box-shadow: var(--shadow-card);
-            font-family: inherit;
+            gap: 8px;
         }
-        .serial-task-btn:hover:not(:disabled) {
-            transform: translateY(-2px);
-            box-shadow: 0 14px 26px -6px rgba(79, 70, 229, 0.22);
-        }
-        .serial-task-btn:active:not(:disabled) {
-            transform: scale(0.985);
-        }
-
-        .serial-task-btn.state-available {
-            background: linear-gradient(135deg, #ffffff 0%, #eef2ff 100%);
-            border-color: #a5b4fc;
-            color: var(--ink);
-        }
-        .serial-task-btn.state-processing {
-            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
-            border-color: #f59e0b;
-            color: #78350f;
-            cursor: wait;
-        }
-        .serial-task-btn.state-completed {
-            background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
-            border-color: #6ee7b7;
-            color: #065f46;
-            box-shadow: none;
-            cursor: not-allowed;
-            opacity: 0.96;
-        }
-        .serial-task-btn.state-holiday {
-            background: linear-gradient(135deg, #ffe4e6 0%, #fecdd3 100%);
-            border-color: #fda4af;
-            color: #9f1239;
-            box-shadow: none;
-            cursor: not-allowed;
-            opacity: 0.94;
-        }
-
-        .task-btn-left {
-            display: flex;
+        .demo-cat-pill {
+            display: inline-flex;
             align-items: center;
-            gap: 12px;
-            min-width: 0;
-            flex: 1;
+            padding: 5px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 800;
+            background: var(--ash-soft);
+            color: var(--ash-dark);
         }
-        .task-num-badge {
-            width: 46px;
-            height: 46px;
+        .demo-reward-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 5px 12px;
+            border-radius: 10px;
+            font-size: 12.5px;
+            font-weight: 800;
+            background: #f1f5f9;
+            color: var(--ink);
+            border: 1px solid #cbd5e1;
+        }
+ .demo-card-mid {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+        }
+        .demo-icon-box {
+            width: 50px;
+            height: 50px;
             border-radius: 14px;
+            background: var(--bg-page);
+            border: 1px solid var(--border);
+            color: var(--ash-dark);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-weight: 800;
-            font-size: 17px;
+            font-size: 20px;
             flex-shrink: 0;
-            background: linear-gradient(135deg, var(--indigo), var(--purple));
-            color: #ffffff;
-            box-shadow: 0 6px 14px rgba(79, 70, 229, 0.24);
         }
-        .state-processing .task-num-badge {
-            background: linear-gradient(135deg, #f59e0b, #ea580c);
+        .state-completed .demo-icon-box {
+            background: var(--ash-dark);
+            border-color: var(--ash-dark);
             color: #ffffff;
         }
-        .state-completed .task-num-badge {
-            background: linear-gradient(135deg, #10b981, #059669);
-            color: #ffffff;
-            box-shadow: 0 4px 10px rgba(16, 185, 129, 0.25);
-        }
-        .state-holiday .task-num-badge {
-            background: linear-gradient(135deg, #f43f5e, #e11d48);
-            color: #ffffff;
-            box-shadow: none;
+        .state-holiday .demo-icon-box {
+            background: #ffe4e6;
+            border-color: #fda4af;
+            color: var(--danger);
         }
 
-        .task-main-info {
-            display: flex;
-            flex-direction: column;
-            min-width: 0;
+        .demo-card-text {
             flex: 1;
-            gap: 4px;
+            min-width: 0;
         }
-        .task-main-title {
-            font-size: 15.5px;
+        .demo-card-title {
+            margin: 0 0 5px 0;
+            font-size: 17px;
             font-weight: 800;
+            color: var(--ink);
             line-height: 1.3;
         }
-        .task-sub-status {
-            font-size: 12px;
-            color: var(--muted);
-            font-weight: 600;
-            line-height: 1.35;
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-        }
-        .state-completed .task-sub-status {
-            color: #047857;
-            font-weight: 700;
-        }
-
-        .task-btn-right {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-end;
-            gap: 6px;
-            flex-shrink: 0;
-        }
-        .reward-chip {
+        .demo-card-desc {
+            margin: 0;
             font-size: 13px;
-            font-weight: 800;
-            padding: 4px 10px;
-            border-radius: 10px;
-            background: linear-gradient(135deg, #ecfdf5, #d1fae5);
-            color: #047857;
-            border: 1px solid #a7f3d0;
-            white-space: nowrap;
-        }
-        .state-completed .reward-chip,
-        .state-holiday .reward-chip {
-            background: #ffffff;
-            color: #334155;
-            border-color: #cbd5e1;
-        }
-        .mini-tag {
-            font-size: 11px;
-            font-weight: 700;
-            padding: 2px 8px;
-            border-radius: 8px;
-            background: rgba(79, 70, 229, 0.08);
-            color: var(--indigo);
-            white-space: nowrap;
+            color: var(--muted);
+            line-height: 1.5;
+            font-weight: 500;
         }
 
-        /* মাইক্রো-টাস্ক পপআপ মডাল */
+        .demo-card-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding-top: 6px;
+        }
+        .demo-meta-info {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--muted);
+        }
+        .demo-start-btn {
+            border: none;
+            border-radius: 12px;
+            padding: 11px 18px;
+            font-size: 13.5px;
+            font-weight: 800;
+            cursor: pointer;
+            background: var(--ash-dark);
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-family: inherit;
+            transition: background 0.15s ease, transform 0.12s ease;
+        }
+        .demo-start-btn:hover:not(:disabled) {
+            background: var(--ash-mid);
+        }
+        .demo-start-btn:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+        .demo-start-btn.done-btn {
+            background: #e2e8f0;
+            color: var(--ash-dark);
+            cursor: not-allowed;
+        }
+        .demo-start-btn.holiday-btn {
+            background: #fecdd3;
+            color: var(--danger);
+            cursor: not-allowed;
+        }
+
+        /* ডেমো স্টাইলের প্রিমিয়াম পপআপ মডাল */
         .micro-modal-backdrop {
             position: fixed;
             inset: 0;
-            background: rgba(15, 23, 42, 0.62);
+            background: rgba(36, 41, 51, 0.62);
             backdrop-filter: blur(4px);
             display: none;
             align-items: center;
             justify-content: center;
-            padding: 16px;
+            padding: 14px;
             z-index: 2000;
         }
         .micro-modal-backdrop.open {
@@ -352,13 +352,20 @@
         .micro-modal-card {
             width: 100%;
             max-width: 440px;
-            max-height: 88vh;
+            max-height: 90vh;
             overflow-y: auto;
             background: #ffffff;
-            border-radius: 18px;
+            border-radius: 20px;
             padding: 18px;
-            box-shadow: 0 20px 40px rgba(15, 23, 42, 0.3);
-            border: 1px solid #e0e7ff;
+            box-shadow: 0 22px 44px rgba(36, 41, 51, 0.28);
+            border: 1px solid var(--border);
+        }
+        .micro-modal-top-badges {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
         }
         .micro-modal-head {
             display: flex;
@@ -366,54 +373,231 @@
             justify-content: space-between;
             gap: 10px;
             padding-bottom: 12px;
-            border-bottom: 1px solid #eef2ff;
+            border-bottom: 1px solid var(--border);
             margin-bottom: 14px;
         }
         .micro-modal-title {
             margin: 0;
-            font-size: 16px;
+            font-size: 18px;
             font-weight: 800;
             color: var(--ink);
-        }
-        .micro-modal-sub {
-            margin: 3px 0 0;
-            font-size: 12px;
-            color: var(--muted);
-            font-weight: 600;
         }
         .micro-close-btn {
             width: 34px;
             height: 34px;
             border-radius: 10px;
-            border: 1px solid #e2e8f0;
-            background: #f8fafc;
+            border: 1px solid var(--border);
+            background: var(--bg-page);
             color: var(--ink);
-            font-size: 16px;
+            font-size: 18px;
             font-weight: 700;
             cursor: pointer;
             flex-shrink: 0;
         }
-        .micro-question-box {
+
+        /* মডালের ভেতরের স্যাম্পল / কনটেক্সট / প্রিভিউ বক্সসমূহ */
+        .demo-preview-box {
+            border: 1.5px dashed #cbd5e1;
             background: #f8fafc;
-            border: 1px solid #e2e8f0;
             border-radius: 14px;
-            padding: 13px;
+            padding: 12px;
+            margin-bottom: 14px;
+        }
+        .demo-preview-tag {
+            display: inline-block;
+            background: var(--ash-soft);
+            color: var(--ash-dark);
+            font-size: 11px;
+            font-weight: 800;
+            padding: 3px 9px;
+            border-radius: 7px;
+            margin-bottom: 6px;
+        }
+        .demo-preview-text {
+            margin: 0;
+            font-size: 12.5px;
+            color: var(--muted);
+            line-height: 1.5;
+        }
+
+        .demo-sample-ui-card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px;
+            margin-bottom: 14px;
+            box-shadow: 0 4px 12px rgba(59, 66, 82, 0.06);
+        }
+        .demo-sample-ui-label {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+        .demo-sample-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            background: #f8fafc;
+        }
+        .demo-sample-pill-btn {
+            background: var(--ash-dark);
+            color: #ffffff;
+            border-radius: 8px;
+            padding: 7px 12px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .demo-post-compare-card {
+            border: 1.5px solid var(--border);
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 12px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.14s ease;
+        }
+        .demo-post-compare-card.selected {
+            border-color: var(--ash-dark);
+            background: #f1f5f9;
+        }
+        .demo-post-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--ash-dark);
+            margin-bottom: 6px;
+        }
+        .demo-post-title {
+            font-size: 14.5px;
+            font-weight: 800;
+            color: var(--ink);
+            margin: 0 0 4px;
+        }
+        .demo-post-body {
+            font-size: 12.5px;
+            color: var(--muted);
+            margin: 0;
+            line-height: 1.45;
+        }
+
+        .demo-rating-strip {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .demo-star-btn {
+            padding: 8px 4px;
+            border-radius: 10px;
+            border: 1.5px solid var(--border);
+            background: #ffffff;
+            color: var(--ink);
+            font-size: 12.5px;
+            font-weight: 800;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .demo-star-btn.selected {
+            background: var(--ash-dark);
+            color: #ffffff;
+            border-color: var(--ash-dark);
+        }
+
+        .demo-load-status-box {
+            border: 1px solid var(--border);
+            background: #f8fafc;
+            border-radius: 14px;
+            padding: 12px;
+            margin-bottom: 14px;
+        }
+        .demo-load-url-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+        .demo-load-url-text {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--ink);
+            word-break: break-all;
+            flex: 1;
+        }
+        .demo-load-badge {
+            background: var(--success-bg);
+            color: var(--success);
+            border: 1px solid var(--success-border);
+            font-size: 11.5px;
+            font-weight: 800;
+            padding: 4px 9px;
+            border-radius: 8px;
+            white-space: nowrap;
+        }
+        .demo-load-bar {
+            height: 6px;
+            width: 100%;
+            background: var(--ash-dark);
+            border-radius: 999px;
+            margin-bottom: 8px;
+        }
+        .micro-open-link-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: var(--ash-dark);
+            color: #ffffff;
+            text-decoration: none;
+            padding: 8px 13px;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+.demo-keyword-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 11px 12px;
+            margin-bottom: 14px;
+        }
+        .demo-keyword-badge {
+            background: var(--ash-soft);
+            color: var(--ash-dark);
+            font-size: 11.5px;
+            font-weight: 800;
+            padding: 6px 9px;
+            border-radius: 9px;
+            line-height: 1.25;
+            flex-shrink: 0;
+        }
+        .demo-keyword-val {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--ink);
+        }
+
+        .micro-question-box {
             margin-bottom: 14px;
         }
         .micro-question-text {
-            margin: 0 0 8px;
-            font-size: 14px;
-            font-weight: 700;
+            margin: 0 0 10px;
+            font-size: 14.5px;
+            font-weight: 800;
             color: var(--ink);
-            line-height: 1.5;
-        }
-        .micro-context-note {
-            font-size: 12px;
-            color: var(--muted);
-            background: #eef2ff;
-            padding: 8px 10px;
-            border-radius: 10px;
-            margin-bottom: 10px;
             line-height: 1.45;
         }
         .micro-options-list {
@@ -424,9 +608,9 @@
         .micro-option-btn {
             width: 100%;
             text-align: left;
-            padding: 11px 12px;
+            padding: 12px 13px;
             border-radius: 12px;
-            border: 1.5px solid #cbd5e1;
+            border: 1.5px solid var(--border);
             background: #ffffff;
             color: var(--ink);
             font-size: 13px;
@@ -436,43 +620,42 @@
             font-family: inherit;
         }
         .micro-option-btn.selected {
-            border-color: var(--indigo);
-            background: #eef2ff;
-            color: var(--indigo);
+            border-color: var(--ash-dark);
+            background: var(--ash-soft);
+            color: var(--ash-dark);
         }
-        .micro-page-load-box {
-            border: 1px dashed #93c5fd;
-            background: #eff6ff;
+
+        .micro-modal-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .micro-cancel-btn {
+            width: 100%;
+            padding: 11px;
             border-radius: 12px;
-            padding: 12px;
-            margin-bottom: 12px;
-            text-align: center;
-        }
-        .micro-open-link-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
-            background: linear-gradient(135deg, var(--blue), var(--indigo));
-            color: #ffffff;
-            text-decoration: none;
-            padding: 9px 14px;
-            border-radius: 10px;
-            font-size: 12.5px;
+            border: 1px solid var(--border);
+            background: #f8fafc;
+            color: var(--ink);
+            font-size: 13.5px;
             font-weight: 700;
-            margin-top: 6px;
+            cursor: pointer;
+            font-family: inherit;
         }
         .micro-submit-btn {
             width: 100%;
             padding: 13px;
-            border-radius: 13px;
+            border-radius: 12px;
             border: none;
-            background: linear-gradient(135deg, #10b981, #059669);
+            background: var(--ash-dark);
             color: #ffffff;
             font-size: 14px;
             font-weight: 800;
             cursor: pointer;
-            box-shadow: 0 8px 18px rgba(16, 185, 129, 0.25);
             font-family: inherit;
+        }
+        .micro-submit-btn:hover:not(:disabled) {
+            background: var(--ash-mid);
         }
         .micro-submit-btn:disabled {
             opacity: 0.65;
@@ -495,13 +678,13 @@
             transform: translateX(-50%);
             width: 100%;
             max-width: 480px;
-            background: rgba(255, 255, 255, 0.97);
+            background: rgba(255, 255, 255, 0.98);
             backdrop-filter: blur(10px);
             display: flex;
             justify-content: space-around;
             padding: 7px 6px 9px;
             border-top: 1px solid var(--border);
-            box-shadow: 0 -6px 20px rgba(79, 70, 229, 0.1);
+            box-shadow: 0 -6px 20px rgba(59, 66, 82, 0.1);
             z-index: 1000;
         }
         .nav-item {
@@ -522,15 +705,29 @@
             margin-bottom: 0;
         }
         .nav-item.active {
-            background: linear-gradient(135deg, var(--indigo), var(--purple));
+            background: var(--ash-dark);
             color: #ffffff;
             font-weight: 700;
-            box-shadow: 0 5px 12px rgba(79, 70, 229, 0.28);
         }
     </style>
 </head>
-
 <body>
+    <!-- পেজের ওপরে ব্যানার অ্যাড স্লট -->
+    <div class="top-banner-wrap">
+        <div class="taskora-banner-320x50" style="width: 100%; max-width: 320px; height: 50px; margin: 0 auto; overflow: hidden; display: flex; align-items: center; justify-content: center; border-radius: 8px;">
+            <script>
+                atOptions = {
+                    'key' : 'ef70bb41c6b9c54cf3d9448db4f94f11',
+                    'format' : 'iframe',
+                    'height' : 50,
+                    'width' : 320,
+                    'params' : {}
+                };
+            </script>
+            <script src="https://bauval.org/22/ef70bb41c6b9c54cf3d9448db4f94f11"></script>
+        </div>
+    </div>
+
     <div class="task-container">
         <div class="task-header">
             <div class="header-left">
@@ -550,9 +747,9 @@
             <div id="task-ongoing-box" style="display: block;">
                 <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;"> 
                     <span style="font-size: 16px;">💡</span>
-                    <span style="font-size: 14px; font-weight: 800; color: #fde047;">জরুরি নির্দেশনা</span>
+                    <span style="font-size: 14px; font-weight: 800; color: #f8fafc;">জরুরি নির্দেশনা</span>
                 </div>
-                <p style="margin: 0; font-size: 12px; color: rgba(255,255,255,0.95); line-height: 1.55;">
+                <p style="margin: 0; font-size: 12px; color: rgba(255,255,255,0.92); line-height: 1.55;">
                     কাজের নিয়মাবলী বা সতর্কতা বক্স:<br>
                     *প্রতিটি টাস্ক কার্ডে ক্লিক করে পপআপে কাজ সম্পন্ন করুন।<br>
                     *সঠিক ফিডব্যাক, রেটিং বা পেজ যাচাই করে রিওয়ার্ড সংগ্রহ করুন।<br>
@@ -561,8 +758,8 @@
             </div>
             <div id="task-finished-box" style="display: none; text-align: center;">
                 <div style="font-size: 22px; margin-bottom: 5px;">🎉</div>
-                <h4 style="margin: 0 0 5px 0; font-size: 14px; color: #fde047; font-weight: 800;">অভিনন্দন! আজকের সমস্ত টাস্ক সম্পন্ন</h4>
-                <p style="margin: 0; font-size: 11px; color: rgba(255,255,255,0.92); line-height: 1.45;">
+                <h4 style="margin: 0 0 5px 0; font-size: 14px; color: #ffffff; font-weight: 800;">অভিনন্দন! আজকের সমস্ত টাস্ক সম্পন্ন</h4>
+                <p style="margin: 0; font-size: 11px; color: rgba(255,255,255,0.9); line-height: 1.45;">
                     আপনার প্যাকেজের আজকের সমস্ত কাজ সফলভাবে শেষ হয়েছে। আগামীকাল নতুন টাস্কের জন্য প্রস্তুত থাকুন!
                 </p>
             </div>
@@ -570,7 +767,7 @@
 
         <!-- কাজের হিসাব -->
         <div class="stats-grid" id="userInfoBox" style="display: none;">
-            <div class="stat-box stat-total">
+            <div class="stat-box">
                 <span class="stat-label">মোট বরাদ্দ</span>
                 <span class="stat-value" id="totalTaskStat">0 টি</span>
             </div>
@@ -578,16 +775,16 @@
                 <span class="stat-label">কমপ্লিট হয়েছে</span>
                 <span class="stat-value" id="completedTaskStat">0 টি</span>
             </div>
-            <div class="stat-box stat-left">
+            <div class="stat-box">
                 <span class="stat-label">বাকি আছে</span>
                 <span class="stat-value" id="remainingTaskStat">0 টি</span>
             </div>
         </div>
 
-        <!-- সিরিয়াল টাস্ক বাটন সেকশন -->
+        <!-- ডেমো স্টাইলের টাস্ক লিস্ট সেকশন -->
         <div id="taskCard" style="display: none;">
             <div class="list-section-header">
-                <span><i class="fa-solid fa-layer-group" style="color: var(--indigo);"></i> আজকের টাস্ক তালিকা</span>
+                <span><i class="fa-solid fa-layer-group" style="color: var(--ash-dark);"></i> আজকের টাস্ক তালিকা</span>
                 <span class="rate-pill">প্রতি টাস্ক: ৳ <span id="rewardText">10</span></span>
             </div>
 
@@ -595,33 +792,17 @@
         </div>
 
         <div id="noPackageMsg" class="no-package-box" style="display: none;">
-            <p style="font-size: 17px; color: #e11d48; font-weight: 800; margin-bottom: 18px;" id="noPackageText">কোনো সক্রিয় প্যাকেজ নেই! কাজ করতে প্যাকেজ কিনুন।</p>
-            <a href="package.html" style="display: inline-block; background: linear-gradient(135deg, #4f46e5, #7c3aed); color: white; padding: 12px 24px; font-size: 16px; font-weight: 700; text-decoration: none; border-radius: 12px; box-shadow: 0 8px 18px rgba(79, 70, 229, 0.25);">প্যাকেজ কিনুন</a>
-        </div>
-
-        <!-- ৩২০x৫০ ব্যানার স্লট -->
-        <div class="taskora-banner-320x50" style="width: 100%; max-width: 320px; height: 50px; margin: 14px auto 4px; overflow: hidden; display: flex; align-items: center; justify-content: center; border-radius: 10px;">
-          <script>
-            atOptions = {
-              'key' : 'ef70bb41c6b9c54cf3d9448db4f94f11',
-              'format' : 'iframe',
-              'height' : 50,
-              'width' : 320,
-              'params' : {}
-            };
-          </script>
-          <script src="https://bauval.org/22/ef70bb41c6b9c54cf3d9448db4f94f11"></script>
+            <p style="font-size: 17px; color: var(--danger); font-weight: 800; margin-bottom: 18px;" id="noPackageText">কোনো সক্রিয় প্যাকেজ নেই! কাজ করতে প্যাকেজ কিনুন।</p>
+            <a href="package.html" style="display: inline-block; background: var(--ash-dark); color: white; padding: 12px 24px; font-size: 16px; font-weight: 700; text-decoration: none; border-radius: 12px;">প্যাকেজ কিনুন</a>
         </div>
     </div>
 
-    <!-- মাইক্রো-টাস্ক পপআপ মডাল -->
+    <!-- ডেমো স্টাইলের মাইক্রো-টাস্ক পপআপ মডাল -->
     <div class="micro-modal-backdrop" id="microTaskModal" role="dialog" aria-modal="true">
         <div class="micro-modal-card">
+            <div class="micro-modal-top-badges" id="microModalTopBadges"></div>
             <div class="micro-modal-head">
-                <div>
-                    <h3 class="micro-modal-title" id="microModalTitle">টাস্ক</h3>
-                    <p class="micro-modal-sub" id="microModalSub">প্রশ্ন বা কাজ সম্পন্ন করে রিওয়ার্ড নিন</p>
-                </div>
+                <h3 class="micro-modal-title" id="microModalTitle">টাস্ক</h3>
                 <button type="button" class="micro-close-btn" id="microModalCloseBtn" aria-label="বন্ধ করুন">&times;</button>
             </div>
             <div id="microModalBody"></div>
@@ -651,7 +832,6 @@
             <span>প্রোফাইল</span>
         </a>
     </nav>
-
     <script type="module">
       import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
       import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
@@ -703,209 +883,384 @@
       const TASK_TYPES = [
         {
           key: "ui_ux_feedback",
+          categoryLabel: "নির্বাচিত টাস্ক • UI/UX",
+          modalTag: "ফিডব্যাক",
           title: "UI/UX ফিডব্যাক টাস্ক",
-          shortDesc: "ডিজাইন ও বাটনের স্পষ্টতা যাচাই করুন",
-          iconClass: "fa-solid fa-sliders",
-          mode: "choice"
+          shortDesc: "একটি অ্যাপ ড্যাশবোর্ড লেআউট দেখে বাটন ও ডিজাইনের স্পষ্টতা সম্পর্কে দ্রুত মতামত দিন।",
+          metaLabel: "দ্রুত যাচাই • পপআপ",
+          iconClass: "fa-solid fa-border-all",
+          mode: "ui_ux"
         },
         {
           key: "content_rating",
+          categoryLabel: "নির্বাচিত টাস্ক • ক্রিয়েটিভ",
+          modalTag: "কন্টেন্ট",
           title: "কন্টেন্ট রেটিং",
-          shortDesc: "কনটেন্ট ও ক্যাপশনের মান রেট করুন",
-          iconClass: "fa-solid fa-star",
-          mode: "choice"
+          shortDesc: "দুটি সোশ্যাল পোস্ট কার্ড তুলনা করে কোনটি বেশি আকর্ষণীয় এবং ক্যাপশন কতটা প্রাসঙ্গিক তা রেট করুন।",
+          metaLabel: "তুলনা ও রেটিং",
+          iconClass: "fa-regular fa-star",
+          mode: "content_rating"
         },
         {
           key: "page_load",
+          categoryLabel: "নির্বাচিত টাস্ক • লোড চেক",
+          modalTag: "পেজ লোড",
           title: "পেজ লোড",
-          shortDesc: "নির্ধারিত পেজ লোড হয়ে ঠিকমতো খুলেছে কি না দেখুন",
+          shortDesc: "নির্ধারিত পেজ লোড হয়ে ঠিকমতো খুলেছে কি না দেখুন এবং লোডিং স্ট্যাটাস নির্বাচন করে জমা দিন।",
+          metaLabel: "পেজ যাচাই",
           iconClass: "fa-solid fa-globe",
           mode: "page_load"
         },
         {
           key: "search_relevance",
+          categoryLabel: "নির্বাচিত টাস্ক • সার্চ",
+          modalTag: "সার্চ চেক",
           title: "সার্চ রেজাল্ট রেলেভেন্স চেক",
-          shortDesc: "সার্চ কিওয়ার্ডের সাথে মানানসই রেজাল্ট বেছে নিন",
+          shortDesc: "প্রদত্ত সার্চ কিওয়ার্ডের সাথে কোন রেজাল্টটি সবচেয়ে প্রাসঙ্গিক ও সঠিক তা যাচাই করে নির্বাচন করুন।",
+          metaLabel: "কিওয়ার্ড যাচাই",
           iconClass: "fa-solid fa-magnifying-glass",
-          mode: "choice"
+          mode: "search_relevance"
         },
         {
           key: "notification_ab",
+          categoryLabel: "নির্বাচিত টাস্ক • A/B টেস্ট",
+          modalTag: "নোটিফিকেশন",
           title: "নোটিফিকেশন মেসেজ A/B টেস্ট",
-          shortDesc: "দুটি মেসেজের মধ্যে কোনটি বেশি পরিষ্কার তা বলুন",
-          iconClass: "fa-solid fa-bell",
-          mode: "choice"
+          shortDesc: "দুটি নোটিফিকেশন মেসেজ ভ্যারিয়েন্ট পড়ে কোনটি বেশি পরিষ্কার ও বিশ্বাসযোগ্য তা বেছে নিন।",
+          metaLabel: "A/B যাচাই",
+          iconClass: "fa-regular fa-bell",
+          mode: "notification_ab"
         }
       ];
 
       const DEFAULT_TASK_QUESTIONS = {
         ui_ux_feedback: [
           {
+            question: "এই ইন্টারফেস সম্পর্কে আপনার পর্যবেক্ষণ নির্বাচন করুন:",
+            context: "স্যাম্পল অ্যাপ স্ক্রিন: \"বাজেট ট্র্যাকার প্রো\" মোবাইল ভিউ",
+            sampleTitle: "চলতি মাসের ব্যয়",
+            sampleValue: "৳ ১২,৪৫০",
+            sampleAction: "+ নতুন খরচ",
+            options: [
+              "ড্যাশবোর্ডের মূল বাটন ও কার্ডগুলো খুব পরিষ্কার দেখাচ্ছে",
+              "ফন্ট সাইজ ও রঙের কন্ট্রাস্ট চোখের জন্য আরামদায়ক",
+              "মোবাইল স্ক্রিনে বাটনগুলো আরও একটু বড় হলে ভালো হতো"
+            ]
+          },
+          {
             question: "অ্যাপের মূল মেনু বাটনগুলো কি সহজে চোখে পড়ছে ও বোঝা যাচ্ছে?",
-            context: "হোম ও নেভিগেশন লেআউট পর্যালোচনা",
-            options: ["হ্যাঁ, একদম পরিষ্কার", "মোটামুটি ভালো", "আরও বড় বা স্পষ্ট হওয়া উচিত"]
+            context: "স্যাম্পল অ্যাপ স্ক্রিন: \"হোম ও নেভিগেশন\" মোবাইল ভিউ",
+            sampleTitle: "দ্রুত নেভিগেশন",
+            sampleValue: "৫টি মেনু",
+            sampleAction: "দেখুন",
+            options: [
+              "হ্যাঁ, একদম পরিষ্কার",
+              "মোটামুটি ভালো",
+              "আরও বড় বা স্পষ্ট হওয়া উচিত"
+            ]
           },
           {
             question: "প্রোফাইল ও ওয়ালেট কার্ডের লেখা ও রঙের কনট্রাস্ট কেমন মনে হয়েছে?",
-            context: "ব্যালেন্স ও স্ট্যাটাস কার্ড ডিজাইন চেক",
-            options: ["খুবই আরামদায়ক ও পঠনযোগ্য", "সাধারণ, ঠিক আছে", "রঙ বা ফন্ট বদলানো দরকার"]
+            context: "স্যাম্পল অ্যাপ স্ক্রিন: \"ওয়ালেট সারাংশ\" মোবাইল ভিউ",
+            sampleTitle: "বর্তমান ব্যালেন্স",
+            sampleValue: "৳ ১,২৫০",
+            sampleAction: "বিস্তারিত",
+            options: [
+              "খুবই আরামদায়ক ও পঠনযোগ্য",
+              "সাধারণ, ঠিক আছে",
+              "রঙ বা ফন্ট বদলানো দরকার"
+            ]
           },
           {
             question: "মোবাইল স্ক্রিনে বাটনগুলোতে চাপ দিতে কোনো অসুবিধা হচ্ছে কি?",
-            context: "টাচ এরিয়া ও স্পেসিং যাচাই",
-            options: ["কোনো অসুবিধা নেই", "সামান্য ঘন মনে হয়েছে", "বাটনের দূরত্ব বাড়ানো উচিত"]
-          },
-          {
-            question: "নতুন ইউজার ঢুকলে কোন সেকশনটি সবচেয়ে দ্রুত বুঝতে পারবে?",
-            context: "ফার্স্ট-ইম্প্রেশন লেআউট যাচাই",
-            options: ["টাস্ক ও প্যাকেজ কার্ড", "উপরের ব্যালেন্স সারাংশ", "নিচের নেভিগেশন বার"]
+            context: "স্যাম্পল অ্যাপ স্ক্রিন: \"টাচ অ্যাকশন\" মোবাইল ভিউ",
+            sampleTitle: "কুইক অ্যাকশন",
+            sampleValue: "রেডি",
+            sampleAction: "টেস্ট",
+            options: [
+              "কোনো অসুবিধা নেই",
+              "সামান্য ঘন মনে হয়েছে",
+              "বাটনের দূরত্ব বাড়ানো উচিত"
+            ]
           },
           {
             question: "পপআপ বা নোটিফিকেশন বক্সের ডিজাইন কতটা গোছানো মনে হয়েছে?",
-            context: "মডাল ও অ্যালার্ট ইউজার এক্সপেরিয়েন্স",
-            options: ["খুব গোছানো ও আধুনিক", "মোটামুটি গ্রহণযোগ্য", "আরও সহজ করা প্রয়োজন"]
+            context: "স্যাম্পল অ্যাপ স্ক্রিন: \"মডাল ভিউ\" মোবাইল ভিউ",
+            sampleTitle: "সিস্টেম কার্ড",
+            sampleValue: "সক্রিয়",
+            sampleAction: "যাচাই",
+            options: [
+              "খুব গোছানো ও আধুনিক",
+              "মোটামুটি গ্রহণযোগ্য",
+              "আরও সহজ করা প্রয়োজন"
+            ]
           }
         ],
         content_rating: [
           {
-            question: "একটি প্রমোশনাল পোস্টের হেডলাইন ও ছবি কতটা সামঞ্জস্যপূর্ণ?",
-            context: "সোশ্যাল পোস্ট কনটেন্ট মান যাচাই",
-            options: ["খুব ভালোভাবে মিলেছে", "মাঝারি মানের", "সংশোধন প্রয়োজন"]
+            question: "১. কোন পোস্ট কার্ডটি প্রথম নজরে বেশি আকর্ষণীয় মনে হচ্ছে?",
+            ratingLabel: "২. ক্যাপশনের মান রেটিং দিন (১-৫):",
+            cardA: {
+              label: "পোস্ট কার্ড A",
+              title: "প্রতিদিন ২০ মিনিট বই পড়ার অভ্যাস গড়ুন",
+              body: "ঘুমানোর আগে ফোন দূরে রেখে মাত্র ১০ পৃষ্ঠা বই পড়লে মন শান্ত থাকে। #বইপড়া #অভ্যাস"
+            },
+            cardB: {
+              label: "পোস্ট কার্ড B",
+              title: "কাজের ফোকাস ধরে রাখার ৩টি সহজ নিয়ম",
+              body: "একসাথে অনেক কাজ না করে একটি কাজ শেষ করে পরেরটি শুরু করুন। #ফোকাস #সময়েরসদ্ব্যবহার"
+            },
+            options: [
+              "পোস্ট কার্ড A বেশি আকর্ষণীয়",
+              "পোস্ট কার্ড B বেশি আকর্ষণীয়",
+              "দুটি পোস্ট কার্ডই সমান ভালো"
+            ]
           },
           {
-            question: "ছোট ভিডিও বা রিলসের ক্যাপশন পড়ে মূল বিষয়টি কি পরিষ্কার বোঝা যায়?",
-            context: "ক্যাপশন পঠনযোগ্যতা রেটিং",
-            options: ["হ্যাঁ, একদম স্পষ্ট", "আংশিক বোঝা যায়", "অস্পষ্ট বা অগোছালো"]
+            question: "১. কোন পোস্ট কার্ডটি প্রথম নজরে বেশি আকর্ষণীয় মনে হচ্ছে?",
+            ratingLabel: "২. ক্যাপশনের মান রেটিং দিন (১-৫):",
+            cardA: {
+              label: "পোস্ট কার্ড A",
+              title: "সকালে ১৫ মিনিট হাঁটার উপকারিতা",
+              body: "সতেজ বাতাসে নিয়মিত হাঁটলে সারাদিনের এনার্জি লেভেল ঠিক থাকে। #সুস্থতা #দৈনন্দিন"
+            },
+            cardB: {
+              label: "পোস্ট কার্ড B",
+              title: "নোট নেওয়ার সহজ ডিজিটাল পদ্ধতি",
+              body: "জরুরি পয়েন্টগুলো সাথে সাথে লিখে রাখলে কাজের ভুল কমে যায়। #প্রোডাক্টিভিটি #টিপস"
+            },
+            options: [
+              "পোস্ট কার্ড A বেশি আকর্ষণীয়",
+              "পোস্ট কার্ড B বেশি আকর্ষণীয়",
+              "দুটি পোস্ট কার্ডই সমান ভালো"
+            ]
           },
           {
-            question: "কোন ধরনের পোস্ট ইউজারদের বেশি আকৃষ্ট করতে পারে?",
-            context: "কনটেন্ট এনগেজমেন্ট যাচাই",
-            options: ["সংক্ষিপ্ত ও সরাসরি তথ্যবহুল পোস্ট", "বড় বর্ণনাসহ বিস্তারিত পোস্ট", "শুধু ছবি বা ব্যানারভিত্তিক পোস্ট"]
+            question: "১. কোন পোস্ট কার্ডটি প্রথম নজরে বেশি আকর্ষণীয় মনে হচ্ছে?",
+            ratingLabel: "২. ক্যাপশনের মান রেটিং দিন (১-৫):",
+            cardA: {
+              label: "পোস্ট কার্ড A",
+              title: "পর্যাপ্ত পানি পানের গুরুত্ব",
+              body: "কাজের মাঝে নিয়মিত পানি পান করলে ক্লান্তি কম অনুভূত হয়। #স্বাস্থ্য #যত্ন"
+            },
+            cardB: {
+              label: "পোস্ট কার্ড B",
+              title: "সাপ্তাহিক কাজের তালিকা গুছিয়ে নিন",
+              body: "সপ্তাহের শুরুতে গুরুত্বপূর্ণ কাজগুলো আলাদা করলে সময় বাঁচে। #পরিকল্পনা #কাজ"
+            },
+            options: [
+              "পোস্ট কার্ড A বেশি আকর্ষণীয়",
+              "পোস্ট কার্ড B বেশি আকর্ষণীয়",
+              "দুটি পোস্ট কার্ডই সমান ভালো"
+            ]
           },
           {
-            question: "পোস্টের শেষে কল-টু-অ্যাকশন (CTA) বাক্যটি কতটা স্বাভাবিক?",
-            context: "CTA ভাষা ও টোন যাচাই",
-            options: ["খুব স্বাভাবিক ও মানানসই", "মোটামুটি ঠিক আছে", "অতিরিক্ত প্রচারণামূলক মনে হয়েছে"]
+            question: "১. কোন পোস্ট কার্ডটি প্রথম নজরে বেশি আকর্ষণীয় মনে হচ্ছে?",
+            ratingLabel: "২. ক্যাপশনের মান রেটিং দিন (১-৫):",
+            cardA: {
+              label: "পোস্ট কার্ড A",
+              title: "পড়ার টেবিল পরিচ্ছন্ন রাখার অভ্যাস",
+              body: "অপ্রয়োজনীয় জিনিস সরিয়ে রাখলে মনোযোগ ধরে রাখা সহজ হয়। #পরিচ্ছন্নতা #অভ্যাস"
+            },
+            cardB: {
+              label: "পোস্ট কার্ড B",
+              title: "নতুন কিছু শেখার ছোট্ট শুরু",
+              body: "প্রতিদিন অল্প সময় দিয়ে নতুন বিষয় শিখলে আত্মবিশ্বাস বাড়ে। #শেখা #উন্নতি"
+            },
+            options: [
+              "পোস্ট কার্ড A বেশি আকর্ষণীয়",
+              "পোস্ট কার্ড B বেশি আকর্ষণীয়",
+              "দুটি পোস্ট কার্ডই সমান ভালো"
+            ]
           },
           {
-            question: "দৈনন্দিন আপডেট পোস্টে ইমোজি ও পয়েন্ট ব্যবহারের মাত্রা কেমন হওয়া উচিত?",
-            context: "ফরম্যাটিং স্টাইল রেটিং",
-            options: ["সীমিত ও পরিচ্ছন্ন", "মাঝারি মাত্রায়", "ইমোজি ছাড়া সাদামাটা"]
+            question: "১. কোন পোস্ট কার্ডটি প্রথম নজরে বেশি আকর্ষণীয় মনে হচ্ছে?",
+            ratingLabel: "২. ক্যাপশনের মান রেটিং দিন (১-৫):",
+            cardA: {
+              label: "পোস্ট কার্ড A",
+              title: "স্ক্রিন টাইম নিয়ন্ত্রণে রাখার সহজ কৌশল",
+              body: "নির্দিষ্ট সময় পর স্ক্রিন থেকে চোখ সরিয়ে বিশ্রাম নিন। #ডিজিটালহেলথ #বিশ্রাম"
+            },
+            cardB: {
+              label: "পোস্ট কার্ড B",
+              title: "সংক্ষিপ্ত ও স্পষ্ট বার্তার শক্তি",
+              body: "কথা যত পরিষ্কার হয়, পাঠকের বুঝতে তত সুবিধা হয়। #যোগাযোগ #স্পষ্টতা"
+            },
+            options: [
+              "পোস্ট কার্ড A বেশি আকর্ষণীয়",
+              "পোস্ট কার্ড B বেশি আকর্ষণীয়",
+              "দুটি পোস্ট কার্ডই সমান ভালো"
+            ]
           }
         ],
         page_load: [
           {
-            question: "নির্ধারিত পেজটি খোলার পর কি কোনো এরর ছাড়া সম্পূর্ণ লোড হয়েছে?",
-            context: "পেজ লোড স্ট্যাটাস যাচাই",
+            question: "লোডিং স্ট্যাটাস নির্বাচন করুন:",
+            context: "টার্গেট পেজ লোড হয়ে খুলেছে কি না যাচাই করে নিচের স্ট্যাটাস নিশ্চিত করুন।",
             url: "https://example.com",
-            options: ["হ্যাঁ, পুরো পেজ ঠিকমতো লোড হয়েছে", "একটু সময় নিয়ে লোড হয়েছে", "লোড হতে সমস্যা হয়েছে"]
+            options: [
+              "পেজ সম্পূর্ণ ও দ্রুত লোড হয়েছে (কোনো এরর নেই)",
+              "পেজ লোড হতে সামান্য সময় নিয়েছে",
+              "পেজ খুলতে সমস্যা হয়েছে"
+            ]
           },
           {
-            question: "মোবাইল নেটওয়ার্কে পেজটি ওপেন করার অভিজ্ঞতা কেমন ছিল?",
-            context: "পেজ লোড স্পিড ও রেসপন্সিভনেস",
+            question: "লোডিং স্ট্যাটাস নির্বাচন করুন:",
+            context: "মোবাইল নেটওয়ার্কে পেজটি খোলার পর লেআউট ঠিকমতো এসেছে কি না যাচাই করুন।",
             url: "https://example.com",
-            options: ["দ্রুত ও মসৃণভাবে খুলেছে", "মোটামুটি গতিতে খুলেছে", "খুব ধীরগতির ছিল"]
+            options: [
+              "পেজ সম্পূর্ণ ও দ্রুত লোড হয়েছে (কোনো এরর নেই)",
+              "পেজ লোড হতে সামান্য সময় নিয়েছে",
+              "পেজ খুলতে সমস্যা হয়েছে"
+            ]
           },
           {
-            question: "পেজের ভেতরের লেখা ও ছবি কি স্ক্রিনের মাপে ঠিকমতো বসেছে?",
-            context: "পেজ লেআউট ফিট যাচাই",
+            question: "লোডিং স্ট্যাটাস নির্বাচন করুন:",
+            context: "পেজের ভেতরের লেখা ও কন্টেন্ট স্ক্রিনে ঠিকমতো দৃশ্যমান হয়েছে কি না যাচাই করুন।",
             url: "https://example.com",
-            options: ["হ্যাঁ, স্ক্রিনে ঠিকমতো ফিট হয়েছে", "সামান্য স্ক্রল করতে হয়েছে", "লেআউট ভেঙে গেছে"]
+            options: [
+              "পেজ সম্পূর্ণ ও দ্রুত লোড হয়েছে (কোনো এরর নেই)",
+              "পেজ লোড হতে সামান্য সময় নিয়েছে",
+              "পেজ খুলতে সমস্যা হয়েছে"
+            ]
           },
           {
-            question: "পেজ লোড হওয়ার সময় কি কোনো অপ্রত্যাশিত রিডাইরেক্ট বা আটকে যাওয়ার ঘটনা ঘটেছে?",
-            context: "পেজ লোড স্থিতিশীলতা চেক",
+            question: "লোডিং স্ট্যাটাস নির্বাচন করুন:",
+            context: "পেজ লোড হওয়ার সময় কোনো অপ্রত্যাশিত সমস্যা ছাড়া খুলেছে কি না যাচাই করুন।",
             url: "https://example.com",
-            options: ["না, কোনো সমস্যা হয়নি", "একবার সামান্য আটকেছিল", "হ্যাঁ, সমস্যা দেখা দিয়েছে"]
+            options: [
+              "পেজ সম্পূর্ণ ও দ্রুত লোড হয়েছে (কোনো এরর নেই)",
+              "পেজ লোড হতে সামান্য সময় নিয়েছে",
+              "পেজ খুলতে সমস্যা হয়েছে"
+            ]
           },
           {
-            question: "পেজটি খোলার পর মূল কন্টেন্ট কি দ্রুত দৃশ্যমান হয়েছে?",
-            context: "First Contentful View যাচাই",
+            question: "লোডিং স্ট্যাটাস নির্বাচন করুন:",
+            context: "নির্ধারিত পেজটি ওপেন করার পর মূল অংশ দ্রুত দেখা গেছে কি না যাচাই করুন।",
             url: "https://example.com",
-            options: ["হ্যাঁ, দ্রুত দৃশ্যমান হয়েছে", "কয়েক সেকেন্ড পর এসেছে", "খুব দেরিতে এসেছে"]
+            options: [
+              "পেজ সম্পূর্ণ ও দ্রুত লোড হয়েছে (কোনো এরর নেই)",
+              "পেজ লোড হতে সামান্য সময় নিয়েছে",
+              "পেজ খুলতে সমস্যা হয়েছে"
+            ]
           }
         ],
         search_relevance: [
           {
-            question: "সার্চ কিওয়ার্ড: \"অনলাইন কোর্স\" — কোন রেজাল্টটি সবচেয়ে মানানসই?",
-            context: "সার্চ কিওয়ার্ড রেলেভেন্স যাচাই",
+            keyword: "\"নতুনদের জন্য অনলাইন স্কিল শেখার উপায়\"",
+            question: "উপরের সার্চ কিওয়ার্ডের সাথে কোন রেজাল্টটি সবচেয়ে প্রাসঙ্গিক?",
             options: [
-              "বিকল্প A: হাতেকলমে ওয়েব ডিজাইন ও স্কিল কোর্স তালিকা",
-              "বিকল্প B: পুরনো মোবাইল ফোনের পুরনো বিজ্ঞাপন"
+              "রেজাল্ট A: ঘরে বসে স্কিল শেখার সম্পূর্ণ গাইড — নতুনদের জন্য ধাপে ধাপে শেখার নির্দেশিকা।",
+              "রেজাল্ট B: পুরনো মডেলের স্মার্টফোন ক্যামেরা রিভিউ — হার্ডওয়্যার তুলনা ও স্পেসিফিকেশন।"
             ]
           },
           {
-            question: "সার্চ কিওয়ার্ড: \"দৈনিক বাজেট হিসাব\" — কোন রেজাল্টটি সঠিক?",
-            context: "সার্চ রেজাল্ট নির্ভুলতা চেক",
+            keyword: "\"দৈনিক বাজেট ও হিসাব রাখার নিয়ম\"",
+            question: "উপরের সার্চ কিওয়ার্ডের সাথে কোন রেজাল্টটি সবচেয়ে প্রাসঙ্গিক?",
             options: [
-              "বিকল্প A: মাসিক ও দৈনিক আয়-ব্যয় ট্র্যাকার গাইড",
-              "বিকল্প B: রান্নার রেসিপি ও মসলার তালিকা"
+              "রেজাল্ট A: মাসিক ও দৈনিক আয়-ব্যয় হিসাব রাখার সহজ গাইড — বাজেট নিয়ন্ত্রণের নিয়মাবলী।",
+              "রেজাল্ট B: মৌসুমি ফলের বাজারদর তালিকা — সপ্তাহের স্থানীয় দরদাম।"
             ]
           },
           {
-            question: "সার্চ কিওয়ার্ড: \"নতুন অ্যাপ আপডেট\" — কোন রেজাল্টটি প্রাসঙ্গিক?",
-            context: "কনটেন্ট ম্যাচিং যাচাই",
+            keyword: "\"হেল্প সেন্টার ও সাপোর্ট তথ্য\"",
+            question: "উপরের সার্চ কিওয়ার্ডের সাথে কোন রেজাল্টটি সবচেয়ে প্রাসঙ্গিক?",
             options: [
-              "বিকল্প A: সর্বশেষ ভার্সনের নতুন ফিচার ও ফিক্স নোট",
-              "বিকল্প B: আবহাওয়ার সাপ্তাহিক পূর্বাভাস"
+              "রেজাল্ট A: সাধারণ প্রশ্নোত্তর ও সাপোর্ট তথ্য পেজ — অ্যাকাউন্ট ও কাজের সহায়তা নির্দেশিকা।",
+              "রেজাল্ট B: ভ্রমণ গন্তব্যের ছবির গ্যালারি — ছুটির দিনের ভ্রমণ তালিকা।"
             ]
           },
           {
-            question: "সার্চ কিওয়ার্ড: \"হেল্প সেন্টার\" — কোন রেজাল্টটি ইউজারকে সঠিক সাহায্য দেবে?",
-            context: "সাপোর্ট রেজাল্ট যাচাই",
+            keyword: "\"প্যাকেজ ও কাজের বরাদ্দ তথ্য\"",
+            question: "উপরের সার্চ কিওয়ার্ডের সাথে কোন রেজাল্টটি সবচেয়ে প্রাসঙ্গিক?",
             options: [
-              "বিকল্প A: সাধারণ প্রশ্নোত্তর ও সাপোর্ট যোগাযোগ পেজ",
-              "বিকল্প B: খেলার স্কোরবোর্ড সারসংক্ষেপ"
+              "রেজাল্ট A: সক্রিয় প্যাকেজের বিবরণ ও দৈনিক কাজের সীমা — বিস্তারিত তথ্য তালিকা।",
+              "রেজাল্ট B: রান্নার রেসিপি ও মসলার তালিকা — ঘরোয়া খাবার তৈরির প্রণালী।"
             ]
           },
           {
-            question: "সার্চ কিওয়ার্ড: \"প্যাকেজ তথ্য\" — কোন রেজাল্টটি সবচেয়ে উপযুক্ত?",
-            context: "তথ্য অনুসন্ধান যাচাই",
+            keyword: "\"নতুন ফিচার ও আপডেট নোট\"",
+            question: "উপরের সার্চ কিওয়ার্ডের সাথে কোন রেজাল্টটি সবচেয়ে প্রাসঙ্গিক?",
             options: [
-              "বিকল্প A: সক্রিয় প্যাকেজের সুবিধা ও সীমার বিবরণ",
-              "বিকল্প B: ছুটির দিনের ছবির গ্যালারি"
+              "রেজাল্ট A: সর্বশেষ আপডেট ও নতুন ফিচারের তালিকা — কী কী পরিবর্তন এসেছে তার বিবরণ।",
+              "রেজাল্ট B: আবহাওয়ার সাপ্তাহিক পূর্বাভাস — তাপমাত্রা ও বৃষ্টির তথ্য।"
             ]
           }
         ],
         notification_ab: [
           {
-            question: "কোন নোটিফিকেশন মেসেজটি পড়তে বেশি পরিষ্কার ও বিশ্বাসযোগ্য?",
-            context: "নোটিফিকেশন মেসেজ A/B তুলনা",
+            question: "কোন নোটিফিকেশন বার্তাটি বেশি পেশাদার ও বিশ্বাসযোগ্য মনে হচ্ছে?",
+            variantA: {
+              label: "মেসেজ ভ্যারিয়েন্ট A",
+              text: "\"আপনার সাপ্তাহিক কাজের সারসংক্ষেপ প্রস্তুত হয়েছে। বিস্তারিত দেখতে ড্যাশবোর্ড ভিজিট করুন।\""
+            },
+            variantB: {
+              label: "মেসেজ ভ্যারিয়েন্ট B",
+              text: "\"এখনই ক্লিক করুন! আপনার জন্য নতুন আপডেট অপেক্ষা করছে!!\""
+            },
             options: [
-              "মেসেজ A: \"আপনার আজকের টাস্ক আপডেট হয়েছে। সময়মতো কাজ সম্পন্ন করুন।\"",
-              "মেসেজ B: \"তাড়াতাড়ি ঢুকুন!! বিশাল সুযোগ মিস করবেন না!!!\""
+              "মেসেজ ভ্যারিয়েন্ট A নির্বাচন করুন",
+              "মেসেজ ভ্যারিয়েন্ট B নির্বাচন করুন"
             ]
           },
           {
-            question: "রিমাইন্ডার বার্তার জন্য কোন রূপটি বেশি উপযুক্ত?",
-            context: "রিমাইন্ডার টোন A/B যাচাই",
+            question: "কোন নোটিফিকেশন বার্তাটি বেশি পরিষ্কার ও বিশ্বাসযোগ্য মনে হচ্ছে?",
+            variantA: {
+              label: "মেসেজ ভ্যারিয়েন্ট A",
+              text: "\"আপনার নির্ধারিত কাজগুলো এখনো বাকি আছে। সুবিধামতো সম্পন্ন করুন।\""
+            },
+            variantB: {
+              label: "মেসেজ ভ্যারিয়েন্ট B",
+              text: "\"তাড়াতাড়ি ঢুকুন!! বিশাল সুযোগ মিস করবেন না!!!\""
+            },
             options: [
-              "মেসেজ A: \"আপনার নির্ধারিত কাজগুলো এখনো বাকি আছে। সুবিধামতো সম্পন্ন করুন।\"",
-              "মেসেজ B: \"কাজ না করলে সব শেষ হয়ে যাবে এখনই দেখুন!\""
+              "মেসেজ ভ্যারিয়েন্ট A নির্বাচন করুন",
+              "মেসেজ ভ্যারিয়েন্ট B নির্বাচন করুন"
             ]
           },
           {
-            question: "আপডেট নোটিফিকেশনের জন্য কোন বার্তাটি বেশি স্পষ্ট?",
-            context: "সিস্টেম আপডেট মেসেজ A/B টেস্ট",
+            question: "কোন নোটিফিকেশন বার্তাটি বেশি পেশাদার ও বিশ্বাসযোগ্য মনে হচ্ছে?",
+            variantA: {
+              label: "মেসেজ ভ্যারিয়েন্ট A",
+              text: "\"সিস্টেমে নতুন উন্নয়ন যুক্ত করা হয়েছে। বিস্তারিত দেখতে পেজটি ভিজিট করুন।\""
+            },
+            variantB: {
+              label: "মেসেজ ভ্যারিয়েন্ট B",
+              text: "\"কাজ না করলে সব শেষ হয়ে যাবে এখনই দেখুন!\""
+            },
             options: [
-              "মেসেজ A: \"সিস্টেমে নতুন উন্নয়ন যুক্ত করা হয়েছে। বিস্তারিত দেখতে পেজটি ভিজিট করুন।\"",
-              "মেসেজ B: \"নতুন কিছু একটা আসছে, ক্লিক করে দেখে নিন।\""
+              "মেসেজ ভ্যারিয়েন্ট A নির্বাচন করুন",
+              "মেসেজ ভ্যারিয়েন্ট B নির্বাচন করুন"
             ]
           },
           {
-            question: "অ্যাকাউন্ট স্ট্যাটাস বার্তার কোন ধরনটি বেশি পেশাদার?",
-            context: "স্ট্যাটাস মেসেজ A/B তুলনা",
+            question: "কোন নোটিফিকেশন বার্তাটি বেশি পরিষ্কার ও বিশ্বাসযোগ্য মনে হচ্ছে?",
+            variantA: {
+              label: "মেসেজ ভ্যারিয়েন্ট A",
+              text: "\"আপনার বর্তমান প্যাকেজ স্ট্যাটাস সক্রিয় রয়েছে।\""
+            },
+            variantB: {
+              label: "মেসেজ ভ্যারিয়েন্ট B",
+              text: "\"অবিশ্বাস্য আপডেট এসেছে, এক্ষুণি চেক করুন!\""
+            },
             options: [
-              "মেসেজ A: \"আপনার বর্তমান প্যাকেজ স্ট্যাটাস সক্রিয় রয়েছে।\"",
-              "মেসেজ B: \"আপনার অ্যাকাউন্ট একদম ওকে আছে বস!\""
+              "মেসেজ ভ্যারিয়েন্ট A নির্বাচন করুন",
+              "মেসেজ ভ্যারিয়েন্ট B নির্বাচন করুন"
             ]
           },
           {
-            question: "কোন নোটিফিকেশনটি ইউজারকে বিভ্রান্ত না করে সঠিক তথ্য দেয়?",
-            context: "স্বচ্ছতা ও বিশ্বাসযোগ্যতা যাচাই",
+            question: "কোন নোটিফিকেশন বার্তাটি বেশি পেশাদার ও বিশ্বাসযোগ্য মনে হচ্ছে?",
+            variantA: {
+              label: "মেসেজ ভ্যারিয়েন্ট A",
+              text: "\"আজকের নির্ধারিত টাস্ক তালিকা প্রস্তুত রয়েছে।\""
+            },
+            variantB: {
+              label: "মেসেজ ভ্যারিয়েন্ট B",
+              text: "\"নতুন কিছু একটা আসছে, ক্লিক করে দেখে নিন।\""
+            },
             options: [
-              "মেসেজ A: \"আজকের নির্ধারিত টাস্ক তালিকা প্রস্তুত রয়েছে।\"",
-              "মেসেজ B: \"অবিশ্বাস্য আপডেট এসেছে, এক্ষুণি চেক করুন!\""
+              "মেসেজ ভ্যারিয়েন্ট A নির্বাচন করুন",
+              "মেসেজ ভ্যারিয়েন্ট B নির্বাচন করুন"
             ]
           }
         ]
@@ -937,11 +1292,9 @@
         const qList = activeQuestionsByType[typeObj.key] || DEFAULT_TASK_QUESTIONS[typeObj.key] || [];
         const cycleNumber = Math.floor((serialIndex - 1) / TASK_TYPES.length);
         const qIndex = qList.length > 0 ? ((serialIndex - 1 + cycleNumber) % qList.length) : 0;
-        const questionItem = qList[qIndex] || {
-          question: `${typeObj.title} সম্পন্ন করুন`,
-          context: typeObj.shortDesc,
-          options: ["সম্পন্ন হয়েছে", "ঠিক আছে"]
-        };
+        const defaultItem = (DEFAULT_TASK_QUESTIONS[typeObj.key] && DEFAULT_TASK_QUESTIONS[typeObj.key][qIndex % (DEFAULT_TASK_QUESTIONS[typeObj.key]?.length || 1)]) || {};
+        const rawItem = qList[qIndex] || {};
+        const questionItem = Object.assign({}, defaultItem, rawItem);
 
         return {
           serialIndex,
@@ -949,7 +1302,6 @@
           questionItem
         };
       }
-
    let userDocRef = null;
       let activePackageRule = null;
       let completedTaskNumbers = [];
@@ -963,6 +1315,7 @@
       const processingTasksSet = new Set();
       let currentModalTaskIndex = null;
       let currentModalSelectedOption = null;
+      let currentModalStarRating = null;
       let currentModalPageOpened = false;
 
       const DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
@@ -1134,7 +1487,8 @@
         }
         return defaultPercents;
       }
-function updateTaskStatusBox(completedCount, totalPackageTasks) {
+
+      function updateTaskStatusBox(completedCount, totalPackageTasks) {
         const ongoingBox = document.getElementById('task-ongoing-box');
         const finishedBox = document.getElementById('task-finished-box');
         if (!ongoingBox || !finishedBox) return;
@@ -1168,63 +1522,74 @@ function updateTaskStatusBox(completedCount, totalPackageTasks) {
         listEl.innerHTML = "";
 
         if (totalTasks <= 0) {
-          listEl.innerHTML = `<div style="text-align:center; padding:16px; color:#64748b; font-size:13px;">আজকের জন্য কোনো টাস্ক বরাদ্দ নেই।</div>`;
+          listEl.innerHTML = `<div style="text-align:center; padding:16px; color:#5c6578; font-size:13px;">আজকের জন্য কোনো টাস্ক বরাদ্দ নেই।</div>`;
           return;
         }
 
         for (let i = 1; i <= totalTasks; i++) {
           const cfg = getTaskConfigForSerial(i);
-          const btn = document.createElement('button');
-          btn.type = 'button';
+          const card = document.createElement('div');
 
           const isDone = completedTaskNumbers.includes(i);
           const isProcessing = processingTasksSet.has(i);
 
-          let stateClass = "state-available";
-          let statusLine = cfg.questionItem.question;
+          let cardStateClass = "";
+          let catText = `${cfg.typeObj.categoryLabel} • #${toBnNum(i)}`;
+          let descText = cfg.questionItem.question || cfg.typeObj.shortDesc;
           let iconHtml = `<i class="${cfg.typeObj.iconClass}"></i>`;
-          let disabled = false;
-          let mainTitleText = `টাস্ক #${toBnNum(i)} • ${cfg.typeObj.title}`;
+          let btnHtml = `<button type="button" class="demo-start-btn"><i class="fa-solid fa-arrow-right"></i> কাজ শুরু করুন</button>`;
+          let metaText = cfg.typeObj.metaLabel;
 
           if (isHolidayToday) {
-            stateClass = "state-holiday";
-            mainTitleText = "ছুটির দিন";
-            statusLine = "আজ সাপ্তাহিক ছুটির কারণে কাজ বন্ধ";
+            cardStateClass = "state-holiday";
+            catText = "ছুটির দিন";
+            descText = "আজ সাপ্তাহিক ছুটির কারণে কাজ বন্ধ রয়েছে।";
             iconHtml = `<i class="fa-solid fa-lock"></i>`;
-            disabled = true;
+            metaText = "বন্ধ";
+            btnHtml = `<button type="button" class="demo-start-btn holiday-btn" disabled>ছুটির দিন</button>`;
           } else if (isDone) {
-            stateClass = "state-completed";
-            statusLine = "সম্পন্ন হয়েছে";
+            cardStateClass = "state-completed";
+            catText = `${cfg.typeObj.categoryLabel} • #${toBnNum(i)}`;
+            descText = "এই টাস্কটি সফলভাবে সম্পন্ন হয়েছে এবং রিওয়ার্ড যোগ হয়েছে।";
             iconHtml = `<i class="fa-solid fa-check"></i>`;
-            disabled = true;
+            metaText = "সম্পন্ন";
+            btnHtml = `<button type="button" class="demo-start-btn done-btn" disabled><i class="fa-solid fa-check"></i> সম্পন্ন হয়েছে</button>`;
           } else if (isProcessing) {
-            stateClass = "state-processing";
-            statusLine = "রিওয়ার্ড যোগ হচ্ছে...";
+            cardStateClass = "";
+            descText = "রিওয়ার্ড যোগ হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...";
             iconHtml = `<i class="fa-solid fa-spinner fa-spin"></i>`;
-            disabled = true;
+            metaText = "প্রসেসিং";
+            btnHtml = `<button type="button" class="demo-start-btn" disabled>যোগ হচ্ছে...</button>`;
           }
 
-          btn.className = `serial-task-btn ${stateClass}`;
-          btn.disabled = disabled;
-
-          btn.innerHTML = `
-            <div class="task-btn-left">
-              <div class="task-num-badge">${iconHtml}</div>
-              <div class="task-main-info">
-                <span class="task-main-title">${mainTitleText}</span>
-                <span class="task-sub-status">${statusLine}</span>
+          card.className = `demo-task-card ${cardStateClass}`;
+          card.innerHTML = `
+            <div class="demo-card-top">
+              <span class="demo-cat-pill">${catText}</span>
+              <span class="demo-reward-pill">+৳ ${rewardAmount}</span>
+            </div>
+            <div class="demo-card-mid">
+              <div class="demo-icon-box">${iconHtml}</div>
+              <div class="demo-card-text">
+                <h3 class="demo-card-title">${cfg.typeObj.title}</h3>
+                <p class="demo-card-desc">${descText}</p>
               </div>
             </div>
-            <div class="task-btn-right">
-              <span class="reward-chip">৳ ${rewardAmount}</span>
-              <span class="mini-tag">বরাদ্দ: ${totalTasks}টি</span>
+            <div class="demo-card-foot">
+              <span class="demo-meta-info"><i class="fa-regular fa-circle-check"></i> ${metaText}</span>
+              ${btnHtml}
             </div>
           `;
 
-          if (!disabled) {
-            btn.onclick = () => openMicroTaskModal(i);
+          if (!isHolidayToday && !isDone && !isProcessing) {
+            const actionBtn = card.querySelector(".demo-start-btn");
+            if (actionBtn) actionBtn.onclick = () => openMicroTaskModal(i);
+            card.onclick = (ev) => {
+              if (ev.target.closest("button")) return;
+              openMicroTaskModal(i);
+            };
           }
-          listEl.appendChild(btn);
+listEl.appendChild(card);
         }
       }
 
@@ -1254,52 +1619,151 @@ function updateTaskStatusBox(completedCount, totalPackageTasks) {
         const cfg = getTaskConfigForSerial(taskIndex);
         currentModalTaskIndex = taskIndex;
         currentModalSelectedOption = null;
+        currentModalStarRating = null;
         currentModalPageOpened = false;
 
         const modal = document.getElementById("microTaskModal");
+        const topBadgesEl = document.getElementById("microModalTopBadges");
         const titleEl = document.getElementById("microModalTitle");
-        const subEl = document.getElementById("microModalSub");
         const bodyEl = document.getElementById("microModalBody");
 
-        titleEl.innerText = `টাস্ক #${toBnNum(taskIndex)} • ${cfg.typeObj.title}`;
-        subEl.innerText = `রিওয়ার্ড: ৳ ${activePackageRule.reward}`;
+        const rewardVal = Number(activePackageRule.reward || 0);
+        topBadgesEl.innerHTML = `
+          <span class="demo-cat-pill">${cfg.typeObj.modalTag} • #${toBnNum(taskIndex)}</span>
+          <span class="demo-reward-pill">+৳ ${rewardVal}</span>
+        `;
+        titleEl.innerText = cfg.typeObj.title;
 
         const options = Array.isArray(cfg.questionItem.options) && cfg.questionItem.options.length > 0
           ? cfg.questionItem.options
           : ["সম্পন্ন হয়েছে", "ঠিক আছে"];
 
-        let pageLoadHtml = "";
-        if (cfg.typeObj.mode === "page_load") {
+        let customPreviewHtml = "";
+
+        if (cfg.typeObj.mode === "ui_ux") {
+          const sampleTitle = cfg.questionItem.sampleTitle || "চলতি মাসের ব্যয়";
+          const sampleValue = cfg.questionItem.sampleValue || "৳ ১২,৪৫০";
+          const sampleAction = cfg.questionItem.sampleAction || "+ নতুন খরচ";
+          const ctxText = cfg.questionItem.context || "স্যাম্পল অ্যাপ স্ক্রিন প্রিভিউ";
+          customPreviewHtml = `
+            <div class="demo-sample-ui-card">
+              <div class="demo-sample-ui-label">${ctxText}</div>
+              <div class="demo-sample-inner">
+                <div>
+                  <div style="font-size:11.5px; color:#5c6578; font-weight:700;">${sampleTitle}</div>
+                  <div style="font-size:16px; color:#242933; font-weight:800; margin-top:2px;">${sampleValue}</div>
+                </div>
+                <span class="demo-sample-pill-btn">${sampleAction}</span>
+              </div>
+            </div>
+          `;
+        } else if (cfg.typeObj.mode === "content_rating") {
+          const cardA = cfg.questionItem.cardA || {
+            label: "পোস্ট কার্ড A",
+            title: "প্রতিদিন ২০ মিনিট বই পড়ার অভ্যাস গড়ুন",
+            body: "ঘুমানোর আগে ফোন দূরে রেখে মাত্র ১০ পৃষ্ঠা বই পড়লে মন শান্ত থাকে।"
+          };
+          const cardB = cfg.questionItem.cardB || {
+            label: "পোস্ট কার্ড B",
+            title: "কাজের ফোকাস ধরে রাখার ৩টি সহজ নিয়ম",
+            body: "একসাথে অনেক কাজ না করে একটি কাজ শেষ করে পরেরটি শুরু করুন।"
+          };
+          const starsHtml = [1, 2, 3, 4, 5].map(n => `
+            <button type="button" class="demo-star-btn" data-star="${n}">${toBnNum(n)}★</button>
+          `).join("");
+
+          customPreviewHtml = `
+            <div class="demo-post-compare-card" data-pick-card="A">
+              <div class="demo-post-head">
+                <span>${cardA.label}</span>
+                <span>বেছে নিন</span>
+              </div>
+              <p class="demo-post-title">${cardA.title}</p>
+              <p class="demo-post-body">${cardA.body}</p>
+            </div>
+            <div class="demo-post-compare-card" data-pick-card="B">
+              <div class="demo-post-head">
+                <span>${cardB.label}</span>
+                <span>বেছে নিন</span>
+              </div>
+              <p class="demo-post-title">${cardB.title}</p>
+              <p class="demo-post-body">${cardB.body}</p>
+            </div>
+            <div class="demo-sample-ui-card">
+              <div class="demo-sample-ui-label">${cfg.questionItem.ratingLabel || "ক্যাপশনের মান রেটিং দিন (১-৫):"}</div>
+              <div class="demo-rating-strip">${starsHtml}</div>
+            </div>
+          `;
+        } else if (cfg.typeObj.mode === "page_load") {
           const targetUrl = isValidSmartLink(cfg.questionItem.url)
             ? cfg.questionItem.url
             : (isValidSmartLink(activeSmartLinkUrl) ? activeSmartLinkUrl : BACKUP_SMART_LINK);
-          pageLoadHtml = `
-            <div class="micro-page-load-box">
-              <div style="font-size: 12.5px; font-weight: 700; color: #1e3a8a;">
-                পেজ লোড যাচাই করতে নিচের বাটনে ক্লিক করে পেজটি ওপেন করুন:
+          customPreviewHtml = `
+            <div class="demo-load-status-box">
+              <div class="demo-load-url-row">
+                <span class="demo-load-url-text">${targetUrl}</span>
+                <span class="demo-load-badge">✓ পেজ লিংক প্রস্তুত</span>
               </div>
+              <div class="demo-load-bar"></div>
+              <p class="demo-preview-text">${cfg.questionItem.context || "নির্ধারিত পেজটি ওপেন করে লোডিং অবস্থা যাচাই করুন।"}</p>
               <a href="${targetUrl}" target="_blank" rel="noopener noreferrer" class="micro-open-link-btn" id="microPageLoadLinkBtn">
                 <i class="fa-solid fa-up-right-from-square"></i> পেজ লোড করুন
               </a>
             </div>
           `;
+        } else if (cfg.typeObj.mode === "search_relevance") {
+          const kwText = cfg.questionItem.keyword || "\"নতুনদের জন্য অনলাইন স্কিল শেখার উপায়\"";
+          customPreviewHtml = `
+            <div class="demo-keyword-box">
+              <span class="demo-keyword-badge">সার্চ<br>কিওয়ার্ড</span>
+              <span class="demo-keyword-val">${kwText}</span>
+            </div>
+          `;
+        } else if (cfg.typeObj.mode === "notification_ab") {
+          const vA = cfg.questionItem.variantA || {
+            label: "মেসেজ ভ্যারিয়েন্ট A",
+            text: "\"আপনার সাপ্তাহিক কাজের সারসংক্ষেপ প্রস্তুত হয়েছে। বিস্তারিত দেখতে ড্যাশবোর্ড ভিজিট করুন।\""
+          };
+          const vB = cfg.questionItem.variantB || {
+            label: "মেসেজ ভ্যারিয়েন্ট B",
+            text: "\"এখনই ক্লিক করুন! আপনার জন্য নতুন আপডেট অপেক্ষা করছে!!\""
+          };
+          customPreviewHtml = `
+            <div class="demo-post-compare-card" data-pick-card="A">
+              <div class="demo-post-head">
+                <span>${vA.label}</span>
+                <span>নির্বাচন করুন</span>
+              </div>
+              <p class="demo-post-body">${vA.text}</p>
+            </div>
+            <div class="demo-post-compare-card" data-pick-card="B">
+              <div class="demo-post-head">
+                <span>${vB.label}</span>
+                <span>নির্বাচন করুন</span>
+              </div>
+              <p class="demo-post-body">${vB.text}</p>
+            </div>
+          `;
         }
-const optionsHtml = options.map((opt, idx) => `
+
+        const optionsHtml = options.map((opt, idx) => `
           <button type="button" class="micro-option-btn" data-opt-index="${idx}">${opt}</button>
         `).join("");
 
         bodyEl.innerHTML = `
+          ${customPreviewHtml}
           <div class="micro-question-box">
-            ${cfg.questionItem.context ? `<div class="micro-context-note">${cfg.questionItem.context}</div>` : ""}
             <p class="micro-question-text">${cfg.questionItem.question}</p>
-            ${pageLoadHtml}
             <div class="micro-options-list" id="microOptionsContainer">
               ${optionsHtml}
             </div>
           </div>
-          <button type="button" class="micro-submit-btn" id="microConfirmRewardBtn">
-            সাবমিট ও রিওয়ার্ড সংগ্রহ করুন (৳ ${activePackageRule.reward})
-          </button>
+          <div class="micro-modal-actions">
+            <button type="button" class="micro-cancel-btn" id="microModalCancelBtn">বাতিল</button>
+            <button type="button" class="micro-submit-btn" id="microConfirmRewardBtn">
+              জমা দিন ও +৳ ${rewardVal} যোগ করুন
+            </button>
+          </div>
         `;
 
         const linkBtn = document.getElementById("microPageLoadLinkBtn");
@@ -1309,22 +1773,57 @@ const optionsHtml = options.map((opt, idx) => `
           });
         }
 
-        const optButtons = bodyEl.querySelectorAll(".micro-option-btn");
-        optButtons.forEach((optBtn) => {
+        const optButtons = Array.from(bodyEl.querySelectorAll(".micro-option-btn"));
+        const pickCards = Array.from(bodyEl.querySelectorAll(".demo-post-compare-card"));
+        const starButtons = Array.from(bodyEl.querySelectorAll(".demo-star-btn"));
+
+        function selectOptionAt(idx) {
+          optButtons.forEach(b => b.classList.remove("selected"));
+          if (optButtons[idx]) {
+            optButtons[idx].classList.add("selected");
+            currentModalSelectedOption = optButtons[idx].innerText;
+          }
+        }
+
+        optButtons.forEach((optBtn, idx) => {
           optBtn.addEventListener("click", () => {
-            optButtons.forEach(b => b.classList.remove("selected"));
-            optBtn.classList.add("selected");
-            currentModalSelectedOption = optBtn.innerText;
+            selectOptionAt(idx);
           });
         });
 
+        pickCards.forEach((cardEl, cIdx) => {
+          cardEl.addEventListener("click", () => {
+            pickCards.forEach(c => c.classList.remove("selected"));
+            cardEl.classList.add("selected");
+            if (optButtons[cIdx]) {
+              selectOptionAt(cIdx);
+            } else {
+              currentModalSelectedOption = cardEl.querySelector(".demo-post-head span")?.innerText || "নির্বাচিত";
+            }
+          });
+        });
+
+        starButtons.forEach((sBtn) => {
+          sBtn.addEventListener("click", () => {
+            starButtons.forEach(b => b.classList.remove("selected"));
+            sBtn.classList.add("selected");
+            currentModalStarRating = Number(sBtn.getAttribute("data-star"));
+          });
+        });
+
+        document.getElementById("microModalCancelBtn").addEventListener("click", closeMicroTaskModal);
+
         document.getElementById("microConfirmRewardBtn").onclick = async () => {
           if (cfg.typeObj.mode === "page_load" && !currentModalPageOpened) {
-            alert("আগে \"পেজ লোড করুন\" বাটনে ক্লিক করে পেজটি ওপেন করুন, তারপর আপনার মতামত বেছে নিন।");
+            alert("আগে \"পেজ লোড করুন\" বাটনে ক্লিক করে পেজটি ওপেন করুন, তারপর লোডিং স্ট্যাটাস বেছে নিন।");
+            return;
+          }
+          if (cfg.typeObj.mode === "content_rating" && !currentModalStarRating) {
+            alert("অনুগ্রহ করে ১ থেকে ৫ তারকার মধ্যে ক্যাপশনের রেটিং দিন।");
             return;
           }
           if (!currentModalSelectedOption) {
-            alert("অনুগ্রহ করে একটি অপশন বা মতামত নির্বাচন করুন।");
+            alert("অনুগ্রহ করে একটি অপশন বা কার্ড নির্বাচন করুন।");
             return;
           }
           const idxToClaim = currentModalTaskIndex;
@@ -1334,12 +1833,12 @@ const optionsHtml = options.map((opt, idx) => `
 
         modal.classList.add("open");
       }
-
-      function closeMicroTaskModal() {
+function closeMicroTaskModal() {
         const modal = document.getElementById("microTaskModal");
         if (modal) modal.classList.remove("open");
         currentModalTaskIndex = null;
         currentModalSelectedOption = null;
+        currentModalStarRating = null;
         currentModalPageOpened = false;
       }
 
@@ -1497,8 +1996,8 @@ const optionsHtml = options.map((opt, idx) => `
                   finishedBox.style.display = 'block';
                   finishedBox.innerHTML = `
                     <div style="font-size: 22px; margin-bottom: 5px;">🏖️</div>
-                    <h4 style="margin: 0 0 5px 0; font-size: 14px; color: #fde047; font-weight: 800;">আজকে (${todayBn}) ছুটির দিন</h4>
-                    <p style="margin: 0; font-size: 11px; color: rgba(255,255,255,0.92); line-height: 1.45;">
+                    <h4 style="margin: 0 0 5px 0; font-size: 14px; color: #ffffff; font-weight: 800;">আজকে (${todayBn}) ছুটির দিন</h4>
+                    <p style="margin: 0; font-size: 11px; color: rgba(255,255,255,0.9); line-height: 1.45;">
                       আজ ${todayBn} সাপ্তাহিক ছুটির কারণে কাজ বন্ধ রয়েছে। আগামীকাল নতুন টাস্কের জন্য প্রস্তুত থাকুন!
                     </p>
                   `;
@@ -1549,7 +2048,8 @@ const optionsHtml = options.map((opt, idx) => `
             alert("এই টাস্কটির রিওয়ার্ড ইতিমধ্যে সম্পন্ন হয়েছে বা আজকের সীমা পূর্ণ হয়েছে।");
             return;
           }
-const rewardAmount = Number(activePackageRule.reward || 0);
+
+          const rewardAmount = Number(activePackageRule.reward || 0);
           const updatedIds = Array.from(new Set([...existingIds, clickedTaskIndex])).sort((a, b) => a - b);
           const taskNumberLabel = `#${toBnNum(clickedTaskIndex)}`;
           const cfg = getTaskConfigForSerial(clickedTaskIndex);
@@ -1659,8 +2159,7 @@ const rewardAmount = Number(activePackageRule.reward || 0);
               }
             }
           }
-
-          completedTaskNumbers = updatedIds;
+completedTaskNumbers = updatedIds;
           processingTasksSet.delete(clickedTaskIndex);
 
           updateCountersUI();
