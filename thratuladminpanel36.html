@@ -2623,7 +2623,6 @@
 
 
 
-
 <!-- ===== পার্ট ৭: মাইক্রো-টাস্ক প্রশ্ন ও লিংক ম্যানেজমেন্ট ===== -->
 <style>
   .tk-mt-card {
@@ -2654,6 +2653,19 @@
     font-family: inherit;
   }
   .tk-mt-textarea { min-height: 70px; resize: vertical; }
+  .tk-mt-sample-box {
+    background: #f8fafc;
+    border: 1px dashed #94a3b8;
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  .tk-mt-sample-title {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #1e3a8a;
+    margin: 0 0 10px 0;
+  }
   .tk-mt-btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
   .tk-mt-btn {
     background: #141517;
@@ -2695,6 +2707,7 @@
     font-size: 11.5px;
     color: #4b5563;
     margin-bottom: 8px;
+    line-height: 1.5;
   }
 </style>
 
@@ -2827,8 +2840,7 @@
     const ctx = contextText ? ` (${contextText})` : "";
     return `অটো স্যাম্পল প্রিভিউ [${typeKey}]: "${q}"${ctx} যাচাই করার জন্য এই প্রিভিউ দেখানো হয়েছে।`;
   }
-
-  async function loadAdminMicroTasksData() {
+async function loadAdminMicroTasksData() {
     try {
       const snap = await getDoc(doc(db, "admin_settings", "micro_tasks"));
       adminQuestionsMap = JSON.parse(JSON.stringify(ADMIN_DEFAULT_QUESTIONS));
@@ -2874,7 +2886,8 @@
         <p class="tk-mt-item-q">#${idx + 1} — ${item.question}</p>
         <div class="tk-mt-item-meta">
           অপশন: ${(item.options || []).join(" | ")}
-          <br>বাটন: ${item.sampleBtnText || "দেখুন"} | প্রিভিউ: ${item.samplePreviewText || "অটো প্রিভিউ"}
+          <br>স্যাম্পল বাটন: <strong>${item.sampleBtnText || "দেখুন"}</strong>
+          <br>স্যাম্পল প্রিভিউ: ${item.samplePreviewText || "অটো প্রিভিউ"}
           ${item.url ? `<br>লিংক: ${item.url}` : ""}
           ${item.sampleActionUrl ? `<br>স্যাম্পল লিংক: ${item.sampleActionUrl}` : ""}
         </div>
@@ -2967,18 +2980,23 @@
             <label for="tkMtUrl" class="tk-mt-label">পেজ লোড লিংক (শুধু পেজ লোড কাজের জন্য)</label>
             <input type="url" id="tkMtUrl" class="tk-mt-input" placeholder="https://example.com">
           </div>
-          <div class="tk-mt-group">
-            <label for="tkMtSampleBtnText" class="tk-mt-label">স্যাম্পল / "দেখুন" বাটনের লেখা (ঐচ্ছিক)</label>
-            <input type="text" id="tkMtSampleBtnText" class="tk-mt-input" placeholder="ডিফল্ট: দেখুন">
+
+          <div class="tk-mt-sample-box">
+            <p class="tk-mt-sample-title"><i class="fa-solid fa-eye"></i> স্যাম্পল / "ছোট দেখুন" সেটিংস</p>
+            <div class="tk-mt-group">
+              <label for="tkMtSampleBtnText" class="tk-mt-label">বাটনের লেখা (ঐচ্ছিক)</label>
+              <input type="text" id="tkMtSampleBtnText" class="tk-mt-input" placeholder="ডিফল্ট: দেখুন">
+            </div>
+            <div class="tk-mt-group">
+              <label for="tkMtSamplePreviewText" class="tk-mt-label">ক্লিক করলে কী দেখাবে (স্যাম্পল প্রিভিউ টেক্সট)</label>
+              <textarea id="tkMtSamplePreviewText" class="tk-mt-textarea" placeholder="এখানে ইউজারের দেখার মতো স্যাম্পল লেখা লিখুন (খালি রাখলে অটো প্রিভিউ হবে)"></textarea>
+            </div>
+            <div class="tk-mt-group" style="margin-bottom:0;">
+              <label for="tkMtSampleActionUrl" class="tk-mt-label">স্যাম্পল লিংক (ঐচ্ছিক)</label>
+              <input type="url" id="tkMtSampleActionUrl" class="tk-mt-input" placeholder="https://example.com">
+            </div>
           </div>
-          <div class="tk-mt-group">
-            <label for="tkMtSamplePreviewText" class="tk-mt-label">টাচ করলে কী দেখাবে (স্যাম্পল প্রিভিউ টেক্সট)</label>
-            <textarea id="tkMtSamplePreviewText" class="tk-mt-textarea" placeholder="খালি রাখলে প্রশ্ন অনুযায়ী অটো প্রিভিউ তৈরি হবে"></textarea>
-          </div>
-          <div class="tk-mt-group">
-            <label for="tkMtSampleActionUrl" class="tk-mt-label">স্যাম্পল লিংক (ঐচ্ছিক)</label>
-            <input type="url" id="tkMtSampleActionUrl" class="tk-mt-input" placeholder="https://example.com">
-          </div>
+
           <div class="tk-mt-group">
             <label for="tkMtOptions" class="tk-mt-label">অপশনসমূহ (একাধিক অপশন হলে | চিহ্ন দিয়ে আলাদা লিখুন)</label>
             <input type="text" id="tkMtOptions" class="tk-mt-input" placeholder="হ্যাঁ, পরিষ্কার | মোটামুটি | পরিবর্তন দরকার">
@@ -3056,6 +3074,12 @@
     onOpen: loadAdminMicroTasksData
   });
 </script>
+
+
+
+
+
+
 
 
   <!-- ===== রেফার কমিশন ও প্যাকেজ রিফান্ড কন্ট্রোল ===== -->
