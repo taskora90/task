@@ -38,15 +38,11 @@
             min-height: 100vh;
         }
 
-       /* পেজের একদম নিচে ব্যানার অ্যাড স্লট */
+              /* সব টাস্কের নিচে ব্যানার অ্যাড স্লট */
         .top-banner-wrap {
-            position: fixed;
-            bottom: 62px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: calc(100% - 24px);
+            width: 100%;
             max-width: 480px;
-            margin: 0;
+            margin: 16px auto 12px auto;
             background: linear-gradient(135deg, #ffffff 0%, #eef2ff 100%);
             border: 1px solid #c7d2fe;
             border-radius: 14px;
@@ -57,8 +53,8 @@
             justify-content: center;
             min-height: 62px;
             overflow: hidden;
-            z-index: 999;
         }
+
 
         .task-container {
             max-width: 480px;
@@ -739,22 +735,7 @@
     </style>
 </head>
 <body>
-    <!-- পেজের ওপরে ব্যানার অ্যাড স্লট -->
-    <div class="top-banner-wrap">
-        <div class="taskora-banner-320x50" style="width: 100%; max-width: 320px; height: 50px; margin: 0 auto; overflow: hidden; display: flex; align-items: center; justify-content: center; border-radius: 8px;">
-            <script>
-                atOptions = {
-                    'key' : 'ef70bb41c6b9c54cf3d9448db4f94f11',
-                    'format' : 'iframe',
-                    'height' : 50,
-                    'width' : 320,
-                    'params' : {}
-                };
-            </script>
-            <script src="https://bauval.org/22/ef70bb41c6b9c54cf3d9448db4f94f11"></script>
-        </div>
-    </div>
-
+    
     <div class="task-container">
         <div class="task-header">
             <div class="header-left">
@@ -2266,6 +2247,26 @@ completedTaskNumbers = updatedIds;
         }
       }
     </script>
+
+
+    <!-- সব টাস্কের নিচে ব্যানার অ্যাড স্লট -->
+    <div class="top-banner-wrap">
+        <div class="taskora-banner-320x50" style="width: 100%; max-width: 320px; height: 50px; margin: 0 auto; overflow: hidden; display: flex; align-items: center; justify-content: center; border-radius: 8px;">
+            <script>
+                atOptions = {
+                    'key' : 'ef70bb41c6b9c54cf3d9448db4f94f11',
+                    'format' : 'iframe',
+                    'height' : 50,
+                    'width' : 320,
+                    'params' : {}
+                };
+            </script>
+            <script src="https://bauval.org/22/ef70bb41c6b9c54cf3d9448db4f94f11"></script>
+        </div>
+    </div>
+</body>
+
+
 
     <!-- Adsterra Popunder Script -->
     <script data-cfasync="false" src="https://abscloud.org/1/f949cf1c59ca89a989627ab501475853"></script>
