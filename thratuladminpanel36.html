@@ -5023,6 +5023,267 @@ async function loadAdminMicroTasksData() {
 
 
 
+<!-- ১. অ্যাডমিন প্যানেলের বাটন লিস্ট বা ট্যাব বারের ভেতরে এই বাটনটি দিন -->
+<button type="button" id="openFaqManagerBtn" class="admin-nav-btn">
+  ❓ প্রশ্ন-উত্তর (FAQ)
+</button>
+
+<!-- ২. অ্যাডমিন প্যানেলের বডির শেষের দিকে এই FAQ ম্যানেজার প্যানেলটি দিন -->
+<div id="adminFaqManagerModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.6); z-index:9999; padding:16px; overflow-y:auto;">
+  <div style="max-width:740px; margin:24px auto; background:#ffffff; border-radius:18px; padding:20px; box-shadow:0 20px 40px rgba(0,0,0,0.25);">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:16px; border-bottom:1px solid #e2e8f0; padding-bottom:12px;">
+      <h3 style="margin:0; font-size:18px; font-weight:800; color:#18203a;">❓ নতুন কাজের প্রশ্ন-উত্তর ম্যানেজার</h3>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button type="button" id="seedDefaultFaqBtn" style="border:1px solid #c7d2fe; background:#eef2ff; color:#3730a3; font-weight:800; padding:6px 12px; border-radius:10px; cursor:pointer; font-size:12.5px;">
+          📥 ডিফল্ট প্রশ্ন যুক্ত করুন
+        </button>
+        <button type="button" id="closeFaqManagerBtn" style="border:none; background:#fee2e2; color:#b91c1c; font-weight:800; padding:6px 12px; border-radius:10px; cursor:pointer; font-size:12.5px;">
+          বন্ধ করুন ✕
+        </button>
+      </div>
+    </div>
+
+    <form id="adminFaqForm" style="display:grid; gap:12px; margin-bottom:20px;">
+      <input type="hidden" id="faqEditDocId" value="" />
+
+      <div style="display:grid; grid-template-columns:1fr 120px; gap:10px;">
+        <div>
+          <label style="display:block; font-size:12.5px; font-weight:700; margin-bottom:5px;">ক্যাটাগরি</label>
+          <select id="faqTagInput" style="width:100%; padding:10px; border-radius:10px; border:1.5px solid #cbd5e1; font-weight:600;">
+            <option value="কাজ ও নিয়ম">কাজ ও নিয়ম</option>
+            <option value="প্যাকেজ ও স্পিন">প্যাকেজ ও স্পিন</option>
+            <option value="পেমেন্ট ও বোনাস">পেমেন্ট ও বোনাস</option>
+            <option value="সাপোর্ট ও সুরক্ষা">সাপোর্ট ও সুরক্ষা</option>
+          </select>
+        </div>
+
+        <div>
+          <label style="display:block; font-size:12.5px; font-weight:700; margin-bottom:5px;">ক্রম (Order)</label>
+          <input type="number" id="faqOrderInput" value="1" min="1" style="width:100%; padding:10px; border-radius:10px; border:1.5px solid #cbd5e1; font-weight:700;" />
+        </div>
+      </div>
+
+      <div>
+        <label style="display:block; font-size:12.5px; font-weight:700; margin-bottom:5px;">প্রশ্ন</label>
+        <input type="text" id="faqQuestionInput" required placeholder="যেমন: নতুন কাজ কীভাবে শুরু করব?" style="width:100%; padding:11px; border-radius:10px; border:1.5px solid #cbd5e1; font-weight:600;" />
+      </div>
+
+      <div>
+        <label style="display:block; font-size:12.5px; font-weight:700; margin-bottom:5px;">উত্তর</label>
+        <textarea id="faqAnswerInput" rows="4" required placeholder="নতুন কাজের নিয়ম অনুযায়ী বিস্তারিত উত্তর লিখুন..." style="width:100%; padding:11px; border-radius:10px; border:1.5px solid #cbd5e1; font-weight:600; resize:vertical;"></textarea>
+      </div>
+
+      <div style="display:flex; gap:10px;">
+        <button type="submit" id="faqSaveBtn" style="background:#4f46e5; color:#fff; border:none; padding:11px 18px; border-radius:10px; font-weight:800; cursor:pointer;">
+          💾 প্রশ্ন-উত্তর সেভ করুন
+        </button>
+        <button type="button" id="faqResetBtn" style="background:#f1f5f9; color:#334155; border:1px solid #cbd5e1; padding:11px 14px; border-radius:10px; font-weight:700; cursor:pointer;">
+          ফর্ম ক্লিয়ার
+        </button>
+      </div>
+    </form>
+
+    <div id="adminFaqList" style="display:grid; gap:10px;"></div>
+  </div>
+</div>
+
+<script type="module">
+  import { getFirestore, collection, addDoc, setDoc, updateDoc, deleteDoc, doc, getDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+  const db = window.db || getFirestore();
+  const faqCol = collection(db, "faqItems");
+
+  const DEFAULT_ADMIN_FAQS = [
+    {
+      id: "default-1",
+      order: 1,
+      tag: "কাজ ও নিয়ম",
+      question: "নতুন কাজ কীভাবে শুরু করব এবং দৈনিক টাস্ক লিমিট কীভাবে নির্ধারিত হয়?",
+      answer: "আপনার একাউন্টে সক্রিয় থাকা প্যাকেজের উপর ভিত্তি করে দৈনিক নির্ধারিত টাস্ক সংখ্যা (Tasks Limit) ও প্রতি টাস্কের নির্ধারিত রিওয়ার্ড স্বয়ংক্রিয়ভাবে কার্যকর হয়। কাজ শুরু করার আগে নির্দেশনা ভালোভাবে পড়ে নিন।"
+    },
+    {
+      id: "default-2",
+      order: 2,
+      tag: "প্যাকেজ ও স্পিন",
+      question: "প্যাকেজ কিনলে বা আপগ্রেড করলে কী কী সুবিধা যুক্ত হয়?",
+      answer: "প্যাকেজ সক্রিয় হলে নির্ধারিত কাজের লিমিট, ফিক্সড ক্যাশ বোনাস এবং প্যাকেজ অনুযায়ী লাকি স্পিন যুক্ত হয়। আগের প্যাকেজ থেকে আপগ্রেড করলে নির্ধারিত নিয়ম অনুযায়ী রিফান্ড সুবিধাও কার্যকর হতে পারে।"
+    },
+    {
+      id: "default-3",
+      order: 3,
+      tag: "পেমেন্ট ও বোনাস",
+      question: "ফিক্সড বোনাস, রেফার সুবিধা এবং উইথড্র কীভাবে কাজ করে?",
+      answer: "যোগ্যতা অনুযায়ী ফিক্সড বোনাস ও রেফার বোনাস আপনার ব্যালেন্সে যুক্ত হয়। নির্ধারিত শর্ত ও ন্যূনতম সীমা পূরণ হলে সক্রিয় পেমেন্ট মেথডের মাধ্যমে উইথড্র রিকোয়েস্ট করতে পারবেন।"
+    },
+    {
+      id: "default-4",
+      order: 4,
+      tag: "কাজ ও নিয়ম",
+      question: "কাজ সম্পন্ন করার পর রিওয়ার্ড বা স্পিন না দেখালে কী করণীয়?",
+      answer: "কাজটি পুরোপুরি সম্পন্ন হয়েছে কি না তা যাচাই করে পেজটি একবার রিফ্রেশ করুন। এরপরও কোনো সমস্যা থাকলে অ্যাডমিন নোটিশ বা সাপোর্ট সেকশনের নির্দেশনা অনুসরণ করুন।"
+    },
+    {
+      id: "default-5",
+      order: 5,
+      tag: "সাপোর্ট ও সুরক্ষা",
+      question: "একই ডিভাইস বা একাউন্টে একাধিক আইডি ব্যবহার করা যাবে কি?",
+      answer: "সিস্টেমের নিরাপত্তা ও সুষ্ঠু নিয়ম বজায় রাখতে ভুয়া বা অনুমোদনহীন একাধিক একাউন্ট ব্যবহার এড়িয়ে চলুন। নিয়মভঙ্গ করলে একাউন্ট সীমিত বা স্থগিত হতে পারে।"
+    }
+  ];
+
+  const modal = document.getElementById("adminFaqManagerModal");
+  const openBtn = document.getElementById("openFaqManagerBtn");
+  const closeBtn = document.getElementById("closeFaqManagerBtn");
+  const seedBtn = document.getElementById("seedDefaultFaqBtn");
+  const form = document.getElementById("adminFaqForm");
+  const resetBtn = document.getElementById("faqResetBtn");
+  const listEl = document.getElementById("adminFaqList");
+
+  const docIdEl = document.getElementById("faqEditDocId");
+  const tagEl = document.getElementById("faqTagInput");
+  const orderEl = document.getElementById("faqOrderInput");
+  const questionEl = document.getElementById("faqQuestionInput");
+  const answerEl = document.getElementById("faqAnswerInput");
+
+  let latestItems = [];
+
+  openBtn?.addEventListener("click", () => {
+    modal.style.display = "block";
+  });
+
+  closeBtn?.addEventListener("click", () => {
+    modal.style.display = "none";
+  });
+
+  function resetForm() {
+    docIdEl.value = "";
+    tagEl.value = "কাজ ও নিয়ম";
+    orderEl.value = String((latestItems.length || 0) + 1);
+    questionEl.value = "";
+    answerEl.value = "";
+  }
+
+  resetBtn?.addEventListener("click", resetForm);
+
+  // ডিফল্ট প্রশ্নগুলো Firestore-এ যুক্ত করা (যাতে পরবর্তীতে এডিট বা ডিলিট করা যায়)
+  seedBtn?.addEventListener("click", async () => {
+    try {
+      let addedCount = 0;
+      for (const item of DEFAULT_ADMIN_FAQS) {
+        const ref = doc(db, "faqItems", item.id);
+        const snap = await getDoc(ref);
+        if (!snap.exists()) {
+          await setDoc(ref, {
+            order: item.order,
+            tag: item.tag,
+            question: item.question,
+            answer: item.answer,
+            active: true,
+            isDefault: true,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+          });
+          addedCount++;
+        }
+      }
+      if (addedCount > 0) {
+        alert(`${addedCount}টি ডিফল্ট প্রশ্ন-উত্তর যুক্ত হয়েছে। এখন লিস্ট থেকে এডিট বা ডিলিট করতে পারবেন।`);
+      } else {
+        alert("ডিফল্ট প্রশ্নগুলো ইতিমধ্যে লিস্টে রয়েছে। লিস্ট থেকেই এডিট বা ডিলিট করুন।");
+      }
+    } catch (err) {
+      console.error("Default FAQ seed error:", err);
+      alert("ডিফল্ট প্রশ্ন যুক্ত করতে সমস্যা হয়েছে: " + err.message);
+    }
+  });
+
+  form?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const payload = {
+      tag: tagEl.value,
+      order: Number(orderEl.value) || 1,
+      question: questionEl.value.trim(),
+      answer: answerEl.value.trim(),
+      active: true,
+      updatedAt: serverTimestamp()
+    };
+
+    if (!payload.question || !payload.answer) return;
+
+    try {
+      if (docIdEl.value) {
+        await updateDoc(doc(db, "faqItems", docIdEl.value), payload);
+      } else {
+        await addDoc(faqCol, { ...payload, createdAt: serverTimestamp() });
+      }
+      resetForm();
+      alert("প্রশ্ন-উত্তর সফলভাবে সেভ হয়েছে!");
+    } catch (err) {
+      console.error("FAQ save error:", err);
+      alert("সেভ করতে সমস্যা হয়েছে: " + err.message);
+    }
+  });
+
+  onSnapshot(faqCol, (snap) => {
+    const items = [];
+    snap.forEach((d) => items.push({ id: d.id, ...d.data() }));
+    items.sort((a, b) => (Number(a.order) || 999) - (Number(b.order) || 999));
+    latestItems = items;
+
+    if (!listEl) return;
+    if (!items.length) {
+      listEl.innerHTML = `
+        <div style="border:1px dashed #cbd5e1; border-radius:12px; padding:14px; background:#f8fafc; color:#475569; font-size:13.5px; font-weight:600;">
+          Firestore-এ এখন কোনো প্রশ্ন নেই। নতুন প্রশ্ন যোগ করতে পারেন অথবা উপরের <b>"ডিফল্ট প্রশ্ন যুক্ত করুন"</b> বাটনে ক্লিক করে ডিফল্ট প্রশ্নগুলো এনে এডিট বা ডিলিট করতে পারেন।
+        </div>
+      `;
+      return;
+    }
+
+    listEl.innerHTML = items
+      .map(
+        (item) => `
+          <div style="border:1px solid #e2e8f0; border-radius:12px; padding:12px; background:#f8fafc; display:flex; justify-content:space-between; gap:10px; align-items:flex-start;">
+            <div>
+              <div style="font-size:11.5px; font-weight:800; color:#4f46e5;">
+                ক্রম #${item.order || 1} • ${item.tag || "কাজ ও নিয়ম"}
+                ${item.isDefault ? `<span style="background:#e0e7ff; color:#3730a3; padding:1px 7px; border-radius:999px; margin-left:6px;">ডিফল্ট</span>` : ""}
+              </div>
+              <div style="font-size:14px; font-weight:800; color:#0f172a; margin:3px 0;">${item.question}</div>
+              <div style="font-size:13px; color:#475569; white-space:pre-line;">${item.answer}</div>
+            </div>
+            <div style="display:flex; gap:6px; flex-shrink:0;">
+              <button type="button" data-edit="${item.id}" style="background:#e0e7ff; color:#3730a3; border:none; padding:6px 10px; border-radius:8px; font-weight:700; cursor:pointer;">এডিট</button>
+              <button type="button" data-del="${item.id}" style="background:#fee2e2; color:#b91c1c; border:none; padding:6px 10px; border-radius:8px; font-weight:700; cursor:pointer;">ডিলিট</button>
+            </div>
+          </div>
+        `
+      )
+      .join("");
+
+    listEl.querySelectorAll("[data-edit]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = items.find((x) => x.id === btn.dataset.edit);
+        if (!target) return;
+        docIdEl.value = target.id;
+        tagEl.value = target.tag || "কাজ ও নিয়ম";
+        orderEl.value = target.order || 1;
+        questionEl.value = target.question || "";
+        answerEl.value = target.answer || "";
+        modal.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    listEl.querySelectorAll("[data-del]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        if (!confirm("এই প্রশ্ন-উত্তরটি মুছে ফেলতে চান?")) return;
+        await deleteDoc(doc(db, "faqItems", btn.dataset.del));
+      });
+    });
+  });
+</script>
+
+
 
 </body>
 </html>
