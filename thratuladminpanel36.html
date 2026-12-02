@@ -3564,8 +3564,6 @@ async function loadAdminMicroTasksData() {
     });
   </script>
 
-
-
   <!-- ===== স্মার্ট লিংক ম্যানেজার ===== -->
   <style>
     .tk-sl-box {
@@ -3612,6 +3610,7 @@ async function loadAdminMicroTasksData() {
       font-size: 13px;
       outline: none;
       margin-bottom: 10px;
+      box-sizing: border-box;
     }
     .tk-sl-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .tk-sl-save-btn {
@@ -3646,26 +3645,6 @@ async function loadAdminMicroTasksData() {
       font-weight: 600;
       min-height: 18px;
     }
-    .tk-sl-divider {
-      border: none;
-      border-top: 1px dashed #e5e7eb;
-      margin: 16px 0;
-    }
-    .tk-sl-sec-title {
-      margin: 0 0 6px;
-      font-size: 14px;
-      font-weight: 700;
-      color: #141517;
-    }
-    .tk-sl-timer-row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-    .tk-sl-timer-input {
-      width: 120px;
-      margin-bottom: 0;
-    }
   </style>
 
   <script type="module">
@@ -3673,7 +3652,6 @@ async function loadAdminMicroTasksData() {
 
     const { db } = window.tkFirebase;
     const smartLinkDocRef = doc(db, "settings", "smartLink");
-    const taskTimerDocRef = doc(db, "settings", "taskTimer");
 
     function isValidHttpUrl(rawUrl) {
       try {
@@ -3705,30 +3683,6 @@ async function loadAdminMicroTasksData() {
       }
     }
 
-    async function loadCurrentTaskTimer(timerInputEl, timerStatusEl) {
-      if (!timerInputEl || !timerStatusEl) return;
-      timerStatusEl.style.color = "#6b7280";
-      timerStatusEl.textContent = "টাইমার সেকেন্ড লোড হচ্ছে...";
-      try {
-        const snap = await getDoc(taskTimerDocRef);
-        if (snap.exists() && snap.data().seconds !== undefined) {
-          const sec = Number(snap.data().seconds);
-          if (!Number.isNaN(sec) && sec >= 1 && sec <= 300) {
-            timerInputEl.value = Math.floor(sec);
-            timerStatusEl.style.color = "#15803d";
-            timerStatusEl.textContent = `বর্তমান টাস্ক টাইমার: ${Math.floor(sec)} সেকেন্ড।`;
-            return;
-          }
-        }
-        timerInputEl.value = 10;
-        timerStatusEl.style.color = "#b45309";
-        timerStatusEl.textContent = "ডিফল্ট ১০ সেকেন্ড সক্রিয় আছে।";
-      } catch (err) {
-        timerStatusEl.style.color = "#dc2626";
-        timerStatusEl.textContent = "টাইমার লোড করতে সমস্যা হয়েছে: " + err.message;
-      }
-    }
-
     window.tkRegisterFeature({
       id: "smartLinkManager",
       title: "স্মার্ট লিংক",
@@ -3737,7 +3691,7 @@ async function loadAdminMicroTasksData() {
       renderRoom: (root) => {
         root.innerHTML = `
           <div class="tk-sl-box">
-            <p class="tk-sl-sub">টাস্ক পেজের স্মার্ট লিংক নির্বাচন ও সেভ করুন।</p>
+            <p class="tk-sl-sub">টাস্ক ক্লিকে ব্যাকএন্ডে ওপেন হওয়া স্মার্ট লিংক নির্বাচন ও সেভ করুন।</p>
             <div class="tk-sl-presets">
               <button type="button" class="tk-sl-preset-btn active" data-net="Adsterra">Adsterra</button>
               <button type="button" class="tk-sl-preset-btn" data-net="Monetag">Monetag</button>
@@ -3753,17 +3707,6 @@ async function loadAdminMicroTasksData() {
               </a>
             </div>
             <div id="tkSmartLinkStatus" class="tk-sl-status"></div>
-
-            <hr class="tk-sl-divider">
-            <h4 class="tk-sl-sec-title">টাস্ক ওয়েটিং টাইমার (সেকেন্ড)</h4>
-            <p class="tk-sl-sub">বিজ্ঞাপনে ক্লিক করার পর ইউজার কত সেকেন্ড অপেক্ষা করবে তা সেট করুন (ডিফল্ট ১০ সেকেন্ড)।</p>
-            <div class="tk-sl-timer-row">
-              <input type="number" id="tkTaskTimerInput" class="tk-sl-input tk-sl-timer-input" min="1" max="300" placeholder="10" value="10">
-              <button type="button" id="tkSaveTaskTimerBtn" class="tk-sl-save-btn">
-                <i class="fa-solid fa-clock"></i> টাইমার সেভ
-              </button>
-            </div>
-            <div id="tkTaskTimerStatus" class="tk-sl-status"></div>
           </div>
         `;
 
@@ -3771,9 +3714,6 @@ async function loadAdminMicroTasksData() {
         const saveBtn = document.getElementById("tkSaveSmartLinkBtn");
         const testLinkEl = document.getElementById("tkTestSmartLinkBtn");
         const statusEl = document.getElementById("tkSmartLinkStatus");
-        const timerInputEl = document.getElementById("tkTaskTimerInput");
-        const saveTimerBtn = document.getElementById("tkSaveTaskTimerBtn");
-        const timerStatusEl = document.getElementById("tkTaskTimerStatus");
         let selectedNetwork = "Adsterra";
 
         root.querySelectorAll(".tk-sl-preset-btn").forEach((btn) => {
@@ -3820,48 +3760,16 @@ async function loadAdminMicroTasksData() {
             saveBtn.disabled = false;
           }
         });
-
-        saveTimerBtn.addEventListener("click", async () => {
-          const sec = Number(timerInputEl.value);
-          if (Number.isNaN(sec) || sec < 1 || sec > 300) {
-            timerStatusEl.style.color = "#dc2626";
-            timerStatusEl.textContent = "১ থেকে ৩০০ সেকেন্ডের মধ্যে সঠিক সংখ্যা দিন।";
-            return;
-          }
-
-          const cleanSec = Math.floor(sec);
-          saveTimerBtn.disabled = true;
-          timerStatusEl.style.color = "#374151";
-          timerStatusEl.textContent = "টাইমার সেভ হচ্ছে...";
-
-          try {
-            await setDoc(taskTimerDocRef, {
-              seconds: cleanSec,
-              updatedAt: new Date().toISOString()
-            }, { merge: true });
-
-            timerInputEl.value = cleanSec;
-            timerStatusEl.style.color = "#15803d";
-            timerStatusEl.textContent = `✅ টাস্ক টাইমার (${cleanSec} সেকেন্ড) সেভ হয়েছে!`;
-          } catch (err) {
-            timerStatusEl.style.color = "#dc2626";
-            timerStatusEl.textContent = "টাইমার সেভ করতে সমস্যা হয়েছে: " + err.message;
-          } finally {
-            saveTimerBtn.disabled = false;
-          }
-        });
       },
       onOpen: () => {
         const inputEl = document.getElementById("tkSmartLinkInput");
         const statusEl = document.getElementById("tkSmartLinkStatus");
         const testLinkEl = document.getElementById("tkTestSmartLinkBtn");
-        const timerInputEl = document.getElementById("tkTaskTimerInput");
-        const timerStatusEl = document.getElementById("tkTaskTimerStatus");
         if (inputEl && statusEl) loadCurrentSmartLink(inputEl, statusEl, testLinkEl);
-        if (timerInputEl && timerStatusEl) loadCurrentTaskTimer(timerInputEl, timerStatusEl);
       }
     });
   </script>
+
 
 
   <!-- ===== অ্যাপ আপডেট মডিউল ===== -->
@@ -4982,116 +4890,22 @@ async function loadAdminMicroTasksData() {
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-<!-- ===== এক্সট্রা অ্যাডমিন প্যানেলে যাওয়ার লিংক ব্লক ===== -->
+<!-- ===== প্রশ্ন-উত্তর (FAQ) ম্যানেজমেন্ট ===== -->
 <script type="module">
-  window.tkRegisterFeature({
-    id: "extraAdminPortal",
-    title: "এক্সট্রা অ্যাডমিন প্যানেল",
-    icon: "fa-layer-group",
-    badgeText: "প্যানেল",
-    renderRoom: (root) => {
-      root.innerHTML = `
-        <div class="tk-ln-card">
-          <p><strong>এক্সট্রা ফিচার অ্যাডমিন প্যানেল</strong></p>
-          <p style="font-size:12.5px;color:#4c566a;margin:6px 0 12px;">
-            এক্সট্রা পেজের নোটিশ, বাটন এবং ভবিষ্যতে যুক্ত করা প্রতিটি ফিচার (যেমন: যাকাত, বিনিয়োগ) আলাদাভাবে নিয়ন্ত্রণ করতে নিচের বাটনে ক্লিক করুন।
-          </p>
-          <a href="extra-admin.html" class="tk-ln-save" style="display:inline-block;text-decoration:none;text-align:center;">
-            এক্সট্রা অ্যাডমিন প্যানেল ওপেন করুন →
-          </a>
-        </div>
-      `;
-    },
-    onOpen: () => {
-      window.location.href = "extra-admin.html";
-    }
-  });
-</script>
+  import {
+    collection,
+    addDoc,
+    setDoc,
+    updateDoc,
+    deleteDoc,
+    doc,
+    getDoc,
+    getDocs,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-
-
-<!-- ১. অ্যাডমিন প্যানেলের বাটন লিস্ট বা ট্যাব বারের ভেতরে এই বাটনটি দিন -->
-<button type="button" id="openFaqManagerBtn" class="admin-nav-btn">
-  ❓ প্রশ্ন-উত্তর (FAQ)
-</button>
-
-<!-- ২. অ্যাডমিন প্যানেলের বডির শেষের দিকে এই FAQ ম্যানেজার প্যানেলটি দিন -->
-<div id="adminFaqManagerModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.6); z-index:9999; padding:16px; overflow-y:auto;">
-  <div style="max-width:740px; margin:24px auto; background:#ffffff; border-radius:18px; padding:20px; box-shadow:0 20px 40px rgba(0,0,0,0.25);">
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:16px; border-bottom:1px solid #e2e8f0; padding-bottom:12px;">
-      <h3 style="margin:0; font-size:18px; font-weight:800; color:#18203a;">❓ নতুন কাজের প্রশ্ন-উত্তর ম্যানেজার</h3>
-      <div style="display:flex; gap:8px; align-items:center;">
-        <button type="button" id="seedDefaultFaqBtn" style="border:1px solid #c7d2fe; background:#eef2ff; color:#3730a3; font-weight:800; padding:6px 12px; border-radius:10px; cursor:pointer; font-size:12.5px;">
-          📥 ডিফল্ট প্রশ্ন যুক্ত করুন
-        </button>
-        <button type="button" id="closeFaqManagerBtn" style="border:none; background:#fee2e2; color:#b91c1c; font-weight:800; padding:6px 12px; border-radius:10px; cursor:pointer; font-size:12.5px;">
-          বন্ধ করুন ✕
-        </button>
-      </div>
-    </div>
-
-    <form id="adminFaqForm" style="display:grid; gap:12px; margin-bottom:20px;">
-      <input type="hidden" id="faqEditDocId" value="" />
-
-      <div style="display:grid; grid-template-columns:1fr 120px; gap:10px;">
-        <div>
-          <label style="display:block; font-size:12.5px; font-weight:700; margin-bottom:5px;">ক্যাটাগরি</label>
-          <select id="faqTagInput" style="width:100%; padding:10px; border-radius:10px; border:1.5px solid #cbd5e1; font-weight:600;">
-            <option value="কাজ ও নিয়ম">কাজ ও নিয়ম</option>
-            <option value="প্যাকেজ ও স্পিন">প্যাকেজ ও স্পিন</option>
-            <option value="পেমেন্ট ও বোনাস">পেমেন্ট ও বোনাস</option>
-            <option value="সাপোর্ট ও সুরক্ষা">সাপোর্ট ও সুরক্ষা</option>
-          </select>
-        </div>
-
-        <div>
-          <label style="display:block; font-size:12.5px; font-weight:700; margin-bottom:5px;">ক্রম (Order)</label>
-          <input type="number" id="faqOrderInput" value="1" min="1" style="width:100%; padding:10px; border-radius:10px; border:1.5px solid #cbd5e1; font-weight:700;" />
-        </div>
-      </div>
-
-      <div>
-        <label style="display:block; font-size:12.5px; font-weight:700; margin-bottom:5px;">প্রশ্ন</label>
-        <input type="text" id="faqQuestionInput" required placeholder="যেমন: নতুন কাজ কীভাবে শুরু করব?" style="width:100%; padding:11px; border-radius:10px; border:1.5px solid #cbd5e1; font-weight:600;" />
-      </div>
-
-      <div>
-        <label style="display:block; font-size:12.5px; font-weight:700; margin-bottom:5px;">উত্তর</label>
-        <textarea id="faqAnswerInput" rows="4" required placeholder="নতুন কাজের নিয়ম অনুযায়ী বিস্তারিত উত্তর লিখুন..." style="width:100%; padding:11px; border-radius:10px; border:1.5px solid #cbd5e1; font-weight:600; resize:vertical;"></textarea>
-      </div>
-
-      <div style="display:flex; gap:10px;">
-        <button type="submit" id="faqSaveBtn" style="background:#4f46e5; color:#fff; border:none; padding:11px 18px; border-radius:10px; font-weight:800; cursor:pointer;">
-          💾 প্রশ্ন-উত্তর সেভ করুন
-        </button>
-        <button type="button" id="faqResetBtn" style="background:#f1f5f9; color:#334155; border:1px solid #cbd5e1; padding:11px 14px; border-radius:10px; font-weight:700; cursor:pointer;">
-          ফর্ম ক্লিয়ার
-        </button>
-      </div>
-    </form>
-
-    <div id="adminFaqList" style="display:grid; gap:10px;"></div>
-  </div>
-</div>
-
-<script type="module">
-  import { getFirestore, collection, addDoc, setDoc, updateDoc, deleteDoc, doc, getDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-  const db = window.db || getFirestore();
-  const faqCol = collection(db, "faqItems");
+  const { db } = window.tkFirebase;
+  const FAQ_COL = collection(db, "faqItems");
 
   const DEFAULT_ADMIN_FAQS = [
     {
@@ -5131,157 +4945,271 @@ async function loadAdminMicroTasksData() {
     }
   ];
 
-  const modal = document.getElementById("adminFaqManagerModal");
-  const openBtn = document.getElementById("openFaqManagerBtn");
-  const closeBtn = document.getElementById("closeFaqManagerBtn");
-  const seedBtn = document.getElementById("seedDefaultFaqBtn");
-  const form = document.getElementById("adminFaqForm");
-  const resetBtn = document.getElementById("faqResetBtn");
-  const listEl = document.getElementById("adminFaqList");
+  let tkFaqList = [];
 
-  const docIdEl = document.getElementById("faqEditDocId");
-  const tagEl = document.getElementById("faqTagInput");
-  const orderEl = document.getElementById("faqOrderInput");
-  const questionEl = document.getElementById("faqQuestionInput");
-  const answerEl = document.getElementById("faqAnswerInput");
-
-  let latestItems = [];
-
-  openBtn?.addEventListener("click", () => {
-    modal.style.display = "block";
-  });
-
-  closeBtn?.addEventListener("click", () => {
-    modal.style.display = "none";
-  });
-
-  function resetForm() {
-    docIdEl.value = "";
-    tagEl.value = "কাজ ও নিয়ম";
-    orderEl.value = String((latestItems.length || 0) + 1);
-    questionEl.value = "";
-    answerEl.value = "";
+  function escapeFaqHtml(str = "") {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
   }
 
-  resetBtn?.addEventListener("click", resetForm);
+  function resetFaqFormFields() {
+    const idInp = document.getElementById("tkFaqEditId");
+    const tagInp = document.getElementById("tkFaqTagInp");
+    const orderInp = document.getElementById("tkFaqOrderInp");
+    const qInp = document.getElementById("tkFaqQuestionInp");
+    const aInp = document.getElementById("tkFaqAnswerInp");
+    const saveBtn = document.getElementById("tkFaqSaveBtn");
 
-  // ডিফল্ট প্রশ্নগুলো Firestore-এ যুক্ত করা (যাতে পরবর্তীতে এডিট বা ডিলিট করা যায়)
-  seedBtn?.addEventListener("click", async () => {
-    try {
-      let addedCount = 0;
-      for (const item of DEFAULT_ADMIN_FAQS) {
-        const ref = doc(db, "faqItems", item.id);
-        const snap = await getDoc(ref);
-        if (!snap.exists()) {
-          await setDoc(ref, {
-            order: item.order,
-            tag: item.tag,
-            question: item.question,
-            answer: item.answer,
-            active: true,
-            isDefault: true,
-            createdAt: serverTimestamp(),
-            updatedAt: serverTimestamp()
-          });
-          addedCount++;
-        }
-      }
-      if (addedCount > 0) {
-        alert(`${addedCount}টি ডিফল্ট প্রশ্ন-উত্তর যুক্ত হয়েছে। এখন লিস্ট থেকে এডিট বা ডিলিট করতে পারবেন।`);
-      } else {
-        alert("ডিফল্ট প্রশ্নগুলো ইতিমধ্যে লিস্টে রয়েছে। লিস্ট থেকেই এডিট বা ডিলিট করুন।");
-      }
-    } catch (err) {
-      console.error("Default FAQ seed error:", err);
-      alert("ডিফল্ট প্রশ্ন যুক্ত করতে সমস্যা হয়েছে: " + err.message);
-    }
-  });
+    if (idInp) idInp.value = "";
+    if (tagInp) tagInp.value = "কাজ ও নিয়ম";
+    if (orderInp) orderInp.value = String((tkFaqList.length || 0) + 1);
+    if (qInp) qInp.value = "";
+    if (aInp) aInp.value = "";
+    if (saveBtn) saveBtn.textContent = "+ প্রশ্ন-উত্তর সেভ করুন";
+  }
 
-  form?.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const payload = {
-      tag: tagEl.value,
-      order: Number(orderEl.value) || 1,
-      question: questionEl.value.trim(),
-      answer: answerEl.value.trim(),
-      active: true,
-      updatedAt: serverTimestamp()
-    };
+  function renderFaqAdminList() {
+    const box = document.getElementById("tkFaqListBox");
+    if (!box) return;
 
-    if (!payload.question || !payload.answer) return;
-
-    try {
-      if (docIdEl.value) {
-        await updateDoc(doc(db, "faqItems", docIdEl.value), payload);
-      } else {
-        await addDoc(faqCol, { ...payload, createdAt: serverTimestamp() });
-      }
-      resetForm();
-      alert("প্রশ্ন-উত্তর সফলভাবে সেভ হয়েছে!");
-    } catch (err) {
-      console.error("FAQ save error:", err);
-      alert("সেভ করতে সমস্যা হয়েছে: " + err.message);
-    }
-  });
-
-  onSnapshot(faqCol, (snap) => {
-    const items = [];
-    snap.forEach((d) => items.push({ id: d.id, ...d.data() }));
-    items.sort((a, b) => (Number(a.order) || 999) - (Number(b.order) || 999));
-    latestItems = items;
-
-    if (!listEl) return;
-    if (!items.length) {
-      listEl.innerHTML = `
-        <div style="border:1px dashed #cbd5e1; border-radius:12px; padding:14px; background:#f8fafc; color:#475569; font-size:13.5px; font-weight:600;">
-          Firestore-এ এখন কোনো প্রশ্ন নেই। নতুন প্রশ্ন যোগ করতে পারেন অথবা উপরের <b>"ডিফল্ট প্রশ্ন যুক্ত করুন"</b> বাটনে ক্লিক করে ডিফল্ট প্রশ্নগুলো এনে এডিট বা ডিলিট করতে পারেন।
+    if (!tkFaqList.length) {
+      box.innerHTML = `
+        <div class="tk-ln-card">
+          এখনো কোনো প্রশ্ন-উত্তর যোগ করা হয়নি। ফর্ম থেকে নতুন প্রশ্ন যোগ করুন অথবা <b>"ডিফল্ট প্রশ্ন যুক্ত করুন"</b> বাটনে চাপ দিয়ে ডিফল্ট প্রশ্নগুলো এনে এডিট বা ডিলিট করুন।
         </div>
       `;
       return;
     }
 
-    listEl.innerHTML = items
-      .map(
-        (item) => `
-          <div style="border:1px solid #e2e8f0; border-radius:12px; padding:12px; background:#f8fafc; display:flex; justify-content:space-between; gap:10px; align-items:flex-start;">
-            <div>
-              <div style="font-size:11.5px; font-weight:800; color:#4f46e5;">
-                ক্রম #${item.order || 1} • ${item.tag || "কাজ ও নিয়ম"}
-                ${item.isDefault ? `<span style="background:#e0e7ff; color:#3730a3; padding:1px 7px; border-radius:999px; margin-left:6px;">ডিফল্ট</span>` : ""}
-              </div>
-              <div style="font-size:14px; font-weight:800; color:#0f172a; margin:3px 0;">${item.question}</div>
-              <div style="font-size:13px; color:#475569; white-space:pre-line;">${item.answer}</div>
-            </div>
-            <div style="display:flex; gap:6px; flex-shrink:0;">
-              <button type="button" data-edit="${item.id}" style="background:#e0e7ff; color:#3730a3; border:none; padding:6px 10px; border-radius:8px; font-weight:700; cursor:pointer;">এডিট</button>
-              <button type="button" data-del="${item.id}" style="background:#fee2e2; color:#b91c1c; border:none; padding:6px 10px; border-radius:8px; font-weight:700; cursor:pointer;">ডিলিট</button>
-            </div>
+    box.innerHTML = tkFaqList
+      .map((item, idx) => `
+        <div class="tk-ln-card">
+          <p style="font-size:11.5px;color:#4f46e5;font-weight:700;margin-bottom:4px;">
+            ${idx + 1}. ক্রম #${item.order || 1} • ${escapeFaqHtml(item.tag || "কাজ ও নিয়ম")}
+            ${item.isDefault ? " • [ডিফল্ট]" : ""}
+          </p>
+          <p><strong>প্রশ্ন: ${escapeFaqHtml(item.question || "")}</strong></p>
+          <p style="font-size:12.5px;color:#4c566a;white-space:pre-line;margin-top:4px;">
+            ${escapeFaqHtml(item.answer || "")}
+          </p>
+          <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="tk-ln-save" style="width:auto;padding:6px 12px;" data-faq-edit="${item.id}">এডিট</button>
+            <button type="button" class="tk-ln-no" data-faq-del="${item.id}">ডিলিট</button>
           </div>
-        `
-      )
+        </div>
+      `)
       .join("");
 
-    listEl.querySelectorAll("[data-edit]").forEach((btn) => {
+    box.querySelectorAll("[data-faq-edit]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const target = items.find((x) => x.id === btn.dataset.edit);
+        const id = btn.getAttribute("data-faq-edit");
+        const target = tkFaqList.find((x) => x.id === id);
         if (!target) return;
-        docIdEl.value = target.id;
-        tagEl.value = target.tag || "কাজ ও নিয়ম";
-        orderEl.value = target.order || 1;
-        questionEl.value = target.question || "";
-        answerEl.value = target.answer || "";
-        modal.scrollTo({ top: 0, behavior: "smooth" });
+
+        document.getElementById("tkFaqEditId").value = target.id;
+        document.getElementById("tkFaqTagInp").value = target.tag || "কাজ ও নিয়ম";
+        document.getElementById("tkFaqOrderInp").value = target.order || 1;
+        document.getElementById("tkFaqQuestionInp").value = target.question || "";
+        document.getElementById("tkFaqAnswerInp").value = target.answer || "";
+        document.getElementById("tkFaqSaveBtn").textContent = "✓ আপডেট সেভ করুন";
+        document.getElementById("tkFaqQuestionInp").scrollIntoView({ behavior: "smooth", block: "center" });
       });
     });
 
-    listEl.querySelectorAll("[data-del]").forEach((btn) => {
+    box.querySelectorAll("[data-faq-del]").forEach((btn) => {
       btn.addEventListener("click", async () => {
-        if (!confirm("এই প্রশ্ন-উত্তরটি মুছে ফেলতে চান?")) return;
-        await deleteDoc(doc(db, "faqItems", btn.dataset.del));
+        if (!confirm("আপনি কি এই প্রশ্ন-উত্তরটি ডিলিট করতে চান?")) return;
+        const id = btn.getAttribute("data-faq-del");
+        try {
+          await deleteDoc(doc(db, "faqItems", id));
+          tkFaqList = tkFaqList.filter((x) => x.id !== id);
+          if (document.getElementById("tkFaqEditId")?.value === id) {
+            resetFaqFormFields();
+          }
+          renderFaqAdminList();
+          alert("ডিলিট করা হয়েছে!");
+        } catch (err) {
+          alert("ডিলিট করতে সমস্যা হয়েছে: " + err.message);
+        }
       });
     });
+  }
+
+  async function loadFaqAdmin() {
+    const box = document.getElementById("tkFaqListBox");
+    if (box) box.innerHTML = `<div class="tk-ln-card">লোড হচ্ছে...</div>`;
+    try {
+      const snap = await getDocs(FAQ_COL);
+      const items = [];
+      snap.forEach((d) => items.push({ id: d.id, ...d.data() }));
+      items.sort((a, b) => (Number(a.order) || 999) - (Number(b.order) || 999));
+      tkFaqList = items;
+    } catch (_) {
+      tkFaqList = [];
+    }
+    renderFaqAdminList();
+    if (!document.getElementById("tkFaqEditId")?.value) {
+      const orderInp = document.getElementById("tkFaqOrderInp");
+      if (orderInp) orderInp.value = String((tkFaqList.length || 0) + 1);
+    }
+  }
+
+  window.tkRegisterFeature({
+    id: "faqManager",
+    title: "প্রশ্ন-উত্তর (FAQ)",
+    icon: "fa-circle-question",
+    badgeText: "নতুন",
+    renderRoom: (root) => {
+      root.innerHTML = `
+        <div class="tk-ln-card">
+          <input type="hidden" id="tkFaqEditId" value="">
+
+          <div style="display:flex;justify-content:flex-end;margin-bottom:8px;">
+            <button type="button" id="tkFaqSeedBtn" class="tk-ln-save" style="width:auto;padding:7px 12px;font-size:12px;">
+              📥 ডিফল্ট প্রশ্ন যুক্ত করুন
+            </button>
+          </div>
+
+          <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">ক্যাটাগরি:</label>
+          <select id="tkFaqTagInp" class="tk-ln-input">
+            <option value="কাজ ও নিয়ম">কাজ ও নিয়ম</option>
+            <option value="প্যাকেজ ও স্পিন">প্যাকেজ ও স্পিন</option>
+            <option value="পেমেন্ট ও বোনাস">পেমেন্ট ও বোনাস</option>
+            <option value="সাপোর্ট ও সুরক্ষা">সাপোর্ট ও সুরক্ষা</option>
+          </select>
+
+          <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">ক্রম (Order):</label>
+          <input type="number" id="tkFaqOrderInp" class="tk-ln-input" value="1" min="1">
+
+          <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">প্রশ্ন:</label>
+          <input type="text" id="tkFaqQuestionInp" class="tk-ln-input" placeholder="যেমন: নতুন কাজ কীভাবে শুরু করব?">
+
+          <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">উত্তর:</label>
+          <textarea id="tkFaqAnswerInp" class="tk-ln-input" rows="4" placeholder="নতুন কাজের নিয়ম অনুযায়ী উত্তর লিখুন..."></textarea>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="tkFaqSaveBtn" class="tk-ln-save" style="flex:1;">+ প্রশ্ন-উত্তর সেভ করুন</button>
+            <button type="button" id="tkFaqResetBtn" class="tk-ln-no">ক্লিয়ার</button>
+          </div>
+        </div>
+        <div id="tkFaqListBox"></div>
+      `;
+
+      document.getElementById("tkFaqResetBtn").addEventListener("click", resetFaqFormFields);
+
+      document.getElementById("tkFaqSeedBtn").addEventListener("click", async () => {
+        try {
+          let added = 0;
+          for (const item of DEFAULT_ADMIN_FAQS) {
+            const ref = doc(db, "faqItems", item.id);
+            const snap = await getDoc(ref);
+            if (!snap.exists()) {
+              await setDoc(ref, {
+                order: item.order,
+                tag: item.tag,
+                question: item.question,
+                answer: item.answer,
+                active: true,
+                isDefault: true,
+                createdAt: new Date().toISOString(),
+                updatedAt: new Date().toISOString()
+              });
+              added++;
+            }
+          }
+          await loadFaqAdmin();
+          if (added > 0) {
+            alert(`${added}টি ডিফল্ট প্রশ্ন-উত্তর যুক্ত হয়েছে! এখন লিস্ট থেকে এডিট বা ডিলিট করতে পারবেন।`);
+          } else {
+            alert("ডিফল্ট প্রশ্নগুলো ইতিমধ্যে লিস্টে রয়েছে। লিস্ট থেকেই এডিট বা ডিলিট করুন।");
+          }
+        } catch (err) {
+          alert("ডিফল্ট প্রশ্ন যুক্ত করতে সমস্যা হয়েছে: " + err.message);
+        }
+      });
+
+      document.getElementById("tkFaqSaveBtn").addEventListener("click", async () => {
+        const editId = document.getElementById("tkFaqEditId").value.trim();
+        const tag = document.getElementById("tkFaqTagInp").value;
+        const order = Number(document.getElementById("tkFaqOrderInp").value) || 1;
+        const question = document.getElementById("tkFaqQuestionInp").value.trim();
+        const answer = document.getElementById("tkFaqAnswerInp").value.trim();
+
+        if (!question) return alert("প্রশ্ন লিখুন!");
+        if (!answer) return alert("উত্তর লিখুন!");
+
+        const payload = {
+          tag,
+          order,
+          question,
+          answer,
+          active: true,
+          updatedAt: serverTimestamp()
+        };
+
+        try {
+          if (editId) {
+            await updateDoc(doc(db, "faqItems", editId), payload);
+            alert("প্রশ্ন-উত্তর আপডেট হয়েছে!");
+          } else {
+            await addDoc(FAQ_COL, {
+              ...payload,
+              createdAt: serverTimestamp()
+            });
+            alert("প্রশ্ন-উত্তর যুক্ত হয়েছে!");
+          }
+          resetFaqFormFields();
+          await loadFaqAdmin();
+        } catch (err) {
+          alert("সেভ করতে সমস্যা হয়েছে: " + err.message);
+        }
+      });
+    },
+    onOpen: loadFaqAdmin
   });
 </script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!-- ===== এক্সট্রা অ্যাডমিন প্যানেলে যাওয়ার লিংক ব্লক ===== -->
+<script type="module">
+  window.tkRegisterFeature({
+    id: "extraAdminPortal",
+    title: "এক্সট্রা অ্যাডমিন প্যানেল",
+    icon: "fa-layer-group",
+    badgeText: "প্যানেল",
+    renderRoom: (root) => {
+      root.innerHTML = `
+        <div class="tk-ln-card">
+          <p><strong>এক্সট্রা ফিচার অ্যাডমিন প্যানেল</strong></p>
+          <p style="font-size:12.5px;color:#4c566a;margin:6px 0 12px;">
+            এক্সট্রা পেজের নোটিশ, বাটন এবং ভবিষ্যতে যুক্ত করা প্রতিটি ফিচার (যেমন: যাকাত, বিনিয়োগ) আলাদাভাবে নিয়ন্ত্রণ করতে নিচের বাটনে ক্লিক করুন।
+          </p>
+          <a href="extra-admin.html" class="tk-ln-save" style="display:inline-block;text-decoration:none;text-align:center;">
+            এক্সট্রা অ্যাডমিন প্যানেল ওপেন করুন →
+          </a>
+        </div>
+      `;
+    },
+    onOpen: () => {
+      window.location.href = "extra-admin.html";
+    }
+  });
+</script>
+
 
 
 
