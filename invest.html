@@ -982,7 +982,7 @@
       }
       if (calc.investAmount > currentTaskCash) {
         popupModal.classList.remove("show");
-        listStatusMsg.textContent = "আপনার TaskCash ব্যালেন্স পর্যাপ্ত নয়।";
+        listStatusMsg.textContent = "আপনার মাই ক্যাশ ব্যালেন্স পর্যাপ্ত নয়।";
         return;
       }
 
@@ -1030,7 +1030,7 @@
         popupModal.classList.remove("show");
         listStatusMsg.className = "status-msg status-err";
         if (err && err.message === "LOW_BALANCE") {
-          listStatusMsg.textContent = "আপনার TaskCash ব্যালেন্স পর্যাপ্ত নয়।";
+          listStatusMsg.textContent = "আপনার মাই ক্যাশ এ ব্যালেন্স পর্যাপ্ত নয়।";
         } else {
           listStatusMsg.textContent = "বিনিয়োগ সম্পন্ন করা যায়নি। আবার চেষ্টা করুন।";
         }
