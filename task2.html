@@ -69,7 +69,6 @@
             box-shadow: var(--shadow-card);
             border: 1px solid #e0e7ff;
         }
-
         /* Header */
              .task-header {
             display: flex;
@@ -451,8 +450,7 @@
             padding: 12px;
             margin-bottom: 14px;
             box-shadow: 0 4px 12px rgba(79, 70, 229, 0.08);
-        }
-        .demo-sample-ui-label {
+        }.demo-sample-ui-label {
             font-size: 11.5px;
             font-weight: 700;
             color: var(--muted);
@@ -476,8 +474,10 @@
             font-size: 12px;
             font-weight: 700;
             white-space: nowrap;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
         }
-
         .demo-post-compare-card {
             border: 1.5px solid #cbd5e1;
             background: #ffffff;
@@ -738,7 +738,6 @@
         }
     </style>
 </head>
-
 <body>
     <!-- পেজের ওপরে ব্যানার অ্যাড স্লট -->
     <div class="top-banner-wrap">
@@ -969,6 +968,8 @@
             sampleTitle: "চলতি মাসের ব্যয়",
             sampleValue: "৳ ১২,৪৫০",
             sampleAction: "+ নতুন খরচ",
+            sampleBtnText: "+ নতুন খরচ",
+            samplePreviewText: "বাজেট ট্র্যাকার স্যাম্পল: এই স্ক্রিন থেকে চলতি মাসের খরচ যোগ ও হিসাব যাচাই করা হয়।",
             options: [
               "ড্যাশবোর্ডের মূল বাটন ও কার্ডগুলো খুব পরিষ্কার দেখাচ্ছে",
               "ফন্ট সাইজ ও রঙের কন্ট্রাস্ট চোখের জন্য আরামদায়ক",
@@ -981,6 +982,8 @@
             sampleTitle: "দ্রুত নেভিগেশন",
             sampleValue: "৫টি মেনু",
             sampleAction: "দেখুন",
+            sampleBtnText: "দেখুন",
+            samplePreviewText: "হোম ও নেভিগেশন স্যাম্পল: ৫টি মূল মেনু থেকে সরাসরি হোম, টাস্ক, টিম, প্যাকেজ ও প্রোফাইলে যাওয়া যায়।",
             options: [
               "হ্যাঁ, একদম পরিষ্কার",
               "মোটামুটি ভালো",
@@ -993,6 +996,8 @@
             sampleTitle: "বর্তমান ব্যালেন্স",
             sampleValue: "৳ ১,২৫০",
             sampleAction: "বিস্তারিত",
+            sampleBtnText: "বিস্তারিত",
+            samplePreviewText: "ওয়ালেট সারাংশ স্যাম্পল: বর্তমান ব্যালেন্স, দৈনিক টাস্ক আয় ও উত্তোলন স্ট্যাটাস একসাথে দেখা যায়।",
             options: [
               "খুবই আরামদায়ক ও পঠনযোগ্য",
               "সাধারণ, ঠিক আছে",
@@ -1005,6 +1010,8 @@
             sampleTitle: "কুইক অ্যাকশন",
             sampleValue: "রেডি",
             sampleAction: "টেস্ট",
+            sampleBtnText: "টেস্ট",
+            samplePreviewText: "টাচ অ্যাকশন স্যাম্পল: মোবাইল স্ক্রিনে ট্যাপ করার জন্য বাটনগুলোর সাইজ ও স্পেসিং পরীক্ষিত।",
             options: [
               "কোনো অসুবিধা নেই",
               "সামান্য ঘন মনে হয়েছে",
@@ -1017,6 +1024,8 @@
             sampleTitle: "সিস্টেম কার্ড",
             sampleValue: "সক্রিয়",
             sampleAction: "যাচাই",
+            sampleBtnText: "যাচাই",
+            samplePreviewText: "মডাল ভিউ স্যাম্পল: নোটিফিকেশন ও কনফার্মেশন বক্সগুলো পরিষ্কার বর্ডার ও স্পষ্ট হেডিংয়ে সাজানো থাকে।",
             options: [
               "খুব গোছানো ও আধুনিক",
               "মোটামুটি গ্রহণযোগ্য",
@@ -1293,7 +1302,6 @@
           }
         ]
       };
-
       let activeQuestionsByType = JSON.parse(JSON.stringify(DEFAULT_TASK_QUESTIONS));
 
       async function loadAdminMicroTasks() {
@@ -1540,7 +1548,6 @@
         document.getElementById('completedTaskStat').innerText = `${done} টি`;
         document.getElementById('remainingTaskStat').innerText = `${left} টি`;
       }
-
       function renderSerialTaskButtons() {
         const listEl = document.getElementById('serialTaskList');
         if (!listEl || !activePackageRule) return;
@@ -1639,6 +1646,47 @@ listEl.appendChild(card);
         } catch (_) {}
       }
 
+      function handleSampleTriggerClick(sampleActionLabel, questionItem, typeObj) {
+        const isExpenseBtn = /খরচ|expense/i.test(String(sampleActionLabel || "")) ||
+          /বাজেট ট্র্যাকার/.test(String(questionItem?.context || ""));
+
+        if (isExpenseBtn) {
+          const rawAmount = prompt("কত টাকা নতুন খরচ যুক্ত করতে চান? (যেমন: 250)");
+          if (rawAmount === null) return;
+          const amount = Number(String(rawAmount).trim());
+          if (!String(rawAmount).trim() || Number.isNaN(amount) || amount <= 0) {
+            alert("অনুগ্রহ করে সঠিক টাকার পরিমাণ লিখুন।");
+            return;
+          }
+          const expBox = document.getElementById("modalAutoExpenseResult");
+          if (expBox) {
+            expBox.innerHTML = `✅ ডেমো খরচ যুক্ত হয়েছে: <strong>৳ ${amount.toLocaleString("bn-BD")}</strong>। এখন নিচের অপশন নির্বাচন করে কাজটি জমা দিন।`;
+            expBox.style.display = "block";
+          }
+          return;
+        }
+
+        const prevBox = document.getElementById("modalSamplePreviewBox");
+        if (!prevBox) return;
+        const isOpen = prevBox.getAttribute("data-open") === "true";
+        if (isOpen) {
+          prevBox.style.display = "none";
+          prevBox.setAttribute("data-open", "false");
+          return;
+        }
+
+        const autoFallback = `স্যাম্পল প্রিভিউ (${typeObj?.title || "টাস্ক"}): "${questionItem?.question || "এই টাস্ক"}" যাচাইয়ের জন্য ডেমো তথ্য প্রদর্শিত হচ্ছে।`;
+        const previewText = questionItem?.samplePreviewText || questionItem?.context || autoFallback;
+        const rawUrl = questionItem?.sampleActionUrl || questionItem?.url || "";
+        const linkHtml = isValidSmartLink(rawUrl)
+          ? `<div style="margin-top:8px;"><a href="${rawUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block;font-size:12px;font-weight:800;color:#4f46e5;text-decoration:underline;">স্যাম্পল লিংক খুলুন</a></div>`
+          : "";
+
+        prevBox.innerHTML = `<div style="font-size:12px;color:#18203a;line-height:1.45;font-weight:600;">${previewText}</div>${linkHtml}`;
+        prevBox.style.display = "block";
+        prevBox.setAttribute("data-open", "true");
+      }
+
       function openMicroTaskModal(taskIndex) {
         if (isHolidayToday || completedTaskNumbers.includes(taskIndex) || processingTasksSet.has(taskIndex)) return;
 
@@ -1671,7 +1719,7 @@ listEl.appendChild(card);
         if (cfg.typeObj.mode === "ui_ux") {
           const sampleTitle = cfg.questionItem.sampleTitle || "চলতি মাসের ব্যয়";
           const sampleValue = cfg.questionItem.sampleValue || "৳ ১২,৪৫০";
-          const sampleAction = cfg.questionItem.sampleAction || "+ নতুন খরচ";
+          const sampleAction = cfg.questionItem.sampleBtnText || cfg.questionItem.sampleAction || "দেখুন";
           const ctxText = cfg.questionItem.context || "স্যাম্পল অ্যাপ স্ক্রিন প্রিভিউ";
           customPreviewHtml = `
             <div class="demo-sample-ui-card">
@@ -1681,8 +1729,10 @@ listEl.appendChild(card);
                   <div style="font-size:11.5px; color:#5c6578; font-weight:700;">${sampleTitle}</div>
                   <div style="font-size:16px; color:#242933; font-weight:800; margin-top:2px;">${sampleValue}</div>
                 </div>
-                <span class="demo-sample-pill-btn">${sampleAction}</span>
+                <button type="button" class="demo-sample-pill-btn" id="modalSampleActionBtn">${sampleAction}</button>
               </div>
+              <div id="modalSamplePreviewBox" data-open="false" style="display:none;margin-top:8px;padding:9px 11px;border-radius:10px;background:#eef2ff;border:1px solid #c7d2fe;"></div>
+              <div id="modalAutoExpenseResult" style="display:none;margin-top:8px;padding:9px 11px;border-radius:10px;background:#ecfdf5;border:1px solid #6ee7b7;color:#047857;font-size:12px;font-weight:700;"></div>
             </div>
           `;
         } else if (cfg.typeObj.mode === "content_rating") {
@@ -1741,11 +1791,14 @@ listEl.appendChild(card);
           `;
         } else if (cfg.typeObj.mode === "search_relevance") {
           const kwText = cfg.questionItem.keyword || "\"নতুনদের জন্য অনলাইন স্কিল শেখার উপায়\"";
+          const sampleAction = cfg.questionItem.sampleBtnText || "দেখুন";
           customPreviewHtml = `
             <div class="demo-keyword-box">
               <span class="demo-keyword-badge">সার্চ<br>কিওয়ার্ড</span>
               <span class="demo-keyword-val">${kwText}</span>
+              <button type="button" class="demo-sample-pill-btn" id="modalSampleActionBtn">${sampleAction}</button>
             </div>
+            <div id="modalSamplePreviewBox" data-open="false" style="display:none;margin-bottom:12px;padding:9px 11px;border-radius:10px;background:#eef2ff;border:1px solid #c7d2fe;"></div>
           `;
         } else if (cfg.typeObj.mode === "notification_ab") {
           const vA = cfg.questionItem.variantA || {
@@ -1774,7 +1827,7 @@ listEl.appendChild(card);
           `;
         }
 
-        const optionsHtml = options.map((opt, idx) => `
+       const optionsHtml = options.map((opt, idx) => `
           <button type="button" class="micro-option-btn" data-opt-index="${idx}">${opt}</button>
         `).join("");
 
@@ -1793,6 +1846,15 @@ listEl.appendChild(card);
             </button>
           </div>
         `;
+
+        const sampleActionBtn = document.getElementById("modalSampleActionBtn");
+        if (sampleActionBtn) {
+          const btnLabelText = cfg.questionItem.sampleBtnText || cfg.questionItem.sampleAction || "দেখুন";
+          sampleActionBtn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            handleSampleTriggerClick(btnLabelText, cfg.questionItem, cfg.typeObj);
+          });
+        }
 
         const linkBtn = document.getElementById("microPageLoadLinkBtn");
         if (linkBtn) {
