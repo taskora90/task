@@ -1641,17 +1641,63 @@
           /বাজেট ট্র্যাকার/.test(String(questionItem?.context || ""));
 
         if (isExpenseBtn) {
-          const rawAmount = prompt("কত টাকা নতুন খরচ যুক্ত করতে চান? (যেমন: 250)");
-          if (rawAmount === null) return;
-          const amount = Number(String(rawAmount).trim());
-          if (!String(rawAmount).trim() || Number.isNaN(amount) || amount <= 0) {
-            alert("অনুগ্রহ করে সঠিক টাকার পরিমাণ লিখুন।");
-            return;
+          const prevBox = document.getElementById("modalSamplePreviewBox");
+          if (prevBox) {
+            prevBox.style.display = "none";
+            prevBox.setAttribute("data-open", "false");
           }
+
+          let expInputWrap = document.getElementById("modalInlineExpenseWrap");
+          if (!expInputWrap) {
+            const expResultBox = document.getElementById("modalAutoExpenseResult");
+            expInputWrap = document.createElement("div");
+            expInputWrap.id = "modalInlineExpenseWrap";
+            expInputWrap.style.cssText = "display:flex;gap:8px;align-items:center;margin-top:8px;";
+            expInputWrap.innerHTML = `
+              <input type="number" id="modalInlineExpenseInput" placeholder="টাকার পরিমাণ (যেমন: 250)" min="1" style="flex:1;padding:8px 10px;border-radius:9px;border:1px solid #cbd5e1;font-size:12.5px;font-family:inherit;outline:none;">
+              <button type="button" id="modalInlineExpenseSaveBtn" style="padding:8px 12px;border-radius:9px;border:none;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#ffffff;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;">যোগ করুন</button>
+            `;
+            if (expResultBox && expResultBox.parentNode) {
+              expResultBox.parentNode.insertBefore(expInputWrap, expResultBox);
+            }
+          } else {
+            expInputWrap.style.display = expInputWrap.style.display === "none" ? "flex" : "none";
+          }
+
+          const inputEl = document.getElementById("modalInlineExpenseInput");
+          const addBtn = document.getElementById("modalInlineExpenseSaveBtn");
           const expBox = document.getElementById("modalAutoExpenseResult");
-          if (expBox) {
-            expBox.innerHTML = `✅ ডেমো খরচ যুক্ত হয়েছে: <strong>৳ ${amount.toLocaleString("bn-BD")}</strong>। এখন নিচের অপশন নির্বাচন করে কাজটি জমা দিন।`;
-            expBox.style.display = "block";
+
+          if (inputEl && addBtn && expBox && !addBtn.dataset.bound) {
+            addBtn.dataset.bound = "true";
+            const submitExpense = () => {
+              const amount = Number(String(inputEl.value || "").trim());
+              if (!String(inputEl.value || "").trim() || Number.isNaN(amount) || amount <= 0) {
+                expBox.style.background = "#fff1f2";
+                expBox.style.borderColor = "#fecdd3";
+                expBox.style.color = "#e11d48";
+                expBox.innerHTML = "অনুগ্রহ করে সঠিক টাকার পরিমাণ লিখুন।";
+                expBox.style.display = "block";
+                return;
+              }
+              expBox.style.background = "#ecfdf5";
+              expBox.style.borderColor = "#6ee7b7";
+              expBox.style.color = "#047857";
+              expBox.innerHTML = `✅ ডেমো খরচ যুক্ত হয়েছে: <strong>৳ ${amount.toLocaleString("bn-BD")}</strong>। এখন নিচের অপশন নির্বাচন করে কাজটি জমা দিন।`;
+              expBox.style.display = "block";
+              inputEl.value = "";
+            };
+
+            addBtn.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              submitExpense();
+            });
+            inputEl.addEventListener("keydown", (ev) => {
+              if (ev.key === "Enter") {
+                ev.preventDefault();
+                submitExpense();
+              }
+            });
           }
           return;
         }
@@ -1676,6 +1722,8 @@
         prevBox.style.display = "block";
         prevBox.setAttribute("data-open", "true");
       }
+
+
       function openMicroTaskModal(taskIndex) {
         if (isHolidayToday || completedTaskNumbers.includes(taskIndex) || processingTasksSet.has(taskIndex)) return;
 
