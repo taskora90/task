@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskOra টাস্ক</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        :root {
+            --bg-top: #eef2ff;
+            --bg-mid: #f8fafc;
+            --bg-bottom: #fff7ed;
+            --card-bg: #ffffff;
+            --ink: #18203a;
+            --muted: #5c6784;
+            --border: #e2e8f0;
+            --indigo: #4f46e5;
+            --purple: #7c3aed;
+            --pink: #db2777;
+            --emerald: #10b981;
+            --emerald-dark: #059669;
+            --blue: #2563eb;
+            --amber: #f59e0b;
+            --rose: #e11d48;
+            --shadow-card: 0 10px 24px -6px rgba(79, 70, 229, 0.14), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 48%, var(--bg-bottom) 100%);
+            margin: 0;
+            padding: 14px 14px 96px 14px;
+            color: var(--ink);
+            min-height: 100vh;
+        }
+        .task-container {
+            max-width: 480px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(10px);
+            padding: 16px;
+            border-radius: 18px;
+            box-shadow: var(--shadow-card);
+            border: 1px solid #e0e7ff;
+        }
+
+        /* Header */
+        .task-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #eef2ff;
+        }
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .header-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 13px;
+            background: linear-gradient(135deg, var(--indigo), var(--purple));
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+            box-shadow: 0 6px 14px rgba(79, 70, 229, 0.25);
+        }
+        .task-header h2 {
+            margin: 0;
+            font-size: 19px;
+            color: var(--ink);
+            font-weight: 800;
+        }
+        .task-header p {
+            margin: 2px 0 0 0;
+            font-size: 12px;
+            color: var(--muted);
+            font-weight: 500;
+        }
+        .pkg-badge-top {
+            background: linear-gradient(135deg, #eef2ff, #fae8ff);
+            color: var(--indigo);
+            border: 1px solid #c7d2fe;
+            padding: 6px 11px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            white-space: nowrap;
+            max-width: 175px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* ডায়নামিক স্ট্যাটাস ও নোটিশ বক্স */
+        #dynamic-status-box {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 58%, #db2777 100%);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 16px;
+            padding: 14px 15px;
+            margin-bottom: 14px;
+            box-shadow: 0 10px 22px -6px rgba(124, 58, 237, 0.28);
+            color: #ffffff;
+        }
+
+        /* প্রোগ্রেস সামারি কার্ড */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .stat-box {
+            border-radius: 14px;
+            padding: 11px 8px;
+            text-align: center;
+            border: 1px solid transparent;
+            box-shadow: 0 6px 14px -4px rgba(15, 23, 42, 0.08);
+        }
+        .stat-total {
+            background: #ffffff;
+            border-color: #c7d2fe;
+            color: var(--indigo);
+        }
+        .stat-done {
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-color: transparent;
+            color: #ffffff;
+        }
+        .stat-left {
+            background: #ffffff;
+            border-color: #c7d2fe;
+            color: var(--indigo);
+        }
+        .stat-label {
+            font-size: 11px;
+            font-weight: 700;
+            opacity: 0.94;
+            margin-bottom: 3px;
+            display: block;
+        }
+        .stat-value {
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        /* সিরিয়াল টাস্ক লিস্ট হেডার */
+        .list-section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--ink);
+        }
+        .list-section-header span.rate-pill {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #ffffff;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            box-shadow: 0 4px 10px rgba(16, 185, 129, 0.22);
+        }
+
+        /* সিরিয়াল টাস্ক বাটন কার্ড */
+        .serial-task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+        }
+        .serial-task-btn {
+            position: relative;
+            width: 100%;
+            min-height: 78px !important;
+            height: auto !important;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 15px 14px !important;
+            border-radius: 16px;
+            border: 1.5px solid #c7d2fe;
+            background: #ffffff;
+            color: var(--ink);
+            cursor: pointer;
+            text-align: left;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.2s ease;
+            box-shadow: var(--shadow-card);
+            font-family: inherit;
+        }
+        .serial-task-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px -6px rgba(79, 70, 229, 0.2);
+        }
+        .serial-task-btn:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        .serial-task-btn.state-available {
+            background: linear-gradient(135deg, #ffffff 0%, #eef2ff 100%);
+            border-color: #a5b4fc;
+            color: var(--ink);
+        }
+        .serial-task-btn.state-processing {
+            background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+            border-color: #f59e0b;
+            color: #78350f;
+            cursor: wait;
+        }
+        .serial-task-btn.state-completed {
+            background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+            border-color: #cbd5e1;
+            color: #475569;
+            box-shadow: none;
+            cursor: not-allowed;
+            opacity: 0.94;
+        }
+        .serial-task-btn.state-holiday {
+            background: linear-gradient(135deg, #ffe4e6 0%, #fecdd3 100%);
+            border-color: #fda4af;
+            color: #9f1239;
+            box-shadow: none;
+            cursor: not-allowed;
+            opacity: 0.94;
+        }
+
+        .task-btn-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            flex: 1;
+        }
+        .task-num-badge {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 14px;
+            flex-shrink: 0;
+            background: linear-gradient(135deg, var(--indigo), var(--purple));
+            color: #ffffff;
+            box-shadow: 0 5px 12px rgba(79, 70, 229, 0.22);
+        }
+        .state-processing .task-num-badge {
+            background: linear-gradient(135deg, #f59e0b, #ea580c);
+            color: #ffffff;
+        }
+        .state-completed .task-num-badge {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #ffffff;
+            box-shadow: none;
+        }
+        .state-holiday .task-num-badge {
+            background: linear-gradient(135deg, #f43f5e, #e11d48);
+            color: #ffffff;
+            box-shadow: none;
+        }
+
+        .task-main-info {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            flex: 1;
+        }
+        .task-main-title {
+            font-size: 14.5px;
+            font-weight: 800;
+            line-height: 1.3;
+        }
+        .task-sub-status {
+            font-size: 11.5px;
+            margin-top: 2px;
+            color: var(--muted);
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .task-btn-right {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+        .reward-chip {
+            font-size: 12px;
+            font-weight: 800;
+            padding: 3px 9px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+            color: #047857;
+            border: 1px solid #a7f3d0;
+            white-space: nowrap;
+        }
+        .state-completed .reward-chip,
+        .state-holiday .reward-chip {
+            background: #ffffff;
+            color: #334155;
+            border-color: #cbd5e1;
+        }
+        .mini-tag {
+            font-size: 10.5px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 7px;
+            background: rgba(79, 70, 229, 0.08);
+            color: var(--indigo);
+            white-space: nowrap;
+        }
+ /* মাইক্রো-টাস্ক পপআপ মডাল */
+        .micro-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.62);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 2000;
+        }
+        .micro-modal-backdrop.open {
+            display: flex;
+        }
+        .micro-modal-card {
+            width: 100%;
+            max-width: 440px;
+            max-height: 88vh;
+            overflow-y: auto;
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 18px;
+            box-shadow: 0 20px 40px rgba(15, 23, 42, 0.3);
+            border: 1px solid #e0e7ff;
+        }
+        .micro-modal-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #eef2ff;
+            margin-bottom: 14px;
+        }
+        .micro-modal-title {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--ink);
+        }
+        .micro-modal-sub {
+            margin: 3px 0 0;
+            font-size: 12px;
+            color: var(--muted);
+            font-weight: 600;
+        }
+        .micro-close-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            color: var(--ink);
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .micro-question-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 13px;
+            margin-bottom: 14px;
+        }
+        .micro-question-text {
+            margin: 0 0 8px;
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--ink);
+            line-height: 1.5;
+        }
+        .micro-context-note {
+            font-size: 12px;
+            color: var(--muted);
+            background: #eef2ff;
+            padding: 8px 10px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            line-height: 1.45;
+        }
+        .micro-options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .micro-option-btn {
+            width: 100%;
+            text-align: left;
+            padding: 11px 12px;
+            border-radius: 12px;
+            border: 1.5px solid #cbd5e1;
+            background: #ffffff;
+            color: var(--ink);
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.14s ease;
+            font-family: inherit;
+        }
+        .micro-option-btn.selected {
+            border-color: var(--indigo);
+            background: #eef2ff;
+            color: var(--indigo);
+        }
+        .micro-page-load-box {
+            border: 1px dashed #93c5fd;
+            background: #eff6ff;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+        .micro-open-link-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: linear-gradient(135deg, var(--blue), var(--indigo));
+            color: #ffffff;
+            text-decoration: none;
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 12.5px;
+            font-weight: 700;
+            margin-top: 6px;
+        }
+        .micro-submit-btn {
+            width: 100%;
+            padding: 13px;
+            border-radius: 13px;
+            border: none;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 8px 18px rgba(16, 185, 129, 0.25);
+            font-family: inherit;
+        }
+        .micro-submit-btn:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .no-package-box {
+            text-align: center;
+            padding: 28px 15px;
+            background: #ffffff;
+            border-radius: 16px;
+            border: 1px solid #fecdd3;
+        }
+
+        /* Bottom Nav Fix */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-around;
+            padding: 7px 6px 9px;
+            border-top: 1px solid var(--border);
+            box-shadow: 0 -6px 20px rgba(79, 70, 229, 0.1);
+            z-index: 1000;
+        }
+        .nav-item {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 11px;
+            font-weight: 700;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            padding: 4px 10px;
+            border-radius: 11px;
+        }
+        .nav-item i {
+            font-size: 14px;
+            margin-bottom: 0;
+        }
+        .nav-item.active {
+            background: linear-gradient(135deg, var(--indigo), var(--purple));
+            color: #ffffff;
+            font-weight: 700;
+            box-shadow: 0 5px 12px rgba(79, 70, 229, 0.28);
+        }
+    </style>
+</head>
+<body>
+    <div class="task-container">
+        <div class="task-header">
+            <div class="header-left">
+                <div class="header-icon">
+                    <i class="fa-solid fa-list-check"></i>
+                </div>
+                <div>
+ <h2>টাস্ক</h2>
+                    <p>মাইক্রো-টাস্ক সম্পন্ন করে আয় করুন</p>
+                </div>
+            </div>
+            <div class="pkg-badge-top" id="userPackageBadge" style="display: none;">লোড হচ্ছে...</div>
+        </div>
+
+        <!-- ডায়নামিক স্ট্যাটাস ও নোটিশ বক্স -->
+        <div id="dynamic-status-box" style="display: none;">
+            <div id="task-ongoing-box" style="display: block;">
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;"> 
+                    <span style="font-size: 16px;">💡</span>
+                    <span style="font-size: 14px; font-weight: 800; color: #fde047;">জরুরি নির্দেশনা</span>
+                </div>
+                <p style="margin: 0; font-size: 12px; color: rgba(255,255,255,0.95); line-height: 1.55;">
+                    কাজের নিয়মাবলী বা সতর্কতা বক্স:<br>
+                    *প্রতিটি টাস্ক কার্ডে ক্লিক করে পপআপে কাজ সম্পন্ন করুন।<br>
+                    *সঠিক ফিডব্যাক, রেটিং বা পেজ যাচাই করে রিওয়ার্ড সংগ্রহ করুন।<br>
+                    নোট: কোনো প্রকার ভিপিএন বা অবৈধ মাধ্যম ব্যবহার করলে পেমেন্ট বাতিল হতে পারে🚫
+                </p>
+            </div>
+            <div id="task-finished-box" style="display: none; text-align: center;">
+                <div style="font-size: 22px; margin-bottom: 5px;">🎉</div>
+                <h4 style="margin: 0 0 5px 0; font-size: 14px; color: #fde047; font-weight: 800;">অভিনন্দন! আজকের সমস্ত টাস্ক সম্পন্ন</h4>
+                <p style="margin: 0; font-size: 11px; color: rgba(255,255,255,0.92); line-height: 1.45;">
+                    আপনার প্যাকেজের আজকের সমস্ত কাজ সফলভাবে শেষ হয়েছে। আগামীকাল নতুন টাস্কের জন্য প্রস্তুত থাকুন!
+                </p>
+            </div>
+        </div>
+
+        <!-- কাজের হিসাব -->
+        <div class="stats-grid" id="userInfoBox" style="display: none;">
+            <div class="stat-box stat-total">
+                <span class="stat-label">মোট বরাদ্দ</span>
+                <span class="stat-value" id="totalTaskStat">0 টি</span>
+            </div>
+            <div class="stat-box stat-done">
+                <span class="stat-label">কমপ্লিট হয়েছে</span>
+                <span class="stat-value" id="completedTaskStat">0 টি</span>
+            </div>
+            <div class="stat-box stat-left">
+                <span class="stat-label">বাকি আছে</span>
+                <span class="stat-value" id="remainingTaskStat">0 টি</span>
+            </div>
+        </div>
+
+        <!-- সিরিয়াল টাস্ক বাটন সেকশন -->
+        <div id="taskCard" style="display: none;">
+            <div class="list-section-header">
+                <span><i class="fa-solid fa-layer-group" style="color: var(--indigo);"></i> আজকের টাস্ক তালিকা</span>
+                <span class="rate-pill">প্রতি টাস্ক: ৳ <span id="rewardText">10</span></span>
+            </div>
+
+            <div class="serial-task-list" id="serialTaskList"></div>
+        </div>
+
+        <div id="noPackageMsg" class="no-package-box" style="display: none;">
+            <p style="font-size: 17px; color: #e11d48; font-weight: 800; margin-bottom: 18px;" id="noPackageText">কোনো সক্রিয় প্যাকেজ নেই! কাজ করতে প্যাকেজ কিনুন।</p>
+            <a href="package.html" style="display: inline-block; background: linear-gradient(135deg, #4f46e5, #7c3aed); color: white; padding: 12px 24px; font-size: 16px; font-weight: 700; text-decoration: none; border-radius: 12px; box-shadow: 0 8px 18px rgba(79, 70, 229, 0.25);">প্যাকেজ কিনুন</a>
+        </div>
+
+        <!-- ৩২০x৫০ ব্যানার স্লট -->
+        <div class="taskora-banner-320x50" style="width: 100%; max-width: 320px; height: 50px; margin: 14px auto 4px; overflow: hidden; display: flex; align-items: center; justify-content: center; border-radius: 10px;">
+          <script>
+            atOptions = {
+              'key' : 'ef70bb41c6b9c54cf3d9448db4f94f11',
+              'format' : 'iframe',
+              'height' : 50,
+              'width' : 320,
+              'params' : {}
+            };
+          </script>
+          <script src="https://bauval.org/22/ef70bb41c6b9c54cf3d9448db4f94f11"></script>
+        </div>
+    </div>
+
+    <!-- মাইক্রো-টাস্ক পপআপ মডাল -->
+    <div class="micro-modal-backdrop" id="microTaskModal" role="dialog" aria-modal="true">
+        <div class="micro-modal-card">
+            <div class="micro-modal-head">
+                <div>
+                    <h3 class="micro-modal-title" id="microModalTitle">টাস্ক</h3>
+                    <p class="micro-modal-sub" id="microModalSub">প্রশ্ন বা কাজ সম্পন্ন করে রিওয়ার্ড নিন</p>
+                </div>
+                <button type="button" class="micro-close-btn" id="microModalCloseBtn" aria-label="বন্ধ করুন">&times;</button>
+            </div>
+            <div id="microModalBody"></div>
+        </div>
+    </div>
+
+    <!-- Fixed Bottom Navigation -->
+    <nav class="bottom-nav">
+        <a href="index.html" class="nav-item">
+            <i class="fa-solid fa-house"></i>
+            <span>হোম</span>
+        </a>
+        <a href="task.html" class="nav-item active">
+            <i class="fa-solid fa-list-check"></i>
+            <span>টাস্ক</span>
+        </a>
+        <a href="team.html" class="nav-item">
+            <i class="fa-solid fa-users"></i>
+            <span>টিম</span>
+        </a>
+        <a href="package.html" class="nav-item">
+            <i class="fa-solid fa-box"></i>
+            <span>প্যাকেজ</span>
+        </a>
+        <a href="profile.html" class="nav-item">
+            <i class="fa-solid fa-user"></i>
+            <span>প্রোফাইল</span>
+        </a>
+    </nav>
+<script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+      import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+      import { getFirestore, doc, getDoc, updateDoc, increment, collection, addDoc, query, where, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyBITIN70jLaM8XCXhCjYKbg2uhdG6yFOS4",
+        authDomain: "taskora-b2b29.firebaseapp.com",
+        projectId: "taskora-b2b29",
+        storageBucket: "taskora-b2b29.firebasestorage.app",
+        messagingSenderId: "376297360134",
+        appId: "1:376297360134:web:ba6ab17055df42a8e36c87",
+        measurementId: "G-9803M7DPM5"
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+
+      const BACKUP_SMART_LINK = "https://araplhn.org/4/79054fb4b54830da5e0866e988a90081";
+      let activeSmartLinkUrl = BACKUP_SMART_LINK;
+
+      function isValidSmartLink(rawUrl) {
+        try {
+          const parsed = new URL(String(rawUrl || "").trim());
+          return parsed.protocol === "https:" || parsed.protocol === "http:";
+        } catch (_) {
+          return false;
+        }
+      }
+
+      async function loadAdminSmartLink() {
+        try {
+          const snap = await getDoc(doc(db, "settings", "smartLink"));
+          if (snap.exists() && snap.data() && snap.data().url) {
+            const candidate = String(snap.data().url).trim();
+            if (isValidSmartLink(candidate)) {
+              activeSmartLinkUrl = candidate;
+              return activeSmartLinkUrl;
+            }
+          }
+        } catch (err) {
+          console.error("Smart link load error (using backup):", err);
+        }
+        activeSmartLinkUrl = BACKUP_SMART_LINK;
+        return activeSmartLinkUrl;
+      }
+
+      /* =====================================================================
+         ৫টি মূল কাজের ধরন ও প্রতিটিতে ৫টি করে ডিফল্ট প্রশ্ন (মোট ২৫টি)
+         এডমিন প্যানেলে `admin_settings/micro_tasks` থেকে ওভাররাইড/যুক্ত করা যাবে
+         ===================================================================== */
+      const TASK_TYPES = [
+        {
+          key: "ui_ux_feedback",
+          title: "UI/UX ফিডব্যাক টাস্ক",
+          shortDesc: "ডিজাইন ও বাটনের স্পষ্টতা যাচাই করুন",
+          mode: "choice"
+        },
+        {
+          key: "content_rating",
+          title: "কন্টেন্ট রেটিং",
+          shortDesc: "কনটেন্ট ও ক্যাপশনের মান রেট করুন",
+          mode: "choice"
+        },
+        {
+          key: "page_load",
+          title: "পেজ লোড",
+          shortDesc: "নির্ধারিত পেজ লোড হয়ে ঠিকমতো খুলেছে কি না দেখুন",
+          mode: "page_load"
+        },
+        {
+          key: "search_relevance",
+          title: "সার্চ রেজাল্ট রেলেভেন্স চেক",
+          shortDesc: "সার্চ কিওয়ার্ডের সাথে মানানসই রেজাল্ট বেছে নিন",
+          mode: "choice"
+        },
+        {
+          key: "notification_ab",
+          title: "নোটিফিকেশন মেসেজ A/B টেস্ট",
+          shortDesc: "দুটি মেসেজের মধ্যে কোনটি বেশি পরিষ্কার তা বলুন",
+          mode: "choice"
+        }
+      ];
+
+      const DEFAULT_TASK_QUESTIONS = {
+        ui_ux_feedback: [
+          {
+            question: "অ্যাপের মূল মেনু বাটনগুলো কি সহজে চোখে পড়ছে ও বোঝা যাচ্ছে?",
+            context: "হোম ও নেভিগেশন লেআউট পর্যালোচনা",
+            options: ["হ্যাঁ, একদম পরিষ্কার", "মোটামুটি ভালো", "আরও বড় বা স্পষ্ট হওয়া উচিত"]
+          },
+          {
+            question: "প্রোফাইল ও ওয়ালেট কার্ডের লেখা ও রঙের কনট্রাস্ট কেমন মনে হয়েছে?",
+            context: "ব্যালেন্স ও স্ট্যাটাস কার্ড ডিজাইন চেক",
+            options: ["খুবই আরামদায়ক ও পঠনযোগ্য", "সাধারণ, ঠিক আছে", "রঙ বা ফন্ট বদলানো দরকার"]
+          },
+          {
+            question: "মোবাইল স্ক্রিনে বাটনগুলোতে চাপ দিতে কোনো অসুবিধা হচ্ছে কি?",
+            context: "টাচ এরিয়া ও স্পেসিং যাচাই",
+            options: ["কোনো অসুবিধা নেই", "সামান্য ঘন মনে হয়েছে", "বাটনের দূরত্ব বাড়ানো উচিত"]
+          },
+          {
+            question: "নতুন ইউজার ঢুকলে কোন সেকশনটি সবচেয়ে দ্রুত বুঝতে পারবে?",
+            context: "ফার্স্ট-ইম্প্রেশন লেআউট যাচাই",
+            options: ["টাস্ক ও প্যাকেজ কার্ড", "উপরের ব্যালেন্স সারাংশ", "নিচের নেভিগেশন বার"]
+          },
+          {
+            question: "পপআপ বা নোটিফিকেশন বক্সের ডিজাইন কতটা গোছানো মনে হয়েছে?",
+            context: "মডাল ও অ্যালার্ট ইউজার এক্সপেরিয়েন্স",
+            options: ["খুব গোছানো ও আধুনিক", "মোটামুটি গ্রহণযোগ্য", "আরও সহজ করা প্রয়োজন"]
+          }
+        ],
+        content_rating: [
+          {
+            question: "একটি প্রমোশনাল পোস্টের হেডলাইন ও ছবি কতটা সামঞ্জস্যপূর্ণ?",
+            context: "সোশ্যাল পোস্ট কনটেন্ট মান যাচাই",
+            options: ["খুব ভালোভাবে মিলেছে", "মাঝারি মানের", "সংশোধন প্রয়োজন"]
+          },
+          {
+            question: "ছোট ভিডিও বা রিলসের ক্যাপশন পড়ে মূল বিষয়টি কি পরিষ্কার বোঝা যায়?",
+            context: "ক্যাপশন পঠনযোগ্যতা রেটিং",
+            options: ["হ্যাঁ, একদম স্পষ্ট", "আংশিক বোঝা যায়", "অস্পষ্ট বা অগোছালো"]
+          },
+          {
+            question: "কোন ধরনের পোস্ট ইউজারদের বেশি আকৃষ্ট করতে পারে?",
+            context: "কনটেন্ট এনগেজমেন্ট যাচাই",
+            options: ["সংক্ষিপ্ত ও সরাসরি তথ্যবহুল পোস্ট", "বড় বর্ণনাসহ বিস্তারিত পোস্ট", "শুধু ছবি বা ব্যানারভিত্তিক পোস্ট"]
+          },
+          {
+            question: "পোস্টের শেষে কল-টু-অ্যাকশন (CTA) বাক্যটি কতটা স্বাভাবিক?",
+            context: "CTA ভাষা ও টোন যাচাই",
+            options: ["খুব স্বাভাবিক ও মানানসই", "মোটামুটি ঠিক আছে", "অতিরিক্ত প্রচারণামূলক মনে হয়েছে"]
+          },
+          {
+            question: "দৈনন্দিন আপডেট পোস্টে ইমোজি ও পয়েন্ট ব্যবহারের মাত্রা কেমন হওয়া উচিত?",
+            context: "ফরম্যাটিং স্টাইল রেটিং",
+            options: ["সীমিত ও পরিচ্ছন্ন", "মাঝারি মাত্রায়", "ইমোজি ছাড়া সাদামাটা"]
+          }
+        ],
+        page_load: [
+          {
+            question: "নির্ধারিত পেজটি খোলার পর কি কোনো এরর ছাড়া সম্পূর্ণ লোড হয়েছে?",
+            context: "পেজ লোড স্ট্যাটাস যাচাই",
+            url: "https://example.com",
+            options: ["হ্যাঁ, পুরো পেজ ঠিকমতো লোড হয়েছে", "একটু সময় নিয়ে লোড হয়েছে", "লোড হতে সমস্যা হয়েছে"]
+          },
+          {
+            question: "মোবাইল নেটওয়ার্কে পেজটি ওপেন করার অভিজ্ঞতা কেমন ছিল?",
+            context: "পেজ লোড স্পিড ও রেসপন্সিভনেস",
+            url: "https://example.com",
+            options: ["দ্রুত ও মসৃণভাবে খুলেছে", "মোটামুটি গতিতে খুলেছে", "খুব ধীরগতির ছিল"]
+          },
+          {
+            question: "পেজের ভেতরের লেখা ও ছবি কি স্ক্রিনের মাপে ঠিকমতো বসেছে?",
+            context: "পেজ লেআউট ফিট যাচাই",
+            url: "https://example.com",
+            options: ["হ্যাঁ, স্ক্রিনে ঠিকমতো ফিট হয়েছে", "সামান্য স্ক্রল করতে হয়েছে", "লেআউট ভেঙে গেছে"]
+          },
+          {
+            question: "পেজ লোড হওয়ার সময় কি কোনো অপ্রত্যাশিত রিডাইরেক্ট বা আটকে যাওয়ার ঘটনা ঘটেছে?",
+            context: "পেজ লোড স্থিতিশীলতা চেক",
+            url: "https://example.com",
+            options: ["না, কোনো সমস্যা হয়নি", "একবার সামান্য আটকেছিল", "হ্যাঁ, সমস্যা দেখা দিয়েছে"]
+          },
+          {
+            question: "পেজটি খোলার পর মূল কন্টেন্ট কি দ্রুত দৃশ্যমান হয়েছে?",
+            context: "First Contentful View যাচাই",
+            url: "https://example.com",
+            options: ["হ্যাঁ, দ্রুত দৃশ্যমান হয়েছে", "কয়েক সেকেন্ড পর এসেছে", "খুব দেরিতে এসেছে"]
+          }
+        ],
+        search_relevance: [
+          {
+            question: "সার্চ কিওয়ার্ড: \"অনলাইন কোর্স\" — কোন রেজাল্টটি সবচেয়ে মানানসই?",
+            context: "সার্চ কিওয়ার্ড রেলেভেন্স যাচাই",
+            options: [
+              "বিকল্প A: হাতেকলমে ওয়েব ডিজাইন ও স্কিল কোর্স তালিকা",
+              "বিকল্প B: পুরনো মোবাইল ফোনের পুরনো বিজ্ঞাপন"
+            ]
+          },
+          {
+            question: "সার্চ কিওয়ার্ড: \"দৈনিক বাজেট হিসাব\" — কোন রেজাল্টটি সঠিক?",
+            context: "সার্চ রেজাল্ট নির্ভুলতা চেক",
+            options: [
+              "বিকল্প A: মাসিক ও দৈনিক আয়-ব্যয় ট্র্যাকার গাইড",
+              "বিকল্প B: রান্নার রেসিপি ও মসলার তালিকা"
+            ]
+          },
+          {
+            question: "সার্চ কিওয়ার্ড: \"নতুন অ্যাপ আপডেট\" — কোন রেজাল্টটি প্রাসঙ্গিক?",
+            context: "কনটেন্ট ম্যাচিং যাচাই",
+            options: [
+              "বিকল্প A: সর্বশেষ ভার্সনের নতুন ফিচার ও ফিক্স নোট",
+              "বিকল্প B: আবহাওয়ার সাপ্তাহিক পূর্বাভাস"
+            ]
+          },
+          {
+            question: "সার্চ কিওয়ার্ড: \"হেল্প সেন্টার\" — কোন রেজাল্টটি ইউজারকে সঠিক সাহায্য দেবে?",
+            context: "সাপোর্ট রেজাল্ট যাচাই",
+            options: [
+              "বিকল্প A: সাধারণ প্রশ্নোত্তর ও সাপোর্ট যোগাযোগ পেজ",
+              "বিকল্প B: খেলার স্কোরবোর্ড সারসংক্ষেপ"
+            ]
+          },
+          {
+            question: "সার্চ কিওয়ার্ড: \"প্যাকেজ তথ্য\" — কোন রেজাল্টটি সবচেয়ে উপযুক্ত?",
+            context: "তথ্য অনুসন্ধান যাচাই",
+            options: [
+              "বিকল্প A: সক্রিয় প্যাকেজের সুবিধা ও সীমার বিবরণ",
+              "বিকল্প B: ছুটির দিনের ছবির গ্যালারি"
+            ]
+          }
+        ],
+notification_ab: [
+          {
+            question: "কোন নোটিফিকেশন মেসেজটি পড়তে বেশি পরিষ্কার ও বিশ্বাসযোগ্য?",
+            context: "নোটিফিকেশন মেসেজ A/B তুলনা",
+            options: [
+              "মেসেজ A: \"আপনার আজকের টাস্ক আপডেট হয়েছে। সময়মতো কাজ সম্পন্ন করুন।\"",
+              "মেসেজ B: \"তাড়াতাড়ি ঢুকুন!! বিশাল সুযোগ মিস করবেন না!!!\""
+            ]
+          },
+          {
+            question: "রিমাইন্ডার বার্তার জন্য কোন রূপটি বেশি উপযুক্ত?",
+            context: "রিমাইন্ডার টোন A/B যাচাই",
+            options: [
+              "মেসেজ A: \"আপনার নির্ধারিত কাজগুলো এখনো বাকি আছে। সুবিধামতো সম্পন্ন করুন।\"",
+              "মেসেজ B: \"কাজ না করলে সব শেষ হয়ে যাবে এখনই দেখুন!\""
+            ]
+          },
+          {
+            question: "আপডেট নোটিফিকেশনের জন্য কোন বার্তাটি বেশি স্পষ্ট?",
+            context: "সিস্টেম আপডেট মেসেজ A/B টেস্ট",
+            options: [
+              "মেসেজ A: \"সিস্টেমে নতুন উন্নয়ন যুক্ত করা হয়েছে। বিস্তারিত দেখতে পেজটি ভিজিট করুন।\"",
+              "মেসেজ B: \"নতুন কিছু একটা আসছে, ক্লিক করে দেখে নিন।\""
+            ]
+          },
+          {
+            question: "অ্যাকাউন্ট স্ট্যাটাস বার্তার কোন ধরনটি বেশি পেশাদার?",
+            context: "স্ট্যাটাস মেসেজ A/B তুলনা",
+            options: [
+              "মেসেজ A: \"আপনার বর্তমান প্যাকেজ স্ট্যাটাস সক্রিয় রয়েছে।\"",
+              "মেসেজ B: \"আপনার অ্যাকাউন্ট একদম ওকে আছে বস!\""
+            ]
+          },
+          {
+            question: "কোন নোটিফিকেশনটি ইউজারকে বিভ্রান্ত না করে সঠিক তথ্য দেয়?",
+            context: "স্বচ্ছতা ও বিশ্বাসযোগ্যতা যাচাই",
+            options: [
+              "মেসেজ A: \"আজকের নির্ধারিত টাস্ক তালিকা প্রস্তুত রয়েছে।\"",
+              "মেসেজ B: \"অবিশ্বাস্য আপডেট এসেছে, এক্ষুণি চেক করুন!\""
+            ]
+          }
+        ]
+      };
+
+      let activeQuestionsByType = JSON.parse(JSON.stringify(DEFAULT_TASK_QUESTIONS));
+
+      async function loadAdminMicroTasks() {
+        try {
+          const snap = await getDoc(doc(db, "admin_settings", "micro_tasks"));
+          if (snap.exists() && snap.data() && typeof snap.data().questionsByType === "object") {
+            const adminQ = snap.data().questionsByType;
+            TASK_TYPES.forEach((t) => {
+              if (Array.isArray(adminQ[t.key]) && adminQ[t.key].length > 0) {
+                const validItems = adminQ[t.key].filter(item => item && item.question);
+                if (validItems.length > 0) {
+                  activeQuestionsByType[t.key] = validItems;
+                }
+              }
+            });
+          }
+        } catch (err) {
+          console.error("Micro tasks load error (using default questions):", err);
+        }
+      }
+
+      function getTaskConfigForSerial(serialIndex) {
+        const typeObj = TASK_TYPES[(serialIndex - 1) % TASK_TYPES.length];
+        const qList = activeQuestionsByType[typeObj.key] || DEFAULT_TASK_QUESTIONS[typeObj.key] || [];
+        const cycleNumber = Math.floor((serialIndex - 1) / TASK_TYPES.length);
+        const qIndex = qList.length > 0 ? ((serialIndex - 1 + cycleNumber) % qList.length) : 0;
+        const questionItem = qList[qIndex] || {
+          question: `${typeObj.title} সম্পন্ন করুন`,
+          context: typeObj.shortDesc,
+          options: ["সম্পন্ন হয়েছে", "ঠিক আছে"]
+        };
+
+        return {
+          serialIndex,
+          typeObj,
+          questionItem
+        };
+      }
+
+      let userDocRef = null;
+      let activePackageRule = null;
+      let completedTaskNumbers = [];
+      let currentUser = null;
+      let currentUserData = null;
+      let currentPackageLabel = "";
+      let isHolidayToday = false;
+      let trustedDayKey = "";
+      let trustedDayIndex = 0;
+
+      const processingTasksSet = new Set();
+      let currentModalTaskIndex = null;
+      let currentModalSelectedOption = null;
+      let currentModalPageOpened = false;
+
+      const DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+      const DAY_BN = {
+        sun: "রবিবার",
+        mon: "সোমবার",
+        tue: "মঙ্গলবার",
+        wed: "বুধবার",
+        thu: "বৃহস্পতিবার",
+        fri: "শুক্রবার",
+        sat: "শনিবার"
+      };
+
+      const BN_DIGITS = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
+      function toBnNum(num) {
+        return String(num).replace(/\d/g, d => BN_DIGITS[Number(d)]);
+      }
+
+      const BLOCKED_PKG_IDS = new Set([
+        "", "none", "free", "free_trial", "freetrial",
+        "null", "undefined", "false", "0", "no_package", "নিষ্ক্রিয়"
+      ]);
+
+      function normalizePkgId(rawId) {
+        return String(rawId || "").trim().toLowerCase().replace(/\s+/g, "_");
+      }
+
+      function getPkgKeyCandidates(rawId) {
+        const clean = String(rawId || "").trim();
+        const norm = normalizePkgId(clean);
+        if (!norm || BLOCKED_PKG_IDS.has(norm)) return [];
+        return Array.from(new Set([
+          clean,
+          norm,
+          norm.replace(/\./g, "_"),
+          norm.replace(/_/g, ".")
+        ])).filter(Boolean);
+      }
+
+      function getRawUserPackageId(userObj) {
+        if (!userObj || typeof userObj !== "object") return "";
+        const raw = (userObj.package || userObj.packageId || userObj.activePackage || "").toString().trim();
+        const norm = normalizePkgId(raw);
+        if (!norm || BLOCKED_PKG_IDS.has(norm)) return "";
+        return raw;
+      }
+
+      async function resolveVerifiedPackageDoc(rawPkgId, requirePaid = true) {
+        const candidates = getPkgKeyCandidates(rawPkgId);
+        if (candidates.length === 0) return null;
+
+        for (const cand of candidates) {
+          const pkgSnap = await getDoc(doc(db, "packages", cand));
+          if (pkgSnap.exists()) {
+            const pData = pkgSnap.data() || {};
+            const price = Number(pData.price ?? pData.amount ?? 1);
+            if (!requirePaid || price > 0) {
+              return { id: pkgSnap.id, ...pData, price };
+            }
+          }
+
+          const q = query(collection(db, "packages"), where("packageId", "==", cand));
+          const querySnap = await getDocs(q);
+          if (!querySnap.empty) {
+            const d = querySnap.docs[0];
+            const pData = d.data() || {};
+            const price = Number(pData.price ?? pData.amount ?? 1);
+            if (!requirePaid || price > 0) {
+              return { id: d.id, ...pData, price };
+            }
+          }
+        }
+        return null;
+      }
+async function getTrustedNowDate() {
+        let baseMs = Date.now();
+        try {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 2500);
+          const resp = await fetch(window.location.href, {
+            method: "HEAD",
+            cache: "no-store",
+            signal: controller.signal
+          });
+          clearTimeout(timeoutId);
+          const dateHeader = resp.headers.get("date");
+          if (dateHeader) {
+            const parsedMs = Date.parse(dateHeader);
+            if (!Number.isNaN(parsedMs)) {
+              baseMs = parsedMs;
+            }
+          }
+        } catch (_) {}
+        return new Date(baseMs);
+      }
+
+      function computeDhakaDayInfo(dateObj) {
+        const parts = new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Asia/Dhaka",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          weekday: "short"
+        }).formatToParts(dateObj);
+
+        const y = parts.find(p => p.type === "year")?.value || "1970";
+        const m = parts.find(p => p.type === "month")?.value || "01";
+        const d = parts.find(p => p.type === "day")?.value || "01";
+        const wd = (parts.find(p => p.type === "weekday")?.value || "sun").toLowerCase().slice(0, 3);
+        const dayIndex = DAY_KEYS.indexOf(wd);
+
+        return {
+          dayKey: `${y}-${m}-${d}`,
+          dayIndex: dayIndex >= 0 ? dayIndex : 0
+        };
+      }
+
+      async function getWorkOpenDays() {
+        const defaultOpen = ["sun", "mon", "tue", "wed", "thu", "sat"];
+        try {
+          const snap = await getDoc(doc(db, "admin_settings", "holiday_rules"));
+          if (snap.exists() && snap.data().work && Array.isArray(snap.data().work.openDays)) {
+            return snap.data().work.openDays;
+          }
+        } catch (e) {
+          console.error("Work holiday rules load error:", e);
+        }
+        return defaultOpen;
+      }
+
+      async function getFreeTrialConfig() {
+        const defaultTrial = { dailyTasks: 2, totalDays: 3, reward: 5 };
+        try {
+          const snap = await getDoc(doc(db, "admin_settings", "free_trial"));
+          if (snap.exists()) {
+            const data = snap.data();
+            const dailyTasks = data.dailyTasks !== undefined ? Number(data.dailyTasks) : defaultTrial.dailyTasks;
+            const totalDays = data.totalDays !== undefined ? Number(data.totalDays) : defaultTrial.totalDays;
+            const rawReward = data.reward ?? data.taskReward ?? data.amount ?? data.rate;
+            const reward = rawReward !== undefined ? Number(rawReward) : defaultTrial.reward;
+            return {
+              dailyTasks: Number.isNaN(dailyTasks) || dailyTasks < 0 ? defaultTrial.dailyTasks : dailyTasks,
+              totalDays: Number.isNaN(totalDays) || totalDays < 0 ? defaultTrial.totalDays : totalDays,
+              reward: Number.isNaN(reward) || reward < 0 ? defaultTrial.reward : reward
+            };
+          }
+        } catch (e) {
+          console.error("Free trial settings load error:", e);
+        }
+        return defaultTrial;
+      }
+
+      async function getTaskReferralPercents() {
+        const defaultPercents = { taskLevel1Percent: 10, taskLevel2Percent: 4 };
+        try {
+          const snap = await getDoc(doc(db, "admin_settings", "referral_commission"));
+          if (snap.exists()) {
+            const data = snap.data();
+            const l1 = Number(data.taskLevel1Percent);
+            const l2 = Number(data.taskLevel2Percent);
+            return {
+              taskLevel1Percent: (!Number.isNaN(l1) && l1 >= 0) ? l1 : defaultPercents.taskLevel1Percent,
+              taskLevel2Percent: (!Number.isNaN(l2) && l2 >= 0) ? l2 : defaultPercents.taskLevel2Percent
+            };
+          }
+        } catch (e) {
+          console.error("Task referral commission load error:", e);
+        }
+        return defaultPercents;
+      }
+
+      function updateTaskStatusBox(completedCount, totalPackageTasks) {
+        const ongoingBox = document.getElementById('task-ongoing-box');
+        const finishedBox = document.getElementById('task-finished-box');
+        if (!ongoingBox || !finishedBox) return;
+
+        if (completedCount >= totalPackageTasks && totalPackageTasks > 0) {
+          ongoingBox.style.display = 'none';
+          finishedBox.style.display = 'block';
+        } else {
+          ongoingBox.style.display = 'block';
+          finishedBox.style.display = 'none';
+        }
+      }
+
+      function updateCountersUI() {
+        if (!activePackageRule) return;
+        const total = Number(activePackageRule.maxTasks || 0);
+        const done = Math.min(completedTaskNumbers.length, total);
+        const left = Math.max(0, total - done);
+
+        document.getElementById('totalTaskStat').innerText = `${total} টি`;
+        document.getElementById('completedTaskStat').innerText = `${done} টি`;
+        document.getElementById('remainingTaskStat').innerText = `${left} টি`;
+      }
+
+      function renderSerialTaskButtons() {
+        const listEl = document.getElementById('serialTaskList');
+        if (!listEl || !activePackageRule) return;
+
+        const totalTasks = Number(activePackageRule.maxTasks || 0);
+        const rewardAmount = Number(activePackageRule.reward || 0);
+        listEl.innerHTML = "";
+
+        if (totalTasks <= 0) {
+          listEl.innerHTML = `<div style="text-align:center; padding:16px; color:#64748b; font-size:13px;">আজকের জন্য কোনো টাস্ক বরাদ্দ নেই।</div>`;
+          return;
+        }
+
+        for (let i = 1; i <= totalTasks; i++) {
+          const cfg = getTaskConfigForSerial(i);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+
+          const isDone = completedTaskNumbers.includes(i);
+          const isProcessing = processingTasksSet.has(i);
+
+          let stateClass = "state-available";
+          let statusLine = cfg.questionItem.question;
+          let iconHtml = `<i class="fa-solid fa-play"></i>`;
+          let disabled = false;
+          let mainTitleText = `টাস্ক #${toBnNum(i)} • ${cfg.typeObj.title}`;
+
+          if (isHolidayToday) {
+            stateClass = "state-holiday";
+            mainTitleText = "ছুটির দিন";
+            statusLine = "আজ সাপ্তাহিক ছুটির কারণে কাজ বন্ধ";
+            iconHtml = `<i class="fa-solid fa-lock"></i>`;
+            disabled = true;
+          } else if (isDone) {
+            stateClass = "state-completed";
+            statusLine = "সম্পন্ন হয়েছে";
+            iconHtml = `<i class="fa-solid fa-check"></i>`;
+            disabled = true;
+          } else if (isProcessing) {
+            stateClass = "state-processing";
+            statusLine = "রিওয়ার্ড যোগ হচ্ছে...";
+            iconHtml = `<i class="fa-solid fa-spinner fa-spin"></i>`;
+            disabled = true;
+          }
+
+          btn.className = `serial-task-btn ${stateClass}`;
+          btn.disabled = disabled;
+
+          btn.innerHTML = `
+            <div class="task-btn-left">
+              <div class="task-num-badge">${iconHtml}</div>
+              <div class="task-main-info">
+                <span class="task-main-title">${mainTitleText}</span>
+                <span class="task-sub-status">${statusLine}</span>
+              </div>
+            </div>
+            <div class="task-btn-right">
+              <span class="reward-chip">৳ ${rewardAmount}</span>
+              <span class="mini-tag">বরাদ্দ: ${totalTasks}টি</span>
+            </div>
+          `;
+
+          if (!disabled) {
+            btn.onclick = () => openMicroTaskModal(i);
+          }
+          listEl.appendChild(btn);
+        }
+      }
+
+      function triggerBackendAdOnClick() {
+        const targetSmartLink = isValidSmartLink(activeSmartLinkUrl) ? activeSmartLinkUrl : BACKUP_SMART_LINK;
+        try {
+          window.open(targetSmartLink, '_blank', 'noopener,noreferrer');
+        } catch (_) {}
+
+        loadAdminSmartLink();
+
+        try {
+          if (typeof aclib !== 'undefined' && aclib.runInterstitial) {
+            aclib.runInterstitial({
+              zoneId: '12463174',
+            });
+          }
+        } catch (e) {
+          console.log("Interstitial ad error:", e);
+        }
+      }
+function openMicroTaskModal(taskIndex) {
+        if (isHolidayToday || completedTaskNumbers.includes(taskIndex) || processingTasksSet.has(taskIndex)) return;
+
+        triggerBackendAdOnClick();
+
+        const cfg = getTaskConfigForSerial(taskIndex);
+        currentModalTaskIndex = taskIndex;
+        currentModalSelectedOption = null;
+        currentModalPageOpened = false;
+
+        const modal = document.getElementById("microTaskModal");
+        const titleEl = document.getElementById("microModalTitle");
+        const subEl = document.getElementById("microModalSub");
+        const bodyEl = document.getElementById("microModalBody");
+
+        titleEl.innerText = `টাস্ক #${toBnNum(taskIndex)} • ${cfg.typeObj.title}`;
+        subEl.innerText = `রিওয়ার্ড: ৳ ${activePackageRule.reward}`;
+
+        const options = Array.isArray(cfg.questionItem.options) && cfg.questionItem.options.length > 0
+          ? cfg.questionItem.options
+          : ["সম্পন্ন হয়েছে", "ঠিক আছে"];
+
+        let pageLoadHtml = "";
+        if (cfg.typeObj.mode === "page_load") {
+          const targetUrl = isValidSmartLink(cfg.questionItem.url)
+            ? cfg.questionItem.url
+            : (isValidSmartLink(activeSmartLinkUrl) ? activeSmartLinkUrl : BACKUP_SMART_LINK);
+          pageLoadHtml = `
+            <div class="micro-page-load-box">
+              <div style="font-size: 12.5px; font-weight: 700; color: #1e3a8a;">
+                পেজ লোড যাচাই করতে নিচের বাটনে ক্লিক করে পেজটি ওপেন করুন:
+              </div>
+              <a href="${targetUrl}" target="_blank" rel="noopener noreferrer" class="micro-open-link-btn" id="microPageLoadLinkBtn">
+                <i class="fa-solid fa-up-right-from-square"></i> পেজ লোড করুন
+              </a>
+            </div>
+          `;
+        }
+
+        const optionsHtml = options.map((opt, idx) => `
+          <button type="button" class="micro-option-btn" data-opt-index="${idx}">${opt}</button>
+        `).join("");
+
+        bodyEl.innerHTML = `
+          <div class="micro-question-box">
+            ${cfg.questionItem.context ? `<div class="micro-context-note">${cfg.questionItem.context}</div>` : ""}
+            <p class="micro-question-text">${cfg.questionItem.question}</p>
+            ${pageLoadHtml}
+            <div class="micro-options-list" id="microOptionsContainer">
+              ${optionsHtml}
+            </div>
+          </div>
+          <button type="button" class="micro-submit-btn" id="microConfirmRewardBtn">
+            সাবমিট ও রিওয়ার্ড সংগ্রহ করুন (৳ ${activePackageRule.reward})
+          </button>
+        `;
+
+        const linkBtn = document.getElementById("microPageLoadLinkBtn");
+        if (linkBtn) {
+          linkBtn.addEventListener("click", () => {
+            currentModalPageOpened = true;
+          });
+        }
+
+        const optButtons = bodyEl.querySelectorAll(".micro-option-btn");
+        optButtons.forEach((optBtn) => {
+          optBtn.addEventListener("click", () => {
+            optButtons.forEach(b => b.classList.remove("selected"));
+            optBtn.classList.add("selected");
+            currentModalSelectedOption = optBtn.innerText;
+          });
+        });
+
+        document.getElementById("microConfirmRewardBtn").onclick = async () => {
+          if (cfg.typeObj.mode === "page_load" && !currentModalPageOpened) {
+            alert("আগে \"পেজ লোড করুন\" বাটনে ক্লিক করে পেজটি ওপেন করুন, তারপর আপনার মতামত বেছে নিন।");
+            return;
+          }
+          if (!currentModalSelectedOption) {
+            alert("অনুগ্রহ করে একটি অপশন বা মতামত নির্বাচন করুন।");
+            return;
+          }
+          const idxToClaim = currentModalTaskIndex;
+          closeMicroTaskModal();
+          await claimReward(idxToClaim);
+        };
+
+        modal.classList.add("open");
+      }
+
+      function closeMicroTaskModal() {
+        const modal = document.getElementById("microTaskModal");
+        if (modal) modal.classList.remove("open");
+        currentModalTaskIndex = null;
+        currentModalSelectedOption = null;
+        currentModalPageOpened = false;
+      }
+
+      document.getElementById("microModalCloseBtn").addEventListener("click", closeMicroTaskModal);
+      document.getElementById("microTaskModal").addEventListener("click", (e) => {
+        if (e.target.id === "microTaskModal") {
+          closeMicroTaskModal();
+        }
+      });
+
+      onAuthStateChanged(auth, async (user) => {
+        if (user) {
+          currentUser = user;
+          userDocRef = doc(db, "users", user.uid);
+          try {
+            await loadAdminSmartLink();
+            await loadAdminMicroTasks();
+            const trustedNow = await getTrustedNowDate();
+            const dayInfo = computeDhakaDayInfo(trustedNow);
+            trustedDayKey = dayInfo.dayKey;
+            trustedDayIndex = dayInfo.dayIndex;
+
+            const userDoc = await getDoc(userDocRef);
+
+            if (userDoc.exists()) {
+              currentUserData = userDoc.data();
+              let userPackage = currentUserData.package;
+
+              const prevDayKey = currentUserData.lastTaskDayKey || "";
+              const prevLegacyDate = currentUserData.lastTaskDate || "";
+              let prevLegacyDayKey = "";
+              if (!prevDayKey && prevLegacyDate) {
+                const parsedLegacy = new Date(prevLegacyDate);
+                if (!Number.isNaN(parsedLegacy.getTime())) {
+                  prevLegacyDayKey = computeDhakaDayInfo(parsedLegacy).dayKey;
+                }
+              }
+
+              const effectivePrevDayKey = prevDayKey || prevLegacyDayKey;
+              const isNewDay = effectivePrevDayKey !== "" && effectivePrevDayKey !== trustedDayKey;
+
+              if (isNewDay) {
+                await updateDoc(userDocRef, {
+                  dailyTaskCount: 0,
+                  dailyTaskIncome: 0,
+                  completedTaskIdsToday: [],
+                  lastTaskDayKey: trustedDayKey,
+                  lastTaskDate: trustedNow.toDateString()
+                });
+                currentUserData.dailyTaskCount = 0;
+                currentUserData.dailyTaskIncome = 0;
+                currentUserData.completedTaskIdsToday = [];
+                currentUserData.lastTaskDayKey = trustedDayKey;
+              } else if (!prevDayKey) {
+                await updateDoc(userDocRef, {
+                  lastTaskDayKey: trustedDayKey,
+                  lastTaskDate: trustedNow.toDateString()
+                });
+                currentUserData.lastTaskDayKey = trustedDayKey;
+              }
+
+              const savedCount = Number(currentUserData.dailyTaskCount || 0);
+              const savedIds = Array.isArray(currentUserData.completedTaskIdsToday)
+                ? currentUserData.completedTaskIdsToday.map(Number).filter(n => n > 0)
+                : [];
+
+              if (savedIds.length > 0) {
+                completedTaskNumbers = Array.from(new Set(savedIds)).sort((a, b) => a - b);
+              } else if (savedCount > 0) {
+                completedTaskNumbers = Array.from({ length: savedCount }, (_, idx) => idx + 1);
+              } else {
+                completedTaskNumbers = [];
+              }
+
+              let pkgRule = null;
+              let displayName = userPackage;
+
+              const verifiedUserPkg = await resolveVerifiedPackageDoc(getRawUserPackageId(currentUserData), true);
+              if (verifiedUserPkg) {
+                const rawPkgReward = verifiedUserPkg.reward ?? verifiedUserPkg.taskReward ?? verifiedUserPkg.rate ?? 10;
+                pkgRule = {
+                  maxTasks: Number(verifiedUserPkg.tasksLimit || verifiedUserPkg.maxTasks || 10),
+                  reward: Number(rawPkgReward)
+                };
+                displayName = verifiedUserPkg.name || verifiedUserPkg.title || userPackage;
+              }
+
+              let hasActivePaidPackage = pkgRule !== null;
+              let trialTextDisplay = "ফ্রি ট্রায়াল";
+
+              if (!hasActivePaidPackage) {
+                const trialConfig = await getFreeTrialConfig();
+                let createdAt = currentUserData.createdAt;
+                let regDate = trustedNow;
+
+                if (createdAt && typeof createdAt.toDate === 'function') {
+                  regDate = createdAt.toDate();
+                } else if (createdAt) {
+                  regDate = new Date(createdAt);
+                } else if (user.metadata && user.metadata.creationTime) {
+                  regDate = new Date(user.metadata.creationTime);
+                }
+
+                const regInfo = computeDhakaDayInfo(regDate);
+                const regParts = regInfo.dayKey.split("-").map(Number);
+                const nowParts = trustedDayKey.split("-").map(Number);
+
+                const regUtc = Date.UTC(regParts[0], regParts[1] - 1, regParts[2]);
+                const nowUtc = Date.UTC(nowParts[0], nowParts[1] - 1, nowParts[2]);
+
+                const diffDays = Math.floor((nowUtc - regUtc) / (1000 * 60 * 60 * 24)) + 1;
+
+                if (diffDays > trialConfig.totalDays) {
+                  document.getElementById('taskCard').style.display = 'none';
+                  document.getElementById('userInfoBox').style.display = 'none';
+                  document.getElementById('userPackageBadge').style.display = 'none';
+                  document.getElementById('dynamic-status-box').style.display = 'none';
+                  document.getElementById('noPackageMsg').style.display = 'block';
+                  document.getElementById('noPackageText').innerText = `আপনার ${trialConfig.totalDays} দিনের ফ্রি ট্রায়াল মেয়াদ শেষ! অনুগ্রহ করে প্যাকেজ কিনে কাজ করুন।`;
+                  return;
+                } else {
+                  userPackage = "free_trial";
+                  pkgRule = { maxTasks: trialConfig.dailyTasks, reward: trialConfig.reward };
+                  let remainingDays = (trialConfig.totalDays + 1) - diffDays;
+                  if (remainingDays < 1) remainingDays = 1;
+                  trialTextDisplay = `ফ্রি ট্রায়াল (${remainingDays} দিন বাকি)`;
+                }
+              }
+
+              activePackageRule = pkgRule;
+              currentPackageLabel = (userPackage === "free_trial") ? trialTextDisplay : displayName;
+
+              const pkgBadge = document.getElementById('userPackageBadge');
+              pkgBadge.innerText = currentPackageLabel;
+              pkgBadge.style.display = 'inline-block';
+
+              document.getElementById('rewardText').innerText = activePackageRule.reward;
+              updateCountersUI();
+
+              const openWorkDays = await getWorkOpenDays();
+              const todayKey = DAY_KEYS[trustedDayIndex];
+              const todayBn = DAY_BN[todayKey];
+
+              if (!openWorkDays.includes(todayKey)) {
+                isHolidayToday = true;
+                document.getElementById('dynamic-status-box').style.display = 'block';
+                document.getElementById('userInfoBox').style.display = 'grid';
+                document.getElementById('taskCard').style.display = 'block';
+                document.getElementById('noPackageMsg').style.display = 'none';
+
+                const ongoingBox = document.getElementById('task-ongoing-box');
+                const finishedBox = document.getElementById('task-finished-box');
+                if (ongoingBox && finishedBox) {
+                  ongoingBox.style.display = 'none';
+                  finishedBox.style.display = 'block';
+                  finishedBox.innerHTML = `
+                    <div style="font-size: 22px; margin-bottom: 5px;">🏖️</div>
+                    <h4 style="margin: 0 0 5px 0; font-size: 14px; color: #fde047; font-weight: 800;">আজকে (${todayBn}) ছুটির দিন</h4>
+                    <p style="margin: 0; font-size: 11px; color: rgba(255,255,255,0.92); line-height: 1.45;">
+                      আজ ${todayBn} সাপ্তাহিক ছুটির কারণে কাজ বন্ধ রয়েছে। আগামীকাল নতুন টাস্কের জন্য প্রস্তুত থাকুন!
+                    </p>
+                  `;
+                }
+                renderSerialTaskButtons();
+                return;
+              }
+isHolidayToday = false;
+              document.getElementById('dynamic-status-box').style.display = 'block';
+              updateTaskStatusBox(completedTaskNumbers.length, activePackageRule.maxTasks);
+
+              document.getElementById('userInfoBox').style.display = 'grid';
+              document.getElementById('taskCard').style.display = 'block';
+              document.getElementById('noPackageMsg').style.display = 'none';
+
+              renderSerialTaskButtons();
+            }
+          } catch (error) {
+            console.error("ডাটা আনতে সমস্যা হয়েছে:", error);
+          }
+        } else {
+          window.location.href = "login.html";
+        }
+      });
+
+      async function claimReward(clickedTaskIndex) {
+        if (completedTaskNumbers.includes(clickedTaskIndex) || processingTasksSet.has(clickedTaskIndex)) return;
+
+        processingTasksSet.add(clickedTaskIndex);
+        renderSerialTaskButtons();
+
+        try {
+          const freshSnap = await getDoc(userDocRef);
+          const freshData = freshSnap.exists() ? freshSnap.data() : (currentUserData || {});
+          const maxAllowed = Number(activePackageRule.maxTasks || 0);
+          const existingCount = Number(freshData.dailyTaskCount || completedTaskNumbers.length || 0);
+          const existingIds = Array.isArray(freshData.completedTaskIdsToday)
+            ? freshData.completedTaskIdsToday.map(Number)
+            : completedTaskNumbers;
+
+          if (existingIds.includes(clickedTaskIndex) || existingCount >= maxAllowed) {
+            completedTaskNumbers = Array.from(new Set([...completedTaskNumbers, ...existingIds, clickedTaskIndex])).sort((a, b) => a - b);
+            processingTasksSet.delete(clickedTaskIndex);
+            updateCountersUI();
+            updateTaskStatusBox(completedTaskNumbers.length, maxAllowed);
+            renderSerialTaskButtons();
+            alert("এই টাস্কটির রিওয়ার্ড ইতিমধ্যে সম্পন্ন হয়েছে বা আজকের সীমা পূর্ণ হয়েছে।");
+            return;
+          }
+
+          const rewardAmount = Number(activePackageRule.reward || 0);
+          const updatedIds = Array.from(new Set([...existingIds, clickedTaskIndex])).sort((a, b) => a - b);
+          const taskNumberLabel = `#${toBnNum(clickedTaskIndex)}`;
+          const cfg = getTaskConfigForSerial(clickedTaskIndex);
+
+          await updateDoc(userDocRef, {
+            dailyTaskCount: increment(1),
+            dailyTaskIncome: increment(rewardAmount),
+            taskCash: increment(rewardAmount),
+            totalEarnings: increment(rewardAmount),
+            completedTaskIdsToday: updatedIds
+          });
+
+          await addDoc(collection(db, "users", currentUser.uid, "taskHistory"), {
+            type: "task_complete",
+            taskNumber: clickedTaskIndex,
+            title: `টাস্ক #${clickedTaskIndex} (${cfg.typeObj.title})`,
+            desc: `${cfg.typeObj.title} সম্পন্ন হয়েছে`,
+            amount: rewardAmount,
+            timestamp: serverTimestamp()
+          });
+
+          const { taskLevel1Percent, taskLevel2Percent } = await getTaskReferralPercents();
+          const referrerCode = currentUserData && currentUserData.referredBy ? String(currentUserData.referredBy).trim() : "";
+
+          if (referrerCode && !BLOCKED_PKG_IDS.has(referrerCode.toLowerCase())) {
+            let level1Ref = null;
+            let level1Data = null;
+
+            const directSnap = await getDoc(doc(db, "users", referrerCode));
+            if (directSnap.exists()) {
+              level1Ref = doc(db, "users", referrerCode);
+              level1Data = directSnap.data();
+            } else {
+              const q1 = query(collection(db, "users"), where("referralCode", "==", referrerCode));
+              const snap1 = await getDocs(q1);
+              if (!snap1.empty) {
+                level1Ref = doc(db, "users", snap1.docs[0].id);
+                level1Data = snap1.docs[0].data();
+              }
+            }
+
+            if (level1Ref && level1Data) {
+              const level1PkgDoc = await resolveVerifiedPackageDoc(getRawUserPackageId(level1Data), true);
+              const userPkgDoc = await resolveVerifiedPackageDoc(getRawUserPackageId(currentUserData), true);
+              let isEligibleForDailyBonus = Boolean(level1PkgDoc);
+
+              if (isEligibleForDailyBonus && userPkgDoc) {
+                const userPkgLevel = Number(userPkgDoc.level || 0);
+                const referrerPkgLevel = Number(level1PkgDoc.level || 0);
+                isEligibleForDailyBonus = (userPkgLevel > -1 && referrerPkgLevel > -1 && userPkgLevel <= referrerPkgLevel);
+              }
+
+              if (isEligibleForDailyBonus) {
+                const level1Commission = rewardAmount * (taskLevel1Percent / 100);
+                await updateDoc(level1Ref, {
+                  taskCash: increment(level1Commission),
+                  teamCommission: increment(level1Commission),
+                  todayTeamCommission: increment(level1Commission),
+                  totalEarnings: increment(level1Commission)
+                });
+
+                await addDoc(collection(db, "users", level1Ref.id, "referralHistory"), {
+                  title: "রেফার কমিশন (লেভেল ১)",
+                  desc: "টিম মেম্বারের টাস্ক সম্পন্ন করার মাধ্যমে কমিশন অর্জিত হয়েছে",
+                  amount: Number(level1Commission),
+                  timestamp: serverTimestamp()
+                });
+              }
+
+              const level2Code = level1Data.referredBy ? String(level1Data.referredBy).trim() : "";
+              if (level2Code && !BLOCKED_PKG_IDS.has(level2Code.toLowerCase())) {
+                let level2Ref = null;
+                let level2Data = null;
+                const directL2Snap = await getDoc(doc(db, "users", level2Code));
+
+                if (directL2Snap.exists()) {
+                  level2Ref = doc(db, "users", level2Code);
+                  level2Data = directL2Snap.data();
+                } else {
+                  const q2 = query(collection(db, "users"), where("referralCode", "==", level2Code));
+                  const snap2 = await getDocs(q2);
+                  if (!snap2.empty) {
+                    level2Ref = doc(db, "users", snap2.docs[0].id);
+                    level2Data = snap2.docs[0].data();
+                  }
+                }
+
+                if (level2Ref && level2Data) {
+                  const level2PkgDoc = await resolveVerifiedPackageDoc(getRawUserPackageId(level2Data), true);
+                  if (level2PkgDoc) {
+                    const level2Commission = rewardAmount * (taskLevel2Percent / 100);
+                    await updateDoc(level2Ref, {
+                      taskCash: increment(level2Commission),
+                      teamCommission: increment(level2Commission),
+                      todayTeamCommission: increment(level2Commission),
+                      totalEarnings: increment(level2Commission)
+                    });
+
+                    await addDoc(collection(db, "users", level2Ref.id, "referralHistory"), {
+                      title: "রেফার কমিশন (লেভেল ২)",
+                      desc: "সেকেন্ড লেভেল টিম মেম্বারের টাস্ক থেকে কমিশন অর্জিত হয়েছে",
+                      amount: Number(level2Commission),
+                      timestamp: serverTimestamp()
+                    });
+                  }
+                }
+              }
+            }
+          }
+completedTaskNumbers = updatedIds;
+          processingTasksSet.delete(clickedTaskIndex);
+
+          updateCountersUI();
+          updateTaskStatusBox(completedTaskNumbers.length, activePackageRule.maxTasks);
+          renderSerialTaskButtons();
+
+          alert(`অভিনন্দন! টাস্ক ${taskNumberLabel} কমপ্লিট হয়েছে এবং ৳ ${rewardAmount} আপনার অ্যাকাউন্টে যোগ হয়েছে।`);
+
+        } catch (error) {
+          console.error("এরর:", error);
+          alert("সমস্যা হয়েছে, অনুগ্রহ করে আবার চেষ্টা করুন।");
+          processingTasksSet.delete(clickedTaskIndex);
+          renderSerialTaskButtons();
+        }
+      }
+    </script>
+
+    <!-- Adsterra Popunder Script -->
+    <script data-cfasync="false" src="https://abscloud.org/1/f949cf1c59ca89a989627ab501475853"></script>
+
+    <script src="./live-sync-guard.js?v=2"></script>
+    <script type="module" src="./freeze-guard.js?v=2"></script>
+</body>
+</html>
