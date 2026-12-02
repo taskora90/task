@@ -446,7 +446,8 @@
             padding: 12px;
             margin-bottom: 14px;
             box-shadow: 0 4px 12px rgba(79, 70, 229, 0.08);
-        }.demo-sample-ui-label {
+        }
+        .demo-sample-ui-label {
             font-size: 11.5px;
             font-weight: 700;
             color: var(--muted);
@@ -735,7 +736,7 @@
     </style>
 </head>
 <body>
-    
+
     <div class="task-container">
         <div class="task-header">
             <div class="header-left">
@@ -804,7 +805,6 @@
             <a href="package.html" style="display: inline-block; background: var(--ash-dark); color: white; padding: 12px 24px; font-size: 16px; font-weight: 700; text-decoration: none; border-radius: 12px;">প্যাকেজ কিনুন</a>
         </div>
     </div>
-
     <!-- ডেমো স্টাইলের মাইক্রো-টাস্ক পপআপ মডাল -->
     <div class="micro-modal-backdrop" id="microTaskModal" role="dialog" aria-modal="true">
         <div class="micro-modal-card">
@@ -817,7 +817,7 @@
         </div>
     </div>
 
-    <!-- Fixed Bottom Navigation -->
+      <!-- Fixed Bottom Navigation -->
     <nav class="bottom-nav">
         <a href="index.html" class="nav-item">
             <i class="fa-solid fa-house"></i>
@@ -941,6 +941,7 @@
         }
       ];
 
+      // প্রতি মডেলে ৫টি করে মোট ২৫টি আলাদা ইউনিক ডিফল্ট প্রশ্ন
       const DEFAULT_TASK_QUESTIONS = {
         ui_ux_feedback: [
           {
@@ -1285,16 +1286,21 @@
       };
       let activeQuestionsByType = JSON.parse(JSON.stringify(DEFAULT_TASK_QUESTIONS));
 
+      // অ্যাডমিন থেকে যুক্ত করা প্রশ্ন আগে বসবে, আর বাকিগুলো ডিফল্ট পুল থেকে যুক্ত হবে
       async function loadAdminMicroTasks() {
         try {
           const snap = await getDoc(doc(db, "admin_settings", "micro_tasks"));
           if (snap.exists() && snap.data() && typeof snap.data().questionsByType === "object") {
             const adminQ = snap.data().questionsByType;
             TASK_TYPES.forEach((t) => {
+              const defaultList = DEFAULT_TASK_QUESTIONS[t.key] || [];
               if (Array.isArray(adminQ[t.key]) && adminQ[t.key].length > 0) {
-                const validItems = adminQ[t.key].filter(item => item && item.question);
-                if (validItems.length > 0) {
-                  activeQuestionsByType[t.key] = validItems;
+                const validAdminItems = adminQ[t.key].filter(item => item && item.question);
+                if (validAdminItems.length > 0) {
+                  // অ্যাডমিনের যুক্ত করা প্রশ্ন আগে থাকবে, এরপর ডিফল্ট পুলের বাকি প্রশ্নগুলো থাকবে
+                  const adminQuestionsSet = new Set(validAdminItems.map(i => String(i.question).trim()));
+                  const remainingDefaults = defaultList.filter(d => !adminQuestionsSet.has(String(d.question).trim()));
+                  activeQuestionsByType[t.key] = [...validAdminItems, ...remainingDefaults];
                 }
               }
             });
@@ -1304,12 +1310,15 @@
         }
       }
 
+      // রাউন্ড-রবিন (Round-Robin): ১ থেকে ৫ মডেল একটার পর একটা ঘুরবে, তারপর আবার ১ থেকে শুরু হবে
       function getTaskConfigForSerial(serialIndex) {
         const typeObj = TASK_TYPES[(serialIndex - 1) % TASK_TYPES.length];
         const qList = activeQuestionsByType[typeObj.key] || DEFAULT_TASK_QUESTIONS[typeObj.key] || [];
-        const cycleNumber = Math.floor((serialIndex - 1) / TASK_TYPES.length);
-        const qIndex = qList.length > 0 ? ((serialIndex - 1 + cycleNumber) % qList.length) : 0;
-        const defaultItem = (DEFAULT_TASK_QUESTIONS[typeObj.key] && DEFAULT_TASK_QUESTIONS[typeObj.key][qIndex % (DEFAULT_TASK_QUESTIONS[typeObj.key]?.length || 1)]) || {};
+        // এই মডেলের কততম রাউন্ড চলছে (যেমন ১০টি কাজে প্রতি মডেল ২ রাউন্ড পায়: ০ ও ১)
+        const roundIndex = Math.floor((serialIndex - 1) / TASK_TYPES.length);
+        const qIndex = qList.length > 0 ? (roundIndex % qList.length) : 0;
+        const defaultList = DEFAULT_TASK_QUESTIONS[typeObj.key] || [];
+        const defaultItem = defaultList.length > 0 ? defaultList[qIndex % defaultList.length] : {};
         const rawItem = qList[qIndex] || {};
         const questionItem = Object.assign({}, defaultItem, rawItem);
 
@@ -1319,7 +1328,7 @@
           questionItem
         };
       }
-   let userDocRef = null;
+      let userDocRef = null;
       let activePackageRule = null;
       let completedTaskNumbers = [];
       let currentUser = null;
@@ -1605,7 +1614,7 @@
               openMicroTaskModal(i);
             };
           }
-listEl.appendChild(card);
+          listEl.appendChild(card);
         }
       }
 
@@ -1667,7 +1676,6 @@ listEl.appendChild(card);
         prevBox.style.display = "block";
         prevBox.setAttribute("data-open", "true");
       }
-
       function openMicroTaskModal(taskIndex) {
         if (isHolidayToday || completedTaskNumbers.includes(taskIndex) || processingTasksSet.has(taskIndex)) return;
 
@@ -1904,7 +1912,7 @@ listEl.appendChild(card);
 
         modal.classList.add("open");
       }
-function closeMicroTaskModal() {
+      function closeMicroTaskModal() {
         const modal = document.getElementById("microTaskModal");
         if (modal) modal.classList.remove("open");
         currentModalTaskIndex = null;
@@ -2071,7 +2079,7 @@ function closeMicroTaskModal() {
                     <p style="margin: 0; font-size: 11px; color: rgba(255,255,255,0.9); line-height: 1.45;">
                       আজ ${todayBn} সাপ্তাহিক ছুটির কারণে কাজ বন্ধ রয়েছে। আগামীকাল নতুন টাস্কের জন্য প্রস্তুত থাকুন!
                     </p>
-                  `;
+                             `;
                 }
                 renderSerialTaskButtons();
                 return;
@@ -2230,7 +2238,7 @@ function closeMicroTaskModal() {
               }
             }
           }
-completedTaskNumbers = updatedIds;
+          completedTaskNumbers = updatedIds;
           processingTasksSet.delete(clickedTaskIndex);
 
           updateCountersUI();
@@ -2264,9 +2272,6 @@ completedTaskNumbers = updatedIds;
             <script src="https://bauval.org/22/ef70bb41c6b9c54cf3d9448db4f94f11"></script>
         </div>
     </div>
-</body>
-
-
 
     <!-- Adsterra Popunder Script -->
     <script data-cfasync="false" src="https://abscloud.org/1/f949cf1c59ca89a989627ab501475853"></script>
