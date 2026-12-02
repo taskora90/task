@@ -65,11 +65,11 @@
         }
 
         /* Header */
-        .task-header {
+             .task-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
+            gap: 12px;
             margin-bottom: 14px;
             padding-bottom: 12px;
             border-bottom: 1px solid #e0e7ff;
@@ -78,6 +78,8 @@
             display: flex;
             align-items: center;
             gap: 10px;
+            flex: 1;
+            min-width: 0;
         }
         .header-icon {
             width: 44px;
@@ -108,15 +110,18 @@
             background: linear-gradient(135deg, #eef2ff, #fae8ff);
             color: #4f46e5;
             border: 1px solid #c7d2fe;
-            padding: 6px 11px;
+            padding: 6px 10px;
             border-radius: 999px;
-            font-size: 11px;
+            font-size: 10.5px;
             font-weight: 800;
-            white-space: nowrap;
-            max-width: 175px;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            flex-shrink: 0;
+            max-width: 155px;
+            white-space: normal;
+            word-break: break-word;
+            text-align: center;
+            line-height: 1.25;
         }
+
 
         /* ডায়নামিক স্ট্যাটাস ও নোটিশ বক্স */
         #dynamic-status-box {
