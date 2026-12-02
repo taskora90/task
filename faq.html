@@ -11,7 +11,7 @@
       --bg-bottom: #fff7ed;
       --card-bg: #ffffff;
       --ink: #18203a;
-      --muted: #5c6784;
+      --muted: #475569;
       --border: #e2e8f0;
       --indigo: #4f46e5;
       --purple: #7c3aed;
@@ -40,18 +40,31 @@
     }
 
     .faq-container {
-      max-width: 650px;
+      max-width: 660px;
       width: 100%;
     }
 
     .faq-header {
       text-align: center;
-      margin-bottom: 22px;
-      padding: 20px 18px;
-      border-radius: 18px;
+      margin-bottom: 20px;
+      padding: 22px 18px;
+      border-radius: 20px;
       background: linear-gradient(135deg, var(--indigo) 0%, var(--purple) 62%, var(--pink) 100%);
       color: #ffffff;
-      box-shadow: 0 12px 24px -6px rgba(124, 58, 237, 0.34);
+      box-shadow: 0 14px 28px -6px rgba(124, 58, 237, 0.34);
+    }
+
+    .faq-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      letter-spacing: 0.3px;
     }
 
     .faq-header h2 {
@@ -63,104 +76,242 @@
     }
 
     .faq-header p {
-      color: rgba(255, 255, 255, 0.92);
+      color: rgba(255, 255, 255, 0.94);
       font-size: 13.5px;
       margin: 0;
       font-weight: 600;
       line-height: 1.5;
     }
 
+    /* সার্চ ও ফিল্টার বার */
+    .faq-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .faq-search-box {
+      position: relative;
+      width: 100%;
+    }
+
+    .faq-search-input {
+      width: 100%;
+      padding: 12px 16px 12px 40px;
+      border-radius: 14px;
+      border: 1.5px solid #dbeafe;
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+      box-shadow: 0 6px 16px -4px rgba(79, 70, 229, 0.08);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .faq-search-input:focus {
+      border-color: var(--indigo);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    }
+
+    .faq-search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 15px;
+      pointer-events: none;
+    }
+
+    .faq-filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-chip {
+      border: 1.5px solid #e2e8f0;
+      background: #ffffff;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-chip:hover {
+      border-color: var(--indigo);
+      color: var(--indigo);
+    }
+
+    .filter-chip.active {
+      background: linear-gradient(135deg, var(--indigo) 0%, var(--purple) 100%);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 6px 14px -4px rgba(79, 70, 229, 0.4);
+    }
+
     /* FAQ Item Card */
-    details {
-      background-color: rgba(255, 255, 255, 0.95);
+    details.faq-card {
+      background-color: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(10px);
       border: 1.5px solid #e0e7ff;
-      border-radius: 16px;
-      margin-bottom: 12px;
+      border-left: 5px solid var(--indigo);
+      border-radius: 18px;
+      margin-bottom: 13px;
       box-shadow: var(--shadow-card);
       transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
       overflow: hidden;
     }
 
-    details:hover {
-      transform: translateY(-1px);
+    details.faq-card[data-tag="কাজ ও নিয়ম"] {
+      border-left-color: var(--blue);
     }
 
-    details[open] {
+    details.faq-card[data-tag="প্যাকেজ ও স্পিন"] {
+      border-left-color: var(--purple);
+    }
+
+    details.faq-card[data-tag="পেমেন্ট ও বোনাস"] {
+      border-left-color: var(--emerald);
+    }
+
+    details.faq-card[data-tag="সাপোর্ট ও সুরক্ষা"] {
+      border-left-color: var(--amber);
+    }
+
+    details.faq-card:hover {
+      transform: translateY(-2px);
+    }
+
+    details.faq-card[open] {
       border-color: var(--indigo);
-      box-shadow: 0 14px 28px -6px rgba(79, 70, 229, 0.18), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+      box-shadow: 0 16px 30px -6px rgba(79, 70, 229, 0.18), 0 6px 12px -2px rgba(15, 23, 42, 0.06);
     }
 
-    /* Question Header (ক্লিকযোগ্য অংশ) */
-    summary {
-      font-size: 15.5px;
+    summary.faq-question {
+      font-size: 15px;
       font-weight: 800;
-      padding: 15px 46px 15px 18px;
+      padding: 16px 48px 16px 18px;
       cursor: pointer;
       color: var(--ink);
       list-style: none;
       position: relative;
       user-select: none;
-      line-height: 1.45;
+      line-height: 1.5;
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    summary::-webkit-details-marker {
+    summary.faq-question::-webkit-details-marker {
       display: none;
     }
 
-    /* ডানপাশের কাস্টম পজিটিভ/নেগেটিভ ইন্ডিকেটর */
-    summary::after {
+    .faq-q-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+      flex-wrap: wrap;
+    }
+
+    .faq-num-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #eef2ff;
+      color: var(--indigo);
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .faq-tag-pill {
+      display: inline-flex;
+      align-items: center;
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+
+    .faq-q-text {
+      display: block;
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    summary.faq-question::after {
       content: '+';
       position: absolute;
       right: 16px;
       top: 50%;
       transform: translateY(-50%);
-      width: 26px;
-      height: 26px;
-      border-radius: 8px;
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
       background: #eef2ff;
       color: var(--indigo);
-      font-size: 17px;
+      font-size: 18px;
       font-weight: 800;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: background-color 0.2s ease, color 0.2s ease;
+      transition: all 0.2s ease;
     }
 
-    details[open] summary {
-      color: var(--indigo);
+    details.faq-card[open] summary.faq-question {
       background-color: #f8faff;
     }
 
-    details[open] summary::after {
+    details.faq-card[open] .faq-q-text {
+      color: var(--indigo);
+    }
+
+    details.faq-card[open] summary.faq-question::after {
       content: '−';
       background: linear-gradient(135deg, var(--indigo) 0%, var(--purple) 100%);
       color: #ffffff;
     }
 
-    summary:hover {
+    summary.faq-question:hover {
       background-color: #f8fafc;
     }
 
-    /* Answer Content */
     .faq-answer {
-      padding: 12px 18px 16px 18px;
+      padding: 14px 18px 18px 18px;
       font-size: 14px;
       font-weight: 600;
       color: var(--muted);
-      line-height: 1.65;
-      border-top: 1px solid #e2e8f0;
+      line-height: 1.7;
+      border-top: 1px dashed #cbd5e1;
       background: #ffffff;
+      white-space: pre-line;
     }
 
-    /* Index এ ফিরে যাওয়ার লিঙ্ক */
+    .empty-state {
+      text-align: center;
+      padding: 28px 18px;
+      border-radius: 16px;
+      background: #ffffff;
+      border: 1.5px dashed #cbd5e1;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+
     .back-btn {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      margin-top: 14px;
+      margin-top: 12px;
       padding: 10px 16px;
       border-radius: 12px;
       background: #eef2ff;
@@ -195,59 +346,34 @@
   </style>
 </head>
 <body>
-
   <div class="faq-container">
     <div class="faq-header">
-      <h2>সাধারণ কিছু প্রশ্ন ও উত্তর (FAQ)</h2>
-      <p>আপনার কোনো প্রশ্ন থাকলে নিচের তালিকায় উত্তর খুঁজে দেখতে পারেন</p>
+      <div class="faq-badge">নতুন কাজের আপডেট গাইড</div>
+      <h2>সাধারণ প্রশ্ন ও উত্তর (FAQ)</h2>
+      <p>নতুন কাজের নিয়ম, প্যাকেজ, বোনাস ও পেমেন্ট সংক্রান্ত জরুরি তথ্য এখানে পাবেন</p>
     </div>
 
-    <!-- প্রশ্ন ১ -->
-    <details>
-      <summary>১. আপনারা কী কী সেবা প্রদান করে থাকেন?</summary>
-      <div class="faq-answer">
-        আমরা গুগল এডমোডের মাধ্যমে বিভিন্নভাবে ইনকামের সুযোগ বের করে থাকি।
+    <div class="faq-toolbar">
+      <div class="faq-search-box">
+        <span class="faq-search-icon">🔍</span>
+        <input
+          type="text"
+          id="faqSearchInput"
+          class="faq-search-input"
+          placeholder="প্রশ্ন বা বিষয় লিখে খুঁজুন (যেমন: প্যাকেজ, স্পিন, বোনাস, পেমেন্ট)..."
+        />
       </div>
-    </details>
 
-    <!-- প্রশ্ন ২ -->
-    <details>
-      <summary>২. কাজ শুরু করার আগে পেমেন্ট প্রসেস কী?</summary>
-      <div class="faq-answer">
-        সাধারণত আমাদের এখানে নির্দিষ্ট প্যাকেজ ক্রয় করে আপনাকে কাজ করতে হবে।
+      <div class="faq-filters" id="faqFilters">
+        <button type="button" class="filter-chip active" data-filter="সব">সব প্রশ্ন</button>
+        <button type="button" class="filter-chip" data-filter="কাজ ও নিয়ম">কাজ ও নিয়ম</button>
+        <button type="button" class="filter-chip" data-filter="প্যাকেজ ও স্পিন">প্যাকেজ ও স্পিন</button>
+        <button type="button" class="filter-chip" data-filter="পেমেন্ট ও বোনাস">পেমেন্ট ও বোনাস</button>
+        <button type="button" class="filter-chip" data-filter="সাপোর্ট ও সুরক্ষা">সাপোর্ট ও সুরক্ষা</button>
       </div>
-    </details>
-    <!-- প্রশ্ন ৩ -->
-    <details>
-      <summary>৩. কিভাবে পেমেন্ট তোলা যাবে?</summary>
-      <div class="faq-answer">
-        সাধারণত আপনি বিকাশ এবং নগদের মাধ্যমে পেমেন্ট তুলতে পারবেন।
-      </div>
-    </details>
+    </div>
 
-    <!-- প্রশ্ন ৪ -->
-    <details>
-      <summary>৪. আপনাদের ইনকাম সোর্স কি?</summary>
-      <div class="faq-answer">
-        গুগল এড এর মাধ্যমে আমাদের ইনকাম হবে।
-      </div>
-    </details>
-
-    <!-- প্রশ্ন ৫ -->
-    <details>
-      <summary>৫. এই প্লাটফর্ম কতদিন থাকবে?</summary>
-      <div class="faq-answer">
-        আমাদের মূল ইনকাম সোর্স যেহেতু google তাই গুগল যতদিন আছে ততদিন আমরা তবে নির্দিষ্ট কাজের ক্ষেত্রে অবশ্যই মেয়াদ থাকবে এবং মেয়াদের পর কাজ পরিবর্তন হবে।
-      </div>
-    </details>
-
-    <!-- প্রশ্ন ৬ -->
-    <details>
-      <summary>৬. যেহেতু গুগলের মাধ্যমে আপনাদের ইনকাম তাহলে প্যাকেজ কিনতে হবে কেন?</summary>
-      <div class="faq-answer">
-        গুগলের মাধ্যমে ইনকাম হলেও আমাদের কিছু নিয়ম থাকে। এছাড়াও কাজের প্রতি আগ্রহ বাড়ানোর জন্য সাময়িকভাবে এটা কিনে নেওয়া হয়ে থাকে।
-      </div>
-    </details>
+    <div id="faqList"></div>
 
     <!-- মূল পেজে ফিরে যাওয়ার লিংক -->
     <a href="index.html" class="back-btn">← হোম পেজে ফিরে যান</a>
@@ -273,5 +399,167 @@
   <!-- Adsterra Popunder Script -->
   <script data-cfasync="false" src="https://abscloud.org/1/f949cf1c59ca89a989627ab501475853"></script>
 
+  <script type="module">
+    // আপনার প্রজেক্টের Firebase কনফিগ অনুযায়ী নিচের ইমপোর্ট পাথ প্রয়োজনে ঠিক করে নিন
+    // যেমন: import { db } from "./firebase-config.js";
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, getDocs, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const DEFAULT_FAQS = [
+      {
+        id: "default-1",
+        order: 1,
+        tag: "কাজ ও নিয়ম",
+        question: "নতুন কাজ কীভাবে শুরু করব এবং দৈনিক টাস্ক লিমিট কীভাবে নির্ধারিত হয়?",
+        answer: "আপনার একাউন্টে সক্রিয় থাকা প্যাকেজের উপর ভিত্তি করে দৈনিক নির্ধারিত টাস্ক সংখ্যা (Tasks Limit) ও প্রতি টাস্কের নির্ধারিত রিওয়ার্ড স্বয়ংক্রিয়ভাবে কার্যকর হয়। কাজ শুরু করার আগে নির্দেশনা ভালোভাবে পড়ে নিন।"
+      },
+      {
+        id: "default-2",
+        order: 2,
+        tag: "প্যাকেজ ও স্পিন",
+        question: "প্যাকেজ কিনলে বা আপগ্রেড করলে কী কী সুবিধা যুক্ত হয়?",
+        answer: "প্যাকেজ সক্রিয় হলে নির্ধারিত কাজের লিমিট, ফিক্সড ক্যাশ বোনাস এবং প্যাকেজ অনুযায়ী লাকি স্পিন যুক্ত হয়। আগের প্যাকেজ থেকে আপগ্রেড করলে নির্ধারিত নিয়ম অনুযায়ী রিফান্ড সুবিধাও কার্যকর হতে পারে।"
+      },
+      {
+        id: "default-3",
+        order: 3,
+        tag: "পেমেন্ট ও বোনাস",
+        question: "ফিক্সড বোনাস, রেফার সুবিধা এবং উইথড্র কীভাবে কাজ করে?",
+        answer: "যোগ্যতা অনুযায়ী ফিক্সড বোনাস ও রেফার বোনাস আপনার ব্যালেন্সে যুক্ত হয়। নির্ধারিত শর্ত ও ন্যূনতম সীমা পূরণ হলে সক্রিয় পেমেন্ট মেথডের মাধ্যমে উইথড্র রিকোয়েস্ট করতে পারবেন।"
+      },
+      {
+        id: "default-4",
+        order: 4,
+        tag: "কাজ ও নিয়ম",
+        question: "কাজ সম্পন্ন করার পর রিওয়ার্ড বা স্পিন না দেখালে কী করণীয়?",
+        answer: "কাজটি পুরোপুরি সম্পন্ন হয়েছে কি না তা যাচাই করে পেজটি একবার রিফ্রেশ করুন। এরপরও কোনো সমস্যা থাকলে অ্যাডমিন নোটিশ বা সাপোর্ট সেকশনের নির্দেশনা অনুসরণ করুন।"
+      },
+      {
+        id: "default-5",
+        order: 5,
+        tag: "সাপোর্ট ও সুরক্ষা",
+        question: "একই ডিভাইস বা একাউন্টে একাধিক আইডি ব্যবহার করা যাবে কি?",
+        answer: "সিস্টেমের নিরাপত্তা ও সুষ্ঠু নিয়ম বজায় রাখতে ভুয়া বা অনুমোদনহীন একাধিক একাউন্ট ব্যবহার এড়িয়ে চলুন। নিয়মভঙ্গ করলে একাউন্ট সীমিত বা স্থগিত হতে পারে।"
+      }
+    ];
+
+    const faqListEl = document.getElementById("faqList");
+    const searchInputEl = document.getElementById("faqSearchInput");
+    const filterContainerEl = document.getElementById("faqFilters");
+
+    let allFaqs = [...DEFAULT_FAQS];
+    let activeTag = "সব";
+    let searchQuery = "";
+
+    function toBengaliNumber(num) {
+      const bnDigits = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
+      return String(num).replace(/\d/g, (d) => bnDigits[Number(d)]);
+    }
+
+    function escapeHtml(text = "") {
+      return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function renderFaqs() {
+      const q = searchQuery.trim().toLowerCase();
+
+      const filtered = allFaqs
+        .filter((item) => item && item.question && item.answer)
+        .sort((a, b) => (Number(a.order) || 999) - (Number(b.order) || 999))
+        .filter((item) => {
+          const tagMatch = activeTag === "সব" || (item.tag || "কাজ ও নিয়ম") === activeTag;
+          const textMatch =
+            !q ||
+            item.question.toLowerCase().includes(q) ||
+            item.answer.toLowerCase().includes(q) ||
+            (item.tag || "").toLowerCase().includes(q);
+          return tagMatch && textMatch;
+        });
+
+      if (!filtered.length) {
+        faqListEl.innerHTML = `
+          <div class="empty-state">
+            এই ক্যাটাগরি বা সার্চ অনুযায়ী কোনো প্রশ্ন-উত্তর পাওয়া যায়নি।
+          </div>
+        `;
+        return;
+      }
+
+      faqListEl.innerHTML = filtered
+        .map((item, idx) => {
+          const tag = escapeHtml(item.tag || "কাজ ও নিয়ম");
+          const numBn = toBengaliNumber(idx + 1);
+          return `
+            <details class="faq-card" data-tag="${tag}" ${idx === 0 && !q ? "open" : ""}>
+              <summary class="faq-question">
+                <div class="faq-q-top">
+                  <span class="faq-num-pill">প্রশ্ন #${numBn}</span>
+                  <span class="faq-tag-pill">${tag}</span>
+                </div>
+                <span class="faq-q-text">${escapeHtml(item.question)}</span>
+              </summary>
+              <div class="faq-answer">${escapeHtml(item.answer)}</div>
+            </details>
+          `;
+        })
+        .join("");
+    }
+
+    searchInputEl.addEventListener("input", (e) => {
+      searchQuery = e.target.value || "";
+      renderFaqs();
+    });
+
+    filterContainerEl.addEventListener("click", (e) => {
+      const btn = e.target.closest(".filter-chip");
+      if (!btn) return;
+      filterContainerEl.querySelectorAll(".filter-chip").forEach((el) => el.classList.remove("active"));
+      btn.classList.add("active");
+      activeTag = btn.dataset.filter || "সব";
+      renderFaqs();
+    });
+
+    // শুরুতে ডিফল্ট কার্ড রেন্ডার
+    renderFaqs();
+
+    // যদি window.__FIREBASE_CONFIG__ সেট করা থাকে, তবে রিয়েল-টাইম Firestore সিঙ্ক সক্রিয় হবে
+    if (window.__FIREBASE_CONFIG__) {
+      const app = getApps().length ? getApps()[0] : initializeApp(window.__FIREBASE_CONFIG__);
+      const db = getFirestore(app);
+      const faqColRef = collection(db, "faqItems");
+
+      onSnapshot(
+        faqColRef,
+        (snapshot) => {
+          if (!snapshot.empty) {
+            const items = [];
+            snapshot.forEach((docSnap) => {
+              const data = docSnap.data() || {};
+              if (data.active === false) return;
+              items.push({
+                id: docSnap.id,
+                order: data.order ?? 999,
+                tag: data.tag || "কাজ ও নিয়ম",
+                question: data.question || "",
+                answer: data.answer || ""
+              });
+            });
+            if (items.length) {
+              allFaqs = items;
+              renderFaqs();
+            }
+          }
+        },
+        (err) => {
+          console.warn("FAQ live sync fallback to default items:", err);
+        }
+      );
+    }
+  </script>
 </body>
 </html>
