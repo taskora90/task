@@ -515,7 +515,7 @@
         <div class="header-badge"><i class="fa-solid fa-hand-holding-heart"></i></div>
         <div>
           <h1 class="header-title">দান ও সদকা</h1>
-          <p class="header-sub">TaskCash ব্যালেন্স থেকে সরাসরি দান করুন</p>
+          <p class="header-sub">মাই ক্যাশ ব্যালেন্স থেকে সরাসরি দান করুন</p>
         </div>
       </div>
       <a href="extra.html" class="back-pill">
@@ -525,14 +525,14 @@
 
     <div class="notice-pill">
       <span class="notice-icon"><i class="fa-solid fa-bullhorn"></i></span>
-      <span>আপনার দান সরাসরি TaskCash ওয়ালেট থেকে সমন্বয় করা হবে।</span>
+      <span>আপনার দান সরাসরি মাই ক্যাশ ওয়ালেট থেকে সমন্বয় করা হবে।</span>
     </div>
 
     <div class="card wallet-box">
       <div class="wallet-left">
         <div class="wallet-icon-badge"><i class="fa-solid fa-wallet"></i></div>
         <div>
-          <div class="wallet-label">বর্তমান TaskCash ব্যালেন্স</div>
+          <div class="wallet-label">বর্তমান ব্যালেন্স</div>
           <div class="wallet-amount" id="walletBalanceText">লোড হচ্ছে...</div>
         </div>
       </div>
@@ -601,7 +601,7 @@
         <i class="fa-solid fa-hand-holding-heart"></i>
       </div>
       <h3 style="margin:0 0 4px;font-size:17px;font-weight:800;">দান নিশ্চিত করুন</h3>
-      <p style="margin:0;font-size:12.5px;color:#5a6072;">নিচের পরিমাণ টাকা আপনার TaskCash থেকে কাটা হবে।</p>
+      <p style="margin:0;font-size:12.5px;color:#5a6072;">নিচের পরিমাণ টাকা আপনার মাই ক্যাশ থেকে কাটা হবে।</p>
 
       <div class="modal-summary">
         <div><span>দানের খাত:</span><strong id="sumCategory">সাধারণ দান</strong></div>
@@ -813,7 +813,7 @@
         return;
       }
       if (amount > currentTaskCash) {
-        statusEl.textContent = "আপনার TaskCash ব্যালেন্স পর্যাপ্ত নয়।";
+        statusEl.textContent = "আপনার ব্যালেন্স পর্যাপ্ত নয়।";
         return;
       }
 
@@ -873,7 +873,7 @@
         modal.classList.remove("show");
         statusEl.className = "status-msg status-err";
         if (err && err.message === "INSUFFICIENT_BALANCE") {
-          statusEl.textContent = "আপনার TaskCash ব্যালেন্স পর্যাপ্ত নয়।";
+          statusEl.textContent = "আপনার ব্যালেন্স পর্যাপ্ত নয়।";
         } else {
           statusEl.textContent = "দান সম্পন্ন করা যায়নি। আবার চেষ্টা করুন।";
         }
