@@ -1578,6 +1578,218 @@ async function loadExtraAdminRoom() {
 </script>
 
 
+<!-- ===== ব্লক: ফটো গ্যালারি কন্ট্রোল ===== -->
+<script type="module">
+  import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+  import {
+    getFirestore,
+    doc,
+    getDoc,
+    setDoc,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+  const fallbackConfig = {
+    apiKey: "AIzaSyBITIN70jLaM8XCXhCjYKbg2uhdG6yFOS4",
+    authDomain: "taskora-b2b29.firebaseapp.com",
+    projectId: "taskora-b2b29",
+    storageBucket: "taskora-b2b29.firebasestorage.app",
+    messagingSenderId: "376297360134",
+    appId: "1:376297360134:web:ba6ab17055df42a8e36c87",
+    measurementId: "G-9803M7DPM5"
+  };
+
+  function getGalleryDb() {
+    if (window.tkExtraFirebase && window.tkExtraFirebase.db) return window.tkExtraFirebase.db;
+    if (window.tkFirebase && window.tkFirebase.db) return window.tkFirebase.db;
+    if (window.db) return window.db;
+    const app = getApps().length ? getApps()[0] : initializeApp(fallbackConfig);
+    return getFirestore(app);
+  }
+
+  const db = getGalleryDb();
+  const galleryRef = doc(db, "photo_gallery_system", "folders");
+  const LOCAL_CACHE_KEY = "tk_taskora_photo_gallery_v1";
+
+  let galleryState = {
+    folders: []
+  };
+
+  function escapeText(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function syncLocalCache() {
+    try {
+      localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(galleryState.folders || []));
+    } catch (_) {}
+  }
+
+  async function saveGalleryFolders() {
+    syncLocalCache();
+    try {
+      await setDoc(galleryRef, {
+        folders: galleryState.folders || [],
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+    } catch (err) {
+      console.error("Gallery save error:", err);
+    }
+  }
+
+  async function loadGalleryAdminData() {
+    try {
+      const snap = await getDoc(galleryRef);
+      if (snap.exists() && Array.isArray(snap.data().folders)) {
+        galleryState.folders = snap.data().folders;
+        syncLocalCache();
+      } else {
+        const raw = localStorage.getItem(LOCAL_CACHE_KEY);
+        galleryState.folders = raw ? JSON.parse(raw) : [];
+      }
+    } catch (_) {
+      try {
+        const raw = localStorage.getItem(LOCAL_CACHE_KEY);
+        galleryState.folders = raw ? JSON.parse(raw) : [];
+      } catch (__) {
+        galleryState.folders = [];
+      }
+    }
+    renderGalleryFoldersAdmin();
+  }
+
+  function renderGalleryFoldersAdmin() {
+    const listBox = document.getElementById("tkGalFolderListBox");
+    if (!listBox) return;
+
+    const list = Array.isArray(galleryState.folders) ? galleryState.folders : [];
+    if (!list.length) {
+      listBox.innerHTML = `<div class="tk-ln-card" style="font-size:12.5px;color:var(--muted);">এখনো কোনো ফোল্ডার যোগ করা হয়নি।</div>`;
+      return;
+    }
+
+    listBox.innerHTML = list.map((f) => {
+      const firstImg = f.slides && f.slides[0] && f.slides[0].url ? f.slides[0].url : "";
+      return `
+        <div class="tk-ln-card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+            ${firstImg
+              ? `<img src="${escapeText(firstImg)}" alt="" style="width:44px;height:44px;border-radius:8px;object-fit:cover;flex-shrink:0;">`
+              : `<div style="width:44px;height:44px;border-radius:8px;background:#eef2ff;display:flex;align-items:center;justify-content:center;color:#4f46e5;flex-shrink:0;"><i class="fa-solid fa-folder"></i></div>`
+            }
+            <div style="min-width:0;">
+              <div style="font-weight:800;font-size:13.5px;word-break:break-word;">${escapeText(f.name)}</div>
+              <div style="font-size:11.5px;color:var(--muted);">${(f.slides || []).length}টি ছবি • থিম: ${escapeText(f.theme || "sunset")}</div>
+            </div>
+          </div>
+          <button type="button" class="tk-ln-no tk-gal-del-folder" data-id="${escapeText(f.id)}">মুছুন</button>
+        </div>
+      `;
+    }).join("");
+
+    listBox.querySelectorAll(".tk-gal-del-folder").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const targetId = btn.getAttribute("data-id");
+        galleryState.folders = (galleryState.folders || []).filter((item) => item.id !== targetId);
+        await saveGalleryFolders();
+        renderGalleryFoldersAdmin();
+        alert("ফোল্ডার মুছে ফেলা হয়েছে!");
+      });
+    });
+  }
+  function renderGalleryRoom(root) {
+    root.innerHTML = `
+      <div class="tk-ln-card">
+        <div style="font-weight:800;font-size:14px;margin-bottom:8px;">নতুন ফোল্ডার ও স্লাইড ছবি যুক্ত করুন</div>
+
+        <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">ফোল্ডারের নাম:</label>
+        <input type="text" id="tkGalFolderNameInput" class="tk-ln-input" placeholder="যেমন: ঈদ অফার বা ইভেন্ট গ্যালারি">
+
+        <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">কালার থিম:</label>
+        <select id="tkGalFolderThemeSelect" class="tk-ln-input">
+          <option value="sunset">সানসেট পিঙ্ক-অরেঞ্জ</option>
+          <option value="ocean">ওশান ব্লু-সায়ান</option>
+          <option value="berry">বেরি পার্পল-রোজ</option>
+          <option value="emerald">এমারেল্ড গ্রিন-টিল</option>
+        </select>
+
+        <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">ছবির লিংকসমূহ (প্রতি লাইনে একটি লিংক দিন):</label>
+        <textarea id="tkGalImageLinksInput" class="tk-ln-input" rows="4" placeholder="https://i.ibb.co.com/.../img1.jpg&#10;https://i.ibb.co.com/.../img2.jpg"></textarea>
+
+        <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">ক্যাপশন / নোট (ঐচ্ছিক, প্রতিটি লাইন আলাদা ছবির জন্য):</label>
+        <textarea id="tkGalCaptionsInput" class="tk-ln-input" rows="2" placeholder="প্রথম ছবির ক্যাপশন&#10;দ্বিতীয় ছবির ক্যাপশন"></textarea>
+
+        <button type="button" id="tkGalAddFolderBtn" class="tk-ln-save">+ ফোল্ডার সেভ করুন</button>
+      </div>
+
+      <div id="tkGalFolderListBox"></div>
+    `;
+
+    document.getElementById("tkGalAddFolderBtn").addEventListener("click", async () => {
+      const nameEl = document.getElementById("tkGalFolderNameInput");
+      const themeEl = document.getElementById("tkGalFolderThemeSelect");
+      const linksEl = document.getElementById("tkGalImageLinksInput");
+      const capsEl = document.getElementById("tkGalCaptionsInput");
+
+      const name = (nameEl ? nameEl.value : "").trim();
+      const theme = themeEl ? themeEl.value : "sunset";
+      const links = (linksEl ? linksEl.value : "")
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean);
+      const captions = (capsEl ? capsEl.value : "")
+        .split(/\r?\n/)
+        .map((c) => c.trim());
+
+      if (!name) {
+        return alert("অনুগ্রহ করে ফোল্ডারের নাম দিন।");
+      }
+      if (!links.length) {
+        return alert("অন্তত একটি ছবির লিংক দিন।");
+      }
+
+      const newFolder = {
+        id: "gal_" + Date.now(),
+        name,
+        theme,
+        slides: links.map((url, i) => ({
+          url,
+          caption: captions[i] || ""
+        }))
+      };
+
+      if (!Array.isArray(galleryState.folders)) galleryState.folders = [];
+      galleryState.folders.unshift(newFolder);
+
+      await saveGalleryFolders();
+
+      if (nameEl) nameEl.value = "";
+      if (linksEl) linksEl.value = "";
+      if (capsEl) capsEl.value = "";
+
+      renderGalleryFoldersAdmin();
+      alert("নতুন ফোল্ডার সেভ হয়েছে!");
+    });
+
+    renderGalleryFoldersAdmin();
+  }
+
+  window.tkExtraRegisterFeature({
+    id: "photoGalleryControl",
+    title: "ফটো গ্যালারি কন্ট্রোল",
+    icon: "fa-images",
+    renderRoom: renderGalleryRoom,
+    onOpen: loadGalleryAdminData
+  });
+</script>
+
+
+
+
   <!-- ===== ভবিষ্যতে নতুন ফিচারের ব্লক এখানে নিচে বসাবেন ===== -->
 </body>
 </html>
