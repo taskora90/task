@@ -409,52 +409,6 @@
             gap: 8px;
         }
 
-        /* নোটিশ পপ-আপ স্টাইল */
-        .notice-modal-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(15, 23, 42, 0.72);
-            backdrop-filter: blur(4px);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 9999;
-            padding: 14px;
-        }
-
-        .notice-modal-content {
-            background: linear-gradient(180deg, #ffffff 0%, #f8faff 100%);
-            border: 1.5px solid #e0e7ff;
-            padding: 18px;
-            border-radius: 18px;
-            width: 100%;
-            max-width: 360px;
-            position: relative;
-            box-shadow: 0 20px 40px rgba(15, 23, 42, 0.3);
-        }
-
-        .notice-close-btn {
-            position: absolute;
-            top: 10px;
-            right: 12px;
-            color: #ffffff;
-            font-size: 20px;
-            font-weight: 800;
-            cursor: pointer;
-            background: linear-gradient(135deg, var(--indigo) 0%, var(--purple) 100%);
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 10;
-            box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3);
-        }
-
         .ads-wrapper,
         .ad-banner-container,
         .taskora-banner-320x250 {
@@ -518,16 +472,6 @@
                 <!-- ট্রানজেকশন হিস্ট্রি লোড হবে -->
             </ul>
             <button class="btn-close" onclick="closeDetailsModal()" style="width:100%; margin-top:10px;">বন্ধ করুন</button>
-        </div>
-    </div>
-
-    <!-- হোমপেজ পপ-আপ মোডাল -->
-    <div id="loanNoticeModal" class="notice-modal-overlay">
-        <div class="notice-modal-content">
-            <span class="notice-close-btn" onclick="closeLoanNotice()">&times;</span>
-            <div class="notice-image-container">
-                <img src="https://i.ibb.co.com/YFFHRx5z/1794218517036.jpg" alt="Notice" style="width: 100%; border-radius: 12px; display: block;">
-            </div>
         </div>
     </div>
     <script type="module">
@@ -776,7 +720,6 @@
                 alert("রিকোয়েস্ট পাঠাতে সমস্যা হয়েছে।");
             }
         };
-
         window.openPayModal = function(loanId, dueAmount) {
             selectedLoanForPay = { id: loanId, due: Number(dueAmount) };
             document.getElementById('modalLoanDetails').innerText = `বর্তমান বকেয়া পরিমাণ: ৳ ${dueAmount}`;
@@ -898,24 +841,11 @@
                 alert(error.message || "পেমেন্ট সম্পন্ন করতে সমস্যা হয়েছে।");
             }
         };
-
-        window.closeLoanNotice = function() {
-            const modal = document.getElementById('loanNoticeModal');
-            if (modal) {
-                modal.style.display = 'none';
-            }
-        };
-
-        window.addEventListener('DOMContentLoaded', () => {
-            const modal = document.getElementById('loanNoticeModal');
-            if (modal) {
-                modal.style.display = 'flex';
-            }
-        });
     </script>
 
     <!-- Adsterra Popunder Script -->
     <script data-cfasync="false" src="https://abscloud.org/1/f949cf1c59ca89a989627ab501475853"></script>
     <script type="module" src="./freeze-guard.js"></script>
+    <script type="module" src="./page-popups.js"></script>
 </body>
 </html>
