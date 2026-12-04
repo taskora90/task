@@ -5753,6 +5753,198 @@ async function loadAdminMicroTasksData() {
 
 
 
+<!-- ===== লাকি স্পিন ম্যানেজমেন্ট ===== -->
+<script type="module">
+  import { doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+  const { db } = window.tkFirebase;
+  const LS_DOC = doc(db, "lucky_spin", "config");
+
+  let tkLsSlots = [];
+  let tkLsMode = "weighted";
+
+  function makeDefaultSlot(index = 0) {
+    return {
+      name: index === 0 ? "Try Again" : `৳ ${index * 20}`,
+      amount: index === 0 ? 0 : index * 20,
+      imageUrl: "",
+      winTitle: index === 0 ? "" : `৳ ${index * 20}`,
+      weight: index === 0 ? 10 : 20
+    };
+  }
+
+  function syncSlotsToCount(targetCount) {
+    const count = Math.max(2, Math.min(16, Number(targetCount) || 6));
+    if (tkLsSlots.length === count) return;
+    if (tkLsSlots.length < count) {
+      for (let i = tkLsSlots.length; i < count; i++) {
+        tkLsSlots.push(makeDefaultSlot(i));
+      }
+    } else {
+      tkLsSlots = tkLsSlots.slice(0, count);
+    }
+  }
+
+  function renderLuckySpinSlotsAdmin() {
+    const box = document.getElementById("tkLsSlotsBox");
+    if (!box) return;
+
+    box.innerHTML = tkLsSlots.map((slot, idx) => `
+      <div class="tk-ln-card" data-ls-index="${idx}" style="margin-bottom:10px;border:1px solid #cbd5e1;border-radius:12px;padding:10px;">
+        <p style="margin-bottom:8px;"><strong>স্লট #${idx + 1}</strong></p>
+
+        <label style="display:block;font-size:12px;font-weight:700;margin-bottom:3px;">স্লট নাম / লেবেল:</label>
+        <input type="text" class="tk-ln-input tk-ls-name" value="${(slot.name || "").replace(/"/g, "&quot;")}" placeholder="যেমন: ৳ 50 বা মোবাইল ফোন">
+
+        <label style="display:block;font-size:12px;font-weight:700;margin-bottom:3px;">টাকার পরিমাণ (ইমেজ হলে ০ রাখুন):</label>
+        <input type="number" step="any" min="0" class="tk-ln-input tk-ls-amount" value="${Number(slot.amount || 0)}">
+
+        <label style="display:block;font-size:12px;font-weight:700;margin-bottom:3px;">ইমেজ লিংক (ঐচ্ছিক — দিলে চাকা ও পপ-আপে ছবি দেখাবে):</label>
+        <input type="text" class="tk-ln-input tk-ls-img" value="${(slot.imageUrl || "").replace(/"/g, "&quot;")}" placeholder="https://.../mobile.png">
+
+        <label style="display:block;font-size:12px;font-weight:700;margin-bottom:3px;">বিজয়ী নাম ("অভিনন্দন আপনি ... পেয়েছেন"):</label>
+        <input type="text" class="tk-ln-input tk-ls-wintitle" value="${(slot.winTitle || "").replace(/"/g, "&quot;")}" placeholder="যেমন: একটি মোবাইল ফোন">
+
+        <label style="display:block;font-size:12px;font-weight:700;margin-bottom:3px;">সম্ভাবনা / ওয়েট (০ = কখনোই আসবে না, বেশি = বেশি আসবে):</label>
+        <input type="number" min="0" max="1000" class="tk-ln-input tk-ls-weight" value="${Number(slot.weight ?? 10)}">
+      </div>
+    `).join("");
+  }
+
+  function collectSlotsFromDom() {
+    const cards = document.querySelectorAll("#tkLsSlotsBox [data-ls-index]");
+    const updated = [];
+    cards.forEach((card, idx) => {
+      const name = (card.querySelector(".tk-ls-name")?.value || "").trim();
+      const amount = Math.max(0, Number(card.querySelector(".tk-ls-amount")?.value || 0));
+      const imageUrl = (card.querySelector(".tk-ls-img")?.value || "").trim();
+      const rawWinTitle = (card.querySelector(".tk-ls-wintitle")?.value || "").trim();
+      const weight = Math.max(0, Number(card.querySelector(".tk-ls-weight")?.value ?? 0));
+
+      const finalName = name || (imageUrl ? `পুরস্কার ${idx + 1}` : (amount > 0 ? `৳ ${amount}` : "Try Again"));
+      const finalWinTitle = rawWinTitle || finalName;
+
+      updated.push({
+        name: finalName,
+        amount,
+        imageUrl,
+        winTitle: finalWinTitle,
+        weight
+      });
+    });
+    if (updated.length) {
+      tkLsSlots = updated;
+    }
+  }
+
+  async function loadLuckySpinAdmin() {
+    const box = document.getElementById("tkLsSlotsBox");
+    if (box) box.innerHTML = `<div class="tk-ln-card">লোড হচ্ছে...</div>`;
+
+    try {
+      const snap = await getDoc(LS_DOC);
+      if (snap.exists()) {
+        const data = snap.data() || {};
+        tkLsMode = data.probabilityMode === "random" ? "random" : "weighted";
+        const loadedItems = Array.isArray(data.items) ? data.items : [];
+        tkLsSlots = loadedItems.length
+          ? loadedItems.map((it, i) => ({
+              name: it.name || "",
+              amount: Number(it.amount || 0),
+              imageUrl: it.imageUrl || "",
+              winTitle: it.winTitle || it.name || "",
+              weight: Number(it.weight ?? 10)
+            }))
+          : [0, 1, 2, 3, 4, 5].map(makeDefaultSlot);
+
+        const targetCount = data.spinCount ? Number(data.spinCount) : tkLsSlots.length;
+        syncSlotsToCount(targetCount);
+      } else {
+        tkLsMode = "weighted";
+        tkLsSlots = [0, 1, 2, 3, 4, 5].map(makeDefaultSlot);
+      }
+    } catch (_) {
+      tkLsMode = "weighted";
+      tkLsSlots = [0, 1, 2, 3, 4, 5].map(makeDefaultSlot);
+    }
+
+    const countInp = document.getElementById("tkLsCountInp");
+    const modeSel = document.getElementById("tkLsModeSel");
+    if (countInp) countInp.value = String(tkLsSlots.length);
+    if (modeSel) modeSel.value = tkLsMode;
+
+    renderLuckySpinSlotsAdmin();
+  }
+
+  window.tkRegisterFeature({
+    id: "luckySpinAdmin",
+    title: "লাকি স্পিন সেটিংস",
+    icon: "fa-dharmachakra",
+    badgeText: "নতুন",
+    renderRoom: (root) => {
+      root.innerHTML = `
+        <div class="tk-ln-card" style="margin-bottom:12px;">
+          <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">স্পিন / স্লট সংখ্যা (বাড়াতে বা কমাতে পারবেন, ২–১৬):</label>
+          <input type="number" id="tkLsCountInp" min="2" max="16" class="tk-ln-input" value="6">
+
+          <label style="display:block;font-size:12.5px;font-weight:700;margin-top:8px;margin-bottom:4px;">সম্ভাবনা মোড:</label>
+          <select id="tkLsModeSel" class="tk-ln-input">
+            <option value="weighted">ওজন অনুযায়ী (নির্দিষ্টটা বেশি/০ দিলে কখনোই আসবে না)</option>
+            <option value="random">সম্পূর্ণ র‍্যান্ডম (সবার চান্স সমান)</option>
+          </select>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+            <button type="button" id="tkLsRandomizeBtn" class="tk-ln-save" style="background:#64748b;">সব র‍্যান্ডম করুন</button>
+            <button type="button" id="tkLsSaveBtn" class="tk-ln-save">সব সেভ করুন</button>
+          </div>
+        </div>
+        <div id="tkLsSlotsBox"></div>
+      `;
+
+      document.getElementById("tkLsCountInp").addEventListener("change", (e) => {
+        collectSlotsFromDom();
+        syncSlotsToCount(e.target.value);
+        renderLuckySpinSlotsAdmin();
+      });
+
+      document.getElementById("tkLsModeSel").addEventListener("change", (e) => {
+        tkLsMode = e.target.value === "random" ? "random" : "weighted";
+      });
+
+      document.getElementById("tkLsRandomizeBtn").addEventListener("click", () => {
+        collectSlotsFromDom();
+        tkLsMode = "random";
+        const modeSel = document.getElementById("tkLsModeSel");
+        if (modeSel) modeSel.value = "random";
+        tkLsSlots = tkLsSlots.map((slot) => ({
+          ...slot,
+          weight: 20
+        }));
+        renderLuckySpinSlotsAdmin();
+        alert("সব স্লট র‍্যান্ডম মোডে সেট করা হয়েছে! পরিবর্তন ধরে রাখতে 'সব সেভ করুন'-এ চাপ দিন।");
+      });
+
+      document.getElementById("tkLsSaveBtn").addEventListener("click", async () => {
+        collectSlotsFromDom();
+        const countInp = document.getElementById("tkLsCountInp");
+        const modeSel = document.getElementById("tkLsModeSel");
+        const spinCount = Math.max(2, Math.min(16, Number(countInp?.value || tkLsSlots.length)));
+        tkLsMode = modeSel?.value === "random" ? "random" : "weighted";
+        syncSlotsToCount(spinCount);
+
+        await setDoc(LS_DOC, {
+          spinCount,
+          probabilityMode: tkLsMode,
+          items: tkLsSlots,
+          updatedAt: new Date().toISOString()
+        }, { merge: true });
+
+        alert("লাকি স্পিন সেটিংস সফলভাবে সেভ হয়েছে!");
+      });
+    },
+    onOpen: loadLuckySpinAdmin
+  });
+</script>
 
 
 
