@@ -1416,10 +1416,12 @@
         btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> ইমেজ তৈরি হচ্ছে...`;
     }
 
-    const fileName = `${typeof activePdfToken !== "undefined" && activePdfToken ? activePdfToken : "TaskOra-Ticket"}.png`;
+    const tokenText = (typeof activePdfToken !== "undefined" && activePdfToken)
+        ? String(activePdfToken)
+        : "TaskOra-Ticket";
+    const fileName = `${tokenText.replace(/[^a-zA-Z0-9_-]/g, "_")}.png`;
     let tempWrapper = null;
 
-    // সাধারণ ইমোজিগুলোকে ক্লোন করা অংশে পরিষ্কার আইকন/টেক্সটে বদলানো
     const sanitizeEmojisForCanvas = (rootEl) => {
         const emojiMap = [
             ["🎟️", `<i class="fa-solid fa-ticket" style="color:#d97706;"></i>`],
@@ -1458,69 +1460,119 @@
         });
     };
 
-    const triggerImgDownload = (blob) => {
-        const url = URL.createObjectURL(blob);
-        try {
-            const a = document.createElement("a");
-            a.style.display = "none";
-            a.href = url;
-            a.download = fileName;
-            a.rel = "noopener";
-            document.body.appendChild(a);
-            a.click();
-            setTimeout(() => {
-                if (a.parentNode) a.parentNode.removeChild(a);
-            }, 300);
-        } catch (err) {
-            console.warn("Direct download fallback:", err);
-        } finally {
-            setTimeout(() => URL.revokeObjectURL(url), 15000);
-        }
+    const buildFallbackTicketCanvas = () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = 760;
+        canvas.height = 920;
+        const ctx = canvas.getContext("2d");
+
+        ctx.fillStyle = "#f4f5f7";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "#f59e0b";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.roundRect(36, 36, 688, 848, 28);
+        ctx.fill();
+        ctx.stroke();
+
+        const headGrad = ctx.createLinearGradient(68, 68, 692, 185);
+        headGrad.addColorStop(0, "#4f46e5");
+        headGrad.addColorStop(1, "#ec4899");
+        ctx.fillStyle = headGrad;
+        ctx.beginPath();
+        ctx.roundRect(68, 68, 624, 118, 20);
+        ctx.fill();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.textAlign = "center";
+        ctx.font = "bold 32px sans-serif";
+        ctx.fillText("TaskOra মেগা লটারি", 380, 118);
+        ctx.font = "600 20px sans-serif";
+        ctx.fillText("অফিসিয়াল এন্ট্রি টিকেট", 380, 156);
+
+        ctx.fillStyle = "#111827";
+        ctx.beginPath();
+        ctx.roundRect(68, 206, 624, 82, 16);
+        ctx.fill();
+
+        ctx.fillStyle = "#fbbf24";
+        ctx.font = "bold 34px sans-serif";
+        ctx.fillText(tokenText, 380, 258);
+
+        const boxes = Array.from(area.querySelectorAll("div, p, span, td, li"))
+            .map((el) => (el.textContent || "").trim())
+            .filter(Boolean);
+
+        const findValueAfter = (label) => {
+            const idx = boxes.findIndex((t) => t.includes(label));
+            if (idx !== -1) {
+                const raw = boxes[idx];
+                const cleaned = raw.replace(label, "").trim();
+                if (cleaned) return cleaned;
+                if (boxes[idx + 1]) return boxes[idx + 1];
+            }
+            return "";
+        };
+
+        const buyerName = findValueAfter("ক্রেতার নাম") || "-";
+        const buyerPhone = findValueAfter("ফোন নম্বর") || "-";
+        const buyerPkg = findValueAfter("বর্তমান প্যাকেজ") || "-";
+        const ticketPrice = findValueAfter("টিকেট মূল্য") || "-";
+        const buyDate = findValueAfter("কেনার তারিখ") || "-";
+        const drawDate = findValueAfter("ড্র-এর তারিখ") || "-";
+
+        const drawInfoCell = (x, y, w, h, label, value) => {
+            ctx.fillStyle = "#ffffff";
+            ctx.strokeStyle = "#e5e7eb";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(x, y, w, h, 16);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.textAlign = "left";
+            ctx.fillStyle = "#6b7280";
+            ctx.font = "600 18px sans-serif";
+            ctx.fillText(label, x + 20, y + 34);
+
+            ctx.fillStyle = "#111827";
+            ctx.font = "bold 22px sans-serif";
+            const lines = String(value).split(",").map((s) => s.trim()).filter(Boolean);
+            if (lines.length > 1) {
+                ctx.fillText(lines[0] + ",", x + 20, y + 68);
+                ctx.fillText(lines.slice(1).join(", "), x + 20, y + 98);
+            } else {
+                ctx.fillText(String(value).slice(0, 26), x + 20, y + 72);
+            }
+        };
+
+        drawInfoCell(68, 314, 302, 115, "ক্রেতার নাম", buyerName);
+        drawInfoCell(390, 314, 302, 115, "ফোন নম্বর", buyerPhone);
+
+        drawInfoCell(68, 449, 302, 115, "বর্তমান প্যাকেজ", buyerPkg);
+        drawInfoCell(390, 449, 302, 115, "টিকেট মূল্য", ticketPrice);
+
+        drawInfoCell(68, 584, 302, 132, "কেনার তারিখ", buyDate);
+        drawInfoCell(390, 584, 302, 132, "ড্র-এর তারিখ", drawDate);
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#4b5563";
+        ctx.font = "600 19px sans-serif";
+        ctx.fillText("পুরস্কার দাবি করার জন্য এই টিকেটটি সংগ্রহে রাখুন এবং", 380, 768);
+        ctx.fillText("বিজয়ী হলে ম্যানেজারের সাথে যোগাযোগ করুন।", 380, 798);
+
+        return canvas;
     };
 
-    try {
-        if (!window.html2canvas) {
-            alert("ইমেজ জেনারেটর লোড হয়নি, পেজটি একবার রিলোড দিন।");
-            return;
-        }
-
-        // আসল এরিয়া ঠিক রেখে অফ-স্ক্রিন ক্লোনে রেন্ডার করা
-        tempWrapper = document.createElement("div");
-        tempWrapper.style.position = "fixed";
-        tempWrapper.style.left = "-99999px";
-        tempWrapper.style.top = "0";
-        tempWrapper.style.zIndex = "-1";
-        tempWrapper.style.background = "#ffffff";
-
-        const clonedArea = area.cloneNode(true);
-        clonedArea.style.width = `${area.offsetWidth || 360}px`;
-        sanitizeEmojisForCanvas(clonedArea);
-
-        tempWrapper.appendChild(clonedArea);
-        document.body.appendChild(tempWrapper);
-
-        if (document.fonts && document.fonts.ready) {
-            await document.fonts.ready;
-        }
-
-        const canvas = await window.html2canvas(clonedArea, {
-            scale: 2,
-            useCORS: true,
-            allowTaint: false,
-            logging: false,
-            backgroundColor: "#ffffff"
-        });
-
+    const showImageModalOrDownload = async (canvas) => {
+        const dataUrl = canvas.toDataURL("image/png");
         const imgBlob = await new Promise((resolve) => {
             canvas.toBlob((blob) => resolve(blob), "image/png");
         });
 
-        if (!imgBlob) {
-            alert("ইমেজ তৈরি করা যায়নি, আবার চেষ্টা করুন।");
-            return;
-        }
-
-        if (navigator.canShare && navigator.share) {
+        if (imgBlob && navigator.canShare && navigator.share) {
             try {
                 const shareFile = new File([imgBlob], fileName, { type: "image/png" });
                 if (navigator.canShare({ files: [shareFile] })) {
@@ -1535,10 +1587,74 @@
             }
         }
 
-        triggerImgDownload(imgBlob);
+        try {
+            const a = document.createElement("a");
+            a.href = dataUrl;
+            a.download = fileName;
+            a.style.display = "none";
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => {
+                if (a.parentNode) a.parentNode.removeChild(a);
+            }, 300);
+        } catch (_) {}
+
+        const oldPreview = document.getElementById("tkTicketImgPreviewModal");
+        if (oldPreview) oldPreview.remove();
+
+        const modal = document.createElement("div");
+        modal.id = "tkTicketImgPreviewModal";
+        modal.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.82);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;";
+        modal.innerHTML = `
+            <div style="background:#fff;border-radius:16px;padding:14px;max-width:420px;width:100%;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,0.35);">
+                <div style="font-weight:800;font-size:14.5px;margin-bottom:8px;color:#111827;">ছবির ওপর চেপে ধরে (Long Press) সেভ করুন</div>
+                <img src="${dataUrl}" alt="${fileName}" style="width:100%;max-height:66vh;object-fit:contain;border-radius:10px;border:1px solid #e5e7eb;">
+                <button type="button" id="tkCloseTicketImgPreview" style="margin-top:12px;width:100%;padding:10px 12px;border:none;border-radius:10px;background:#059669;color:#fff;font-weight:700;font-size:14px;cursor:pointer;">বন্ধ করুন</button>
+            </div>
+        `;
+        document.body.appendChild(modal);
+        document.getElementById("tkCloseTicketImgPreview").addEventListener("click", () => modal.remove());
+    };
+
+    try {
+        let finalCanvas = null;
+
+        if (window.html2canvas) {
+            try {
+                tempWrapper = document.createElement("div");
+                tempWrapper.style.cssText = "position:fixed;left:-99999px;top:0;z-index:-1;background:#ffffff;";
+
+                const clonedArea = area.cloneNode(true);
+                clonedArea.style.width = `${area.offsetWidth || 360}px`;
+                sanitizeEmojisForCanvas(clonedArea);
+
+                tempWrapper.appendChild(clonedArea);
+                document.body.appendChild(tempWrapper);
+
+                if (document.fonts && document.fonts.ready) {
+                    await document.fonts.ready;
+                }
+
+                finalCanvas = await window.html2canvas(clonedArea, {
+                    scale: 2,
+                    useCORS: true,
+                    allowTaint: false,
+                    logging: false,
+                    backgroundColor: "#ffffff"
+                });
+            } catch (h2cErr) {
+                console.warn("html2canvas fallback triggered:", h2cErr);
+            }
+        }
+
+        if (!finalCanvas) {
+            finalCanvas = buildFallbackTicketCanvas();
+        }
+
+        await showImageModalOrDownload(finalCanvas);
     } catch (err) {
-        console.error("Image save error:", err);
-        alert("ইমেজ সেভ করতে সমস্যা হয়েছে, পুনরায় চেষ্টা করুন।");
+        console.error("Ticket image error:", err);
+        alert("ইমেজ তৈরি করতে সমস্যা হয়েছে: " + (err && err.message ? err.message : "আবার চেষ্টা করুন"));
     } finally {
         if (tempWrapper && tempWrapper.parentNode) {
             tempWrapper.parentNode.removeChild(tempWrapper);
