@@ -5283,6 +5283,471 @@ async function loadAdminMicroTasksData() {
 
 
 
+  <!-- ===== পার্ট: পেজভিত্তিক পপ-আপ ব্যানার ===== -->
+  <style>
+    .tk-pp-top-box {
+      background: #ffffff;
+      border: 1px solid #eceef2;
+      border-left: 4px solid #16a34a;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.04);
+    }
+    .tk-pp-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .tk-pp-input {
+      flex: 1;
+      padding: 9px 11px;
+      border: 1px solid #d1d5db;
+      border-radius: 9px;
+      font-size: 13px;
+      color: #18191b;
+      background: #ffffff;
+      outline: none;
+    }
+    .tk-pp-input:focus {
+      border-color: #16a34a;
+    }
+    .tk-pp-btn-create {
+      background: #141517;
+      color: #ffffff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tk-pp-page-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .tk-pp-page-card {
+      background: #ffffff;
+      border: 1px solid #eceef2;
+      border-left: 4px solid #16a34a;
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.04);
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .tk-pp-page-card.is-off {
+      border-left-color: #9ca3af;
+      background: #f9fafb;
+    }
+    .tk-pp-page-card:hover {
+      transform: translateY(-1px);
+      border-color: #16a34a;
+    }
+    .tk-pp-page-main {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+    .tk-pp-page-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: #dcfce7;
+      color: #15803d;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .tk-pp-page-card.is-off .tk-pp-page-icon {
+      background: #e5e7eb;
+      color: #4b5563;
+    }
+    .tk-pp-page-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #141517;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .tk-pp-page-sub {
+      font-size: 12px;
+      color: #6b7280;
+      margin-top: 2px;
+    }
+    .tk-pp-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .tk-pp-del-btn {
+      background: #fef2f2;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .tk-pp-del-btn:hover {
+      background: #dc2626;
+      color: #ffffff;
+    }
+    .tk-pp-room {
+      background: #ffffff;
+      border: 1px solid #eceef2;
+      border-radius: 14px;
+      padding: 14px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+    }
+    .tk-pp-room-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid #e5e7eb;
+      padding-bottom: 10px;
+    }
+    .tk-pp-back-btn {
+      background: #26292e;
+      color: #ffffff;
+      border: none;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .tk-pp-room-head {
+      font-weight: 700;
+      font-size: 14px;
+      color: #141517;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .tk-pp-add-btn {
+      background: #16a34a;
+      color: #ffffff;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tk-pp-img-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 330px;
+      overflow-y: auto;
+    }
+    .tk-pp-img-item {
+      background: #f4f5f7;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .tk-pp-img-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      flex-shrink: 0;
+    }
+    .tk-pp-img-url {
+      flex: 1;
+      font-size: 12px;
+      color: #18191b;
+      word-break: break-all;
+    }
+  </style>
+
+  <script type="module">
+    import { collection, getDocs, doc, getDoc, setDoc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    const { db } = window.tkFirebase;
+    let tkPopupActiveDocId = null;
+
+    function normalizePageName(raw) {
+      return String(raw || "").trim().replace(/^\/+/, "");
+    }
+
+    function pageToDocId(pageName) {
+      return encodeURIComponent(normalizePageName(pageName).toLowerCase());
+    }
+
+    function showPopupListView() {
+      tkPopupActiveDocId = null;
+      const room = document.getElementById("tkPpRoom");
+      const listWrap = document.getElementById("tkPpListWrap");
+      if (room) room.style.display = "none";
+      if (listWrap) listWrap.style.display = "block";
+      loadPopupPagesList(true);
+    }
+
+    async function deletePopupPageDoc(docId, pageLabel) {
+      if (!confirm(`"${pageLabel}" পেজের পপ-আপ সেটিংস মুছে ফেলতে চান?`)) return;
+      try {
+        await deleteDoc(doc(db, "page_popups", docId));
+        if (tkPopupActiveDocId === docId) {
+          showPopupListView();
+        } else {
+          loadPopupPagesList(true);
+        }
+      } catch (e) {
+        alert("পেজ মুছতে সমস্যা হয়েছে: " + e.message);
+      }
+    }
+
+    async function openPopupPageRoom(docId) {
+      tkPopupActiveDocId = docId;
+      const room = document.getElementById("tkPpRoom");
+      const listWrap = document.getElementById("tkPpListWrap");
+      const head = document.getElementById("tkPpActivePageTitle");
+      const toggleEl = document.getElementById("tkPpEnabledCheckbox");
+      const imgsBox = document.getElementById("tkPpImagesList");
+      if (!room || !head || !imgsBox) return;
+
+      if (listWrap) listWrap.style.display = "none";
+      room.style.display = "flex";
+      imgsBox.innerHTML = `<div style="color:#6b7280;font-size:12px;text-align:center;padding:12px;">লোড হচ্ছে...</div>`;
+
+      try {
+        const ref = doc(db, "page_popups", docId);
+        const snap = await getDoc(ref);
+        if (!snap.exists()) {
+          showPopupListView();
+          return;
+        }
+
+        const data = snap.data() || {};
+        const pageName = data.page || docId;
+        const images = Array.isArray(data.images) ? data.images : [];
+        const isEnabled = data.enabled !== false;
+
+        head.textContent = pageName;
+        if (toggleEl) {
+          toggleEl.checked = isEnabled;
+          toggleEl.onchange = async (ev) => {
+            try {
+              await updateDoc(ref, {
+                enabled: ev.target.checked,
+                updatedAt: serverTimestamp()
+              });
+            } catch (err) {
+              alert("স্ট্যাটাস আপডেট করতে সমস্যা হয়েছে: " + err.message);
+            }
+          };
+        }
+
+        if (!images.length) {
+          imgsBox.innerHTML = `<div style="color:#6b7280;font-size:12px;text-align:center;padding:14px;">এই পেজে এখনো কোনো ছবির লিংক নেই। উপরে লিংক দিয়ে "যোগ করুন" চাপুন।</div>`;
+          return;
+        }
+
+        imgsBox.innerHTML = "";
+        images.forEach((url, idx) => {
+          const row = document.createElement("div");
+          row.className = "tk-pp-img-item";
+          row.innerHTML = `
+            <img src="${url}" alt="Slide ${idx + 1}" class="tk-pp-img-thumb" onerror="this.style.visibility='hidden'">
+            <div class="tk-pp-img-url">${url}</div>
+            <button type="button" class="tk-pp-del-btn" title="লিংক ডিলিট করুন"><i class="fa-solid fa-trash"></i></button>
+          `;
+          row.querySelector(".tk-pp-del-btn").addEventListener("click", async () => {
+            const updated = images.filter((_, i) => i !== idx);
+            try {
+              await updateDoc(ref, {
+                images: updated,
+                updatedAt: serverTimestamp()
+              });
+              openPopupPageRoom(docId);
+            } catch (err) {
+              alert("লিংক ডিলিট করতে সমস্যা হয়েছে: " + err.message);
+            }
+          });
+          imgsBox.appendChild(row);
+        });
+      } catch (e) {
+        imgsBox.innerHTML = `<div style="color:#dc2626;font-size:12px;text-align:center;padding:12px;">তথ্য আনতে সমস্যা হয়েছে।</div>`;
+      }
+    }
+
+    async function loadPopupPagesList(silent = false) {
+      if (!silent) showPopupListView();
+      const listEl = document.getElementById("tkPpPagesList");
+      if (!listEl) return;
+      if (!silent) listEl.innerHTML = `<div class="tk-pv-card">পেজ তালিকা লোড হচ্ছে...</div>`;
+
+      try {
+        const snap = await getDocs(collection(db, "page_popups"));
+        if (snap.empty) {
+          listEl.innerHTML = `<div class="tk-pv-card">কোনো পেজ যুক্ত করা হয়নি। উপরে পেজের নাম লিখে তৈরি করুন।</div>`;
+          return;
+        }
+
+        const pages = [];
+        snap.forEach((d) => pages.push({ id: d.id, ...(d.data() || {}) }));
+
+        listEl.innerHTML = "";
+        pages.forEach((item) => {
+          const pageLabel = item.page || item.id;
+          const imgCount = Array.isArray(item.images) ? item.images.length : 0;
+          const isOff = item.enabled === false;
+
+          const card = document.createElement("div");
+          card.className = "tk-pp-page-card" + (isOff ? " is-off" : "");
+          card.innerHTML = `
+            <div class="tk-pp-page-main">
+              <div class="tk-pp-page-icon"><i class="fa-solid fa-file-code"></i></div>
+              <div style="min-width:0;">
+                <div class="tk-pp-page-title">${pageLabel}</div>
+                <div class="tk-pp-page-sub">ছবি: ${imgCount}টি • ${isOff ? "বন্ধ" : "চালু"}</div>
+              </div>
+            </div>
+            <div class="tk-pp-card-actions">
+              <button type="button" class="tk-pp-del-btn" title="পেজ মুছুন"><i class="fa-solid fa-trash"></i></button>
+              <i class="fa-solid fa-chevron-right" style="color:#6b7280;"></i>
+            </div>
+          `;
+
+          card.querySelector(".tk-pp-del-btn").addEventListener("click", (e) => {
+            e.stopPropagation();
+            deletePopupPageDoc(item.id, pageLabel);
+          });
+          card.addEventListener("click", () => openPopupPageRoom(item.id));
+          listEl.appendChild(card);
+        });
+      } catch (e) {
+        listEl.innerHTML = `<div class="tk-pv-card" style="color:#dc2626;">পেজ লিস্ট লোড করতে সমস্যা হয়েছে।</div>`;
+      }
+    }
+
+    window.tkRegisterFeature({
+      id: "pagePopups",
+      title: "পেজ পপ-আপ ব্যানার",
+      icon: "fa-images",
+      renderRoom: (root) => {
+        root.innerHTML = `
+          <div id="tkPpListWrap">
+            <div class="tk-pp-top-box">
+              <div class="tk-pp-row">
+                <input type="text" id="tkPpNewPageInput" class="tk-pp-input" placeholder="পেজের নাম লিখুন (যেমন: index.html)">
+                <button type="button" id="tkPpCreatePageBtn" class="tk-pp-btn-create">তৈরি করুন</button>
+              </div>
+            </div>
+            <div id="tkPpPagesList" class="tk-pp-page-list"></div>
+          </div>
+
+          <div id="tkPpRoom" class="tk-pp-room">
+            <div class="tk-pp-room-top">
+              <button type="button" id="tkPpBackBtn" class="tk-pp-back-btn">
+                <i class="fa-solid fa-arrow-left"></i> পেজ তালিকা
+              </button>
+              <div id="tkPpActivePageTitle" class="tk-pp-room-head">পেজ</div>
+              <label style="font-size:12px;font-weight:700;color:#141517;display:flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap;">
+                <input type="checkbox" id="tkPpEnabledCheckbox"> চালু
+              </label>
+            </div>
+
+            <div class="tk-pp-row">
+              <input type="url" id="tkPpNewImgInput" class="tk-pp-input" placeholder="ছবির লিংক দিন (https://...)">
+              <button type="button" id="tkPpAddImgBtn" class="tk-pp-add-btn">যোগ করুন</button>
+            </div>
+
+            <div id="tkPpImagesList" class="tk-pp-img-list"></div>
+          </div>
+        `;
+
+        document.getElementById("tkPpBackBtn").addEventListener("click", showPopupListView);
+
+        document.getElementById("tkPpCreatePageBtn").addEventListener("click", async () => {
+          const inp = document.getElementById("tkPpNewPageInput");
+          const pageName = normalizePageName(inp ? inp.value : "");
+          if (!pageName) {
+            alert("দয়া করে পেজের নাম লিখুন (যেমন: index.html, task.html)।");
+            return;
+          }
+          const docId = pageToDocId(pageName);
+          const ref = doc(db, "page_popups", docId);
+          try {
+            const snap = await getDoc(ref);
+            if (!snap.exists()) {
+              await setDoc(ref, {
+                page: pageName,
+                enabled: true,
+                images: [],
+                updatedAt: serverTimestamp()
+              });
+            }
+            inp.value = "";
+            await loadPopupPagesList(true);
+            openPopupPageRoom(docId);
+          } catch (e) {
+            alert("পেজ তৈরি করতে সমস্যা হয়েছে: " + e.message);
+          }
+        });
+
+        const addImageUrl = async () => {
+          if (!tkPopupActiveDocId) return;
+          const inp = document.getElementById("tkPpNewImgInput");
+          const url = (inp ? inp.value : "").trim();
+          if (!url) {
+            alert("দয়া করে ছবির লিংক দিন।");
+            return;
+          }
+          try {
+            const ref = doc(db, "page_popups", tkPopupActiveDocId);
+            const snap = await getDoc(ref);
+            const currentImgs = snap.exists() && Array.isArray(snap.data().images) ? snap.data().images : [];
+            await updateDoc(ref, {
+              images: [...currentImgs, url],
+              updatedAt: serverTimestamp()
+            });
+            inp.value = "";
+            openPopupPageRoom(tkPopupActiveDocId);
+          } catch (e) {
+            alert("ছবির লিংক যোগ করতে সমস্যা হয়েছে: " + e.message);
+          }
+        };
+
+        document.getElementById("tkPpAddImgBtn").addEventListener("click", addImageUrl);
+        document.getElementById("tkPpNewImgInput").addEventListener("keypress", (e) => {
+          if (e.key === "Enter") addImageUrl();
+        });
+      },
+      onOpen: () => loadPopupPagesList(false)
+    });
+  </script>
 
 
 
