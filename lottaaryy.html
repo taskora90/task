@@ -1404,41 +1404,76 @@
         document.getElementById("tkPdfModal").style.display = "flex";
     }
 
-    async function downloadRealPdfTicket() {
+        async function downloadRealPdfTicket() {
         const btn = document.getElementById("tkDownloadPdfActionBtn");
         const area = document.getElementById("tkPdfPrintableArea");
-        if (!area || !window.html2canvas || !window.jspdf) {
-            window.print();
-            return;
-        }
+        if (!area) return;
 
         const oldHtml = btn.innerHTML;
         btn.disabled = true;
-        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> PDF তৈরি হচ্ছে...`;
+        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> ফাইল তৈরি হচ্ছে...`;
 
         try {
-            const canvas = await window.html2canvas(area, {
-                scale: 2,
-                useCORS: true,
-                backgroundColor: "#ffffff"
-            });
-            const imgData = canvas.toDataURL("image/png");
-            const { jsPDF } = window.jspdf;
-            const pdf = new jsPDF({
-                orientation: "portrait",
-                unit: "px",
-                format: [canvas.width / 2, canvas.height / 2]
-            });
-            pdf.addImage(imgData, "PNG", 0, 0, canvas.width / 2, canvas.height / 2);
-            pdf.save(`${activePdfToken || "TaskOra-Ticket"}.pdf`);
+            const triggerDownloadFromBlob = (blob, filename) => {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                setTimeout(() => {
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                }, 1500);
+            };
+
+            if (window.html2canvas) {
+                const canvas = await window.html2canvas(area, {
+                    scale: 2,
+                    useCORS: true,
+                    allowTaint: true,
+                    backgroundColor: "#ffffff"
+                });
+
+                if (window.jspdf && window.jspdf.jsPDF) {
+                    const imgData = canvas.toDataURL("image/jpeg", 0.95);
+                    const { jsPDF } = window.jspdf;
+                    const w = 320;
+                    const h = Math.round((canvas.height / canvas.width) * w);
+                    const pdf = new jsPDF({
+                        orientation: "portrait",
+                        unit: "pt",
+                        format: [w, h]
+                    });
+                    pdf.addImage(imgData, "JPEG", 0, 0, w, h);
+                    const pdfBlob = pdf.output("blob");
+                    triggerDownloadFromBlob(pdfBlob, `${activePdfToken || "TaskOra-Ticket"}.pdf`);
+                } else {
+                    await new Promise((resolve) => {
+                        canvas.toBlob((blob) => {
+                            if (blob) triggerDownloadFromBlob(blob, `${activePdfToken || "TaskOra-Ticket"}.png`);
+                            resolve();
+                        }, "image/png");
+                    });
+                }
+            } else {
+                window.print();
+            }
         } catch (err) {
-            console.error("PDF download error:", err);
-            alert("PDF ডাউনলোডে সমস্যা হয়েছে, পুনরায় চেষ্টা করুন।");
+            console.error("Download error:", err);
+            try {
+                window.print();
+            } catch (_) {
+                alert("ফাইল ডাউনলোড করা যাচ্ছে না, ব্রাউজারের Share/Print মেনু থেকে Save as PDF করুন।");
+            }
         } finally {
-            btn.disabled = false;
-            btn.innerHTML = oldHtml;
+            setTimeout(() => {
+                btn.disabled = false;
+                btn.innerHTML = oldHtml;
+            }, 600);
         }
     }
+
 
     function checkPersonalWinnerCongrats() {
         if (!currentUser || congratsShownThisVisit) return;
