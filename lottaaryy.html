@@ -1405,68 +1405,80 @@
         document.getElementById("tkPdfModal").style.display = "flex";
     }
 
-        async function downloadRealPdfTicket() {
+            async function downloadRealPdfTicket() {
         const btn = document.getElementById("tkDownloadPdfActionBtn");
         const area = document.getElementById("tkPdfPrintableArea");
         if (!area) return;
 
         const oldHtml = btn.innerHTML;
         btn.disabled = true;
-        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> ফাইল তৈরি হচ্ছে...`;
+        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> ইমেজ তৈরি হচ্ছে...`;
 
-        try {
-            const triggerDownloadFromBlob = (blob, filename) => {
-                const url = URL.createObjectURL(blob);
+        const fileName = `${activePdfToken || "TaskOra-Ticket"}.png`;
+
+        const triggerImgDownload = (blob) => {
+            const url = URL.createObjectURL(blob);
+            try {
                 const a = document.createElement("a");
                 a.href = url;
-                a.download = filename;
+                a.download = fileName;
+                a.rel = "noopener";
                 document.body.appendChild(a);
                 a.click();
-                setTimeout(() => {
-                    document.body.removeChild(a);
-                    URL.revokeObjectURL(url);
-                }, 1500);
-            };
+                document.body.removeChild(a);
+            } catch (_) {}
 
-            if (window.html2canvas) {
-                const canvas = await window.html2canvas(area, {
-                    scale: 2,
-                    useCORS: true,
-                    allowTaint: true,
-                    backgroundColor: "#ffffff"
-                });
-
-                if (window.jspdf && window.jspdf.jsPDF) {
-                    const imgData = canvas.toDataURL("image/jpeg", 0.95);
-                    const { jsPDF } = window.jspdf;
-                    const w = 320;
-                    const h = Math.round((canvas.height / canvas.width) * w);
-                    const pdf = new jsPDF({
-                        orientation: "portrait",
-                        unit: "pt",
-                        format: [w, h]
-                    });
-                    pdf.addImage(imgData, "JPEG", 0, 0, w, h);
-                    const pdfBlob = pdf.output("blob");
-                    triggerDownloadFromBlob(pdfBlob, `${activePdfToken || "TaskOra-Ticket"}.pdf`);
-                } else {
-                    await new Promise((resolve) => {
-                        canvas.toBlob((blob) => {
-                            if (blob) triggerDownloadFromBlob(blob, `${activePdfToken || "TaskOra-Ticket"}.png`);
-                            resolve();
-                        }, "image/png");
-                    });
+            setTimeout(() => {
+                try {
+                    window.open(url, "_blank");
+                } catch (_) {
+                    window.location.href = url;
                 }
-            } else {
-                window.print();
+                setTimeout(() => URL.revokeObjectURL(url), 10000);
+            }, 250);
+        };
+
+        try {
+            if (!window.html2canvas) {
+                alert("ইমেজ জেনারেটর লোড হয়নি, পেজটি একবার রিলোড দিন।");
+                return;
             }
+
+            const canvas = await window.html2canvas(area, {
+                scale: 2,
+                useCORS: true,
+                allowTaint: true,
+                backgroundColor: "#ffffff"
+            });
+
+            const imgBlob = await new Promise((resolve) => {
+                canvas.toBlob((blob) => resolve(blob), "image/png");
+            });
+
+            if (!imgBlob) {
+                alert("ইমেজ তৈরি করা যায়নি, আবার চেষ্টা করুন।");
+                return;
+            }
+
+            if (navigator.canShare && navigator.share) {
+                const shareFile = new File([imgBlob], fileName, { type: "image/png" });
+                if (navigator.canShare({ files: [shareFile] })) {
+                    try {
+                        await navigator.share({
+                            files: [shareFile],
+                            title: fileName
+                        });
+                        return;
+                    } catch (shareErr) {
+                        if (shareErr && shareErr.name === "AbortError") return;
+                    }
+                }
+            }
+
+            triggerImgDownload(imgBlob);
         } catch (err) {
-            console.error("Download error:", err);
-            try {
-                window.print();
-            } catch (_) {
-                alert("ফাইল ডাউনলোড করা যাচ্ছে না, ব্রাউজারের Share/Print মেনু থেকে Save as PDF করুন।");
-            }
+            console.error("Image save error:", err);
+            alert("ইমেজ সেভ করতে সমস্যা হয়েছে, পুনরায় চেষ্টা করুন।");
         } finally {
             setTimeout(() => {
                 btn.disabled = false;
@@ -1474,6 +1486,7 @@
             }, 600);
         }
     }
+
 
 
     function checkPersonalWinnerCongrats() {
