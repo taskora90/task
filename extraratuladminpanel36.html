@@ -1164,6 +1164,420 @@ async function loadExtraAdminRoom() {
   </script>
 
 
+
+<!-- ===== ব্লক: লটারি কন্ট্রোল ===== -->
+<script type="module">
+  import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+  import {
+    getFirestore,
+    doc,
+    getDoc,
+    setDoc,
+    collection,
+    getDocs,
+    query,
+    where,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+  const fallbackConfig = {
+    apiKey: "AIzaSyBITIN70jLaM8XCXhCjYKbg2uhdG6yFOS4",
+    authDomain: "taskora-b2b29.firebaseapp.com",
+    projectId: "taskora-b2b29",
+    storageBucket: "taskora-b2b29.firebasestorage.app",
+    messagingSenderId: "376297360134",
+    appId: "1:376297360134:web:ba6ab17055df42a8e36c87",
+    measurementId: "G-9803M7DPM5"
+  };
+
+  function getLotteryDb() {
+    if (window.tkExtraFirebase && window.tkExtraFirebase.db) return window.tkExtraFirebase.db;
+    if (window.tkFirebase && window.tkFirebase.db) return window.tkFirebase.db;
+    if (window.db) return window.db;
+    const app = getApps().length ? getApps()[0] : initializeApp(fallbackConfig);
+    return getFirestore(app);
+  }
+
+  const db = getLotteryDb();
+  const configRef = doc(db, "lottery_system", "config");
+  const liveRef = doc(db, "lottery_system", "live_draw");
+
+  let lotConfig = {
+    roundId: "round_1",
+    title: "লটারি মেগা ড্র",
+    isOpen: true,
+    isReset: false,
+    nextLotteryDate: "",
+    ticketPrice: 50,
+    startDate: "",
+    salesEndDate: "",
+    drawDate: "",
+    prizes: [],
+    winners: []
+  };
+  let soldTicketsCache = [];
+
+  function ordinalBn(n) {
+    const map = {
+      1: "১ম পুরস্কার", 2: "২য় পুরস্কার", 3: "৩য় পুরস্কার", 4: "৪র্থ পুরস্কার",
+      5: "৫ম পুরস্কার", 6: "৬ষ্ঠ পুরস্কার", 7: "৭ম পুরস্কার", 8: "৮ম পুরস্কার",
+      9: "৯ম পুরস্কার", 10: "১০ম পুরস্কার"
+    };
+    return map[n] || `${n}তম পুরস্কার`;
+  }
+  async function loadLotteryAdminData() {
+    try {
+      const snap = await getDoc(configRef);
+      if (snap.exists()) {
+        lotConfig = { ...lotConfig, ...snap.data() };
+      }
+    } catch (e) {
+      console.error("Lottery config load error:", e);
+    }
+
+    const titleEl = document.getElementById("tkLotTitleInput");
+    const openEl = document.getElementById("tkLotOpenCheck");
+    const priceEl = document.getElementById("tkLotPriceInput");
+    const startEl = document.getElementById("tkLotStartInput");
+    const endEl = document.getElementById("tkLotEndInput");
+    const drawEl = document.getElementById("tkLotDrawInput");
+    const nextDateEl = document.getElementById("tkLotNextDateInput");
+
+    if (titleEl) titleEl.value = lotConfig.title || "";
+    if (openEl) openEl.checked = Boolean(lotConfig.isOpen);
+    if (priceEl) priceEl.value = lotConfig.ticketPrice ?? 50;
+    if (startEl) startEl.value = lotConfig.startDate || "";
+    if (endEl) endEl.value = lotConfig.salesEndDate || "";
+    if (drawEl) drawEl.value = lotConfig.drawDate || "";
+    if (nextDateEl) nextDateEl.value = lotConfig.nextLotteryDate || "";
+
+    renderLotteryPrizesAdmin();
+    await loadSoldTicketsAdmin();
+    renderLiveWinnerSelectOptions();
+  }
+
+  function renderLotteryPrizesAdmin() {
+    const box = document.getElementById("tkLotPrizeListBox");
+    if (!box) return;
+    const list = [...(Array.isArray(lotConfig.prizes) ? lotConfig.prizes : [])].sort((a, b) => Number(a.rank) - Number(b.rank));
+    if (!list.length) {
+      box.innerHTML = `<div class="tk-ln-card" style="font-size:12.5px;color:var(--muted);">এখনো কোনো পুরস্কার যোগ করা হয়নি।</div>`;
+      return;
+    }
+    box.innerHTML = list.map((p, i) => `
+      <div class="tk-ln-card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          ${p.image ? `<img src="${p.image}" alt="" style="width:42px;height:42px;border-radius:8px;object-fit:cover;">` : `<div style="width:42px;height:42px;border-radius:8px;background:#eef2ff;display:flex;align-items:center;justify-content:center;color:#4f46e5;"><i class="fa-solid fa-gift"></i></div>`}
+          <div>
+            <div style="font-weight:800;font-size:13.5px;">${ordinalBn(Number(p.rank || i + 1))} — ${p.title}</div>
+            <div style="font-size:11px;color:var(--muted);">${p.image ? "ছবিসহ" : "শুধু লেখা"}</div>
+          </div>
+        </div>
+        <button type="button" class="tk-ln-no tk-lot-del-prize" data-rank="${p.rank}">মুছুন</button>
+      </div>
+    `).join("");
+
+    box.querySelectorAll(".tk-lot-del-prize").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const r = Number(btn.getAttribute("data-rank"));
+        lotConfig.prizes = (lotConfig.prizes || []).filter((item) => Number(item.rank) !== r);
+        await setDoc(configRef, { prizes: lotConfig.prizes }, { merge: true });
+        renderLotteryPrizesAdmin();
+        renderLiveWinnerSelectOptions();
+      });
+    });
+  }
+
+  async function loadSoldTicketsAdmin() {
+    const box = document.getElementById("tkLotBuyersBox");
+    const cntEl = document.getElementById("tkLotSoldCnt");
+    try {
+      const q = query(collection(db, "lottery_tickets"), where("roundId", "==", lotConfig.roundId || "round_1"));
+      const snap = await getDocs(q);
+      soldTicketsCache = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    } catch (_) {
+      soldTicketsCache = [];
+    }
+    if (cntEl) cntEl.textContent = soldTicketsCache.length;
+    if (!box) return;
+
+    if (!soldTicketsCache.length) {
+      box.innerHTML = `<div class="tk-ln-card" style="font-size:12.5px;color:var(--muted);">এই রাউন্ডে এখনো কোনো টিকেট বিক্রি হয়নি।</div>`;
+      return;
+    }
+
+    box.innerHTML = soldTicketsCache.map((t) => `
+      <div class="tk-ln-card">
+        <div style="font-weight:900;font-size:13.5px;color:#4f46e5;">${t.token} • ৳${t.price || lotConfig.ticketPrice}</div>
+        <div style="font-weight:700;font-size:13px;margin-top:2px;">${t.userName || "ইউজার"} • ${t.userPhone || "---"}</div>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">প্যাকেজ: ${t.userPackage || "Free"} • ${t.buyDateText || ""}</div>
+      </div>
+    `).join("");
+  }
+
+  function renderLiveWinnerSelectOptions() {
+    const sel = document.getElementById("tkLotPresetWinnerSelect");
+    if (!sel) return;
+    const opts = [`<option value="">-- স্বয়ংক্রিয় র‍্যান্ডম --</option>`];
+    soldTicketsCache.forEach((t) => {
+      opts.push(`<option value="${t.token}">${t.token} (${t.userName || "ইউজার"})</option>`);
+    });
+    sel.innerHTML = opts.join("");
+  }
+
+  function renderLotteryRoom(root) {
+    root.innerHTML = `
+      <div class="tk-ln-card" style="display:flex;flex-wrap:wrap;gap:8px;">
+        <button type="button" class="tk-ln-save tk-lot-tab" data-t="tkLotTabSetup" style="padding:8px 12px;font-size:12px;">
+          সেটিংস ও পুরস্কার
+        </button>
+        <button type="button" class="tk-back tk-lot-tab" data-t="tkLotTabBuyers" style="border:1px solid #cbd5e1;padding:8px 12px;">
+          ক্রেতাদের তালিকা (<span id="tkLotSoldCnt">0</span>)
+        </button>
+        <button type="button" class="tk-back tk-lot-tab" data-t="tkLotTabLive" style="border:1px solid #cbd5e1;padding:8px 12px;">
+          লাইভ ড্র
+        </button>
+      </div>
+
+      <div id="tkLotTabSetup" class="tk-lot-pane">
+        <div class="tk-ln-card">
+          <label style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:13.5px;margin-bottom:10px;cursor:pointer;">
+            <input type="checkbox" id="tkLotOpenCheck" style="width:18px;height:18px;">
+            <span>লটারি চালু রাখুন (বন্ধ থাকলে "লটারি বন্ধ আছে" দেখাবে)</span>
+          </label>
+
+          <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">লটারির শিরোনাম:</label>
+          <input type="text" id="tkLotTitleInput" class="tk-ln-input" placeholder="যেমন: লটারি মেগা ড্র">
+
+          <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">টিকেট মূল্য (টাকা):</label>
+          <input type="number" id="tkLotPriceInput" class="tk-ln-input" min="1" placeholder="50">
+
+          <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">লটারি শুরুর তারিখ ও সময়:</label>
+          <input type="datetime-local" id="tkLotStartInput" class="tk-ln-input">
+
+          <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">টিকেট কেনার শেষ তারিখ ও সময়:</label>
+          <input type="datetime-local" id="tkLotEndInput" class="tk-ln-input">
+
+          <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">লটারি ড্র-এর তারিখ ও সময়:</label>
+          <input type="datetime-local" id="tkLotDrawInput" class="tk-ln-input">
+
+          <button type="button" id="tkLotSaveSettingsBtn" class="tk-ln-save">সেটিংস সেভ করুন</button>
+        </div>
+
+        <div class="tk-ln-card">
+          <div style="font-weight:800;font-size:14px;margin-bottom:8px;">পুরস্কার যোগ করুন</div>
+          <label style="display:block;font-size:12px;font-weight:700;margin-bottom:3px;">পুরস্কারের সিরিয়াল নম্বর (যেমন: 1, 2, 3...):</label>
+          <input type="number" id="tkLotPrizeRank" class="tk-ln-input" min="1" placeholder="1">
+
+          <label style="display:block;font-size:12px;font-weight:700;margin-bottom:3px;">পুরস্কারের নাম:</label>
+          <input type="text" id="tkLotPrizeTitle" class="tk-ln-input" placeholder="যেমন: মোবাইল ফোন">
+
+          <label style="display:block;font-size:12px;font-weight:700;margin-bottom:3px;">ছবির লিংক (ঐচ্ছিক — না দিলে শুধু লেখা আসবে):</label>
+          <input type="url" id="tkLotPrizeImg" class="tk-ln-input" placeholder="https://...">
+
+          <button type="button" id="tkLotAddPrizeBtn" class="tk-ln-save" style="background:#059669;">+ পুরস্কার যুক্ত করুন</button>
+        </div>
+
+        <div id="tkLotPrizeListBox"></div>
+
+        <div class="tk-ln-card" style="border:1.5px solid #f59e0b;background:#fffbeb;">
+          <div style="font-weight:900;font-size:14px;color:#92400e;margin-bottom:6px;">লটারি রিসেট ও পরবর্তী তারিখ</div>
+          <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;">পরবর্তী লটারি কবে দেওয়া হবে (ঐচ্ছিক):</label>
+          <input type="datetime-local" id="tkLotNextDateInput" class="tk-ln-input">
+          <button type="button" id="tkLotResetBtn" class="tk-ln-no" style="width:100%;padding:10px;font-weight:800;">
+            রিসেট করুন
+          </button>
+        </div>
+      </div>
+
+      <div id="tkLotTabBuyers" class="tk-lot-pane" style="display:none;">
+        <div id="tkLotBuyersBox"></div>
+      </div>
+
+      <div id="tkLotTabLive" class="tk-lot-pane" style="display:none;">
+        <div class="tk-ln-card">
+          <div style="font-weight:900;font-size:14.5px;margin-bottom:8px;">লাইভ ড্র কন্ট্রোল</div>
+
+          <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">কত নম্বর পুরস্কারের জন্য লটারি হচ্ছে:</label>
+          <input type="number" id="tkLotLiveRankInput" class="tk-ln-input" min="1" value="1">
+
+          <label style="display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;">গোপন বিজয়ী নির্বাচন (ঐচ্ছিক):</label>
+          <select id="tkLotPresetWinnerSelect" class="tk-ln-input"></select>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+            <button type="button" id="tkLotStartPopupBtn" class="tk-ln-save" style="flex:1;background:#4f46e5;">
+              লাইভ পপ-আপ চালু করুন
+            </button>
+            <button type="button" id="tkLotRunSpinBtn" class="tk-ln-save" style="flex:1;background:#db2777;">
+              লাইভ স্পিন শুরু করুন
+            </button>
+          </div>
+          <button type="button" id="tkLotStopLiveBtn" class="tk-back" style="width:100%;margin-top:8px;border:1px solid #cbd5e1;padding:8px;">
+            লাইভ পপ-আপ বন্ধ করুন
+          </button>
+        </div>
+      </div>
+    `;
+    root.querySelectorAll(".tk-lot-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.getAttribute("data-t");
+        root.querySelectorAll(".tk-lot-pane").forEach((p) => {
+          p.style.display = p.id === target ? "block" : "none";
+        });
+      });
+    });
+
+    document.getElementById("tkLotSaveSettingsBtn").addEventListener("click", async () => {
+      lotConfig.title = document.getElementById("tkLotTitleInput").value.trim() || "লটারি মেগা ড্র";
+      lotConfig.isOpen = Boolean(document.getElementById("tkLotOpenCheck").checked);
+      lotConfig.isReset = false;
+      lotConfig.ticketPrice = Number(document.getElementById("tkLotPriceInput").value) || 50;
+      lotConfig.startDate = document.getElementById("tkLotStartInput").value || "";
+      lotConfig.salesEndDate = document.getElementById("tkLotEndInput").value || "";
+      lotConfig.drawDate = document.getElementById("tkLotDrawInput").value || "";
+
+      await setDoc(configRef, {
+        ...lotConfig,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+      alert("লটারি সেটিংস সেভ হয়েছে!");
+    });
+
+    document.getElementById("tkLotAddPrizeBtn").addEventListener("click", async () => {
+      const rank = Number(document.getElementById("tkLotPrizeRank").value);
+      const title = document.getElementById("tkLotPrizeTitle").value.trim();
+      const image = document.getElementById("tkLotPrizeImg").value.trim();
+
+      if (!rank || rank < 1 || !title) {
+        return alert("পুরস্কারের সিরিয়াল নম্বর ও নাম সঠিকভাবে দিন।");
+      }
+
+      const existingIdx = (lotConfig.prizes || []).findIndex((p) => Number(p.rank) === rank);
+      const newPrize = { rank, title, image };
+      if (!Array.isArray(lotConfig.prizes)) lotConfig.prizes = [];
+      if (existingIdx >= 0) lotConfig.prizes[existingIdx] = newPrize;
+      else lotConfig.prizes.push(newPrize);
+
+      await setDoc(configRef, { prizes: lotConfig.prizes }, { merge: true });
+      document.getElementById("tkLotPrizeRank").value = "";
+      document.getElementById("tkLotPrizeTitle").value = "";
+      document.getElementById("tkLotPrizeImg").value = "";
+      renderLotteryPrizesAdmin();
+      alert("পুরস্কার যুক্ত হয়েছে!");
+    });
+
+    document.getElementById("tkLotResetBtn").addEventListener("click", async () => {
+      alert("বর্তমান লটারি রিসেট করা হচ্ছে।");
+      const nextDate = document.getElementById("tkLotNextDateInput").value || "";
+      const nextRound = "round_" + Date.now();
+      lotConfig = {
+        roundId: nextRound,
+        title: "লটারি মেগা ড্র",
+        isOpen: false,
+        isReset: true,
+        nextLotteryDate: nextDate,
+        ticketPrice: lotConfig.ticketPrice || 50,
+        startDate: "",
+        salesEndDate: "",
+        drawDate: "",
+        prizes: [],
+        winners: []
+      };
+      await setDoc(configRef, { ...lotConfig, resetAt: serverTimestamp() });
+      await setDoc(liveRef, { isLive: false, status: "idle" });
+      renderLotteryPrizesAdmin();
+      await loadSoldTicketsAdmin();
+      renderLiveWinnerSelectOptions();
+      alert("লটারি রিসেট সম্পন্ন হয়েছে!");
+    });
+
+    document.getElementById("tkLotStartPopupBtn").addEventListener("click", async () => {
+      const selectedRank = Number(document.getElementById("tkLotLiveRankInput").value) || 1;
+      const poolTokens = soldTicketsCache.map((t) => t.token);
+      await setDoc(liveRef, {
+        isLive: true,
+        roundId: lotConfig.roundId || "round_1",
+        selectedRank,
+        status: "ready",
+        totalTicketsCount: poolTokens.length,
+        poolTokens,
+        winnerToken: "",
+        winnerName: "",
+        winnerPhone: "",
+        updatedAt: serverTimestamp()
+      });
+      alert(`${ordinalBn(selectedRank)}-এর লাইভ পপ-আপ চালু হয়েছে!`);
+    });
+
+    document.getElementById("tkLotRunSpinBtn").addEventListener("click", async () => {
+      if (!soldTicketsCache.length) {
+        return alert("স্পিন করার মতো কোনো টিকেট পাওয়া যায়নি।");
+      }
+      const selectedRank = Number(document.getElementById("tkLotLiveRankInput").value) || 1;
+      const presetToken = document.getElementById("tkLotPresetWinnerSelect").value;
+      const poolTokens = soldTicketsCache.map((t) => t.token);
+
+      await setDoc(liveRef, {
+        isLive: true,
+        roundId: lotConfig.roundId || "round_1",
+        selectedRank,
+        status: "spinning",
+        totalTicketsCount: poolTokens.length,
+        poolTokens,
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+
+      setTimeout(async () => {
+        const chosen =
+          soldTicketsCache.find((t) => t.token === presetToken) ||
+          soldTicketsCache[Math.floor(Math.random() * soldTicketsCache.length)];
+
+        const prizeObj = (lotConfig.prizes || []).find((p) => Number(p.rank) === selectedRank);
+        const prizeTitle = prizeObj?.title || ordinalBn(selectedRank);
+
+        const winnersArr = Array.isArray(lotConfig.winners) ? [...lotConfig.winners] : [];
+        const filtered = winnersArr.filter((w) => Number(w.rank) !== selectedRank);
+        filtered.push({
+          rank: selectedRank,
+          prizeTitle,
+          token: chosen.token,
+          uid: chosen.uid || "",
+          userName: chosen.userName || "বিজয়ী",
+          userPhone: chosen.userPhone || ""
+        });
+        lotConfig.winners = filtered;
+
+        await setDoc(configRef, { winners: lotConfig.winners }, { merge: true });
+        await setDoc(liveRef, {
+          isLive: true,
+          roundId: lotConfig.roundId || "round_1",
+          selectedRank,
+          status: "revealed",
+          totalTicketsCount: poolTokens.length,
+          poolTokens,
+          winnerToken: chosen.token,
+          winnerName: chosen.userName || "বিজয়ী",
+          winnerPhone: chosen.userPhone || "",
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+      }, 3200);
+    });
+
+    document.getElementById("tkLotStopLiveBtn").addEventListener("click", async () => {
+      await setDoc(liveRef, { isLive: false, status: "idle", updatedAt: serverTimestamp() }, { merge: true });
+    });
+  }
+
+  window.tkExtraRegisterFeature({
+    id: "lotteryControl",
+    title: "লটারি কন্ট্রোল",
+    icon: "fa-trophy",
+    renderRoom: renderLotteryRoom,
+    onOpen: loadLotteryAdminData
+  });
+</script>
+
+
   <!-- ===== ভবিষ্যতে নতুন ফিচারের ব্লক এখানে নিচে বসাবেন ===== -->
 </body>
 </html>
