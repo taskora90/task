@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ফটো গ্যালারি</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 12px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #f5f3ff 0%, #fdf2f8 55%, #f4f5f7 100%);
+      color: #1f2937;
+      min-height: 100vh;
+    }
+    .tk-pg-wrap {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+    .tk-pg-header {
+      background: #ffffff;
+      border: 1px solid #ede9fe;
+      border-radius: 16px;
+      padding: 11px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 8px 22px rgba(124, 58, 237, 0.08);
+    }
+    .tk-pg-header-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #7c3aed, #ec4899);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+    .tk-pg-header-title {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 800;
+      color: #1e1b4b;
+    }
+    .tk-pg-folders {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .tk-pg-folder-card {
+      border-radius: 18px;
+      overflow: hidden;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+    }
+    /* স্লিম ও রঙিন ফোল্ডার নেম বার */
+    .tk-pg-folder-head {
+      padding: 7px 14px;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tk-pg-folder-head i {
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+    .tk-pg-folder-name {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+    .tk-pg-theme-sunset  { background: linear-gradient(90deg, #f43f5e, #fb923c); }
+    .tk-pg-theme-ocean   { background: linear-gradient(90deg, #2563eb, #06b6d4); }
+    .tk-pg-theme-berry   { background: linear-gradient(90deg, #7c3aed, #ec4899); }
+    .tk-pg-theme-emerald { background: linear-gradient(90deg, #059669, #14b8a6); }
+
+    /* বড় ছবির স্লাইডার এরিয়া */
+    .tk-pg-slider {
+      position: relative;
+      width: 100%;
+      height: 265px;
+      overflow: hidden;
+      background: #111827;
+      touch-action: pan-y;
+      user-select: none;
+    }
+    .tk-pg-track {
+      display: flex;
+      height: 100%;
+      transition: transform 0.35s ease;
+    }
+    .tk-pg-slide {
+      min-width: 100%;
+      height: 100%;
+      position: relative;
+    }
+    .tk-pg-slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+    .tk-pg-caption {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #ffffff;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.72));
+    }
+    .tk-pg-dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 10px;
+      background: #ffffff;
+    }
+    .tk-pg-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #d1d5db;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tk-pg-dot.active {
+      width: 20px;
+      background: linear-gradient(90deg, #7c3aed, #ec4899);
+    }
+    .tk-pg-empty {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      color: #6b7280;
+      font-size: 13.5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="tk-pg-wrap">
+    <div class="tk-pg-header">
+      <div class="tk-pg-header-icon"><i class="fa-solid fa-images"></i></div>
+      <h1 class="tk-pg-header-title">ফটো গ্যালারি</h1>
+    </div>
+    <div id="tkPgGalleryView" class="tk-pg-folders"></div>
+  </div>
+  <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import {
+      getFirestore,
+      doc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    const fallbackConfig = {
+      apiKey: "AIzaSyBITIN70jLaM8XCXhCjYKbg2uhdG6yFOS4",
+      authDomain: "taskora-b2b29.firebaseapp.com",
+      projectId: "taskora-b2b29",
+      storageBucket: "taskora-b2b29.firebasestorage.app",
+      messagingSenderId: "376297360134",
+      appId: "1:376297360134:web:ba6ab17055df42a8e36c87",
+      measurementId: "G-9803M7DPM5"
+    };
+
+    const STORAGE_KEY = "tk_taskora_photo_gallery_v1";
+    const AUTO_SLIDE_MS = 3500;
+
+    const DEFAULT_FOLDERS = [
+      {
+        id: "folder-demo-1",
+        name: "মেগা অফার ও পুরস্কার",
+        theme: "sunset",
+        slides: [
+          {
+            url: "https://i.ibb.co.com/C5SnVx0D/1795267140051.jpg",
+            caption: "স্পেশাল অফার আপডেট"
+          },
+          {
+            url: "https://i.ibb.co.com/YFFHRx5z/1794218517036.jpg",
+            caption: "নতুন সুবিধা ও সুযোগ"
+          }
+        ]
+      }
+    ];
+
+    let folders = [];
+    const slideIndices = {};
+    const slideTimers = {};
+
+    function getGalleryDb() {
+      if (window.tkExtraFirebase && window.tkExtraFirebase.db) return window.tkExtraFirebase.db;
+      if (window.tkFirebase && window.tkFirebase.db) return window.tkFirebase.db;
+      if (window.db) return window.db;
+      const app = getApps().length ? getApps()[0] : initializeApp(fallbackConfig);
+      return getFirestore(app);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function clearAllTimers() {
+      Object.keys(slideTimers).forEach((key) => {
+        clearInterval(slideTimers[key]);
+        delete slideTimers[key];
+      });
+    }
+
+    function loadLocalCache() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length) {
+            return parsed;
+          }
+        }
+      } catch (_) {}
+      return JSON.parse(JSON.stringify(DEFAULT_FOLDERS));
+    }
+
+    function saveLocalCache(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list || []));
+      } catch (_) {}
+    }
+
+    function goToSlide(folderId, index) {
+      const folder = folders.find((f) => f.id === folderId);
+      if (!folder || !folder.slides || !folder.slides.length) return;
+
+      const total = folder.slides.length;
+      const nextIdx = ((index % total) + total) % total;
+      slideIndices[folderId] = nextIdx;
+
+      const track = document.getElementById(`tkPgTrack-${folderId}`);
+      if (track) track.style.transform = `translateX(-${nextIdx * 100}%)`;
+
+      const dotsWrap = document.getElementById(`tkPgDots-${folderId}`);
+      if (dotsWrap) {
+        Array.from(dotsWrap.children).forEach((dot, i) => {
+          dot.classList.toggle("active", i === nextIdx);
+        });
+      }
+    }
+
+    function startAutoSlide(folderId) {
+      if (slideTimers[folderId]) clearInterval(slideTimers[folderId]);
+      const folder = folders.find((f) => f.id === folderId);
+      if (!folder || !folder.slides || folder.slides.length <= 1) return;
+
+      slideTimers[folderId] = setInterval(() => {
+        const current = slideIndices[folderId] || 0;
+        goToSlide(folderId, current + 1);
+      }, AUTO_SLIDE_MS);
+    }
+
+    function attachSwipe(sliderEl, folderId) {
+      let startX = 0;
+      let deltaX = 0;
+      let dragging = false;
+
+      const onStart = (clientX) => {
+        dragging = true;
+        startX = clientX;
+        deltaX = 0;
+        if (slideTimers[folderId]) clearInterval(slideTimers[folderId]);
+      };
+
+      const onMove = (clientX) => {
+        if (!dragging) return;
+        deltaX = clientX - startX;
+      };
+
+      const onEnd = () => {
+        if (!dragging) return;
+        dragging = false;
+        if (Math.abs(deltaX) > 40) {
+          const cur = slideIndices[folderId] || 0;
+          goToSlide(folderId, deltaX < 0 ? cur + 1 : cur - 1);
+        }
+        startAutoSlide(folderId);
+      };
+
+      sliderEl.addEventListener("touchstart", (e) => onStart(e.touches[0].clientX), { passive: true });
+      sliderEl.addEventListener("touchmove", (e) => onMove(e.touches[0].clientX), { passive: true });
+      sliderEl.addEventListener("touchend", onEnd);
+
+      sliderEl.addEventListener("mousedown", (e) => onStart(e.clientX));
+      window.addEventListener("mousemove", (e) => onMove(e.clientX));
+      window.addEventListener("mouseup", onEnd);
+    }
+
+    window.tkPgSelectSlide = function (folderId, index) {
+      goToSlide(folderId, index);
+      startAutoSlide(folderId);
+    };
+
+    function renderGallery() {
+      clearAllTimers();
+      const container = document.getElementById("tkPgGalleryView");
+      if (!container) return;
+
+      if (!folders.length) {
+        container.innerHTML = `<div class="tk-pg-empty">কোনো ফোল্ডার নেই।</div>`;
+        return;
+      }
+
+      container.innerHTML = folders
+        .map((folder) => {
+          const idx = slideIndices[folder.id] || 0;
+          const themeClass = `tk-pg-theme-${folder.theme || "sunset"}`;
+          const slidesArr = Array.isArray(folder.slides) ? folder.slides : [];
+          const slidesHtml = slidesArr
+            .map(
+              (s) => `
+              <div class="tk-pg-slide">
+                <img src="${escapeHtml(s.url)}" alt="${escapeHtml(folder.name)}" loading="lazy">
+                ${s.caption ? `<div class="tk-pg-caption">${escapeHtml(s.caption)}</div>` : ""}
+              </div>
+            `
+            )
+            .join("");
+
+          const dotsHtml = slidesArr
+            .map(
+              (_, i) =>
+                `<button type="button" class="tk-pg-dot ${i === idx ? "active" : ""}" onclick="tkPgSelectSlide('${folder.id}', ${i})"></button>`
+            )
+            .join("");
+
+          return `
+            <div class="tk-pg-folder-card">
+              <div class="tk-pg-folder-head ${themeClass}">
+                <i class="fa-solid fa-folder-open"></i>
+                <h2 class="tk-pg-folder-name">${escapeHtml(folder.name)}</h2>
+              </div>
+              <div id="tkPgSlider-${folder.id}" class="tk-pg-slider">
+                <div id="tkPgTrack-${folder.id}" class="tk-pg-track" style="transform:translateX(-${idx * 100}%);">
+                  ${slidesHtml}
+                </div>
+              </div>
+              <div id="tkPgDots-${folder.id}" class="tk-pg-dots">${dotsHtml}</div>
+            </div>
+          `;
+        })
+        .join("");
+
+      folders.forEach((folder) => {
+        const sliderEl = document.getElementById(`tkPgSlider-${folder.id}`);
+        if (sliderEl) attachSwipe(sliderEl, folder.id);
+        startAutoSlide(folder.id);
+      });
+    }
+
+    folders = loadLocalCache();
+    renderGallery();
+
+    try {
+      const db = getGalleryDb();
+      const ref = doc(db, "photo_gallery_system", "folders");
+      onSnapshot(ref, (snap) => {
+        if (snap.exists() && Array.isArray(snap.data().folders)) {
+          folders = snap.data().folders;
+          saveLocalCache(folders);
+          renderGallery();
+        }
+      });
+    } catch (_) {}
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === STORAGE_KEY) {
+        folders = loadLocalCache();
+        renderGallery();
+      }
+    });
+  </script>
+</body>
+</html>
