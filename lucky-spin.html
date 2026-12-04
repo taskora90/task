@@ -236,11 +236,13 @@
       box-shadow: inset 0 4px 14px rgba(79, 70, 229, 0.16);
     }
 
-    /* চাকার আইটেম/কার্ডসমূহ (গোল শেপ) */
+    /* চাকার আইটেম/কার্ডসমূহ (গোল শেপ ও ডাইনামিক পজিশন) */
     .item {
       position: absolute;
-      width: 64px;
-      height: 64px;
+      width: 60px;
+      height: 60px;
+      left: 50%;
+      top: 50%;
       background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
       border: 2px solid #c7d2fe;
       border-radius: 50%;
@@ -248,31 +250,51 @@
       justify-content: center;
       align-items: center;
       font-weight: 800;
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--ink);
       box-shadow: 0 5px 12px rgba(79, 70, 229, 0.14);
+      overflow: hidden;
+      padding: 4px;
+      text-align: center;
     }
 
-    /* ৬টি পজিশন */
-    .item-0 { top: 12px; left: 50%; transform: translateX(-50%); border-color: #fecaca; background: linear-gradient(180deg, #fff5f5 0%, #ffffff 100%); }
-    .item-1 { top: 52px; right: 15px; border-color: #a7f3d0; background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 100%); }
-    .item-2 { bottom: 52px; right: 15px; border-color: #a7f3d0; background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 100%); }
-    .item-3 { bottom: 12px; left: 50%; transform: translateX(-50%); border-color: #fecaca; background: linear-gradient(180deg, #fff5f5 0%, #ffffff 100%); }
-    .item-4 { bottom: 52px; left: 15px; border-color: #a7f3d0; background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 100%); }
-    .item-5 { top: 52px; left: 15px; border-color: #a7f3d0; background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 100%); }
+    .item.is-try-again {
+      border-color: #fecaca;
+      background: linear-gradient(180deg, #fff5f5 0%, #ffffff 100%);
+    }
+
+    .item.is-reward {
+      border-color: #a7f3d0;
+      background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 100%);
+    }
+
+    .item.is-image-item {
+      border-color: #f59e0b;
+      background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);
+      padding: 3px;
+    }
+
+    .item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      display: block;
+    }
 
     .try-again-text {
       color: #dc2626;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 800;
       text-align: center;
-      line-height: 1.2;
+      line-height: 1.15;
     }
 
     .money-text {
       color: var(--emerald-dark);
-      font-size: 13.5px;
+      font-size: 12.5px;
       font-weight: 800;
+      line-height: 1.15;
     }
 
     /* মাঝের শুরু বাটন (গোল্ডেন ও প্রিমিয়াম স্টাইল) */
@@ -317,6 +339,99 @@
       border-top: 25px solid var(--pink);
       z-index: 30;
       filter: drop-shadow(0 4px 6px rgba(219, 39, 119, 0.35));
+    }
+
+    /* ইমেজ পুরস্কারের জন্য ভাসমান পপ-আপ মোডাল */
+    @keyframes floatPrizeImg {
+      0%, 100% {
+        transform: translateY(0px) scale(1);
+      }
+      50% {
+        transform: translateY(-9px) scale(1.03);
+      }
+    }
+
+    @keyframes modalPopIn {
+      from {
+        opacity: 0;
+        transform: scale(0.86);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .prize-popup-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(5px);
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .prize-popup-overlay.is-open {
+      display: flex;
+    }
+
+    .prize-popup-card {
+      width: 100%;
+      max-width: 360px;
+      background: linear-gradient(160deg, #ffffff 0%, #f5f3ff 55%, #fffbeb 100%);
+      border: 2px solid #f59e0b;
+      border-radius: 24px;
+      padding: 24px 18px 20px;
+      text-align: center;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.42);
+      animation: modalPopIn 0.25s ease;
+    }
+
+    .prize-floating-img-wrap {
+      width: 176px;
+      height: 176px;
+      margin: 0 auto 16px;
+      border-radius: 22px;
+      padding: 8px;
+      background: linear-gradient(135deg, #fef08a 0%, #f59e0b 55%, #7c3aed 100%);
+      box-shadow: 0 18px 34px rgba(124, 58, 237, 0.28);
+      animation: floatPrizeImg 2.4s ease-in-out infinite;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .prize-floating-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 16px;
+      background: #ffffff;
+      display: block;
+    }
+
+    .prize-popup-title {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.45;
+      margin-bottom: 16px;
+    }
+
+    .prize-popup-btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--indigo) 0%, var(--purple) 60%, var(--pink) 100%);
+      cursor: pointer;
+      box-shadow: 0 10px 20px rgba(79, 70, 229, 0.28);
     }
 
     .ads-wrapper {
@@ -371,14 +486,8 @@
         <div class="wheel-light light-7"></div>
 
         <!-- ঘুরার চাকা -->
-        <div class="wheel" id="wheel">
-          <div class="item item-0 try-again-text">Try<br>Again</div>
-          <div class="item item-1 money-text">৳ 50</div>
-          <div class="item item-2 money-text">৳ 100</div>
-          <div class="item item-3 try-again-text">Try<br>Again</div>
-          <div class="item item-4 money-text">৳ 150</div>
-          <div class="item item-5 money-text">৳ 20</div>
-        </div>
+        <div class="wheel" id="wheel"></div>
+
         <!-- মাঝের শুরু বাটন -->
         <div class="spin-btn" id="spinBtn" onclick="spinWheel()">শুরু</div>
       </div>
@@ -402,11 +511,22 @@
       </div>
     </div>
   </div>
+
+  <!-- ইমেজ পুরস্কারের জন্য ভাসমান পপ-আপ -->
+  <div class="prize-popup-overlay" id="imagePrizeModal">
+    <div class="prize-popup-card">
+      <div class="prize-floating-img-wrap">
+        <img id="floatingPrizeImg" src="" alt="পুরস্কার">
+      </div>
+      <div class="prize-popup-title" id="floatingPrizeText">অভিনন্দন! আপনি পুরস্কার পেয়েছেন</div>
+      <button type="button" class="prize-popup-btn" id="closePrizeModalBtn">ঠিক আছে</button>
+    </div>
+  </div>
   <!-- Firebase Script & Integration -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-    import { getFirestore, doc, getDoc, updateDoc, increment, collection, getDocs, addDoc, serverTimestamp, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, onSnapshot, collection, getDocs, addDoc, serverTimestamp, runTransaction } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBITIN70jLaM8XCXhCjYKbg2uhdG6yFOS4",
@@ -417,26 +537,135 @@
       appId: "1:376297360134:web:ba6ab17055df42a8e36c87",
       measurementId: "G-9803M7DPM5"
     };
-
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    // ৬টি আইটেম (২টি Try Again + ৪টি টাকা)
-    const items = [
-      { name: "Try Again", amount: 0 },
-      { name: "৳ 50", amount: 50 },
-      { name: "৳ 100", amount: 100 },
-      { name: "Try Again", amount: 0 },
-      { name: "৳ 150", amount: 150 },
-      { name: "৳ 20", amount: 20 }
+    // ডিফল্ট ৬টি আইটেম (Firestore-এ lucky_spin/config না থাকলে বা লোড হওয়ার আগে ব্যবহৃত হবে)
+    const defaultItems = [
+      { name: "Try Again", amount: 0, imageUrl: "", winTitle: "", weight: 20 },
+      { name: "৳ 50", amount: 50, imageUrl: "", winTitle: "৳ 50", weight: 20 },
+      { name: "৳ 100", amount: 100, imageUrl: "", winTitle: "৳ 100", weight: 15 },
+      { name: "Try Again", amount: 0, imageUrl: "", winTitle: "", weight: 20 },
+      { name: "৳ 150", amount: 150, imageUrl: "", winTitle: "৳ 150", weight: 10 },
+      { name: "৳ 20", amount: 20, imageUrl: "", winTitle: "৳ 20", weight: 15 }
     ];
 
+    let items = [...defaultItems];
+    let probabilityMode = "weighted"; // "weighted" | "random"
     let currentRotation = 0;
     let isSpinning = false;
     let userDocRef = null;
     let availableSpins = 0;
     let currentUserObj = null;
+
+    function normalizeSlotItem(raw, idx) {
+      const amount = Number(raw?.amount ?? 0);
+      const safeAmount = Number.isNaN(amount) ? 0 : Math.max(0, amount);
+      const imageUrl = String(raw?.imageUrl || raw?.image || "").trim();
+      const rawWeight = raw?.weight !== undefined ? Number(raw.weight) : 10;
+      const weight = Number.isNaN(rawWeight) ? 0 : Math.max(0, rawWeight);
+      const fallbackName = imageUrl
+        ? (raw?.winTitle || raw?.name || `পুরস্কার ${idx + 1}`)
+        : (safeAmount > 0 ? `৳ ${safeAmount}` : "Try Again");
+      const name = String(raw?.name || fallbackName).trim();
+      const winTitle = String(raw?.winTitle || raw?.prizeName || name).trim();
+
+      return {
+        name,
+        amount: safeAmount,
+        imageUrl,
+        winTitle,
+        weight
+      };
+    }
+
+    function renderWheelItems() {
+      const wheel = document.getElementById("wheel");
+      if (!wheel) return;
+
+      const list = Array.isArray(items) && items.length > 0 ? items : defaultItems;
+      const count = list.length;
+      const itemSize = count > 8 ? 52 : 60;
+      const radius = Math.max(68, 137 - (itemSize / 2) - 10);
+
+      wheel.innerHTML = list.map((slot, idx) => {
+        const angleDeg = (idx * (360 / count)) - 90;
+        const angleRad = (angleDeg * Math.PI) / 180;
+        const x = Math.round(Math.cos(angleRad) * radius);
+        const y = Math.round(Math.sin(angleRad) * radius);
+
+        const hasImage = Boolean(slot.imageUrl);
+        const isTryAgain = !hasImage && Number(slot.amount || 0) <= 0;
+        const stateClass = hasImage
+          ? "is-image-item"
+          : (isTryAgain ? "is-try-again" : "is-reward");
+
+        let innerHtml = "";
+        if (hasImage) {
+          innerHtml = `<img src="${slot.imageUrl.replace(/"/g, "&quot;")}" alt="${slot.winTitle.replace(/"/g, "&quot;")}">`;
+        } else if (isTryAgain) {
+          innerHtml = `<span class="try-again-text">Try<br>Again</span>`;
+        } else {
+          const label = slot.name || `৳ ${slot.amount}`;
+          innerHtml = `<span class="money-text">${label}</span>`;
+        }
+
+        return `
+          <div class="item ${stateClass}" style="width:${itemSize}px; height:${itemSize}px; margin-left:${-itemSize / 2}px; margin-top:${-itemSize / 2}px; transform: translate(${x}px, ${y}px);">
+            ${innerHtml}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function pickWinningIndex() {
+      const count = items.length;
+      if (count <= 0) return 0;
+
+      if (probabilityMode === "random") {
+        return Math.floor(Math.random() * count);
+      }
+
+      // weighted মোড: weight > 0 থাকা স্লটগুলো ওজন অনুযায়ী আসবে, weight <= 0 কখনোই আসবে না
+      const weightedEntries = [];
+      let totalWeight = 0;
+
+      items.forEach((slot, idx) => {
+        const w = Number(slot.weight ?? 0);
+        if (!Number.isNaN(w) && w > 0) {
+          weightedEntries.push({ idx, w });
+          totalWeight += w;
+        }
+      });
+
+      if (totalWeight <= 0 || weightedEntries.length === 0) {
+        return Math.floor(Math.random() * count);
+      }
+
+      let r = Math.random() * totalWeight;
+      for (const entry of weightedEntries) {
+        r -= entry.w;
+        if (r <= 0) return entry.idx;
+      }
+      return weightedEntries[weightedEntries.length - 1].idx;
+    }
+
+    function showFloatingImageModal(imageUrl, winTitle) {
+      const modal = document.getElementById("imagePrizeModal");
+      const imgEl = document.getElementById("floatingPrizeImg");
+      const textEl = document.getElementById("floatingPrizeText");
+      if (!modal || !imgEl || !textEl) return;
+
+      imgEl.src = imageUrl;
+      imgEl.alt = winTitle || "পুরস্কার";
+      textEl.textContent = `অভিনন্দন! আপনি ${winTitle || "এই পুরস্কারটি"} পেয়েছেন`;
+      modal.classList.add("is-open");
+    }
+
+    document.getElementById("closePrizeModalBtn")?.addEventListener("click", () => {
+      document.getElementById("imagePrizeModal")?.classList.remove("is-open");
+    });
 
     function syncSpinButtonUI() {
       const spinBtn = document.getElementById('spinBtn');
@@ -449,6 +678,45 @@
         spinBtn.style.pointerEvents = "auto";
       }
     }
+
+    // অ্যাডমিন প্যানেল কনফিগ রিয়েল-টাইম সিঙ্ক
+    onSnapshot(doc(db, "lucky_spin", "config"), (snap) => {
+      if (!snap.exists()) {
+        items = [...defaultItems];
+        probabilityMode = "weighted";
+        renderWheelItems();
+        return;
+      }
+
+      const cfg = snap.data() || {};
+      probabilityMode = cfg.probabilityMode === "random" ? "random" : "weighted";
+
+      let rawList = Array.isArray(cfg.items)
+        ? cfg.items
+        : (Array.isArray(cfg.slots) ? cfg.slots : []);
+
+      if (cfg.spinCount !== undefined && !Number.isNaN(Number(cfg.spinCount))) {
+        const targetCount = Math.max(2, Math.min(16, Number(cfg.spinCount)));
+        if (rawList.length > 0) {
+          const adjusted = [];
+          for (let i = 0; i < targetCount; i++) {
+            adjusted.push(rawList[i % rawList.length]);
+          }
+          rawList = adjusted;
+        }
+      }
+
+      if (rawList.length > 0) {
+        items = rawList.map((slot, i) => normalizeSlotItem(slot, i));
+      } else {
+        items = [...defaultItems];
+      }
+
+      renderWheelItems();
+    }, (err) => {
+      console.error("লাকি স্পিন কনফিগ লোড করতে সমস্যা:", err);
+      renderWheelItems();
+    });
 
     // ইউজার ডেটা ও হিস্ট্রি লোড করে সরাসরি স্ক্রিন আপডেট করার ফাংশন (পেজ রিলোড ছাড়াই)
     async function loadUserData() {
@@ -484,6 +752,8 @@
       if (!userDocRef || !currentUserObj) return;
 
       const prizeAmount = Number(prize.amount || 0);
+      const hasImage = Boolean(prize.imageUrl);
+      const displayLabel = prize.winTitle || prize.name || (prizeAmount > 0 ? `৳ ${prizeAmount}` : "Try Again");
 
       await runTransaction(db, async (transaction) => {
         const snap = await transaction.get(userDocRef);
@@ -510,12 +780,18 @@
 
       await addDoc(collection(db, "users", currentUserObj.uid, "spinHistory"), {
         title: "লাকি স্পিন",
-        desc: prizeAmount > 0 ? `স্পিন করে ${prize.name} জিতেছেন` : `স্পিন ফ্লাপ হয়েছে (Try Again)`,
+        desc: hasImage
+          ? `স্পিন করে ${displayLabel} জিতেছেন`
+          : (prizeAmount > 0 ? `স্পিন করে ${prize.name} জিতেছেন` : `স্পিন ফ্লাপ হয়েছে (Try Again)`),
         amount: prizeAmount,
+        prizeTitle: displayLabel,
+        imageUrl: prize.imageUrl || "",
         timestamp: serverTimestamp()
       });
 
-      if (prizeAmount > 0) {
+      if (hasImage) {
+        showFloatingImageModal(prize.imageUrl, displayLabel);
+      } else if (prizeAmount > 0) {
         alert(`অভিনন্দন! আপনি জিতেছেন ${prize.name}। এটি আপনার অ্যাকাউন্টে জমা হয়েছে।`);
       } else {
         alert("ধন্যবাদ! আবার চেষ্টা করুন (Try Again)।");
@@ -523,6 +799,8 @@
 
       await loadUserData();
     }
+
+    renderWheelItems();
 
     onAuthStateChanged(auth, async (user) => {
       if (user) {
@@ -545,8 +823,8 @@
       isSpinning = true;
       syncSpinButtonUI();
 
-      const selectedIndex = Math.floor(Math.random() * items.length);
-      const prize = items[selectedIndex];
+      const selectedIndex = pickWinningIndex();
+      const prize = items[selectedIndex] || defaultItems[0];
 
       const degreesPerItem = 360 / items.length;
       const desiredAngle = (360 - (selectedIndex * degreesPerItem)) % 360;
