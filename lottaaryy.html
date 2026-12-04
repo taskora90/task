@@ -259,6 +259,7 @@
             justify-content: center;
             font-size: 12px;
         }
+
         .tk-podium-stage {
             background: #ffffff;
             border-radius: 18px;
@@ -413,9 +414,7 @@
             color: var(--tk-text);
             line-height: 1.25;
         }
-
-        /* পেজের থিমের সাথে ম্যাচ করা ফ্লোটিং টিকেট কেনার কার্ড */
-                .tk-buy-card {
+   .tk-buy-card {
             background: linear-gradient(155deg, #f0fdfa 0%, #e6fffa 55%, #ccfbf1 100%);
             border-radius: 22px;
             padding: 16px;
@@ -429,7 +428,6 @@
             position: relative;
             transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
-
 
         .tk-price-row {
             display: flex;
@@ -945,6 +943,7 @@
             <div id="tkTopPodiumRow" class="tk-podium-row"></div>
             <div id="tkOtherPrizesGrid" class="tk-other-prizes-grid"></div>
         </div>
+
         <div class="tk-buy-card">
             <div class="tk-price-row">
                 <span><i class="fa-solid fa-ticket" style="color: #4f46e5; margin-right: 5px;"></i> প্রতি লটারি টিকেট মূল্য</span>
@@ -978,6 +977,7 @@
 
     </div>
 </div>
+
 <div id="tkConfirmBuyModal" class="tk-modal-overlay">
     <div class="tk-modal-box" style="text-align:center;">
         <div style="width:54px; height:54px; border-radius:16px; background:#eef2ff; color:#4f46e5; display:flex; align-items:center; justify-content:center; font-size:24px; margin:0 auto 10px;">
@@ -1127,6 +1127,7 @@
         <span>প্রোফাইল</span>
     </a>
 </nav>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
@@ -1169,7 +1170,7 @@
         drawDate: "",
         prizes: [],
         winners: []
-    };
+};
     let myTickets = [];
     let allPoolTokens = [];
     let countdownTimer = null;
@@ -1177,6 +1178,8 @@
     let lastLiveSpinKey = "";
     let congratsShownThisVisit = false;
     let activePdfToken = "TaskOra-Ticket";
+    let unsubTickets = null;
+    let unsubPoolTokens = null;
 
     function formatBnDateTime(isoStr) {
         if (!isoStr) return "নির্ধারিত নয়";
@@ -1345,6 +1348,7 @@
         startCountdownLoop();
         checkPersonalWinnerCongrats();
     }
+
     function renderMyTickets() {
         const container = document.getElementById("tkMyTicketsContainer");
         if (!container) return;
@@ -1404,269 +1408,289 @@
         document.getElementById("pdfDrawDate").textContent = formatBnDateTime(lotteryConfig.drawDate);
         document.getElementById("tkPdfModal").style.display = "flex";
     }
+    async function downloadRealPdfTicket() {
+        const btn = document.getElementById("tkDownloadPdfActionBtn");
+        const area = document.getElementById("tkPdfPrintableArea");
+        if (!area) return;
 
-            async function downloadRealPdfTicket() {
-    const btn = document.getElementById("tkDownloadPdfActionBtn");
-    const area = document.getElementById("tkPdfPrintableArea");
-    if (!area) return;
-
-    const oldHtml = btn ? btn.innerHTML : "";
-    if (btn) {
-        btn.disabled = true;
-        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> ইমেজ তৈরি হচ্ছে...`;
-    }
-
-    const tokenText = (typeof activePdfToken !== "undefined" && activePdfToken)
-        ? String(activePdfToken)
-        : "TaskOra-Ticket";
-    const fileName = `${tokenText.replace(/[^a-zA-Z0-9_-]/g, "_")}.png`;
-    let tempWrapper = null;
-
-    const sanitizeEmojisForCanvas = (rootEl) => {
-        const emojiMap = [
-            ["🎟️", `<i class="fa-solid fa-ticket" style="color:#d97706;"></i>`],
-            ["🎟", `<i class="fa-solid fa-ticket" style="color:#d97706;"></i>`],
-            ["🏆", `<i class="fa-solid fa-trophy" style="color:#eab308;"></i>`],
-            ["🎉", `<i class="fa-solid fa-party-horn" style="color:#ec4899;"></i>`],
-            ["✨", `<i class="fa-solid fa-sparkles" style="color:#8b5cf6;"></i>`],
-            ["💰", `<i class="fa-solid fa-coins" style="color:#f59e0b;"></i>`],
-            ["✅", `<i class="fa-solid fa-circle-check" style="color:#16a34a;"></i>`],
-            ["📅", `<i class="fa-solid fa-calendar-days" style="color:#2563eb;"></i>`],
-            ["🆔", `<i class="fa-solid fa-id-card" style="color:#4f46e5;"></i>`]
-        ];
-
-        const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT, null);
-        const textNodes = [];
-        let node;
-        while ((node = walker.nextNode())) {
-            if (node.nodeValue && emojiMap.some(([em]) => node.nodeValue.includes(em))) {
-                textNodes.push(node);
-            }
+        const oldHtml = btn ? btn.innerHTML : "";
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> ইমেজ তৈরি হচ্ছে...`;
         }
 
-        textNodes.forEach((txtNode) => {
-            let htmlStr = txtNode.nodeValue
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;");
+        const tokenText = (typeof activePdfToken !== "undefined" && activePdfToken)
+            ? String(activePdfToken)
+            : "TaskOra-Ticket";
+        const fileName = `${tokenText.replace(/[^a-zA-Z0-9_-]/g, "_")}.png`;
+        let tempWrapper = null;
 
-            emojiMap.forEach(([em, replacement]) => {
-                htmlStr = htmlStr.split(em).join(replacement);
-            });
+        const sanitizeEmojisForCanvas = (rootEl) => {
+            const emojiMap = [
+                ["🎟️", `<i class="fa-solid fa-ticket" style="color:#d97706;"></i>`],
+                ["🎟", `<i class="fa-solid fa-ticket" style="color:#d97706;"></i>`],
+                ["🏆", `<i class="fa-solid fa-trophy" style="color:#eab308;"></i>`],
+                ["🎉", `<i class="fa-solid fa-party-horn" style="color:#ec4899;"></i>`],
+                ["✨", `<i class="fa-solid fa-sparkles" style="color:#8b5cf6;"></i>`],
+                ["💰", `<i class="fa-solid fa-coins" style="color:#f59e0b;"></i>`],
+                ["✅", `<i class="fa-solid fa-circle-check" style="color:#16a34a;"></i>`],
+                ["📅", `<i class="fa-solid fa-calendar-days" style="color:#2563eb;"></i>`],
+                ["🆔", `<i class="fa-solid fa-id-card" style="color:#4f46e5;"></i>`]
+            ];
 
-            const span = document.createElement("span");
-            span.innerHTML = htmlStr;
-            txtNode.parentNode.replaceChild(span, txtNode);
-        });
-    };
-
-    const buildFallbackTicketCanvas = () => {
-        const canvas = document.createElement("canvas");
-        canvas.width = 760;
-        canvas.height = 920;
-        const ctx = canvas.getContext("2d");
-
-        ctx.fillStyle = "#f4f5f7";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        ctx.fillStyle = "#ffffff";
-        ctx.strokeStyle = "#f59e0b";
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.roundRect(36, 36, 688, 848, 28);
-        ctx.fill();
-        ctx.stroke();
-
-        const headGrad = ctx.createLinearGradient(68, 68, 692, 185);
-        headGrad.addColorStop(0, "#4f46e5");
-        headGrad.addColorStop(1, "#ec4899");
-        ctx.fillStyle = headGrad;
-        ctx.beginPath();
-        ctx.roundRect(68, 68, 624, 118, 20);
-        ctx.fill();
-
-        ctx.fillStyle = "#ffffff";
-        ctx.textAlign = "center";
-        ctx.font = "bold 32px sans-serif";
-        ctx.fillText("TaskOra মেগা লটারি", 380, 118);
-        ctx.font = "600 20px sans-serif";
-        ctx.fillText("অফিসিয়াল এন্ট্রি টিকেট", 380, 156);
-
-        ctx.fillStyle = "#111827";
-        ctx.beginPath();
-        ctx.roundRect(68, 206, 624, 82, 16);
-        ctx.fill();
-
-        ctx.fillStyle = "#fbbf24";
-        ctx.font = "bold 34px sans-serif";
-        ctx.fillText(tokenText, 380, 258);
-
-        const boxes = Array.from(area.querySelectorAll("div, p, span, td, li"))
-            .map((el) => (el.textContent || "").trim())
-            .filter(Boolean);
-
-        const findValueAfter = (label) => {
-            const idx = boxes.findIndex((t) => t.includes(label));
-            if (idx !== -1) {
-                const raw = boxes[idx];
-                const cleaned = raw.replace(label, "").trim();
-                if (cleaned) return cleaned;
-                if (boxes[idx + 1]) return boxes[idx + 1];
+            const walker = document.createTreeWalker(rootEl, NodeFilter.SHOW_TEXT, null);
+            const textNodes = [];
+            let node;
+            while ((node = walker.nextNode())) {
+                if (node.nodeValue && emojiMap.some(([em]) => node.nodeValue.includes(em))) {
+                    textNodes.push(node);
+                }
             }
-            return "";
+
+            textNodes.forEach((txtNode) => {
+                let htmlStr = txtNode.nodeValue
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;");
+
+                emojiMap.forEach(([em, replacement]) => {
+                    htmlStr = htmlStr.split(em).join(replacement);
+                });
+
+                const span = document.createElement("span");
+                span.innerHTML = htmlStr;
+                txtNode.parentNode.replaceChild(span, txtNode);
+            });
         };
 
-        const buyerName = findValueAfter("ক্রেতার নাম") || "-";
-        const buyerPhone = findValueAfter("ফোন নম্বর") || "-";
-        const buyerPkg = findValueAfter("বর্তমান প্যাকেজ") || "-";
-        const ticketPrice = findValueAfter("টিকেট মূল্য") || "-";
-        const buyDate = findValueAfter("কেনার তারিখ") || "-";
-        const drawDate = findValueAfter("ড্র-এর তারিখ") || "-";
+        const buildFallbackTicketCanvas = () => {
+            const canvas = document.createElement("canvas");
+            canvas.width = 760;
+            canvas.height = 920;
+            const ctx = canvas.getContext("2d");
 
-        const drawInfoCell = (x, y, w, h, label, value) => {
+            ctx.fillStyle = "#f4f5f7";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
             ctx.fillStyle = "#ffffff";
-            ctx.strokeStyle = "#e5e7eb";
-            ctx.lineWidth = 2;
+            ctx.strokeStyle = "#f59e0b";
+            ctx.lineWidth = 4;
             ctx.beginPath();
-            ctx.roundRect(x, y, w, h, 16);
+            if (typeof ctx.roundRect === "function") {
+                ctx.roundRect(36, 36, 688, 848, 28);
+            } else {
+                ctx.rect(36, 36, 688, 848);
+            }
             ctx.fill();
             ctx.stroke();
 
-            ctx.textAlign = "left";
-            ctx.fillStyle = "#6b7280";
-            ctx.font = "600 18px sans-serif";
-            ctx.fillText(label, x + 20, y + 34);
+            const headGrad = ctx.createLinearGradient(68, 68, 692, 185);
+            headGrad.addColorStop(0, "#4f46e5");
+            headGrad.addColorStop(1, "#ec4899");
+            ctx.fillStyle = headGrad;
+            ctx.beginPath();
+            if (typeof ctx.roundRect === "function") {
+                ctx.roundRect(68, 68, 624, 118, 20);
+            } else {
+                ctx.rect(68, 68, 624, 118);
+            }
+            ctx.fill();
+
+            ctx.fillStyle = "#ffffff";
+            ctx.textAlign = "center";
+            ctx.font = "bold 32px sans-serif";
+            ctx.fillText("TaskOra মেগা লটারি", 380, 118);
+            ctx.font = "600 20px sans-serif";
+            ctx.fillText("অফিসিয়াল এন্ট্রি টিকেট", 380, 156);
 
             ctx.fillStyle = "#111827";
-            ctx.font = "bold 22px sans-serif";
-            const lines = String(value).split(",").map((s) => s.trim()).filter(Boolean);
-            if (lines.length > 1) {
-                ctx.fillText(lines[0] + ",", x + 20, y + 68);
-                ctx.fillText(lines.slice(1).join(", "), x + 20, y + 98);
+            ctx.beginPath();
+            if (typeof ctx.roundRect === "function") {
+                ctx.roundRect(68, 206, 624, 82, 16);
             } else {
-                ctx.fillText(String(value).slice(0, 26), x + 20, y + 72);
+                ctx.rect(68, 206, 624, 82);
             }
+            ctx.fill();
+
+            ctx.fillStyle = "#fbbf24";
+            ctx.font = "bold 34px sans-serif";
+            ctx.fillText(tokenText, 380, 258);
+
+            const boxes = Array.from(area.querySelectorAll("div, p, span, td, li, strong, small"))
+                .map((el) => (el.textContent || "").trim())
+                .filter(Boolean);
+
+            const findValueAfter = (label) => {
+                const idx = boxes.findIndex((t) => t.includes(label));
+                if (idx !== -1) {
+                    const raw = boxes[idx];
+                    const cleaned = raw.replace(label, "").trim();
+                    if (cleaned) return cleaned;
+                    if (boxes[idx + 1]) return boxes[idx + 1];
+                }
+                return "";
+            };
+
+            const buyerName = findValueAfter("ক্রেতার নাম") || "-";
+            const buyerPhone = findValueAfter("ফোন নম্বর") || "-";
+            const buyerPkg = findValueAfter("বর্তমান প্যাকেজ") || "-";
+            const ticketPrice = findValueAfter("টিকেট মূল্য") || "-";
+            const buyDate = findValueAfter("কেনার তারিখ") || "-";
+            const drawDate = findValueAfter("ড্র-এর তারিখ") || "-";
+
+            const drawInfoCell = (x, y, w, h, label, value) => {
+                ctx.fillStyle = "#ffffff";
+                ctx.strokeStyle = "#e5e7eb";
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                if (typeof ctx.roundRect === "function") {
+                    ctx.roundRect(x, y, w, h, 16);
+                } else {
+                    ctx.rect(x, y, w, h);
+                }
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = "left";
+                ctx.fillStyle = "#6b7280";
+                ctx.font = "600 18px sans-serif";
+                ctx.fillText(label, x + 20, y + 34);
+
+                ctx.fillStyle = "#111827";
+                ctx.font = "bold 22px sans-serif";
+                const lines = String(value).split(",").map((s) => s.trim()).filter(Boolean);
+                if (lines.length > 1) {
+                    ctx.fillText(lines[0] + ",", x + 20, y + 68);
+                    ctx.fillText(lines.slice(1).join(", "), x + 20, y + 98);
+                } else {
+                    ctx.fillText(String(value).slice(0, 26), x + 20, y + 72);
+                }
+            };
+
+            drawInfoCell(68, 314, 302, 115, "ক্রেতার নাম", buyerName);
+            drawInfoCell(390, 314, 302, 115, "ফোন নম্বর", buyerPhone);
+
+            drawInfoCell(68, 449, 302, 115, "বর্তমান প্যাকেজ", buyerPkg);
+            drawInfoCell(390, 449, 302, 115, "টিকেট মূল্য", ticketPrice);
+
+            drawInfoCell(68, 584, 302, 132, "কেনার তারিখ", buyDate);
+            drawInfoCell(390, 584, 302, 132, "ড্র-এর তারিখ", drawDate);
+
+            ctx.textAlign = "center";
+            ctx.fillStyle = "#4b5563";
+            ctx.font = "600 19px sans-serif";
+            ctx.fillText("পুরস্কার দাবি করার জন্য এই টিকেটটি সংগ্রহে রাখুন এবং", 380, 768);
+            ctx.fillText("বিজয়ী হলে ম্যানেজারের সাথে যোগাযোগ করুন।", 380, 798);
+
+            return canvas;
         };
 
-        drawInfoCell(68, 314, 302, 115, "ক্রেতার নাম", buyerName);
-        drawInfoCell(390, 314, 302, 115, "ফোন নম্বর", buyerPhone);
+        const showImageModalOrDownload = async (canvas) => {
+            const dataUrl = canvas.toDataURL("image/png");
+            const imgBlob = await new Promise((resolve) => {
+                canvas.toBlob((blob) => resolve(blob), "image/png");
+            });
 
-        drawInfoCell(68, 449, 302, 115, "বর্তমান প্যাকেজ", buyerPkg);
-        drawInfoCell(390, 449, 302, 115, "টিকেট মূল্য", ticketPrice);
-
-        drawInfoCell(68, 584, 302, 132, "কেনার তারিখ", buyDate);
-        drawInfoCell(390, 584, 302, 132, "ড্র-এর তারিখ", drawDate);
-
-        ctx.textAlign = "center";
-        ctx.fillStyle = "#4b5563";
-        ctx.font = "600 19px sans-serif";
-        ctx.fillText("পুরস্কার দাবি করার জন্য এই টিকেটটি সংগ্রহে রাখুন এবং", 380, 768);
-        ctx.fillText("বিজয়ী হলে ম্যানেজারের সাথে যোগাযোগ করুন।", 380, 798);
-
-        return canvas;
-    };
-
-    const showImageModalOrDownload = async (canvas) => {
-        const dataUrl = canvas.toDataURL("image/png");
-        const imgBlob = await new Promise((resolve) => {
-            canvas.toBlob((blob) => resolve(blob), "image/png");
-        });
-
-        if (imgBlob && navigator.canShare && navigator.share) {
-            try {
-                const shareFile = new File([imgBlob], fileName, { type: "image/png" });
-                if (navigator.canShare({ files: [shareFile] })) {
-                    await navigator.share({
-                        files: [shareFile],
-                        title: fileName
-                    });
-                    return;
+            if (imgBlob && navigator.canShare && navigator.share) {
+                try {
+                    const shareFile = new File([imgBlob], fileName, { type: "image/png" });
+                    if (navigator.canShare({ files: [shareFile] })) {
+                        await navigator.share({
+                            files: [shareFile],
+                            title: fileName
+                        });
+                        return;
+                    }
+                } catch (shareErr) {
+                    if (shareErr && shareErr.name === "AbortError") return;
                 }
-            } catch (shareErr) {
-                if (shareErr && shareErr.name === "AbortError") return;
             }
-        }
+
+            try {
+                const a = document.createElement("a");
+                a.href = dataUrl;
+                a.download = fileName;
+                a.style.display = "none";
+                document.body.appendChild(a);
+                a.click();
+                setTimeout(() => {
+                    if (a.parentNode) a.parentNode.removeChild(a);
+                }, 300);
+            } catch (_) {}
+
+            const oldPreview = document.getElementById("tkTicketImgPreviewModal");
+            if (oldPreview) oldPreview.remove();
+
+            const modal = document.createElement("div");
+            modal.id = "tkTicketImgPreviewModal";
+            modal.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.82);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;";
+            modal.innerHTML = `
+                <div style="background:#fff;border-radius:16px;padding:14px;max-width:420px;width:100%;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,0.35);">
+                    <div style="font-weight:800;font-size:14.5px;margin-bottom:8px;color:#111827;">ছবির ওপর চেপে ধরে (Long Press) সেভ করুন</div>
+                    <img src="${dataUrl}" alt="${fileName}" style="width:100%;max-height:66vh;object-fit:contain;border-radius:10px;border:1px solid #e5e7eb;">
+                    <button type="button" id="tkCloseTicketImgPreview" style="margin-top:12px;width:100%;padding:10px 12px;border:none;border-radius:10px;background:#059669;color:#fff;font-weight:700;font-size:14px;cursor:pointer;">বন্ধ করুন</button>
+                </div>
+            `;
+            document.body.appendChild(modal);
+            document.getElementById("tkCloseTicketImgPreview").addEventListener("click", () => modal.remove());
+        };
 
         try {
-            const a = document.createElement("a");
-            a.href = dataUrl;
-            a.download = fileName;
-            a.style.display = "none";
-            document.body.appendChild(a);
-            a.click();
-            setTimeout(() => {
-                if (a.parentNode) a.parentNode.removeChild(a);
-            }, 300);
-        } catch (_) {}
+            let finalCanvas = null;
 
-        const oldPreview = document.getElementById("tkTicketImgPreviewModal");
-        if (oldPreview) oldPreview.remove();
+            if (window.html2canvas) {
+                try {
+                    tempWrapper = document.createElement("div");
+                    tempWrapper.style.cssText = "position:fixed;left:-99999px;top:0;z-index:-1;background:#ffffff;";
 
-        const modal = document.createElement("div");
-        modal.id = "tkTicketImgPreviewModal";
-        modal.style.cssText = "position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,0.82);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;";
-        modal.innerHTML = `
-            <div style="background:#fff;border-radius:16px;padding:14px;max-width:420px;width:100%;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,0.35);">
-                <div style="font-weight:800;font-size:14.5px;margin-bottom:8px;color:#111827;">ছবির ওপর চেপে ধরে (Long Press) সেভ করুন</div>
-                <img src="${dataUrl}" alt="${fileName}" style="width:100%;max-height:66vh;object-fit:contain;border-radius:10px;border:1px solid #e5e7eb;">
-                <button type="button" id="tkCloseTicketImgPreview" style="margin-top:12px;width:100%;padding:10px 12px;border:none;border-radius:10px;background:#059669;color:#fff;font-weight:700;font-size:14px;cursor:pointer;">বন্ধ করুন</button>
-            </div>
-        `;
-        document.body.appendChild(modal);
-        document.getElementById("tkCloseTicketImgPreview").addEventListener("click", () => modal.remove());
-    };
+                    const clonedArea = area.cloneNode(true);
+                    clonedArea.style.width = `${area.offsetWidth || 360}px`;
+                    sanitizeEmojisForCanvas(clonedArea);
 
-    try {
-        let finalCanvas = null;
+                    tempWrapper.appendChild(clonedArea);
+                    document.body.appendChild(tempWrapper);
 
-        if (window.html2canvas) {
-            try {
-                tempWrapper = document.createElement("div");
-                tempWrapper.style.cssText = "position:fixed;left:-99999px;top:0;z-index:-1;background:#ffffff;";
+                    if (document.fonts && document.fonts.ready) {
+                        await document.fonts.ready;
+                    }
 
-                const clonedArea = area.cloneNode(true);
-                clonedArea.style.width = `${area.offsetWidth || 360}px`;
-                sanitizeEmojisForCanvas(clonedArea);
-
-                tempWrapper.appendChild(clonedArea);
-                document.body.appendChild(tempWrapper);
-
-                if (document.fonts && document.fonts.ready) {
-                    await document.fonts.ready;
+                    finalCanvas = await window.html2canvas(clonedArea, {
+                        scale: 2,
+                        useCORS: true,
+                        allowTaint: false,
+                        logging: false,
+                        backgroundColor: "#ffffff"
+                    });
+                } catch (h2cErr) {
+                    console.warn("html2canvas fallback triggered:", h2cErr);
                 }
-
-                finalCanvas = await window.html2canvas(clonedArea, {
-                    scale: 2,
-                    useCORS: true,
-                    allowTaint: false,
-                    logging: false,
-                    backgroundColor: "#ffffff"
-                });
-            } catch (h2cErr) {
-                console.warn("html2canvas fallback triggered:", h2cErr);
             }
-        }
 
-        if (!finalCanvas) {
-            finalCanvas = buildFallbackTicketCanvas();
-        }
-
-        await showImageModalOrDownload(finalCanvas);
-    } catch (err) {
-        console.error("Ticket image error:", err);
-        alert("ইমেজ তৈরি করতে সমস্যা হয়েছে: " + (err && err.message ? err.message : "আবার চেষ্টা করুন"));
-    } finally {
-        if (tempWrapper && tempWrapper.parentNode) {
-            tempWrapper.parentNode.removeChild(tempWrapper);
-        }
-        setTimeout(() => {
-            if (btn) {
-                btn.disabled = false;
-                btn.innerHTML = oldHtml;
+            if (!finalCanvas) {
+                finalCanvas = buildFallbackTicketCanvas();
             }
-        }, 500);
+
+            await showImageModalOrDownload(finalCanvas);
+        } catch (err) {
+            console.error("Ticket image error:", err);
+            alert("ইমেজ তৈরি করতে সমস্যা হয়েছে: " + (err && err.message ? err.message : "আবার চেষ্টা করুন"));
+        } finally {
+            if (tempWrapper && tempWrapper.parentNode) {
+                tempWrapper.parentNode.removeChild(tempWrapper);
+            }
+            setTimeout(() => {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = oldHtml;
+                }
+            }, 500);
+        }
     }
-}
+
+
+
+
+
 
 
     function checkPersonalWinnerCongrats() {
@@ -1709,7 +1733,7 @@
                 const uSnap = await tx.get(userRef);
                 if (!uSnap.exists()) throw new Error("ইউজার প্রোফাইল পাওয়া যায়নি।");
                 const uData = uSnap.data();
-                const currentCash = Number(uData.taskCash || 0);
+                const currentCash = Number(uData.taskCash ?? uData.balance ?? 0);
                 if (currentCash < price) {
                     throw new Error("পর্যাপ্ত ব্যালেন্স নেই।");
                 }
@@ -1719,14 +1743,18 @@
                     uid: currentUser.uid,
                     token,
                     price,
-                    userName: uData.name || uData.fullName || "TaskOra ইউজার",
-                    userPhone: uData.phone || uData.mobile || "",
+                    userName: uData.name || uData.fullName || currentUser.displayName || "TaskOra ইউজার",
+                    userPhone: uData.phone || uData.mobile || currentUser.phoneNumber || "",
                     userPackage: uData.activePackage || uData.package || "Free",
                     buyDateText,
                     createdAt: serverTimestamp()
                 };
 
-                tx.update(userRef, { taskCash: currentCash - price });
+                const balancePatch = {};
+                if ("taskCash" in uData || !("balance" in uData)) balancePatch.taskCash = currentCash - price;
+                if ("balance" in uData) balancePatch.balance = currentCash - price;
+
+                tx.update(userRef, balancePatch);
                 tx.set(ticketRef, ticketData);
                 return ticketData;
             });
@@ -1752,6 +1780,7 @@
         if (!liveData || !liveData.isLive) {
             if (rollingInterval) clearInterval(rollingInterval);
             lastLiveSpinKey = "";
+            disc.classList.remove("is-spinning-loop");
             modal.style.display = "none";
             return;
         }
@@ -1799,10 +1828,11 @@
             document.getElementById("tkLiveWinnerName").textContent = liveData.winnerName || "বিজয়ী";
             document.getElementById("tkLiveWinnerPhone").textContent = maskPhone(liveData.winnerPhone);
             revealBox.style.display = "block";
+            checkPersonalWinnerCongrats();
         } else {
             if (rollingInterval) clearInterval(rollingInterval);
             disc.classList.remove("is-spinning-loop");
-            closeBtn.style.display = "none";
+            closeBtn.style.display = "flex";
             revealBox.style.display = "none";
             rollingLabel.textContent = "স্পিনের জন্য প্রস্তুত";
             rollingText.textContent = "#TaskOra-*****";
@@ -1836,19 +1866,18 @@
     });
     document.getElementById("tkDownloadPdfActionBtn").addEventListener("click", downloadRealPdfTicket);
 
-    onSnapshot(doc(db, "lottery_system", "config"), (snap) => {
-        if (snap.exists()) {
-            lotteryConfig = { ...lotteryConfig, ...snap.data() };
-        }
-        updateLotteryUI();
-        listenUserTickets();
-    });
+    function listenPoolTokens() {
+        if (unsubPoolTokens) unsubPoolTokens();
+        const roundId = lotteryConfig.roundId || "round_1";
+        const q = query(
+            collection(db, "lottery_tickets"),
+            where("roundId", "==", roundId)
+        );
+        unsubPoolTokens = onSnapshot(q, (snap) => {
+            allPoolTokens = snap.docs.map(d => d.data().token).filter(Boolean);
+        }, () => {});
+    }
 
-    onSnapshot(doc(db, "lottery_system", "live_draw"), (snap) => {
-        handleLiveDrawState(snap.exists() ? snap.data() : null);
-    });
-
-    let unsubTickets = null;
     function listenUserTickets() {
         if (!currentUser) return;
         if (unsubTickets) unsubTickets();
@@ -1865,6 +1894,19 @@
         });
     }
 
+    onSnapshot(doc(db, "lottery_system", "config"), (snap) => {
+        if (snap.exists()) {
+            lotteryConfig = { ...lotteryConfig, ...snap.data() };
+        }
+        updateLotteryUI();
+        listenPoolTokens();
+        listenUserTickets();
+    });
+
+    onSnapshot(doc(db, "lottery_system", "live_draw"), (snap) => {
+        handleLiveDrawState(snap.exists() ? snap.data() : null);
+    });
+
     onAuthStateChanged(auth, async (user) => {
         currentUser = user;
         if (user) {
@@ -1873,6 +1915,9 @@
                 if (uSnap.exists()) userProfile = uSnap.data();
             } catch (_) {}
             listenUserTickets();
+        } else {
+            myTickets = [];
+            renderMyTickets();
         }
     });
 </script>
