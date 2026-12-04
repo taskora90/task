@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskOra মেগা লটারি</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --tk-bg-start: #eef2ff;
+            --tk-bg-mid: #f8fafc;
+            --tk-bg-end: #fff7ed;
+            --tk-card: #ffffff;
+            --tk-text: #18203a;
+            --tk-muted: #5c6784;
+            --tk-indigo: #4f46e5;
+            --tk-purple: #7c3aed;
+            --tk-pink: #db2777;
+            --tk-gold: #f59e0b;
+            --tk-shadow: 0 10px 24px -6px rgba(79, 70, 229, 0.14), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0 0 92px 0;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            background: linear-gradient(180deg, var(--tk-bg-start) 0%, var(--tk-bg-mid) 50%, var(--tk-bg-end) 100%);
+            color: var(--tk-text);
+            min-height: 100vh;
+            width: 100%;
+            overflow-x: hidden;
+        }
+
+        .tk-wrap {
+            max-width: 480px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 10px 12px 24px;
+        }
+
+        .tk-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: #ffffff;
+            padding: 10px 14px;
+            border-radius: 15px;
+            box-shadow: var(--tk-shadow);
+            border: 1px solid #e0e7ff;
+            margin-bottom: 12px;
+        }
+
+        .tk-back-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
+            background: #eef2ff;
+            color: var(--tk-indigo);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .tk-topbar-title {
+            font-size: 16px;
+            font-weight: 900;
+            color: var(--tk-text);
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .tk-status-pill {
+            padding: 5px 11px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+        }
+
+        .status-open {
+            background: #dcfce7;
+            color: #15803d;
+            border: 1px solid #86efac;
+        }
+
+        .status-closed {
+            background: #fee2e2;
+            color: #b91c1c;
+            border: 1px solid #fca5a5;
+        }
+
+        .tk-hero-card {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #db2777 100%);
+            color: #ffffff;
+            border-radius: 20px;
+            padding: 18px 16px;
+            text-align: center;
+            box-shadow: 0 14px 28px rgba(79, 70, 229, 0.28);
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 14px;
+        }
+
+        .tk-hero-card::before {
+            content: "";
+            position: absolute;
+            top: -35px;
+            right: -35px;
+            width: 120px;
+            height: 120px;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 50%;
+        }
+
+        .tk-hero-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            color: #fef08a;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 4px 12px;
+            border-radius: 999px;
+            margin-bottom: 8px;
+        }
+
+        .tk-hero-title {
+            margin: 0 0 6px 0;
+            font-size: 26px;
+            font-weight: 900;
+            letter-spacing: 0.4px;
+            text-shadow: 0 3px 10px rgba(15, 23, 42, 0.28);
+        }
+
+        .tk-hero-sub {
+            margin: 0 0 14px 0;
+            font-size: 12.5px;
+            color: #f3e8ff;
+            font-weight: 600;
+        }
+
+        .tk-countdown-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .tk-cd-box {
+            background: rgba(15, 23, 42, 0.32);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 13px;
+            padding: 8px 4px;
+            backdrop-filter: blur(6px);
+        }
+
+        .tk-cd-num {
+            display: block;
+            font-size: 20px;
+            font-weight: 900;
+            color: #fde047;
+            line-height: 1.15;
+        }
+
+        .tk-cd-label {
+            display: block;
+            font-size: 10.5px;
+            color: #e0e7ff;
+            font-weight: 700;
+            margin-top: 2px;
+        }
+
+        .tk-date-strip {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.14);
+            border-radius: 12px;
+            padding: 8px 6px;
+            font-size: 10.5px;
+        }
+
+        .tk-date-item span {
+            display: block;
+            color: #e0e7ff;
+            font-size: 9.5px;
+            margin-bottom: 2px;
+        }
+
+        .tk-date-item strong {
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 10.5px;
+        }
+
+        .tk-reset-banner {
+            display: none;
+            background: linear-gradient(135deg, #fffbeb, #fef3c7);
+            border: 2px solid #f59e0b;
+            border-radius: 16px;
+            padding: 16px;
+            text-align: center;
+            margin-bottom: 14px;
+            box-shadow: var(--tk-shadow);
+        }
+
+        .tk-reset-banner h3 {
+            margin: 0 0 6px 0;
+            font-size: 16px;
+            color: #92400e;
+            font-weight: 900;
+        }
+
+        .tk-reset-banner p {
+            margin: 0;
+            font-size: 13px;
+            color: #78350f;
+            font-weight: 700;
+        }
+
+        .tk-sec-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 14px 0 10px;
+        }
+
+        .tk-sec-title {
+            margin: 0;
+            font-size: 15.5px;
+            font-weight: 900;
+            color: var(--tk-text);
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .tk-sec-badge {
+            width: 28px;
+            height: 28px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .tk-podium-stage {
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 16px 10px 14px;
+            box-shadow: var(--tk-shadow);
+            border: 1px solid #e0e7ff;
+            margin-bottom: 12px;
+        }
+
+        .tk-podium-row {
+            display: grid;
+            grid-template-columns: 1fr 1.18fr 1fr;
+            align-items: end;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .tk-podium-card {
+            border-radius: 15px;
+            padding: 10px 6px;
+            text-align: center;
+            position: relative;
+            transition: transform 0.2s ease;
+        }
+
+        .tk-podium-1 {
+            background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+            border: 2px solid #f59e0b;
+            box-shadow: 0 10px 20px rgba(245, 158, 11, 0.22);
+            padding-top: 14px;
+            padding-bottom: 14px;
+            z-index: 2;
+        }
+
+        .tk-podium-2 {
+            background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+            border: 1.5px solid #94a3b8;
+        }
+
+        .tk-podium-3 {
+            background: linear-gradient(180deg, #fff7ed 0%, #ffedd5 100%);
+            border: 1.5px solid #fb923c;
+        }
+
+        .tk-rank-tag {
+            display: inline-block;
+            font-size: 10px;
+            font-weight: 900;
+            padding: 3px 8px;
+            border-radius: 999px;
+            margin-bottom: 6px;
+            color: #ffffff;
+        }
+
+        .tk-podium-1 .tk-rank-tag { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .tk-podium-2 .tk-rank-tag { background: linear-gradient(135deg, #64748b, #475569); }
+        .tk-podium-3 .tk-rank-tag { background: linear-gradient(135deg, #ea580c, #c2410c); }
+
+        .tk-prize-media {
+            width: 58px;
+            height: 58px;
+            margin: 0 auto 6px;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #ffffff;
+            border: 1px solid rgba(79, 70, 229, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .tk-podium-1 .tk-prize-media {
+            width: 72px;
+            height: 72px;
+        }
+
+        .tk-prize-media img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .tk-prize-media i {
+            font-size: 24px;
+            color: var(--tk-indigo);
+        }
+
+        .tk-prize-name {
+            font-size: 11.5px;
+            font-weight: 800;
+            color: var(--tk-text);
+            line-height: 1.25;
+            word-break: break-word;
+        }
+
+        .tk-podium-1 .tk-prize-name {
+            font-size: 13px;
+            color: #92400e;
+        }
+
+        .tk-other-prizes-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .tk-mini-prize-card {
+            background: #f8faff;
+            border: 1px solid #e0e7ff;
+            border-radius: 12px;
+            padding: 8px 10px;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .tk-mini-prize-thumb {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: #eef2ff;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .tk-mini-prize-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .tk-mini-prize-thumb i {
+            color: var(--tk-purple);
+            font-size: 16px;
+        }
+
+        .tk-mini-prize-info small {
+            display: block;
+            font-size: 10px;
+            font-weight: 800;
+            color: var(--tk-indigo);
+        }
+
+        .tk-mini-prize-info strong {
+            display: block;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--tk-text);
+            line-height: 1.25;
+        }
+
+        .tk-buy-card {
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 15px;
+            box-shadow: var(--tk-shadow);
+            border: 1.5px solid #c7d2fe;
+            margin-bottom: 14px;
+        }
+
+        .tk-price-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #eef2ff;
+            padding: 10px 14px;
+            border-radius: 13px;
+            margin-bottom: 12px;
+        }
+
+        .tk-price-row span {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--tk-text);
+        }
+
+        .tk-price-tag {
+            font-size: 18px;
+            font-weight: 900;
+            color: var(--tk-indigo);
+        }
+
+        .tk-buy-btn {
+            width: 100%;
+            border: none;
+            border-radius: 14px;
+            padding: 14px;
+            font-size: 15px;
+            font-weight: 900;
+            color: #ffffff;
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 60%, #db2777 100%);
+            box-shadow: 0 10px 20px rgba(79, 70, 229, 0.28);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: transform 0.15s ease, opacity 0.15s ease;
+        }
+
+        .tk-buy-btn:active {
+            transform: scale(0.98);
+        }
+
+        .tk-buy-btn.is-locked {
+            background: linear-gradient(135deg, #94a3b8, #64748b);
+            box-shadow: none;
+        }
+
+        .tk-my-tickets-wrap {
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 14px;
+            box-shadow: var(--tk-shadow);
+            border: 1px solid #e2e8f0;
+            margin-bottom: 14px;
+        }
+
+        .tk-ticket-item {
+            background: linear-gradient(135deg, #f8faff 0%, #f3e8ff 100%);
+            border: 1.5px dashed #818cf8;
+            border-radius: 14px;
+            padding: 11px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .tk-ticket-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .tk-token-code {
+            font-size: 14.5px;
+            font-weight: 900;
+            color: #4f46e5;
+            letter-spacing: 0.3px;
+        }
+
+        .tk-token-meta {
+            font-size: 11px;
+            color: var(--tk-muted);
+            font-weight: 700;
+            margin-top: 2px;
+        }
+
+        .tk-pdf-btn {
+            border: none;
+            border-radius: 10px;
+            padding: 8px 11px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #ffffff;
+            font-size: 11.5px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+            box-shadow: 0 4px 10px rgba(16, 185, 129, 0.25);
+        }
+
+        .tk-winners-wrap {
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 14px;
+            box-shadow: var(--tk-shadow);
+            border: 1px solid #e2e8f0;
+        }
+
+        .tk-winner-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 13px;
+            background: #f8faff;
+            border: 1px solid #e0e7ff;
+            border-left: 4px solid #7c3aed;
+            margin-bottom: 8px;
+        }
+
+        .tk-winner-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .tk-winner-rank {
+            font-size: 11px;
+            font-weight: 900;
+            color: #7c3aed;
+            margin-bottom: 2px;
+        }
+
+        .tk-winner-name {
+            font-size: 13.5px;
+            font-weight: 800;
+            color: var(--tk-text);
+        }
+
+        .tk-winner-phone {
+            font-size: 11.5px;
+            color: var(--tk-muted);
+            font-weight: 700;
+        }
+
+        .tk-winner-token {
+            background: #eef2ff;
+            color: #4f46e5;
+            font-size: 11.5px;
+            font-weight: 900;
+            padding: 5px 9px;
+            border-radius: 8px;
+            white-space: nowrap;
+        }
+
+        .tk-modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .tk-modal-box {
+            width: 100%;
+            max-width: 390px;
+            background: #ffffff;
+            border-radius: 22px;
+            padding: 20px 18px;
+            position: relative;
+            box-shadow: 0 22px 44px rgba(15, 23, 42, 0.42);
+            animation: popIn 0.24s ease;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.88); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .tk-close-circle {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, #f43f5e, #e11d48);
+            color: #ffffff;
+            font-size: 19px;
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(225, 29, 72, 0.35);
+            z-index: 10;
+        }
+
+        .tk-live-header {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 60%, #db2777 100%);
+            color: #ffffff;
+            border-radius: 16px;
+            padding: 14px 12px;
+            text-align: center;
+            margin-bottom: 14px;
+        }
+
+        .tk-live-pool-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            color: #fde047;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 3px 10px;
+            border-radius: 999px;
+            margin-bottom: 5px;
+        }
+
+        .tk-live-round-title {
+            margin: 0;
+            font-size: 19px;
+            font-weight: 900;
+        }
+
+        .tk-wheel-wrap {
+            position: relative;
+            width: 196px;
+            height: 196px;
+            margin: 0 auto 14px;
+        }
+
+        .tk-wheel-pointer {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 12px solid transparent;
+            border-right: 12px solid transparent;
+            border-top: 20px solid #e11d48;
+            z-index: 5;
+            filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.25));
+        }
+
+        .tk-wheel-disc {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 6px solid #f59e0b;
+            background: conic-gradient(
+                #4f46e5 0deg 45deg,
+                #ec4899 45deg 90deg,
+                #10b981 90deg 135deg,
+                #f59e0b 135deg 180deg,
+                #7c3aed 180deg 225deg,
+                #06b6d4 225deg 270deg,
+                #f43f5e 270deg 315deg,
+                #6366f1 315deg 360deg
+            );
+            box-shadow: 0 10px 25px rgba(79, 70, 229, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 4.2s cubic-bezier(0.12, 0.82, 0.18, 1);
+        }
+
+        .tk-wheel-disc.is-spinning-loop {
+            animation: wheelSpinLoop 0.75s linear infinite;
+        }
+
+        @keyframes wheelSpinLoop {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .tk-wheel-center {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: #18203a;
+            border: 3px solid #fde047;
+            color: #fde047;
+            font-size: 11px;
+            font-weight: 900;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+          .tk-rolling-box {
+            background: #18203a;
+            color: #fde047;
+            border-radius: 14px;
+            padding: 11px;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .tk-rolling-box small {
+            display: block;
+            color: #cbd5e1;
+            font-size: 11px;
+            margin-bottom: 3px;
+        }
+
+        .tk-rolling-box strong {
+            font-size: 20px;
+            font-weight: 900;
+            letter-spacing: 0.6px;
+        }
+
+        .tk-live-winner-card {
+            display: none;
+            background: linear-gradient(135deg, #4f46e5 0%, #db2777 100%);
+            color: #ffffff;
+            border-radius: 16px;
+            padding: 14px;
+            text-align: center;
+            box-shadow: 0 10px 22px rgba(219, 39, 119, 0.32);
+        }
+
+        .tk-pdf-ticket-sheet {
+            background: linear-gradient(135deg, #fffbeb 0%, #eef2ff 50%, #fdf2f8 100%);
+            border: 3px solid #f59e0b;
+            border-radius: 18px;
+            padding: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tk-pdf-header {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed, #db2777);
+            color: #ffffff;
+            border-radius: 12px;
+            padding: 10px 12px;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        .tk-pdf-token-banner {
+            background: #18203a;
+            color: #fde047;
+            text-align: center;
+            padding: 9px;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 900;
+            letter-spacing: 0.6px;
+            margin-bottom: 12px;
+            border: 1.5px dashed #f59e0b;
+        }
+
+        .tk-pdf-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            font-size: 12px;
+            margin-bottom: 12px;
+        }
+
+        .tk-pdf-cell {
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid #c7d2fe;
+            border-radius: 9px;
+            padding: 7px 9px;
+        }
+
+        .tk-pdf-cell small {
+            display: block;
+            font-size: 10px;
+            color: #5c6784;
+            font-weight: 700;
+        }
+
+        .tk-pdf-cell strong {
+            color: #18203a;
+            font-weight: 800;
+        }
+
+        nav.bottom-nav.tk-bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 7px 6px 9px;
+            border-top: 1px solid #e2e8f0;
+            box-shadow: 0 -6px 20px rgba(79, 70, 229, 0.1);
+            z-index: 999;
+        }
+
+        nav.bottom-nav.tk-bottom-nav .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            text-decoration: none;
+            color: #5c6784;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 11px;
+        }
+
+        nav.bottom-nav.tk-bottom-nav .nav-item.active {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: #ffffff;
+            box-shadow: 0 5px 12px rgba(79, 70, 229, 0.28);
+        }
+
+        @media print {
+            body * { visibility: hidden; }
+            #tkPdfPrintableArea, #tkPdfPrintableArea * { visibility: visible; }
+            #tkPdfPrintableArea {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="tk-wrap">
+
+    <div class="tk-topbar">
+        <a href="index.html" class="tk-back-btn"><i class="fa-solid fa-arrow-left"></i></a>
+        <div class="tk-topbar-title">
+            <i class="fa-solid fa-trophy" style="color: #f59e0b;"></i>
+            <span>TaskOra লটারি</span>
+        </div>
+        <span id="tkLotteryStatusPill" class="tk-status-pill status-open">
+            <i class="fa-solid fa-circle" style="font-size: 8px;"></i> লটারি চলছে
+        </span>
+    </div>
+
+    <div id="tkResetNoticeBox" class="tk-reset-banner">
+        <h3><i class="fa-solid fa-calendar-check"></i> বর্তমান কোন লটারি নাই</h3>
+        <p id="tkNextLotteryDateText">শীঘ্রই নতুন লটারি দেওয়া হবে।</p>
+    </div>
+
+    <div id="tkMainLotteryContent">
+
+        <div class="tk-hero-card">
+            <span class="tk-hero-badge"><i class="fa-solid fa-crown"></i> মেগা পুরস্কার উৎসব</span>
+            <h1 id="tkLotteryTitle" class="tk-hero-title">লটারি মেগা ড্র</h1>
+            <p class="tk-hero-sub">ড্র ফলাফলের আর মাত্র বাকি</p>
+
+            <div class="tk-countdown-grid">
+                <div class="tk-cd-box">
+                    <span id="cdDays" class="tk-cd-num">০০</span>
+                    <span class="tk-cd-label">দিন</span>
+                </div>
+                <div class="tk-cd-box">
+                    <span id="cdHours" class="tk-cd-num">০০</span>
+                    <span class="tk-cd-label">ঘণ্টা</span>
+                </div>
+                <div class="tk-cd-box">
+                    <span id="cdMins" class="tk-cd-num">০০</span>
+                    <span class="tk-cd-label">মিনিট</span>
+                </div>
+                <div class="tk-cd-box">
+                    <span id="cdSecs" class="tk-cd-num">০০</span>
+                    <span class="tk-cd-label">সেকেন্ড</span>
+                </div>
+            </div>
+
+            <div class="tk-date-strip">
+                <div class="tk-date-item">
+                    <span>শুরুর তারিখ</span>
+                    <strong id="tkStartDateLabel">---</strong>
+                </div>
+                <div class="tk-date-item">
+                    <span>কেনার শেষ তারিখ</span>
+                    <strong id="tkEndDateLabel">---</strong>
+                </div>
+                <div class="tk-date-item">
+                    <span>ড্র-এর তারিখ</span>
+                    <strong id="tkDrawDateLabel">---</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="tk-sec-head">
+            <h2 class="tk-sec-title">
+                <span class="tk-sec-badge"><i class="fa-solid fa-gift"></i></span>
+                <span>আকর্ষণীয় পুরস্কারসমূহ</span>
+            </h2>
+        </div>
+
+        <div class="tk-podium-stage">
+            <div id="tkTopPodiumRow" class="tk-podium-row"></div>
+            <div id="tkOtherPrizesGrid" class="tk-other-prizes-grid"></div>
+        </div>
+        <div class="tk-buy-card">
+            <div class="tk-price-row">
+                <span><i class="fa-solid fa-ticket" style="color: #4f46e5; margin-right: 5px;"></i> প্রতি লটারি টিকেট মূল্য</span>
+                <span id="tkTicketPriceLabel" class="tk-price-tag">৳ ৫০</span>
+            </div>
+            <button type="button" id="tkBuyTicketBtn" class="tk-buy-btn">
+                <i class="fa-solid fa-bolt"></i>
+                <span>এখনই লটারি টিকেট কিনুন</span>
+            </button>
+        </div>
+
+        <div class="tk-sec-head">
+            <h2 class="tk-sec-title">
+                <span class="tk-sec-badge"><i class="fa-solid fa-receipt"></i></span>
+                <span>আমার লটারি টিকেটসমূহ</span>
+            </h2>
+        </div>
+        <div id="tkMyTicketsContainer" class="tk-my-tickets-wrap">
+            <div style="text-align:center; font-size:12.5px; color:#5c6784; padding:8px;">টিকেট লোড হচ্ছে...</div>
+        </div>
+
+        <div class="tk-sec-head">
+            <h2 class="tk-sec-title">
+                <span class="tk-sec-badge"><i class="fa-solid fa-award"></i></span>
+                <span>লটারি বিজয়ী তালিকা</span>
+            </h2>
+        </div>
+        <div id="tkWinnersContainer" class="tk-winners-wrap">
+            <div style="text-align:center; font-size:12.5px; color:#5c6784; padding:8px;">এখনো কোনো ফলাফল প্রকাশিত হয়নি।</div>
+        </div>
+
+    </div>
+</div>
+<div id="tkConfirmBuyModal" class="tk-modal-overlay">
+    <div class="tk-modal-box" style="text-align:center;">
+        <div style="width:54px; height:54px; border-radius:16px; background:#eef2ff; color:#4f46e5; display:flex; align-items:center; justify-content:center; font-size:24px; margin:0 auto 10px;">
+            <i class="fa-solid fa-ticket"></i>
+        </div>
+        <h3 style="margin:0 0 6px; font-size:18px; font-weight:900;">টিকেট কেনা নিশ্চিত করুন</h3>
+        <p id="tkConfirmBuyText" style="margin:0 0 16px; font-size:13.5px; color:#475569; line-height:1.5;">
+            আপনি কি ৫০ টাকা দিয়ে একটি লটারি টিকেট কিনতে চান?
+        </p>
+        <div style="display:flex; gap:10px;">
+            <button type="button" id="tkConfirmCancelBtn" style="flex:1; padding:11px; border-radius:12px; border:1px solid #cbd5e1; background:#f1f5f9; color:#334155; font-size:14px; font-weight:800; cursor:pointer;">
+                বাতিল
+            </button>
+            <button type="button" id="tkConfirmOkBtn" style="flex:1; padding:11px; border-radius:12px; border:none; background:linear-gradient(135deg,#4f46e5,#7c3aed); color:#ffffff; font-size:14px; font-weight:800; cursor:pointer;">
+                ওকে
+            </button>
+        </div>
+    </div>
+</div>
+
+<div id="tkLiveDrawModal" class="tk-modal-overlay">
+    <div class="tk-modal-box">
+        <button type="button" id="tkLiveCloseBtn" class="tk-close-circle" style="display:none;">&times;</button>
+
+        <div class="tk-live-header">
+            <div id="tkLivePoolBadge" class="tk-live-pool-badge">লাইভ ড্র চলছে • মোট টিকেট: ০টি</div>
+            <h3 id="tkLivePrizeHeadline" class="tk-live-round-title">১ম পুরস্কার-এর জন্য লাইভ ড্র</h3>
+        </div>
+
+        <div class="tk-wheel-wrap">
+            <div class="tk-wheel-pointer"></div>
+            <div id="tkLiveWheelDisc" class="tk-wheel-disc">
+                <div class="tk-wheel-center">
+                    <i class="fa-solid fa-star" style="font-size:14px; margin-bottom:2px;"></i>
+                    <span>TaskOra</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="tk-rolling-box">
+            <small id="tkRollingLabel">চলমান লটারি নম্বর</small>
+            <strong id="tkRollingTokenText">#TaskOra-00000</strong>
+        </div>
+
+        <div id="tkLiveWinnerReveal" class="tk-live-winner-card">
+            <div id="tkLiveWinnerPrizeTitle" style="font-size:13px; font-weight:900; color:#fde047; margin-bottom:4px;">
+                ১ম পুরস্কারের বিজয়ী
+            </div>
+            <div id="tkLiveWinnerToken" style="font-size:20px; font-weight:900; letter-spacing:0.5px; margin-bottom:4px;">
+                #TaskOra-00000
+            </div>
+            <div id="tkLiveWinnerName" style="font-size:16px; font-weight:900;">---</div>
+            <div id="tkLiveWinnerPhone" style="font-size:13px; font-weight:700; opacity:0.92;">017****000</div>
+        </div>
+    </div>
+</div>
+
+<div id="tkWinnerCongratsModal" class="tk-modal-overlay">
+    <div class="tk-modal-box" style="text-align:center; border:2px solid #f59e0b; background:linear-gradient(180deg,#ffffff 0%,#fffbeb 100%);">
+        <button type="button" id="tkCongratsCloseBtn" class="tk-close-circle">&times;</button>
+
+        <div style="width:62px; height:62px; border-radius:50%; background:linear-gradient(135deg,#f59e0b,#d97706); color:#ffffff; display:flex; align-items:center; justify-content:center; font-size:28px; margin:0 auto 10px; box-shadow:0 8px 18px rgba(245,158,11,0.35);">
+            <i class="fa-solid fa-trophy"></i>
+        </div>
+        <h3 style="margin:0 0 6px; font-size:20px; font-weight:900; color:#b45309;">অভিনন্দন! আপনি বিজয়ী হয়েছেন</h3>
+        <p id="tkCongratsDetails" style="margin:0 0 12px; font-size:13.5px; color:#18203a; font-weight:700; line-height:1.5;">
+            আপনার লটারি টিকেটটি পুরস্কার জিতেছে!
+        </p>
+        <div style="background:#fef3c7; border:1px dashed #d97706; border-radius:12px; padding:10px; font-size:12.5px; color:#78350f; font-weight:700; line-height:1.5; margin-bottom:14px;">
+            পুরস্কার বুঝে নিতে আপনার ডাউনলোডকৃত <strong>লটারি PDF টিকেটসহ</strong> ম্যানেজারের সাথে যোগাযোগ করুন।
+        </div>
+        <a href="manager.html" style="display:block; text-decoration:none; background:linear-gradient(135deg,#4f46e5,#7c3aed); color:#ffffff; padding:11px; border-radius:12px; font-size:14px; font-weight:800;">
+            <i class="fa-solid fa-headset"></i> ম্যানেজারের সাথে যোগাযোগ করুন
+        </a>
+    </div>
+</div>
+
+<div id="tkPdfModal" class="tk-modal-overlay">
+    <div class="tk-modal-box">
+        <button type="button" id="tkPdfCloseBtn" class="tk-close-circle">&times;</button>
+
+        <div id="tkPdfPrintableArea" class="tk-pdf-ticket-sheet">
+            <div class="tk-pdf-header">
+                <div style="font-size:15px; font-weight:900;">TaskOra মেগা লটারি</div>
+                <div style="font-size:10.5px; opacity:0.9;">অফিসিয়াল এন্ট্রি টিকেট</div>
+            </div>
+
+            <div id="pdfTokenCode" class="tk-pdf-token-banner">#TaskOra-00000</div>
+
+            <div class="tk-pdf-grid">
+                <div class="tk-pdf-cell">
+                    <small>ক্রেতার নাম</small>
+                    <strong id="pdfBuyerName">---</strong>
+                </div>
+                <div class="tk-pdf-cell">
+                    <small>ফোন নম্বর</small>
+                    <strong id="pdfBuyerPhone">---</strong>
+                </div>
+                <div class="tk-pdf-cell">
+                    <small>বর্তমান প্যাকেজ</small>
+                    <strong id="pdfBuyerPackage">---</strong>
+                </div>
+                <div class="tk-pdf-cell">
+                    <small>টিকেট মূল্য</small>
+                    <strong id="pdfTicketPrice">৳ ৫০</strong>
+                </div>
+                <div class="tk-pdf-cell">
+                    <small>কেনার তারিখ</small>
+                    <strong id="pdfBuyDate">---</strong>
+                </div>
+                <div class="tk-pdf-cell">
+                    <small>ড্র-এর তারিখ</small>
+                    <strong id="pdfDrawDate">---</strong>
+                </div>
+            </div>
+
+            <div style="text-align:center; font-size:10.5px; color:#475569; font-weight:700; border-top:1px dashed #cbd5e1; padding-top:8px;">
+                পুরস্কার দাবি করার জন্য এই টিকেটটি সংগ্রহে রাখুন এবং বিজয়ী হলে ম্যানেজারের সাথে যোগাযোগ করুন।
+            </div>
+        </div>
+
+        <button type="button" id="tkDownloadPdfActionBtn" style="width:100%; margin-top:12px; border:none; border-radius:12px; padding:12px; background:linear-gradient(135deg,#10b981,#059669); color:#ffffff; font-size:14px; font-weight:900; cursor:pointer;">
+            <i class="fa-solid fa-file-arrow-down"></i> PDF টিকেট ডাউনলোড / সেভ করুন
+        </button>
+    </div>
+</div>
+
+<nav class="bottom-nav tk-bottom-nav">
+    <a href="index.html" class="nav-item">
+        <i class="fa-solid fa-house"></i>
+        <span>হোম</span>
+    </a>
+    <a href="task.html" class="nav-item">
+        <i class="fa-solid fa-list-check"></i>
+        <span>টাস্ক</span>
+    </a>
+    <a href="team.html" class="nav-item">
+        <i class="fa-solid fa-users"></i>
+        <span>টিম</span>
+    </a>
+    <a href="package.html" class="nav-item">
+        <i class="fa-solid fa-box"></i>
+        <span>প্যাকেজ</span>
+    </a>
+    <a href="profile.html" class="nav-item">
+        <i class="fa-solid fa-user"></i>
+        <span>প্রোফাইল</span>
+    </a>
+</nav>
+<script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    import {
+        getFirestore, doc, getDoc, onSnapshot, collection, query, where,
+        runTransaction, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyBITIN70jLaM8XCXhCjYKbg2uhdG6yFOS4",
+        authDomain: "taskora-b2b29.firebaseapp.com",
+        projectId: "taskora-b2b29",
+        storageBucket: "taskora-b2b29.firebasestorage.app",
+        messagingSenderId: "376297360134",
+        appId: "1:376297360134:web:ba6ab17055df42a8e36c87",
+        measurementId: "G-9803M7DPM5"
+    };
+
+    const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const bnDigits = { '0':'০','1':'১','2':'২','3':'৩','4':'৪','5':'৫','6':'৬','7':'৭','8':'৮','9':'৯' };
+    const toBn = (val) => String(val ?? "").replace(/[0-9]/g, d => bnDigits[d]);
+
+    let currentUser = null;
+    let userProfile = {};
+    let lotteryConfig = {
+        roundId: "round_1",
+        title: "লটারি মেগা ড্র",
+        isOpen: true,
+        isReset: false,
+        nextLotteryDate: "",
+        ticketPrice: 50,
+        startDate: "",
+        salesEndDate: "",
+        drawDate: "",
+        prizes: [],
+        winners: []
+    };
+    let myTickets = [];
+    let allPoolTokens = [];
+    let countdownTimer = null;
+    let rollingInterval = null;
+    let lastLiveSpinKey = "";
+    let congratsShownThisVisit = false;
+
+    function formatBnDateTime(isoStr) {
+        if (!isoStr) return "নির্ধারিত নয়";
+        const d = new Date(isoStr);
+        if (Number.isNaN(d.getTime())) return toBn(isoStr);
+        const months = ['জানু', 'ফেব্রু', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টে', 'অক্টো', 'নভে', 'ডিসে'];
+        const day = toBn(String(d.getDate()).padStart(2, '0'));
+        const mon = months[d.getMonth()];
+        const year = toBn(d.getFullYear());
+        let h = d.getHours();
+        const ampm = h >= 12 ? 'PM' : 'AM';
+        h = h % 12 || 12;
+        const mins = toBn(String(d.getMinutes()).padStart(2, '0'));
+        return `${day} ${mon} ${year}, ${toBn(h)}:${mins} ${ampm}`;
+    }
+
+    function maskPhone(phone) {
+        const clean = String(phone || "").trim();
+        if (clean.length < 7) return clean || "017****000";
+        return clean.slice(0, 3) + "****" + clean.slice(-3);
+    }
+
+    function getOrdinalBn(num) {
+        const map = {
+            1: "১ম পুরস্কার", 2: "২য় পুরস্কার", 3: "৩য় পুরস্কার", 4: "৪র্থ পুরস্কার",
+            5: "৫ম পুরস্কার", 6: "৬ষ্ঠ পুরস্কার", 7: "৭ম পুরস্কার", 8: "৮ম পুরস্কার",
+            9: "৯ম পুরস্কার", 10: "১০ম পুরস্কার"
+        };
+        return map[num] || `${toBn(num)}তম পুরস্কার`;
+    }
+
+    function renderPrizes(prizes) {
+        const topRow = document.getElementById("tkTopPodiumRow");
+        const otherGrid = document.getElementById("tkOtherPrizesGrid");
+        if (!topRow || !otherGrid) return;
+
+        const sorted = [...(Array.isArray(prizes) ? prizes : [])].sort((a, b) => Number(a.rank || 0) - Number(b.rank || 0));
+        if (!sorted.length) {
+            topRow.innerHTML = `<div style="grid-column:1/-1; text-align:center; font-size:12.5px; color:#5c6784; padding:12px;">পুরস্কারের তালিকা শীঘ্রই যুক্ত হবে।</div>`;
+            otherGrid.innerHTML = "";
+            return;
+        }
+
+        const p1 = sorted.find(p => Number(p.rank) === 1) || sorted[0];
+        const p2 = sorted.find(p => Number(p.rank) === 2) || sorted[1];
+        const p3 = sorted.find(p => Number(p.rank) === 3) || sorted[2];
+
+        const buildPodiumCard = (prize, cls, fallbackRank) => {
+            if (!prize) return `<div></div>`;
+            const rankNum = Number(prize.rank || fallbackRank);
+            const mediaHtml = prize.image
+                ? `<img src="${prize.image}" alt="${prize.title || ''}">`
+                : `<i class="fa-solid ${rankNum === 1 ? 'fa-crown' : 'fa-trophy'}"></i>`;
+            return `
+                <div class="tk-podium-card ${cls}">
+                    <span class="tk-rank-tag">${getOrdinalBn(rankNum)}</span>
+                    <div class="tk-prize-media">${mediaHtml}</div>
+                    <div class="tk-prize-name">${prize.title || "আকর্ষণীয় পুরস্কার"}</div>
+                </div>
+            `;
+        };
+
+        topRow.innerHTML =
+            buildPodiumCard(p2, "tk-podium-2", 2) +
+            buildPodiumCard(p1, "tk-podium-1", 1) +
+            buildPodiumCard(p3, "tk-podium-3", 3);
+
+        const rest = sorted.filter(p => ![p1, p2, p3].includes(p));
+        otherGrid.innerHTML = rest.map(p => {
+            const rankNum = Number(p.rank || 4);
+            const thumb = p.image
+                ? `<img src="${p.image}" alt="${p.title || ''}">`
+                : `<i class="fa-solid fa-gift"></i>`;
+            return `
+                <div class="tk-mini-prize-card">
+                    <div class="tk-mini-prize-thumb">${thumb}</div>
+                    <div class="tk-mini-prize-info">
+                        <small>${getOrdinalBn(rankNum)}</small>
+                        <strong>${p.title || "পুরস্কার"}</strong>
+                    </div>
+                </div>
+            `;
+        }).join("");
+    }
+
+    function startCountdownLoop() {
+        if (countdownTimer) clearInterval(countdownTimer);
+        const tick = () => {
+            const targetMs = lotteryConfig.drawDate ? Date.parse(lotteryConfig.drawDate) : NaN;
+            if (Number.isNaN(targetMs)) {
+                document.getElementById("cdDays").textContent = "০০";
+                document.getElementById("cdHours").textContent = "০০";
+                document.getElementById("cdMins").textContent = "০০";
+                document.getElementById("cdSecs").textContent = "০০";
+                return;
+            }
+            const diff = Math.max(0, targetMs - Date.now());
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const mins = Math.floor((diff / (1000 * 60)) % 60);
+            const secs = Math.floor((diff / 1000) % 60);
+
+            document.getElementById("cdDays").textContent = toBn(String(days).padStart(2, '0'));
+            document.getElementById("cdHours").textContent = toBn(String(hours).padStart(2, '0'));
+            document.getElementById("cdMins").textContent = toBn(String(mins).padStart(2, '0'));
+            document.getElementById("cdSecs").textContent = toBn(String(secs).padStart(2, '0'));
+        };
+        tick();
+        countdownTimer = setInterval(tick, 1000);
+    }
+
+    function isSalesClosed() {
+        if (!lotteryConfig.isOpen) return true;
+        if (lotteryConfig.salesEndDate) {
+            const endMs = Date.parse(lotteryConfig.salesEndDate);
+            if (!Number.isNaN(endMs) && Date.now() > endMs) return true;
+        }
+        return false;
+    }
+
+    function updateLotteryUI() {
+        const resetBox = document.getElementById("tkResetNoticeBox");
+        const mainBox = document.getElementById("tkMainLotteryContent");
+        const pill = document.getElementById("tkLotteryStatusPill");
+        const buyBtn = document.getElementById("tkBuyTicketBtn");
+
+        if (lotteryConfig.isReset) {
+            resetBox.style.display = "block";
+            mainBox.style.display = "none";
+            pill.className = "tk-status-pill status-closed";
+            pill.innerHTML = `<i class="fa-solid fa-circle" style="font-size:8px;"></i> লটারি বন্ধ আছে`;
+            const nextTxt = lotteryConfig.nextLotteryDate
+                ? `${formatBnDateTime(lotteryConfig.nextLotteryDate)} তারিখে নতুন লটারি দেওয়া হবে।`
+                : "শীঘ্রই নতুন লটারির তারিখ ঘোষণা করা হবে।";
+            document.getElementById("tkNextLotteryDateText").textContent = nextTxt;
+            return;
+        }
+
+        resetBox.style.display = "none";
+        mainBox.style.display = "block";
+
+        if (lotteryConfig.isOpen) {
+            pill.className = "tk-status-pill status-open";
+            pill.innerHTML = `<i class="fa-solid fa-circle" style="font-size:8px;"></i> লটারি চলছে`;
+        } else {
+            pill.className = "tk-status-pill status-closed";
+            pill.innerHTML = `<i class="fa-solid fa-circle" style="font-size:8px;"></i> লটারি বন্ধ আছে`;
+        }
+
+        document.getElementById("tkLotteryTitle").textContent = lotteryConfig.title || "লটারি মেগা ড্র";
+        document.getElementById("tkStartDateLabel").textContent = formatBnDateTime(lotteryConfig.startDate);
+        document.getElementById("tkEndDateLabel").textContent = formatBnDateTime(lotteryConfig.salesEndDate);
+        document.getElementById("tkDrawDateLabel").textContent = formatBnDateTime(lotteryConfig.drawDate);
+        document.getElementById("tkTicketPriceLabel").textContent = `৳ ${toBn(lotteryConfig.ticketPrice || 50)}`;
+
+        if (isSalesClosed()) {
+            buyBtn.classList.add("is-locked");
+            buyBtn.innerHTML = `<i class="fa-solid fa-lock"></i> <span>লটারি ক্রয়ের ডেট শেষ</span>`;
+        } else {
+            buyBtn.classList.remove("is-locked");
+            buyBtn.innerHTML = `<i class="fa-solid fa-bolt"></i> <span>এখনই লটারি টিকেট কিনুন</span>`;
+        }
+
+        renderPrizes(lotteryConfig.prizes || []);
+        renderWinnersList(lotteryConfig.winners || []);
+        startCountdownLoop();
+        checkPersonalWinnerCongrats();
+    }
+
+    function renderMyTickets() {
+        const container = document.getElementById("tkMyTicketsContainer");
+        if (!container) return;
+        if (!myTickets.length) {
+            container.innerHTML = `<div style="text-align:center; font-size:12.5px; color:#5c6784; padding:8px;">আপনি এখনো এই লটারিতে কোনো টিকেট কেনেননি।</div>`;
+            return;
+        }
+        container.innerHTML = myTickets.map((t, i) => `
+            <div class="tk-ticket-item">
+                <div>
+                    <div class="tk-token-code">${t.token}</div>
+                    <div class="tk-token-meta">মূল্য: ৳${toBn(t.price)} • ${t.buyDateText || ""}</div>
+                </div>
+                <button type="button" class="tk-pdf-btn" data-ticket-idx="${i}">
+                    <i class="fa-solid fa-file-pdf"></i> PDF টিকেট
+                </button>
+            </div>
+        `).join("");
+
+        container.querySelectorAll("[data-ticket-idx]").forEach(btn => {
+            btn.addEventListener("click", () => {
+                const idx = Number(btn.getAttribute("data-ticket-idx"));
+                if (myTickets[idx]) openPdfTicketModal(myTickets[idx]);
+            });
+        });
+    }
+
+    function renderWinnersList(winners) {
+        const container = document.getElementById("tkWinnersContainer");
+        if (!container) return;
+        const list = Array.isArray(winners) ? winners : [];
+        if (!list.length) {
+            container.innerHTML = `<div style="text-align:center; font-size:12.5px; color:#5c6784; padding:8px;">এখনো কোনো ফলাফল প্রকাশিত হয়নি।</div>`;
+            return;
+        }
+        const sorted = [...list].sort((a, b) => Number(a.rank || 0) - Number(b.rank || 0));
+        container.innerHTML = sorted.map(w => `
+            <div class="tk-winner-row">
+                <div>
+                    <div class="tk-winner-rank">${getOrdinalBn(Number(w.rank || 1))} — ${w.prizeTitle || ""}</div>
+                    <div class="tk-winner-name">${w.userName || "বিজয়ী"}</div>
+                    <div class="tk-winner-phone">${maskPhone(w.userPhone)}</div>
+                </div>
+                <div class="tk-winner-token">${w.token || ""}</div>
+            </div>
+        `).join("");
+    }
+
+    function openPdfTicketModal(ticket) {
+        document.getElementById("pdfTokenCode").textContent = ticket.token;
+        document.getElementById("pdfBuyerName").textContent = ticket.userName || userProfile.name || "TaskOra ইউজার";
+        document.getElementById("pdfBuyerPhone").textContent = ticket.userPhone || userProfile.phone || "---";
+        document.getElementById("pdfBuyerPackage").textContent = ticket.userPackage || userProfile.activePackage || "Free";
+        document.getElementById("pdfTicketPrice").textContent = `৳ ${toBn(ticket.price || lotteryConfig.ticketPrice)}`;
+        document.getElementById("pdfBuyDate").textContent = ticket.buyDateText || formatBnDateTime(new Date().toISOString());
+        document.getElementById("pdfDrawDate").textContent = formatBnDateTime(lotteryConfig.drawDate);
+        document.getElementById("tkPdfModal").style.display = "flex";
+    }
+
+    function checkPersonalWinnerCongrats() {
+        if (!currentUser || congratsShownThisVisit) return;
+        const winners = Array.isArray(lotteryConfig.winners) ? lotteryConfig.winners : [];
+        const myWin = winners.find(w => w.uid === currentUser.uid || myTickets.some(t => t.token === w.token));
+        if (!myWin) return;
+
+        congratsShownThisVisit = true;
+        const rankLabel = getOrdinalBn(Number(myWin.rank || 1));
+        document.getElementById("tkCongratsDetails").innerHTML =
+            `আপনার টিকেট <strong>${myWin.token}</strong> থেকে আপনি <strong>${rankLabel} (${myWin.prizeTitle || "বিশেষ পুরস্কার"})</strong> জিতেছেন!`;
+        document.getElementById("tkWinnerCongratsModal").style.display = "flex";
+    }
+
+    async function executeTicketPurchase() {
+        if (!currentUser) {
+            alert("লটারি টিকেট কেনার জন্য আগে লগইন করুন।");
+            return;
+        }
+        if (lotteryConfig.isReset || isSalesClosed()) {
+            alert("লটারি ক্রয়ের ডেট শেষ অথবা লটারি বন্ধ আছে।");
+            return;
+        }
+
+        const price = Number(lotteryConfig.ticketPrice || 50);
+        const randomCode = Math.floor(10000 + Math.random() * 90000);
+        const token = `#TaskOra-${randomCode}`;
+        const buyDateText = formatBnDateTime(new Date().toISOString());
+
+        const okBtn = document.getElementById("tkConfirmOkBtn");
+        okBtn.disabled = true;
+        okBtn.textContent = "প্রসেস হচ্ছে...";
+
+        try {
+            const userRef = doc(db, "users", currentUser.uid);
+            const ticketRef = doc(collection(db, "lottery_tickets"));
+
+            const createdTicket = await runTransaction(db, async (tx) => {
+                const uSnap = await tx.get(userRef);
+                if (!uSnap.exists()) throw new Error("ইউজার প্রোফাইল পাওয়া যায়নি।");
+                const uData = uSnap.data();
+                const currentCash = Number(uData.taskCash || 0);
+                if (currentCash < price) {
+                    throw new Error("পর্যাপ্ত ব্যালেন্স নেই।");
+                }
+
+                const ticketData = {
+                    roundId: lotteryConfig.roundId || "round_1",
+                    uid: currentUser.uid,
+                    token,
+                    price,
+                    userName: uData.name || uData.fullName || "TaskOra ইউজার",
+                    userPhone: uData.phone || uData.mobile || "",
+                    userPackage: uData.activePackage || uData.package || "Free",
+                    buyDateText,
+                    createdAt: serverTimestamp()
+                };
+
+                tx.update(userRef, { taskCash: currentCash - price });
+                tx.set(ticketRef, ticketData);
+                return ticketData;
+            });
+
+            document.getElementById("tkConfirmBuyModal").style.display = "none";
+            openPdfTicketModal(createdTicket);
+        } catch (err) {
+            alert(err.message || "টিকেট কিনতে সমস্যা হয়েছে।");
+        } finally {
+            okBtn.disabled = false;
+            okBtn.textContent = "ওকে";
+        }
+    }
+
+    function handleLiveDrawState(liveData) {
+        const modal = document.getElementById("tkLiveDrawModal");
+        const closeBtn = document.getElementById("tkLiveCloseBtn");
+        const disc = document.getElementById("tkLiveWheelDisc");
+        const rollingLabel = document.getElementById("tkRollingLabel");
+        const rollingText = document.getElementById("tkRollingTokenText");
+        const revealBox = document.getElementById("tkLiveWinnerReveal");
+
+        if (!liveData || !liveData.isLive) {
+            if (rollingInterval) clearInterval(rollingInterval);
+            modal.style.display = "none";
+            return;
+        }
+
+        const rankNum = Number(liveData.selectedRank || 1);
+        const rankText = getOrdinalBn(rankNum);
+        const poolCount = Number(liveData.totalTicketsCount || allPoolTokens.length || 0);
+
+        document.getElementById("tkLivePoolBadge").textContent = `লাইভ ড্র চলছে • মোট টিকেট: ${toBn(poolCount)}টি`;
+        document.getElementById("tkLivePrizeHeadline").textContent = `${rankText}-এর জন্য লাইভ ড্র`;
+
+        const spinKey = `${liveData.roundId || ""}_${rankNum}_${liveData.status || "ready"}_${liveData.winnerToken || ""}`;
+        if (spinKey !== lastLiveSpinKey) {
+            lastLiveSpinKey = spinKey;
+            modal.style.display = "flex";
+        }
+
+        if (liveData.status === "spinning") {
+            closeBtn.style.display = "none";
+            revealBox.style.display = "none";
+            rollingLabel.textContent = "চলমান লটারি নম্বর";
+            disc.classList.add("is-spinning-loop");
+
+            if (rollingInterval) clearInterval(rollingInterval);
+            const pool = Array.isArray(liveData.poolTokens) && liveData.poolTokens.length
+                ? liveData.poolTokens
+                : (allPoolTokens.length ? allPoolTokens : ["#TaskOra-48291", "#TaskOra-73910", "#TaskOra-19402", "#TaskOra-85214"]);
+
+            rollingInterval = setInterval(() => {
+                const randToken = pool[Math.floor(Math.random() * pool.length)];
+                rollingText.textContent = randToken;
+            }, 85);
+        } else if (liveData.status === "revealed" && liveData.winnerToken) {
+            if (rollingInterval) clearInterval(rollingInterval);
+            disc.classList.remove("is-spinning-loop");
+            closeBtn.style.display = "flex";
+
+            rollingLabel.textContent = "বিজয়ী লটারি নম্বর";
+            rollingText.textContent = liveData.winnerToken;
+
+            document.getElementById("tkLiveWinnerPrizeTitle").textContent = `${rankText}ের বিজয়ী`;
+            document.getElementById("tkLiveWinnerToken").textContent = liveData.winnerToken;
+            document.getElementById("tkLiveWinnerName").textContent = liveData.winnerName || "বিজয়ী";
+            document.getElementById("tkLiveWinnerPhone").textContent = maskPhone(liveData.winnerPhone);
+            revealBox.style.display = "block";
+        } else {
+            if (rollingInterval) clearInterval(rollingInterval);
+            disc.classList.remove("is-spinning-loop");
+            closeBtn.style.display = "none";
+            revealBox.style.display = "none";
+            rollingLabel.textContent = "স্পিনের জন্য প্রস্তুত";
+            rollingText.textContent = "#TaskOra-*****";
+        }
+    }
+
+    document.getElementById("tkBuyTicketBtn").addEventListener("click", () => {
+        if (lotteryConfig.isReset || isSalesClosed()) {
+            alert("লটারি ক্রয়ের ডেট শেষ অথবা লটারি বন্ধ আছে।");
+            return;
+        }
+        const price = toBn(lotteryConfig.ticketPrice || 50);
+        document.getElementById("tkConfirmBuyText").textContent =
+            `আপনি কি ${price} টাকা দিয়ে একটি লটারি টিকেট কিনতে চান?`;
+        document.getElementById("tkConfirmBuyModal").style.display = "flex";
+    });
+
+    document.getElementById("tkConfirmCancelBtn").addEventListener("click", () => {
+        document.getElementById("tkConfirmBuyModal").style.display = "none";
+    });
+    document.getElementById("tkConfirmOkBtn").addEventListener("click", executeTicketPurchase);
+
+    document.getElementById("tkLiveCloseBtn").addEventListener("click", () => {
+        document.getElementById("tkLiveDrawModal").style.display = "none";
+    });
+    document.getElementById("tkCongratsCloseBtn").addEventListener("click", () => {
+        document.getElementById("tkWinnerCongratsModal").style.display = "none";
+    });
+    document.getElementById("tkPdfCloseBtn").addEventListener("click", () => {
+        document.getElementById("tkPdfModal").style.display = "none";
+    });
+    document.getElementById("tkDownloadPdfActionBtn").addEventListener("click", () => {
+        window.print();
+    });
+
+    onSnapshot(doc(db, "lottery_system", "config"), (snap) => {
+        if (snap.exists()) {
+            lotteryConfig = { ...lotteryConfig, ...snap.data() };
+        }
+        updateLotteryUI();
+        listenUserTickets();
+    });
+
+    onSnapshot(doc(db, "lottery_system", "live_draw"), (snap) => {
+        handleLiveDrawState(snap.exists() ? snap.data() : null);
+    });
+
+    let unsubTickets = null;
+    function listenUserTickets() {
+        if (!currentUser) return;
+        if (unsubTickets) unsubTickets();
+        const roundId = lotteryConfig.roundId || "round_1";
+        const q = query(
+            collection(db, "lottery_tickets"),
+            where("uid", "==", currentUser.uid),
+            where("roundId", "==", roundId)
+        );
+        unsubTickets = onSnapshot(q, (snap) => {
+            myTickets = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            renderMyTickets();
+            checkPersonalWinnerCongrats();
+        });
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+        currentUser = user;
+        if (user) {
+            try {
+                const uSnap = await getDoc(doc(db, "users", user.uid));
+                if (uSnap.exists()) userProfile = uSnap.data();
+            } catch (_) {}
+            listenUserTickets();
+        }
+    });
+</script>
+</body>
+</html>
