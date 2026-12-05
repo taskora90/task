@@ -1164,6 +1164,10 @@ async function loadExtraAdminRoom() {
   </script>
 
 
+
+
+
+
 <!-- ===== ব্লক: লটারি কন্ট্রোল ===== -->
 <script type="module">
   import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
@@ -1513,6 +1517,13 @@ async function loadExtraAdminRoom() {
         return alert("স্পিন করার মতো কোনো টিকেট পাওয়া যায়নি।");
       }
       const selectedRank = Number(document.getElementById("tkLotLiveRankInput").value) || 1;
+      const alreadyDeclared = (Array.isArray(lotConfig.winners) ? lotConfig.winners : [])
+        .some((w) => Number(w.rank) === selectedRank);
+
+      if (alreadyDeclared) {
+        return alert(`${ordinalBn(selectedRank)}-এর বিজয়ী ইতোমধ্যে ঘোষণা করা হয়েছে। একই পুরস্কারের জন্য আবার স্পিন করা যাবে না।`);
+      }
+
       const presetToken = document.getElementById("tkLotPresetWinnerSelect").value;
       const poolTokens = soldTicketsCache.map((t) => t.token);
       const spinTriggerId = Date.now();
@@ -1578,6 +1589,9 @@ async function loadExtraAdminRoom() {
     onOpen: loadLotteryAdminData
   });
 </script>
+
+
+
 
 
 <!-- ===== ব্লক: ফটো গ্যালারি কন্ট্রোল ===== -->
