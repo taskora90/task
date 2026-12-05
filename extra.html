@@ -460,11 +460,13 @@
                 const imageUrl = (btn.imageUrl || "").trim();
                 const styleInfo = resolveSmartStyle(title, idx, btn.theme, btn.icon);
 
-                const anchor = document.createElement("a");
+                                const anchor = document.createElement("a");
                 const targetPage = encodeURIComponent(link);
                 const targetTitle = encodeURIComponent(title);
-                anchor.href = `extra-view.html?page=${targetPage}&title=${targetTitle}`;
+                const extraViewFlag = btn.showExtraView ? "&extraView=1" : "";
+                anchor.href = `extra-view.html?page=${targetPage}&title=${targetTitle}${extraViewFlag}`;
                 anchor.className = "tk-quick-link";
+
 
                 const badgeInner = imageUrl
                     ? `<img src="${imageUrl}" alt="${title}">`
