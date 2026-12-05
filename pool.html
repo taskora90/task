@@ -392,7 +392,8 @@
             border-color: #6ee7b7;
             cursor: not-allowed;
         }
-.tk-buy-btn {
+
+        .tk-buy-btn {
             width: 100%;
             border: none;
             border-radius: 14px;
@@ -604,12 +605,15 @@
         <a href="package.html" class="nav-item"><i class="fa-solid fa-box"></i><span>প্যাকেজ</span></a>
         <a href="profile.html" class="nav-item"><i class="fa-solid fa-user"></i><span>প্রোফাইল</span></a>
     </nav>
-  <script type="module">
+
+    <script type="module">
         import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
         import {
             getFirestore,
             doc,
+            collection,
+            addDoc,
             onSnapshot,
             runTransaction,
             serverTimestamp
@@ -764,7 +768,6 @@
             const soldMap = poolData.soldSlots || {};
             const myUid = currentUser ? currentUser.uid : "";
 
-            // বিক্রি হয়ে যাওয়া স্লট সিলেকশন থেকে বাদ দেওয়া
             for (const s of Array.from(selectedSlots)) {
                 if (soldMap[String(s)]) selectedSlots.delete(s);
             }
@@ -847,7 +850,6 @@
             const winChance = total > 0 ? ((mySlots.length / total) * 100).toFixed(1).replace(/\.0$/, "") : "0";
             document.getElementById("tkWinChanceVal").textContent = `${winChance}%`;
 
-            // আমার কেনা স্লট বক্স
             const myCard = document.getElementById("tkMySlotsCard");
             const myWrap = document.getElementById("tkMySlotsWrap");
             if (mySlots.length) {
@@ -856,7 +858,7 @@
             } else {
                 myCard.style.display = "none";
             }
-  // পুরস্কার তালিকা: কেবল অ্যাডমিন থেকে বসানো থাকলেই দেখাবে
+
             const prizes = Array.isArray(poolData.prizes)
                 ? poolData.prizes.filter((p) => p && String(p.label || "").trim() && Number(p.amount || 0) > 0)
                 : [];
@@ -875,7 +877,6 @@
                 prizesCard.style.display = "none";
             }
 
-            // অফার ব্যানারসমূহ
             const offerStack = document.getElementById("tkOfferStack");
             const offersHtml = [];
             if (poolData.freeOfferEnabled && Number(poolData.freeOfferBuyQty) > 0 && Number(poolData.freeOfferBonusQty) > 0) {
@@ -910,7 +911,6 @@
                 offerStack.style.display = "none";
             }
 
-            // লাইভ টিকার
             const logs = Array.isArray(poolData.recentLogs) ? poolData.recentLogs : [];
             if (logs.length) {
                 const latest = logs[0];
@@ -918,7 +918,6 @@
                     `${maskName(latest.name)} এইমাত্র ${latest.count}টি স্লট বুক করেছেন!`;
             }
 
-            // বিজয়ী ফলাফল
             const winners = Array.isArray(poolData.winners) ? poolData.winners : [];
             const winnersCard = document.getElementById("tkWinnersCard");
             const winnersBox = document.getElementById("tkWinnersListBox");
@@ -988,7 +987,6 @@
                         throw new Error("পর্যাপ্ত ব্যালেন্স নেই।");
                     }
 
-                    // ফ্রি স্লট বরাদ্দ (খালি স্লট থেকে অটো যোগ হবে)
                     const wantedFree = getFreeSlotsCount(chosen.length, p);
                     const allocatedSlots = [...chosen];
                     if (wantedFree > 0) {
@@ -1011,7 +1009,6 @@
                         };
                     });
 
-                    // ইনস্ট্যান্ট ক্যাশব্যাক হিসাব (প্যাক ক্যাশব্যাক + গোল্ডেন স্লট)
                     let instantBonus = getBatchCashback(chosen.length, p);
                     const goldenList = Array.isArray(p.goldenSlots) ? p.goldenSlots.map(Number) : [];
                     const goldenBonusEach = Number(p.goldenCashbackAmount || 0);
@@ -1038,7 +1035,7 @@
                         updatedAt: serverTimestamp()
                     };
 
-                    // ১০০% স্লট পূর্ণ হলে এবং অটো ড্র চালু থাকলে স্বয়ংক্রিয় ড্র
+                    const winnersList = [];
                     const totalSoldNow = Object.keys(soldSlots).length;
                     if (totalSoldNow >= totalSlots && p.autoDraw !== false) {
                         const prizes = Array.isArray(p.prizes)
@@ -1047,7 +1044,6 @@
                         const fixedWinners = p.fixedWinners || {};
                         const availablePool = Object.keys(soldSlots).map(Number);
                         const usedSlots = new Set();
-                        const winnersList = [];
 
                         prizes.forEach((pr, idx) => {
                             let pickedSlot = Number(fixedWinners[String(idx)] || 0);
@@ -1079,12 +1075,38 @@
                     tx.set(poolRef, updates, { merge: true });
 
                     return {
+                        roundNumber: Number(p.roundNumber || 1),
                         allocatedCount: allocatedSlots.length,
                         freeReceived: allocatedSlots.length - chosen.length,
                         instantBonus,
-                        goldenHitCount
+                        goldenHitCount,
+                        autoWonItems: winnersList
                     };
                 });
+
+                if (outcome.instantBonus > 0) {
+                    await addDoc(collection(db, "users", currentUser.uid, "slotPoolHistory"), {
+                        type: "pool_cashback",
+                        title: "স্লট পুল ক্যাশব্যাক",
+                        desc: `রাউন্ড #${outcome.roundNumber} — ইনস্ট্যান্ট ক্যাশব্যাক বোনাস`,
+                        amount: Number(outcome.instantBonus),
+                        timestamp: serverTimestamp()
+                    });
+                }
+
+                if (Array.isArray(outcome.autoWonItems) && outcome.autoWonItems.length > 0) {
+                    for (const wItem of outcome.autoWonItems) {
+                        if (wItem.uid && Number(wItem.amount || 0) > 0) {
+                            await addDoc(collection(db, "users", wItem.uid, "slotPoolHistory"), {
+                                type: "pool_prize",
+                                title: `স্লট পুল — ${wItem.rankLabel}`,
+                                desc: `রাউন্ড #${outcome.roundNumber} — স্লট #${wItem.slot} বিজয়ী`,
+                                amount: Number(wItem.amount),
+                                timestamp: serverTimestamp()
+                            });
+                        }
+                    }
+                }
 
                 selectedSlots.clear();
                 let msg = `সফলভাবে ${outcome.allocatedCount}টি স্লট বুক হয়েছে!`;
