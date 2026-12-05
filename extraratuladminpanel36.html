@@ -1593,7 +1593,6 @@ async function loadExtraAdminRoom() {
 
 
 
-
 <!-- ===== ব্লক: ফটো গ্যালারি কন্ট্রোল ===== -->
 <script type="module">
   import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
@@ -1690,6 +1689,7 @@ async function loadExtraAdminRoom() {
 
     listBox.innerHTML = list.map((f) => {
       const firstImg = f.slides && f.slides[0] && f.slides[0].url ? f.slides[0].url : "";
+      const isChecked = Boolean(f.showOnHome);
       return `
         <div class="tk-ln-card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
           <div style="display:flex;align-items:center;gap:10px;min-width:0;">
@@ -1700,12 +1700,29 @@ async function loadExtraAdminRoom() {
             <div style="min-width:0;">
               <div style="font-weight:800;font-size:13.5px;word-break:break-word;">${escapeText(f.name)}</div>
               <div style="font-size:11.5px;color:var(--muted);">${(f.slides || []).length}টি ছবি • থিম: ${escapeText(f.theme || "sunset")}</div>
+              <label style="display:inline-flex;align-items:center;gap:6px;margin-top:5px;font-size:12px;font-weight:700;color:#7c3aed;cursor:pointer;">
+                <input type="checkbox" class="tk-gal-home-check" data-id="${escapeText(f.id)}" ${isChecked ? "checked" : ""} style="width:15px;height:15px;">
+                <span>হোম পেজে দেখান</span>
+              </label>
             </div>
           </div>
           <button type="button" class="tk-ln-no tk-gal-del-folder" data-id="${escapeText(f.id)}">মুছুন</button>
         </div>
       `;
     }).join("");
+
+    listBox.querySelectorAll(".tk-gal-home-check").forEach((chk) => {
+      chk.addEventListener("change", async () => {
+        const targetId = chk.getAttribute("data-id");
+        const checked = chk.checked;
+        galleryState.folders = (galleryState.folders || []).map((item) => ({
+          ...item,
+          showOnHome: item.id === targetId ? checked : false
+        }));
+        await saveGalleryFolders();
+        renderGalleryFoldersAdmin();
+      });
+    });
 
     listBox.querySelectorAll(".tk-gal-del-folder").forEach((btn) => {
       btn.addEventListener("click", async () => {
@@ -1717,6 +1734,7 @@ async function loadExtraAdminRoom() {
       });
     });
   }
+
   function renderGalleryRoom(root) {
     root.innerHTML = `
       <div class="tk-ln-card">
@@ -1772,6 +1790,7 @@ async function loadExtraAdminRoom() {
         id: "gal_" + Date.now(),
         name,
         theme,
+        showOnHome: false,
         slides: links.map((url, i) => ({
           url,
           caption: captions[i] || ""
@@ -1802,7 +1821,6 @@ async function loadExtraAdminRoom() {
     onOpen: loadGalleryAdminData
   });
 </script>
-
 
 
 
