@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ফ্ল্যাশ স্লট পুল - TaskOra TasK</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --tk-bg-start: #eef2ff;
+            --tk-bg-mid: #f8fafc;
+            --tk-bg-end: #fff7ed;
+            --tk-card: #ffffff;
+            --tk-text: #18203a;
+            --tk-muted: #5c6784;
+            --tk-indigo: #4f46e5;
+            --tk-purple: #7c3aed;
+            --tk-pink: #db2777;
+            --tk-emerald: #10b981;
+            --tk-amber: #f59e0b;
+            --tk-shadow: 0 10px 24px -6px rgba(79, 70, 229, 0.14), 0 4px 10px -2px rgba(15, 23, 42, 0.06);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body.tk-pool-body {
+            margin: 0;
+            padding: 0 0 88px 0;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            background: linear-gradient(180deg, var(--tk-bg-start) 0%, var(--tk-bg-mid) 48%, var(--tk-bg-end) 100%);
+            color: var(--tk-text);
+            min-height: 100vh;
+            width: 100%;
+            overflow-x: hidden;
+        }
+
+        .tk-app-wrap {
+            max-width: 480px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 12px 12px 18px;
+        }
+
+        .tk-page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 58%, #db2777 100%);
+            color: #ffffff;
+            padding: 16px;
+            border-radius: 18px;
+            box-shadow: 0 10px 22px rgba(124, 58, 237, 0.24);
+            margin-bottom: 12px;
+        }
+
+        .tk-header-left {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-width: 0;
+        }
+
+        .tk-header-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 13px;
+            background: rgba(255, 255, 255, 0.22);
+            color: #fde047;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+            flex-shrink: 0;
+        }
+
+        .tk-header-title {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 800;
+            line-height: 1.25;
+        }
+
+        .tk-header-sub {
+            margin: 3px 0 0;
+            font-size: 11.5px;
+            color: rgba(255, 255, 255, 0.92);
+            font-weight: 600;
+        }
+
+        .tk-home-btn {
+            text-decoration: none;
+            background: rgba(255, 255, 255, 0.96);
+            color: #4f46e5;
+            padding: 8px 12px;
+            border-radius: 11px;
+            font-size: 12px;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+
+        .tk-live-ticker {
+            background: #ffffff;
+            border: 1px solid #e0e7ff;
+            border-radius: 13px;
+            padding: 9px 12px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #312e81;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.07);
+        }
+
+        .tk-live-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2);
+            flex-shrink: 0;
+        }
+
+        .tk-card {
+            background: var(--tk-card);
+            border-radius: 18px;
+            padding: 15px;
+            margin-bottom: 12px;
+            box-shadow: var(--tk-shadow);
+            border: 1px solid #e2e8f0;
+        }
+
+        .tk-card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .tk-card-title {
+            margin: 0;
+            font-size: 14.5px;
+            font-weight: 800;
+            color: var(--tk-text);
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .tk-badge-pill {
+            font-size: 11px;
+            font-weight: 800;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: #eef2ff;
+            color: #4f46e5;
+        }
+
+        .tk-scarcity-banner {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            color: #92400e;
+            border: 1px solid #fcd34d;
+            border-radius: 12px;
+            padding: 8px 12px;
+            font-size: 12px;
+            font-weight: 800;
+            margin-bottom: 10px;
+            display: none;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .tk-progress-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 800;
+            margin-bottom: 6px;
+            color: var(--tk-muted);
+        }
+
+        .tk-progress-track {
+            width: 100%;
+            height: 12px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .tk-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #4f46e5, #7c3aed, #ec4899);
+            border-radius: 999px;
+            transition: width 0.35s ease;
+        }
+
+        .tk-stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .tk-stat-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 9px 6px;
+            text-align: center;
+        }
+
+        .tk-stat-label {
+            font-size: 10.5px;
+            font-weight: 700;
+            color: var(--tk-muted);
+            margin-bottom: 3px;
+        }
+
+        .tk-stat-val {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--tk-text);
+        }
+
+        .tk-prize-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .tk-prize-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: linear-gradient(135deg, #f8fafc, #eef2ff);
+            border: 1px solid #c7d2fe;
+            border-radius: 13px;
+            padding: 10px 12px;
+        }
+
+        .tk-prize-rank {
+            font-size: 13px;
+            font-weight: 800;
+            color: #312e81;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .tk-prize-amt {
+            font-size: 14px;
+            font-weight: 800;
+            color: #059669;
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+
+        .tk-offer-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .tk-offer-chip {
+            border-radius: 13px;
+            padding: 10px 12px;
+            font-size: 12.5px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            line-height: 1.4;
+        }
+
+        .tk-offer-free {
+            background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+            color: #065f46;
+            border: 1px solid #6ee7b7;
+        }
+
+        .tk-offer-cashback {
+            background: linear-gradient(135deg, #fffbeb, #fef3c7);
+            color: #92400e;
+            border: 1px solid #fcd34d;
+        }
+
+        .tk-quick-packs {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .tk-pack-btn {
+            border: 1.5px solid #cbd5e1;
+            background: #ffffff;
+            border-radius: 13px;
+            padding: 9px 6px;
+            text-align: center;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.15s ease;
+        }
+
+        .tk-pack-btn.active {
+            border-color: #4f46e5;
+            background: #eef2ff;
+            box-shadow: 0 4px 10px rgba(79, 70, 229, 0.15);
+        }
+
+        .tk-pack-qty {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--tk-text);
+            display: block;
+        }
+
+        .tk-pack-sub {
+            font-size: 11px;
+            font-weight: 700;
+            color: #4f46e5;
+            display: block;
+            margin-top: 2px;
+        }
+
+        .tk-slot-grid-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--tk-muted);
+            margin-bottom: 8px;
+        }
+
+        .tk-slot-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 6px;
+            max-height: 230px;
+            overflow-y: auto;
+            padding: 4px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 13px;
+            margin-bottom: 12px;
+        }
+
+        .tk-slot-cell {
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: var(--tk-text);
+            border-radius: 9px;
+            padding: 8px 2px;
+            font-size: 11.5px;
+            font-weight: 800;
+            text-align: center;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .tk-slot-cell.selected {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            color: #ffffff;
+            border-color: #4f46e5;
+        }
+
+        .tk-slot-cell.sold {
+            background: #fee2e2;
+            color: #991b1b;
+            border-color: #fecaca;
+            cursor: not-allowed;
+            opacity: 0.78;
+        }
+
+        .tk-slot-cell.mine {
+            background: #d1fae5;
+            color: #065f46;
+            border-color: #6ee7b7;
+            cursor: not-allowed;
+        }
+.tk-buy-btn {
+            width: 100%;
+            border: none;
+            border-radius: 14px;
+            padding: 13px 16px;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed, #db2777);
+            color: #ffffff;
+            font-size: 14px;
+            font-weight: 800;
+            font-family: inherit;
+            cursor: pointer;
+            box-shadow: 0 8px 18px rgba(79, 70, 229, 0.28);
+        }
+
+        .tk-buy-btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .tk-my-slots-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .tk-my-slot-tag {
+            background: #eef2ff;
+            color: #3730a3;
+            border: 1px solid #c7d2fe;
+            border-radius: 8px;
+            padding: 4px 8px;
+            font-size: 11.5px;
+            font-weight: 800;
+        }
+
+        .tk-winner-card {
+            background: linear-gradient(135deg, #fefce8, #fef3c7);
+            border: 1.5px solid #f59e0b;
+            border-radius: 15px;
+            padding: 12px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tk-msg-toast {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 28px);
+            max-width: 440px;
+            background: #18203a;
+            color: #ffffff;
+            padding: 12px 15px;
+            border-radius: 13px;
+            font-size: 13px;
+            font-weight: 700;
+            z-index: 1200;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.3);
+            display: none;
+        }
+
+        nav.bottom-nav.tk-bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 7px 6px 9px;
+            border-top: 1px solid #e2e8f0;
+            box-shadow: 0 -6px 20px rgba(79, 70, 229, 0.1);
+            z-index: 999;
+        }
+
+        nav.bottom-nav.tk-bottom-nav .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            text-decoration: none;
+            color: #5c6784;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 11px;
+        }
+    </style>
+</head>
+<body class="tk-pool-body">
+    <div id="tkPoolToast" class="tk-msg-toast"></div>
+
+    <div class="tk-app-wrap">
+        <div class="tk-page-header">
+            <div class="tk-header-left">
+                <span class="tk-header-icon"><i class="fa-solid fa-bolt"></i></span>
+                <div>
+                    <h1 id="tkPoolHeaderTitle" class="tk-header-title">ফ্ল্যাশ স্লট পুল</h1>
+                    <p id="tkPoolHeaderSub" class="tk-header-sub">পছন্দের স্লট নিন, পুল পূর্ণ হলেই ড্র</p>
+                </div>
+            </div>
+            <a href="index.html" class="tk-home-btn"><i class="fa-solid fa-house"></i> হোম</a>
+        </div>
+
+        <div class="tk-live-ticker">
+            <span class="tk-live-dot"></span>
+            <span id="tkLiveTickerText">লাইভ স্লট বুকিং চলছে...</span>
+        </div>
+
+        <div id="tkPoolClosedBox" class="tk-card" style="display:none;text-align:center;padding:24px 16px;">
+            <div style="font-size:30px;color:#4f46e5;margin-bottom:8px;"><i class="fa-solid fa-clock"></i></div>
+            <div style="font-size:16px;font-weight:800;margin-bottom:5px;">বর্তমানে কোনো স্লট রাউন্ড চালু নেই</div>
+            <div style="font-size:12.5px;font-weight:600;color:var(--tk-muted);">নতুন রাউন্ড শুরু হলে এখানেই স্লট বুকিং করতে পারবেন।</div>
+        </div>
+
+        <div id="tkPoolMainArea">
+            <div class="tk-card">
+                <div class="tk-card-head">
+                    <h2 class="tk-card-title"><i class="fa-solid fa-fire" style="color:#f97316;"></i> লাইভ পুল স্ট্যাটাস</h2>
+                    <span id="tkRoundBadge" class="tk-badge-pill">রাউন্ড #1</span>
+                </div>
+
+                <div id="tkScarcityBanner" class="tk-scarcity-banner">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <span id="tkScarcityText">আর মাত্র অল্প কয়েকটি স্লট বাকি!</span>
+                </div>
+
+                <div class="tk-progress-meta">
+                    <span id="tkSoldCountText">বিক্রি: ০ / ১০০</span>
+                    <span id="tkRemainingText">বাকি: ১০০টি</span>
+                </div>
+                <div class="tk-progress-track">
+                    <div id="tkProgressFill" class="tk-progress-fill"></div>
+                </div>
+
+                <div class="tk-stats-row">
+                    <div class="tk-stat-box">
+                        <div class="tk-stat-label">প্রতি স্লট</div>
+                        <div id="tkSlotPriceVal" class="tk-stat-val">৳৫০</div>
+                    </div>
+                    <div class="tk-stat-box">
+                        <div class="tk-stat-label">আমার স্লট</div>
+                        <div id="tkMySlotCountVal" class="tk-stat-val">০টি</div>
+                    </div>
+                    <div class="tk-stat-box">
+                        <div class="tk-stat-label">জয়ের সম্ভাবনা</div>
+                        <div id="tkWinChanceVal" class="tk-stat-val">০%</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="tkPrizesCard" class="tk-card" style="display:none;">
+                <div class="tk-card-head">
+                    <h2 class="tk-card-title"><i class="fa-solid fa-trophy" style="color:#f59e0b;"></i> পুরস্কারের তালিকা</h2>
+                </div>
+                <div id="tkPrizeListBox" class="tk-prize-list"></div>
+            </div>
+
+            <div id="tkWinnersCard" class="tk-card" style="display:none;">
+                <div class="tk-card-head">
+                    <h2 class="tk-card-title"><i class="fa-solid fa-crown" style="color:#eab308;"></i> বিজয়ী ফলাফল</h2>
+                </div>
+                <div id="tkWinnersListBox"></div>
+            </div>
+
+            <div id="tkBookingCard" class="tk-card">
+                <div class="tk-card-head">
+                    <h2 class="tk-card-title"><i class="fa-solid fa-ticket" style="color:#4f46e5;"></i> স্লট নির্বাচন করুন</h2>
+                    <span id="tkSelectedCountBadge" class="tk-badge-pill">নির্বাচিত: ০টি</span>
+                </div>
+
+                <div id="tkOfferStack" class="tk-offer-stack" style="display:none;"></div>
+
+                <div id="tkQuickPacks" class="tk-quick-packs"></div>
+
+                <div class="tk-slot-grid-head">
+                    <span>পছন্দের স্লট নম্বরে ট্যাপ করুন</span>
+                    <span id="tkFreeBonusPreview" style="color:#059669;"></span>
+                </div>
+
+                <div id="tkSlotGrid" class="tk-slot-grid"></div>
+
+                <button id="tkBuySlotsBtn" type="button" class="tk-buy-btn" disabled>
+                    স্লট নির্বাচন করুন
+                </button>
+            </div>
+
+            <div id="tkMySlotsCard" class="tk-card" style="display:none;">
+                <div class="tk-card-head">
+                    <h2 class="tk-card-title"><i class="fa-solid fa-user-check" style="color:#10b981;"></i> আপনার কেনা স্লটসমূহ</h2>
+                </div>
+                <div id="tkMySlotsWrap" class="tk-my-slots-wrap"></div>
+            </div>
+        </div>
+    </div>
+
+    <nav class="bottom-nav tk-bottom-nav">
+        <a href="index.html" class="nav-item"><i class="fa-solid fa-house"></i><span>হোম</span></a>
+        <a href="task.html" class="nav-item"><i class="fa-solid fa-list-check"></i><span>টাস্ক</span></a>
+        <a href="team.html" class="nav-item"><i class="fa-solid fa-users"></i><span>টিম</span></a>
+        <a href="package.html" class="nav-item"><i class="fa-solid fa-box"></i><span>প্যাকেজ</span></a>
+        <a href="profile.html" class="nav-item"><i class="fa-solid fa-user"></i><span>প্রোফাইল</span></a>
+    </nav>
+  <script type="module">
+        import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            onSnapshot,
+            runTransaction,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBITIN70jLaM8XCXhCjYKbg2uhdG6yFOS4",
+            authDomain: "taskora-b2b29.firebaseapp.com",
+            projectId: "taskora-b2b29",
+            storageBucket: "taskora-b2b29.firebasestorage.app",
+            messagingSenderId: "376297360134",
+            appId: "1:376297360134:web:ba6ab17055df42a8e36c87",
+            measurementId: "G-9803M7DPM5"
+        };
+
+        const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        const poolRef = doc(db, "flash_slot_pool", "current");
+
+        let currentUser = null;
+        let userProfile = {};
+        let poolData = null;
+        let selectedSlots = new Set();
+        let isBuying = false;
+
+        function showToast(msg) {
+            const el = document.getElementById("tkPoolToast");
+            if (!el) return;
+            el.textContent = msg;
+            el.style.display = "block";
+            clearTimeout(window.__tkPoolToastTimer);
+            window.__tkPoolToastTimer = setTimeout(() => {
+                el.style.display = "none";
+            }, 3400);
+        }
+
+        function maskName(name) {
+            const clean = String(name || "ইউজার").trim();
+            if (clean.length <= 3) return clean + "***";
+            return clean.slice(0, 4) + "***";
+        }
+
+        function padSlot(num) {
+            return "#" + String(num).padStart(2, "0");
+        }
+
+        function getFreeSlotsCount(paidCount, cfg) {
+            const buyQty = Number(cfg.freeOfferBuyQty || 0);
+            const freeQty = Number(cfg.freeOfferBonusQty || 0);
+            if (!cfg.freeOfferEnabled || buyQty <= 0 || freeQty <= 0) return 0;
+            return Math.floor(paidCount / buyQty) * freeQty;
+        }
+
+        function getBatchCashback(paidCount, cfg) {
+            const buyQty = Number(cfg.cashbackBuyQty || 0);
+            const amount = Number(cfg.cashbackAmount || 0);
+            if (!cfg.cashbackEnabled || buyQty <= 0 || amount <= 0) return 0;
+            return Math.floor(paidCount / buyQty) * amount;
+        }
+
+        function updateBuyButtonState() {
+            const btn = document.getElementById("tkBuySlotsBtn");
+            const badge = document.getElementById("tkSelectedCountBadge");
+            const bonusPreview = document.getElementById("tkFreeBonusPreview");
+            if (!btn || !poolData) return;
+
+            const count = selectedSlots.size;
+            const price = Number(poolData.slotPrice || 50);
+            const totalCost = count * price;
+            const freeBonus = getFreeSlotsCount(count, poolData);
+
+            badge.textContent = `নির্বাচিত: ${count}টি`;
+            bonusPreview.textContent = freeBonus > 0 ? `+${freeBonus}টি ফ্রি স্লট পাবেন!` : "";
+
+            if (poolData.drawn) {
+                btn.disabled = true;
+                btn.textContent = "এই রাউন্ডের ড্র সম্পন্ন হয়েছে";
+                return;
+            }
+
+            if (count <= 0) {
+                btn.disabled = true;
+                btn.textContent = "স্লট নির্বাচন করুন";
+                return;
+            }
+
+            const totalReceiving = count + freeBonus;
+            btn.disabled = isBuying;
+            btn.textContent = freeBonus > 0
+                ? `${count}টি কিনুন + ${freeBonus}টি ফ্রি (মোট ${totalReceiving} স্লট - ৳${totalCost})`
+                : `${count}টি স্লট নিশ্চিত করুন (৳${totalCost})`;
+        }
+
+        function autoPickAvailableSlots(targetQty) {
+            if (!poolData || poolData.drawn) return;
+            const total = Number(poolData.totalSlots || 100);
+            const soldMap = poolData.soldSlots || {};
+            selectedSlots.clear();
+
+            for (let i = 1; i <= total; i++) {
+                if (!soldMap[String(i)] && selectedSlots.size < targetQty) {
+                    selectedSlots.add(i);
+                }
+            }
+            renderSlotGrid();
+            updateBuyButtonState();
+        }
+
+        function renderQuickPacks() {
+            const box = document.getElementById("tkQuickPacks");
+            if (!box || !poolData) return;
+
+            const price = Number(poolData.slotPrice || 50);
+            const offerQty = Number(poolData.freeOfferBuyQty || 5);
+            const offerBonus = Number(poolData.freeOfferBonusQty || 1);
+
+            const packs = [
+                { qty: 1, label: "১টি স্লট", sub: `৳${price}` },
+                { qty: 3, label: "৩টি স্লট", sub: `৳${price * 3}` },
+                {
+                    qty: (poolData.freeOfferEnabled && offerQty > 0) ? offerQty : 5,
+                    label: (poolData.freeOfferEnabled && offerQty > 0 && offerBonus > 0)
+                        ? `${offerQty}টি + ${offerBonus} ফ্রি`
+                        : "৫টি স্লট",
+                    sub: `৳${price * ((poolData.freeOfferEnabled && offerQty > 0) ? offerQty : 5)}`
+                }
+            ];
+
+            box.innerHTML = packs.map((p) => `
+                <button type="button" class="tk-pack-btn ${selectedSlots.size === p.qty ? "active" : ""}" data-pack-qty="${p.qty}">
+                    <span class="tk-pack-qty">${p.label}</span>
+                    <span class="tk-pack-sub">${p.sub}</span>
+                </button>
+            `).join("");
+
+            box.querySelectorAll(".tk-pack-btn").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const qty = Number(btn.getAttribute("data-pack-qty"));
+                    autoPickAvailableSlots(qty);
+                    renderQuickPacks();
+                });
+            });
+        }
+
+        function renderSlotGrid() {
+            const grid = document.getElementById("tkSlotGrid");
+            if (!grid || !poolData) return;
+
+            const total = Number(poolData.totalSlots || 100);
+            const soldMap = poolData.soldSlots || {};
+            const myUid = currentUser ? currentUser.uid : "";
+
+            // বিক্রি হয়ে যাওয়া স্লট সিলেকশন থেকে বাদ দেওয়া
+            for (const s of Array.from(selectedSlots)) {
+                if (soldMap[String(s)]) selectedSlots.delete(s);
+            }
+
+            let html = "";
+            for (let i = 1; i <= total; i++) {
+                const owner = soldMap[String(i)];
+                let cls = "tk-slot-cell";
+                if (owner) {
+                    cls += (myUid && owner.uid === myUid) ? " mine" : " sold";
+                } else if (selectedSlots.has(i)) {
+                    cls += " selected";
+                }
+                html += `<div class="${cls}" data-slot="${i}">${padSlot(i)}</div>`;
+            }
+            grid.innerHTML = html;
+
+            grid.querySelectorAll(".tk-slot-cell").forEach((cell) => {
+                cell.addEventListener("click", () => {
+                    if (poolData.drawn) return;
+                    const num = Number(cell.getAttribute("data-slot"));
+                    if (soldMap[String(num)]) return;
+
+                    if (selectedSlots.has(num)) {
+                        selectedSlots.delete(num);
+                    } else {
+                        selectedSlots.add(num);
+                    }
+                    renderSlotGrid();
+                    renderQuickPacks();
+                    updateBuyButtonState();
+                });
+            });
+        }
+
+        function renderPoolUI() {
+            const closedBox = document.getElementById("tkPoolClosedBox");
+            const mainArea = document.getElementById("tkPoolMainArea");
+
+            if (!poolData || poolData.enabled === false) {
+                closedBox.style.display = "block";
+                mainArea.style.display = "none";
+                return;
+            }
+
+            closedBox.style.display = "none";
+            mainArea.style.display = "block";
+
+            document.getElementById("tkPoolHeaderTitle").textContent = poolData.title || "ফ্ল্যাশ স্লট পুল";
+            document.getElementById("tkRoundBadge").textContent = `রাউন্ড #${poolData.roundNumber || 1}`;
+
+            const total = Number(poolData.totalSlots || 100);
+            const soldMap = poolData.soldSlots || {};
+            const soldKeys = Object.keys(soldMap);
+            const soldCount = soldKeys.length;
+            const remaining = Math.max(0, total - soldCount);
+            const pct = total > 0 ? Math.min(100, Math.round((soldCount / total) * 100)) : 0;
+
+            document.getElementById("tkSoldCountText").textContent = `বিক্রি: ${soldCount} / ${total}`;
+            document.getElementById("tkRemainingText").textContent = `বাকি: ${remaining}টি`;
+            document.getElementById("tkProgressFill").style.width = `${pct}%`;
+            document.getElementById("tkSlotPriceVal").textContent = `৳${Number(poolData.slotPrice || 50)}`;
+
+            const scarcityBanner = document.getElementById("tkScarcityBanner");
+            if (!poolData.drawn && remaining > 0 && remaining <= Math.ceil(total * 0.25)) {
+                scarcityBanner.style.display = "flex";
+                document.getElementById("tkScarcityText").textContent = `দ্রুত করুন! আর মাত্র ${remaining}টি স্লট বাকি আছে!`;
+            } else {
+                scarcityBanner.style.display = "none";
+            }
+
+            const myUid = currentUser ? currentUser.uid : "";
+            const mySlots = [];
+            soldKeys.forEach((k) => {
+                if (myUid && soldMap[k]?.uid === myUid) mySlots.push(Number(k));
+            });
+            mySlots.sort((a, b) => a - b);
+
+            document.getElementById("tkMySlotCountVal").textContent = `${mySlots.length}টি`;
+            const winChance = total > 0 ? ((mySlots.length / total) * 100).toFixed(1).replace(/\.0$/, "") : "0";
+            document.getElementById("tkWinChanceVal").textContent = `${winChance}%`;
+
+            // আমার কেনা স্লট বক্স
+            const myCard = document.getElementById("tkMySlotsCard");
+            const myWrap = document.getElementById("tkMySlotsWrap");
+            if (mySlots.length) {
+                myCard.style.display = "block";
+                myWrap.innerHTML = mySlots.map((n) => `<span class="tk-my-slot-tag">${padSlot(n)}</span>`).join("");
+            } else {
+                myCard.style.display = "none";
+            }
+  // পুরস্কার তালিকা: কেবল অ্যাডমিন থেকে বসানো থাকলেই দেখাবে
+            const prizes = Array.isArray(poolData.prizes)
+                ? poolData.prizes.filter((p) => p && String(p.label || "").trim() && Number(p.amount || 0) > 0)
+                : [];
+            const prizesCard = document.getElementById("tkPrizesCard");
+            const prizeListBox = document.getElementById("tkPrizeListBox");
+
+            if (prizes.length > 0) {
+                prizesCard.style.display = "block";
+                prizeListBox.innerHTML = prizes.map((p) => `
+                    <div class="tk-prize-item">
+                        <span class="tk-prize-rank"><i class="fa-solid fa-award" style="color:#f59e0b;"></i> ${p.label}</span>
+                        <span class="tk-prize-amt">৳${Number(p.amount)}</span>
+                    </div>
+                `).join("");
+            } else {
+                prizesCard.style.display = "none";
+            }
+
+            // অফার ব্যানারসমূহ
+            const offerStack = document.getElementById("tkOfferStack");
+            const offersHtml = [];
+            if (poolData.freeOfferEnabled && Number(poolData.freeOfferBuyQty) > 0 && Number(poolData.freeOfferBonusQty) > 0) {
+                offersHtml.push(`
+                    <div class="tk-offer-chip tk-offer-free">
+                        <i class="fa-solid fa-gift"></i>
+                        <span>বিশেষ অফার: একসাথে ${poolData.freeOfferBuyQty}টি স্লট নিলে ${poolData.freeOfferBonusQty}টি স্লট সম্পূর্ণ ফ্রি!</span>
+                    </div>
+                `);
+            }
+            if (poolData.cashbackEnabled && Number(poolData.cashbackBuyQty) > 0 && Number(poolData.cashbackAmount) > 0) {
+                offersHtml.push(`
+                    <div class="tk-offer-chip tk-offer-cashback">
+                        <i class="fa-solid fa-coins"></i>
+                        <span>ক্যাশব্যাক অফার: একসাথে ${poolData.cashbackBuyQty}টি স্লট নিলেই সাথে সাথে ৳${poolData.cashbackAmount} ইনস্ট্যান্ট ক্যাশব্যাক!</span>
+                    </div>
+                `);
+            }
+            if (poolData.goldenCashbackEnabled && Number(poolData.goldenCashbackAmount) > 0) {
+                offersHtml.push(`
+                    <div class="tk-offer-chip tk-offer-cashback">
+                        <i class="fa-solid fa-star"></i>
+                        <span>লাকি স্লট সারপ্রাইজ: পুলের ভেতরে থাকা গোপন গোল্ডেন স্লট পেলেই ৳${poolData.goldenCashbackAmount} ইনস্ট্যান্ট বোনাস!</span>
+                    </div>
+                `);
+            }
+
+            if (offersHtml.length) {
+                offerStack.style.display = "flex";
+                offerStack.innerHTML = offersHtml.join("");
+            } else {
+                offerStack.style.display = "none";
+            }
+
+            // লাইভ টিকার
+            const logs = Array.isArray(poolData.recentLogs) ? poolData.recentLogs : [];
+            if (logs.length) {
+                const latest = logs[0];
+                document.getElementById("tkLiveTickerText").textContent =
+                    `${maskName(latest.name)} এইমাত্র ${latest.count}টি স্লট বুক করেছেন!`;
+            }
+
+            // বিজয়ী ফলাফল
+            const winners = Array.isArray(poolData.winners) ? poolData.winners : [];
+            const winnersCard = document.getElementById("tkWinnersCard");
+            const winnersBox = document.getElementById("tkWinnersListBox");
+            if (poolData.drawn && winners.length > 0) {
+                winnersCard.style.display = "block";
+                winnersBox.innerHTML = winners.map((w) => `
+                    <div class="tk-winner-card">
+                        <div>
+                            <div style="font-size:13px;font-weight:800;color:#92400e;">${w.rankLabel} — স্লট ${padSlot(w.slot)}</div>
+                            <div style="font-size:12px;font-weight:700;color:#78350f;">বিজয়ী: ${maskName(w.name)}</div>
+                        </div>
+                        <div style="font-size:14px;font-weight:800;color:#059669;">৳${Number(w.amount || 0)}</div>
+                    </div>
+                `).join("");
+            } else {
+                winnersCard.style.display = "none";
+            }
+
+            renderQuickPacks();
+            renderSlotGrid();
+            updateBuyButtonState();
+        }
+
+        async function handleBuySlots() {
+            if (!currentUser) {
+                showToast("অনুগ্রহ করে আগে লগইন করুন।");
+                return;
+            }
+            if (!poolData || poolData.enabled === false || poolData.drawn) {
+                showToast("এই রাউন্ডে আর স্লট কেনা যাবে না।");
+                return;
+            }
+            const chosen = Array.from(selectedSlots).sort((a, b) => a - b);
+            if (!chosen.length || isBuying) return;
+
+            isBuying = true;
+            updateBuyButtonState();
+
+            const userRef = doc(db, "users", currentUser.uid);
+
+            try {
+                const outcome = await runTransaction(db, async (tx) => {
+                    const [pSnap, uSnap] = await Promise.all([tx.get(poolRef), tx.get(userRef)]);
+                    if (!pSnap.exists()) throw new Error("পুল তথ্য পাওয়া যায়নি।");
+                    if (!uSnap.exists()) throw new Error("ইউজার তথ্য পাওয়া যায়নি।");
+
+                    const p = pSnap.data();
+                    const u = uSnap.data();
+
+                    if (p.enabled === false || p.drawn) {
+                        throw new Error("রাউন্ডটি ইতিমধ্যে বন্ধ বা ড্র হয়ে গেছে।");
+                    }
+
+                    const totalSlots = Number(p.totalSlots || 100);
+                    const slotPrice = Number(p.slotPrice || 50);
+                    const soldSlots = { ...(p.soldSlots || {}) };
+
+                    for (const num of chosen) {
+                        if (num < 1 || num > totalSlots || soldSlots[String(num)]) {
+                            throw new Error(`স্লট ${padSlot(num)} ইতিমধ্যে বিক্রি হয়ে গেছে। আবার বাছাই করুন।`);
+                        }
+                    }
+
+                    const totalCost = chosen.length * slotPrice;
+                    const currentBalance = Number(u.taskCash || 0);
+                    if (currentBalance < totalCost) {
+                        throw new Error("পর্যাপ্ত ব্যালেন্স নেই।");
+                    }
+
+                    // ফ্রি স্লট বরাদ্দ (খালি স্লট থেকে অটো যোগ হবে)
+                    const wantedFree = getFreeSlotsCount(chosen.length, p);
+                    const allocatedSlots = [...chosen];
+                    if (wantedFree > 0) {
+                        const chosenSet = new Set(chosen);
+                        for (let i = 1; i <= totalSlots && allocatedSlots.length < chosen.length + wantedFree; i++) {
+                            if (!soldSlots[String(i)] && !chosenSet.has(i)) {
+                                allocatedSlots.push(i);
+                            }
+                        }
+                    }
+
+                    const buyerName = u.name || u.fullName || u.username || currentUser.displayName || "ইউজার";
+                    const nowIso = new Date().toISOString();
+
+                    allocatedSlots.forEach((slotNum) => {
+                        soldSlots[String(slotNum)] = {
+                            uid: currentUser.uid,
+                            name: buyerName,
+                            at: nowIso
+                        };
+                    });
+
+                    // ইনস্ট্যান্ট ক্যাশব্যাক হিসাব (প্যাক ক্যাশব্যাক + গোল্ডেন স্লট)
+                    let instantBonus = getBatchCashback(chosen.length, p);
+                    const goldenList = Array.isArray(p.goldenSlots) ? p.goldenSlots.map(Number) : [];
+                    const goldenBonusEach = Number(p.goldenCashbackAmount || 0);
+                    let goldenHitCount = 0;
+
+                    if (p.goldenCashbackEnabled && goldenBonusEach > 0 && goldenList.length > 0) {
+                        allocatedSlots.forEach((s) => {
+                            if (goldenList.includes(s)) {
+                                instantBonus += goldenBonusEach;
+                                goldenHitCount += 1;
+                            }
+                        });
+                    }
+
+                    const updatedBalance = currentBalance - totalCost + instantBonus;
+                    const recentLogs = [
+                        { name: buyerName, count: allocatedSlots.length, at: nowIso },
+                        ...(Array.isArray(p.recentLogs) ? p.recentLogs : [])
+                    ].slice(0, 12);
+
+                    const updates = {
+                        soldSlots,
+                        recentLogs,
+                        updatedAt: serverTimestamp()
+                    };
+
+                    // ১০০% স্লট পূর্ণ হলে এবং অটো ড্র চালু থাকলে স্বয়ংক্রিয় ড্র
+                    const totalSoldNow = Object.keys(soldSlots).length;
+                    if (totalSoldNow >= totalSlots && p.autoDraw !== false) {
+                        const prizes = Array.isArray(p.prizes)
+                            ? p.prizes.filter((pr) => pr && String(pr.label || "").trim() && Number(pr.amount || 0) > 0)
+                            : [];
+                        const fixedWinners = p.fixedWinners || {};
+                        const availablePool = Object.keys(soldSlots).map(Number);
+                        const usedSlots = new Set();
+                        const winnersList = [];
+
+                        prizes.forEach((pr, idx) => {
+                            let pickedSlot = Number(fixedWinners[String(idx)] || 0);
+                            if (!pickedSlot || !soldSlots[String(pickedSlot)] || usedSlots.has(pickedSlot)) {
+                                const candidates = availablePool.filter((n) => !usedSlots.has(n));
+                                if (candidates.length > 0) {
+                                    pickedSlot = candidates[Math.floor(Math.random() * candidates.length)];
+                                }
+                            }
+                            if (pickedSlot && soldSlots[String(pickedSlot)]) {
+                                usedSlots.add(pickedSlot);
+                                winnersList.push({
+                                    rankIndex: idx,
+                                    rankLabel: pr.label,
+                                    amount: Number(pr.amount || 0),
+                                    slot: pickedSlot,
+                                    uid: soldSlots[String(pickedSlot)].uid,
+                                    name: soldSlots[String(pickedSlot)].name
+                                });
+                            }
+                        });
+
+                        updates.drawn = true;
+                        updates.winners = winnersList;
+                        updates.drawnAt = serverTimestamp();
+                    }
+
+                    tx.update(userRef, { taskCash: updatedBalance });
+                    tx.set(poolRef, updates, { merge: true });
+
+                    return {
+                        allocatedCount: allocatedSlots.length,
+                        freeReceived: allocatedSlots.length - chosen.length,
+                        instantBonus,
+                        goldenHitCount
+                    };
+                });
+
+                selectedSlots.clear();
+                let msg = `সফলভাবে ${outcome.allocatedCount}টি স্লট বুক হয়েছে!`;
+                if (outcome.freeReceived > 0) msg += ` (${outcome.freeReceived}টি ফ্রি স্লটসহ)`;
+                if (outcome.instantBonus > 0) msg += ` এবং ৳${outcome.instantBonus} ইনস্ট্যান্ট ক্যাশব্যাক যোগ হয়েছে!`;
+                showToast(msg);
+            } catch (err) {
+                showToast(err.message || "স্লট বুক করতে সমস্যা হয়েছে।");
+            } finally {
+                isBuying = false;
+                updateBuyButtonState();
+            }
+        }
+
+        document.getElementById("tkBuySlotsBtn").addEventListener("click", handleBuySlots);
+
+        onAuthStateChanged(auth, (user) => {
+            currentUser = user || null;
+            if (user) {
+                onSnapshot(doc(db, "users", user.uid), (snap) => {
+                    userProfile = snap.exists() ? snap.data() : {};
+                });
+            }
+            renderPoolUI();
+        });
+
+        onSnapshot(poolRef, (snap) => {
+            poolData = snap.exists() ? snap.data() : { enabled: false };
+            renderPoolUI();
+        });
+    </script>
+</body>
+</html>
