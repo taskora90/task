@@ -601,6 +601,88 @@
     </div>
 </a>
 
+
+
+
+<!-- এডমিন থেকে যুক্ত হওয়া ডাইনামিক বাটনগুলো এখানে বসবে -->
+<div id="tk-dynamic-buttons-container" style="display: contents;"></div>
+
+<script type="module">
+  import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+  import { getFirestore, collection, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+  const dynCfg = window.firebaseConfig || {
+    apiKey: "AIzaSyBITIN70jLaM8XCXhCjYKbg2uhdG6yFOS4",
+    authDomain: "taskora-b2b29.firebaseapp.com",
+    projectId: "taskora-b2b29",
+    storageBucket: "taskora-b2b29.firebasestorage.app",
+    messagingSenderId: "376297360134",
+    appId: "1:376297360134:web:ba6ab17055df42a8e36c87",
+    measurementId: "G-9803M7DPM5"
+  };
+
+  const dynApp = getApps().length ? getApps()[0] : initializeApp(dynCfg);
+  const dynDb = typeof db !== "undefined" ? db : getFirestore(dynApp);
+
+  function escapeHtml(str = "") {
+    return String(str).replace(/[&<>"']/g, (m) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[m]));
+  }
+
+  function renderDynamicButtons(items) {
+    const wrap = document.getElementById("tk-dynamic-buttons-container");
+    if (!wrap) return;
+
+    if (!items.length) {
+      wrap.innerHTML = "";
+      return;
+    }
+
+    wrap.innerHTML = items.map((btn) => {
+      const title = escapeHtml(btn.title || "নতুন বাটন");
+      const href = escapeHtml(btn.url || "#");
+      const color = /^#[0-9A-Fa-f]{6}$/.test(btn.color || "") ? btn.color : "#4f46e5";
+      const imageUrl = (btn.imageUrl || "").trim();
+      const firstChar = escapeHtml((btn.title || "T").trim().charAt(0).toUpperCase());
+
+      const badgeContent = imageUrl
+        ? `<img src="${escapeHtml(imageUrl)}" alt="${title}" style="width:100%;height:100%;object-fit:cover;border-radius:10px;display:block;" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';"><span style="display:none;font-weight:900;font-size:15px;">${firstChar}</span>`
+        : `<span style="font-weight:900;font-size:15px;letter-spacing:0.5px;">${firstChar}</span>`;
+
+      return `
+        <a href="${href}" class="tk-quick-link">
+          <div class="action-card" style="border-color:${color}33;">
+            <span class="tk-icon-badge" style="background:linear-gradient(135deg, ${color}, ${color}cc); box-shadow:0 5px 12px ${color}40;">
+              ${badgeContent}
+            </span>
+            <span class="tk-card-title">${title}</span>
+          </div>
+        </a>
+      `;
+    }).join("");
+  }
+
+  const q = query(collection(dynDb, "home_custom_buttons"), orderBy("createdAt", "asc"));
+  onSnapshot(q, (snap) => {
+    const list = [];
+    snap.forEach((docSnap) => {
+      const d = docSnap.data();
+      if (d.enabled !== false) {
+        list.push({ id: docSnap.id, ...d });
+      }
+    });
+    renderDynamicButtons(list);
+  }, () => {});
+</script>
+
+
+
+
+
+
+
+
 <a href="extra.html" class="tk-quick-link">
     <div class="action-card">
         <span class="tk-icon-badge tk-badge-extra"><i class="fa-solid fa-layer-group"></i></span>
