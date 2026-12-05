@@ -901,6 +901,93 @@
     loadNoticesFromFirebase();
 </script>
 
+
+
+
+
+
+<!-- হোম পেজ ফোটার গ্যালারি ফোল্ডার -->
+<style>
+  #tkHomeFooterFolder { margin-top: 14px; }
+  #tkHomeFooterFolder:empty { display: none; margin-top: 0; }
+  .tk-hff-card { border-radius: 16px; overflow: hidden; background: #fff; border: 1px solid #e5e7eb; box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06); }
+  .tk-hff-head { padding: 7px 13px; color: #fff; font-size: 13.5px; font-weight: 700; display: flex; align-items: center; gap: 7px; background: linear-gradient(90deg, #7c3aed, #ec4899); }
+  .tk-hff-box { position: relative; height: 190px; overflow: hidden; background: #111827; touch-action: pan-y; }
+  .tk-hff-track { display: flex; height: 100%; transition: transform 0.35s ease; }
+  .tk-hff-slide { min-width: 100%; height: 100%; position: relative; }
+  .tk-hff-slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .tk-hff-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 6px 11px; font-size: 12px; color: #fff; background: linear-gradient(transparent, rgba(0,0,0,0.72)); }
+  .tk-hff-dots { display: flex; justify-content: center; gap: 5px; padding: 7px; background: #fff; }
+  .tk-hff-dot { width: 6px; height: 6px; border-radius: 99px; border: none; background: #d1d5db; padding: 0; }
+  .tk-hff-dot.active { width: 16px; background: #7c3aed; }
+</style>
+<div id="tkHomeFooterFolder"></div>
+
+
+<script type="module">
+  import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+  import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+  const fbCfg = {
+    apiKey: "AIzaSyBITIN70jLaM8XCXhCjYKbg2uhdG6yFOS4",
+    authDomain: "taskora-b2b29.firebaseapp.com",
+    projectId: "taskora-b2b29",
+    storageBucket: "taskora-b2b29.firebasestorage.app",
+    messagingSenderId: "376297360134",
+    appId: "1:376297360134:web:ba6ab17055df42a8e36c87",
+    measurementId: "G-9803M7DPM5"
+  };
+
+  const db = window.tkExtraFirebase?.db || window.tkFirebase?.db || window.db ||
+    getFirestore(getApps().length ? getApps()[0] : initializeApp(fbCfg));
+
+  let timer = null, idx = 0, slides = [];
+  const wrap = document.getElementById("tkHomeFooterFolder");
+
+  function drawFooter(folder) {
+    clearInterval(timer); idx = 0; slides = [];
+    if (!folder || !Array.isArray(folder.slides) || !folder.slides.length) {
+      wrap.innerHTML = ""; return;
+    }
+    slides = folder.slides;
+    wrap.innerHTML = `
+      <div class="tk-hff-card">
+        <div class="tk-hff-head"><i class="fa-solid fa-folder-open"></i><span>${folder.name || ""}</span></div>
+        <div class="tk-hff-box" id="tkHffBox">
+          <div class="tk-hff-track" id="tkHffTrack">
+            ${slides.map(s => `<div class="tk-hff-slide"><img src="${s.url}" alt=""><div class="tk-hff-cap">${s.caption || ""}</div></div>`).join("")}
+          </div>
+        </div>
+        <div class="tk-hff-dots" id="tkHffDots">
+          ${slides.map((_, i) => `<span class="tk-hff-dot ${i === 0 ? "active" : ""}"></span>`).join("")}
+        </div>
+      </div>`;
+    if (slides.length > 1) {
+      timer = setInterval(() => {
+        idx = (idx + 1) % slides.length;
+        document.getElementById("tkHffTrack").style.transform = `translateX(-${idx * 100}%)`;
+        [...document.getElementById("tkHffDots").children].forEach((d, i) => d.classList.toggle("active", i === idx));
+      }, 3500);
+    }
+  }
+
+  try {
+    const cached = JSON.parse(localStorage.getItem("tk_taskora_photo_gallery_v1") || "[]");
+    drawFooter(cached.find(f => f && f.showOnHome === true) || null);
+  } catch (_) {}
+
+  onSnapshot(doc(db, "photo_gallery_system", "folders"), (snap) => {
+    const list = snap.exists() && Array.isArray(snap.data().folders) ? snap.data().folders : [];
+    try { localStorage.setItem("tk_taskora_photo_gallery_v1", JSON.stringify(list)); } catch (_) {}
+    drawFooter(list.find(f => f && f.showOnHome === true) || null);
+  });
+</script>
+
+
+
+
+
+
 <!-- ৫. বটম নেভিগেশন বার (৫টি মেনু) -->
 <nav class="bottom-nav tk-bottom-nav">
     <a href="#" class="nav-item active">
