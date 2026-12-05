@@ -641,6 +641,52 @@
         let selectedSlots = new Set();
         let isBuying = false;
 
+        let liveTickerIndex = 0;
+        let liveTickerTimer = null;
+        let currentTickerLogs = [];
+
+        function updateLiveTickerText() {
+            const tickerEl = document.getElementById("tkLiveTickerText");
+            if (!tickerEl) return;
+
+            if (!Array.isArray(currentTickerLogs) || currentTickerLogs.length === 0) {
+                tickerEl.textContent = "লাইভ স্লট বুকিং চলছে...";
+                return;
+            }
+
+            if (liveTickerIndex >= currentTickerLogs.length) {
+                liveTickerIndex = 0;
+            }
+
+            const item = currentTickerLogs[liveTickerIndex];
+            tickerEl.textContent = `${maskName(item.name)} এইমাত্র ${item.count}টি স্লট বুক করেছেন!`;
+            liveTickerIndex = (liveTickerIndex + 1) % currentTickerLogs.length;
+        }
+
+        function startLiveTickerRotation(logs) {
+            currentTickerLogs = Array.isArray(logs) ? logs : [];
+            if (liveTickerTimer) {
+                clearInterval(liveTickerTimer);
+                liveTickerTimer = null;
+            }
+
+            if (currentTickerLogs.length === 0) {
+                liveTickerIndex = 0;
+                updateLiveTickerText();
+                return;
+            }
+
+            if (liveTickerIndex >= currentTickerLogs.length) {
+                liveTickerIndex = 0;
+            }
+
+            updateLiveTickerText();
+
+            if (currentTickerLogs.length > 1) {
+                liveTickerTimer = setInterval(updateLiveTickerText, 3000);
+            }
+        }
+
         function showToast(msg) {
             const el = document.getElementById("tkPoolToast");
             if (!el) return;
@@ -912,11 +958,7 @@
             }
 
             const logs = Array.isArray(poolData.recentLogs) ? poolData.recentLogs : [];
-            if (logs.length) {
-                const latest = logs[0];
-                document.getElementById("tkLiveTickerText").textContent =
-                    `${maskName(latest.name)} এইমাত্র ${latest.count}টি স্লট বুক করেছেন!`;
-            }
+            startLiveTickerRotation(logs);
 
             const winners = Array.isArray(poolData.winners) ? poolData.winners : [];
             const winnersCard = document.getElementById("tkWinnersCard");
@@ -1027,7 +1069,7 @@
                     const recentLogs = [
                         { name: buyerName, count: allocatedSlots.length, at: nowIso },
                         ...(Array.isArray(p.recentLogs) ? p.recentLogs : [])
-                    ].slice(0, 12);
+                    ].slice(0, 20);
 
                     const updates = {
                         soldSlots,
