@@ -151,8 +151,7 @@
             color: #f3e8ff;
             font-weight: 600;
         }
-
-        .tk-countdown-grid {
+ .tk-countdown-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
             gap: 8px;
@@ -355,8 +354,7 @@
             line-height: 1.25;
             word-break: break-word;
         }
-
-        .tk-podium-1 .tk-prize-name {
+   .tk-podium-1 .tk-prize-name {
             font-size: 13px;
             color: #92400e;
         }
@@ -366,6 +364,7 @@
             grid-template-columns: repeat(2, 1fr);
             gap: 8px;
         }
+
         .tk-mini-prize-card {
             background: #f8faff;
             border: 1px solid #e0e7ff;
@@ -413,7 +412,8 @@
             color: var(--tk-text);
             line-height: 1.25;
         }
-   .tk-buy-card {
+
+        .tk-buy-card {
             background: linear-gradient(155deg, #f0fdfa 0%, #e6fffa 55%, #ccfbf1 100%);
             border-radius: 22px;
             padding: 16px;
@@ -533,6 +533,7 @@
             white-space: nowrap;
             box-shadow: 0 4px 10px rgba(16, 185, 129, 0.25);
         }
+
         .tk-winners-wrap {
             background: #ffffff;
             border-radius: 18px;
@@ -586,8 +587,7 @@
             border-radius: 8px;
             white-space: nowrap;
         }
-
-        .tk-modal-overlay {
+ .tk-modal-overlay {
             display: none;
             position: fixed;
             inset: 0;
@@ -869,7 +869,6 @@
     </style>
 </head>
 <body>
-
 <div class="tk-wrap">
 
     <div class="tk-topbar">
@@ -929,6 +928,7 @@
                 </div>
             </div>
         </div>
+
         <div class="tk-sec-head">
             <h2 class="tk-sec-title">
                 <span class="tk-sec-badge"><i class="fa-solid fa-gift"></i></span>
@@ -1128,7 +1128,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
 <script type="module">
-    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+  import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
     import {
         getFirestore, doc, getDoc, onSnapshot, collection, query, where,
@@ -1260,8 +1260,7 @@
             `;
         }).join("");
     }
-
-    function startCountdownLoop() {
+function startCountdownLoop() {
         if (countdownTimer) clearInterval(countdownTimer);
         const tick = () => {
             const targetMs = lotteryConfig.drawDate ? Date.parse(lotteryConfig.drawDate) : NaN;
@@ -1371,8 +1370,7 @@
             });
         });
     }
-
-    function renderWinnersList(winners) {
+function renderWinnersList(winners) {
         const container = document.getElementById("tkWinnersContainer");
         if (!container) return;
         const list = Array.isArray(winners) ? winners : [];
@@ -1526,8 +1524,7 @@
                 }
                 return "";
             };
-
-            const buyerName = findValueAfter("ক্রেতার নাম") || "-";
+const buyerName = findValueAfter("ক্রেতার নাম") || "-";
             const buyerPhone = findValueAfter("ফোন নম্বর") || "-";
             const buyerPkg = findValueAfter("বর্তমান প্যাকেজ") || "-";
             const ticketPrice = findValueAfter("টিকেট মূল্য") || "-";
@@ -1661,8 +1658,7 @@
                     console.warn("html2canvas fallback triggered:", h2cErr);
                 }
             }
-
-            if (!finalCanvas) {
+if (!finalCanvas) {
                 finalCanvas = buildFallbackTicketCanvas();
             }
 
@@ -1829,7 +1825,7 @@
             rollingText.textContent = "#TaskOra-*****";
         }
     }
-    document.getElementById("tkBuyTicketBtn").addEventListener("click", () => {
+document.getElementById("tkBuyTicketBtn").addEventListener("click", () => {
         if (lotteryConfig.isReset || isSalesClosed()) {
             alert("লটারি ক্রয়ের ডেট শেষ অথবা লটারি বন্ধ আছে।");
             return;
