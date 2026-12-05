@@ -1380,6 +1380,239 @@
   </script>
 
 
+
+
+<!-- ===== নতুন পার্ট: হোম বাটন ম্যানেজার ===== -->
+<style>
+  .tk-hbm-card {
+    background: #ffffff;
+    border: 1px solid #eceef2;
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.04);
+    margin-bottom: 14px;
+  }
+  .tk-hbm-field {
+    margin-bottom: 12px;
+  }
+  .tk-hbm-label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #141517;
+    margin-bottom: 5px;
+  }
+  .tk-hbm-input, .tk-hbm-select, .tk-hbm-textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 10px;
+    font-size: 13px;
+    font-family: inherit;
+    outline: none;
+    background: #ffffff;
+  }
+  .tk-hbm-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .tk-hbm-btn {
+    background: #16a34a;
+    color: #ffffff;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tk-hbm-btn.del {
+    background: #dc2626;
+    padding: 6px 10px;
+    font-size: 12px;
+  }
+  .tk-hbm-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #f9fafb;
+    margin-bottom: 8px;
+  }
+</style>
+
+<script type="module">
+  import { collection, addDoc, getDocs, deleteDoc, doc, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+  const { db } = window.tkFirebase;
+
+  const EXISTING_BUTTON_OPTIONS = [
+    { value: "অন্যান্য", label: "অন্যান্য (extra.html)-এর নিচে" },
+    { value: "ভিডিও নির্দেশিকা", label: "ভিডিও নির্দেশিকা (video.html)-এর নিচে" },
+    { value: "লোন", label: "লোন (loan.html)-এর নিচে" },
+    { value: "ম্যানেজার", label: "ম্যানেজার (manager.html)-এর নিচে" },
+    { value: "FAQ", label: "FAQ (faq.html)-এর নিচে" },
+    { value: "আমন্ত্রণ", label: "আমন্ত্রণ (invite.html)-এর নিচে" },
+    { value: "লাকি স্পিন 🔒", label: "লাকি স্পিন (lucky-spin.html)-এর নিচে" },
+    { value: "ডাউনলোড", label: "ডাউনলোড (APK)-এর নিচে" },
+    { value: "টাকা উত্তোলন", label: "টাকা উত্তোলন (withdraw.html)-এর নিচে" },
+    { value: "রিচার্জ", label: "রিচার্জ (recharge.html)-এর নিচে" },
+    { value: "__END__", label: "সব বাটনের সবার শেষে" }
+  ];
+
+  function escapeHtml(str = "") {
+    return String(str).replace(/[&<>"']/g, (m) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[m]));
+  }
+
+  async function renderSavedHomeButtons() {
+    const listBox = document.getElementById("tkHbmSavedList");
+    if (!listBox) return;
+    listBox.innerHTML = `<div style="font-size:12px;color:#6b7280;">তালিকা লোড হচ্ছে...</div>`;
+
+    try {
+      const q = query(collection(db, "home_custom_buttons"), orderBy("createdAt", "asc"));
+      const snap = await getDocs(q);
+      if (snap.empty) {
+        listBox.innerHTML = `<div style="font-size:12px;color:#6b7280;">এখনো কোনো কাস্টম বাটন যুক্ত করা হয়নি।</div>`;
+        return;
+      }
+
+      listBox.innerHTML = "";
+      snap.forEach((docSnap) => {
+        const d = docSnap.data();
+        const row = document.createElement("div");
+        row.className = "tk-hbm-item";
+        row.innerHTML = `
+          <div style="min-width:0;">
+            <div style="font-weight:700;font-size:13.5px;color:#141517;">${escapeHtml(d.title || "কাস্টম HTML বাটন")}</div>
+            <div style="font-size:11.5px;color:#6b7280;">বসবে: <b>${escapeHtml(d.insertAfter || "অন্যান্য")}</b>-এর নিচে • লিংক: ${escapeHtml(d.url || "Custom HTML")}</div>
+          </div>
+          <button type="button" class="tk-hbm-btn del">মুছুন</button>
+        `;
+        row.querySelector("button").addEventListener("click", async () => {
+          if (!confirm("এই বাটনটি মুছে ফেলতে চান?")) return;
+          await deleteDoc(doc(db, "home_custom_buttons", docSnap.id));
+          renderSavedHomeButtons();
+        });
+        listBox.appendChild(row);
+      });
+    } catch (e) {
+      listBox.innerHTML = `<div style="font-size:12px;color:#dc2626;">লোড করতে সমস্যা হয়েছে।</div>`;
+    }
+  }
+
+  window.tkRegisterFeature({
+    id: "homeButtonManager",
+    title: "হোম বাটন ম্যানেজার",
+    icon: "fa-plus-square",
+    badgeText: "Home",
+    renderRoom: (root) => {
+      const optionsHtml = EXISTING_BUTTON_OPTIONS
+        .map(o => `<option value="${escapeHtml(o.value)}">${escapeHtml(o.label)}</option>`)
+        .join("");
+
+      root.innerHTML = `
+        <div class="tk-hbm-card">
+          <div class="tk-hbm-field">
+            <label class="tk-hbm-label">কোন বাটনের নিচে বসবে? *</label>
+            <select id="tkHbmInsertAfter" class="tk-hbm-select">
+              ${optionsHtml}
+            </select>
+          </div>
+
+          <div class="tk-hbm-row tk-hbm-field">
+            <div style="flex:2;">
+              <label class="tk-hbm-label">বাটনের নাম</label>
+              <input type="text" id="tkHbmTitle" class="tk-hbm-input" placeholder="যেমন: মেগা অফার">
+            </div>
+            <div style="flex:1;">
+              <label class="tk-hbm-label">কালার</label>
+              <input type="color" id="tkHbmColor" value="#4f46e5" style="width:100%;height:40px;border:1px solid #d1d5db;border-radius:10px;cursor:pointer;">
+            </div>
+          </div>
+
+          <div class="tk-hbm-row tk-hbm-field">
+            <div style="flex:1;">
+              <label class="tk-hbm-label">বাটনের লিংক (URL)</label>
+              <input type="text" id="tkHbmUrl" class="tk-hbm-input" placeholder="যেমন: offer.html">
+            </div>
+            <div style="flex:1;">
+              <label class="tk-hbm-label">ইমেজ লিংক (ঐচ্ছিক)</label>
+              <input type="text" id="tkHbmImg" class="tk-hbm-input" placeholder="খালি রাখলে নামের ডিজাইন হবে">
+            </div>
+          </div>
+
+          <div class="tk-hbm-field">
+            <label class="tk-hbm-label">অথবা সরাসরি বাটনের কাস্টম HTML (ঐচ্ছিক)</label>
+            <textarea id="tkHbmCustomHtml" rows="4" class="tk-hbm-textarea" placeholder='<a href="offer.html" class="tk-quick-link"><div class="action-card"><span class="tk-icon-badge" style="background:#8b5cf6;"><i class="fa-solid fa-gift"></i></span><span class="tk-card-title">মেগা অফার</span></div></a>'></textarea>
+          </div>
+
+          <button type="button" id="tkHbmSaveBtn" class="tk-hbm-btn">হোমপেজে বাটন যুক্ত করুন</button>
+          <div id="tkHbmMsg" style="margin-top:8px;font-size:12px;font-weight:700;"></div>
+        </div>
+
+        <div class="tk-hbm-card">
+          <div style="font-weight:700;font-size:14px;margin-bottom:10px;color:#141517;">বর্তমান যুক্ত করা কাস্টম বাটনসমূহ</div>
+          <div id="tkHbmSavedList"></div>
+        </div>
+      `;
+
+      document.getElementById("tkHbmSaveBtn").addEventListener("click", async () => {
+        const insertAfter = document.getElementById("tkHbmInsertAfter").value;
+        const title = document.getElementById("tkHbmTitle").value.trim();
+        const color = document.getElementById("tkHbmColor").value;
+        const url = document.getElementById("tkHbmUrl").value.trim();
+        const imageUrl = document.getElementById("tkHbmImg").value.trim();
+        const customHtml = document.getElementById("tkHbmCustomHtml").value.trim();
+        const msgEl = document.getElementById("tkHbmMsg");
+
+        if (!customHtml && (!title || !url)) {
+          msgEl.style.color = "#dc2626";
+          msgEl.textContent = "নাম ও লিংক দিন, অথবা সরাসরি কাস্টম HTML লিখুন।";
+          return;
+        }
+
+        try {
+          await addDoc(collection(db, "home_custom_buttons"), {
+            insertAfter,
+            title: title || "কাস্টম বাটন",
+            color,
+            url: url || "#",
+            imageUrl,
+            customHtml,
+            enabled: true,
+            createdAt: serverTimestamp()
+          });
+          document.getElementById("tkHbmTitle").value = "";
+          document.getElementById("tkHbmUrl").value = "";
+          document.getElementById("tkHbmImg").value = "";
+          document.getElementById("tkHbmCustomHtml").value = "";
+          msgEl.style.color = "#16a34a";
+          msgEl.textContent = "বাটন সফলভাবে যুক্ত হয়েছে!";
+          renderSavedHomeButtons();
+        } catch (err) {
+          msgEl.style.color = "#dc2626";
+          msgEl.textContent = "সেভ করতে সমস্যা হয়েছে: " + err.message;
+        }
+      });
+    },
+    onOpen: () => renderSavedHomeButtons()
+  });
+</script>
+
+
+
+
+
+
+
+
   <!-- ===== পার্ট ৩.১: ইউজার ডিটেলস ===== -->
   <style>
     .tk-us-search {
