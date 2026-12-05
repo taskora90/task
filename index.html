@@ -872,6 +872,89 @@
     </a>
 </nav>
 
+<script type="module">
+  import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+  import { getFirestore, collection, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+  const navBtnCfg = window.firebaseConfig || {
+    apiKey: "AIzaSyBITIN70jLaM8XCXhCjYKbg2uhdG6yFOS4",
+    authDomain: "taskora-b2b29.firebaseapp.com",
+    projectId: "taskora-b2b29",
+    storageBucket: "taskora-b2b29.firebasestorage.app",
+    messagingSenderId: "376297360134",
+    appId: "1:376297360134:web:ba6ab17055df42a8e36c87",
+    measurementId: "G-9803M7DPM5"
+  };
+
+  const navBtnApp = getApps().length ? getApps()[0] : initializeApp(navBtnCfg);
+  const navBtnDb = typeof db !== "undefined" ? db : getFirestore(navBtnApp);
+
+  function escNav(str = "") {
+    return String(str).replace(/[&<>"']/g, (m) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[m]));
+  }
+
+  function buildBottomNavItem(btn) {
+    const a = document.createElement("a");
+    a.href = escNav(btn.url || "#");
+    a.className = "nav-item";
+    a.setAttribute("data-tk-dynamic-nav", "1");
+
+    const title = escNav(btn.title || "নতুন");
+    const color = /^#[0-9A-Fa-f]{6}$/.test(btn.color || "") ? btn.color : "#4f46e5";
+    const imgUrl = (btn.imageUrl || "").trim();
+    const firstChar = escNav((btn.title || "T").trim().charAt(0).toUpperCase());
+
+    const iconHtml = imgUrl
+      ? `<img src="${escNav(imgUrl)}" alt="${title}" style="width:18px;height:18px;border-radius:5px;object-fit:cover;display:block;" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-block';"><span style="display:none;font-weight:900;font-size:12px;color:${color};">${firstChar}</span>`
+      : `<span style="display:inline-block;width:18px;height:18px;line-height:18px;text-align:center;border-radius:5px;background:${color}22;color:${color};font-weight:900;font-size:11px;">${firstChar}</span>`;
+
+    a.innerHTML = `${iconHtml}<span>${title}</span>`;
+    return a;
+  }
+
+  function findNavAnchor(navEl, afterLabel) {
+    if (!afterLabel || afterLabel === "__NAV_END__") return null;
+    const items = Array.from(navEl.querySelectorAll(":scope > a.nav-item:not([data-tk-dynamic-nav='1'])"));
+    return items.find((item) => {
+      const txt = (item.querySelector("span")?.textContent || "").trim();
+      return txt === afterLabel.trim();
+    }) || null;
+  }
+
+  function renderDynamicBottomNav(items) {
+    const navEl = document.querySelector("nav.bottom-nav.tk-bottom-nav");
+    if (!navEl) return;
+
+    navEl.querySelectorAll("[data-tk-dynamic-nav='1']").forEach((el) => el.remove());
+
+    items.forEach((btn) => {
+      if (!btn.insertAfter || !String(btn.insertAfter).startsWith("NAV:")) return;
+      const targetName = String(btn.insertAfter).replace(/^NAV:/, "");
+      const el = buildBottomNavItem(btn);
+      const anchor = findNavAnchor(navEl, targetName);
+      if (anchor && anchor.parentNode === navEl) {
+        anchor.insertAdjacentElement("afterend", el);
+      } else {
+        navEl.appendChild(el);
+      }
+    });
+  }
+
+  const navQ = query(collection(navBtnDb, "home_custom_buttons"), orderBy("createdAt", "asc"));
+  onSnapshot(navQ, (snap) => {
+    const list = [];
+    snap.forEach((d) => {
+      const data = d.data();
+      if (data.enabled !== false) list.push({ id: d.id, ...data });
+    });
+    renderDynamicBottomNav(list);
+  }, () => {});
+</script>
+
+
+
 <script src="script.js"></script>
 
 
