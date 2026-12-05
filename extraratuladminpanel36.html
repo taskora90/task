@@ -1164,7 +1164,6 @@ async function loadExtraAdminRoom() {
   </script>
 
 
-
 <!-- ===== ব্লক: লটারি কন্ট্রোল ===== -->
 <script type="module">
   import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
@@ -1516,12 +1515,14 @@ async function loadExtraAdminRoom() {
       const selectedRank = Number(document.getElementById("tkLotLiveRankInput").value) || 1;
       const presetToken = document.getElementById("tkLotPresetWinnerSelect").value;
       const poolTokens = soldTicketsCache.map((t) => t.token);
+      const spinTriggerId = Date.now();
 
       await setDoc(liveRef, {
         isLive: true,
         roundId: lotConfig.roundId || "round_1",
         selectedRank,
         status: "spinning",
+        spinTriggerId,
         totalTicketsCount: poolTokens.length,
         poolTokens,
         updatedAt: serverTimestamp()
@@ -1553,6 +1554,7 @@ async function loadExtraAdminRoom() {
           roundId: lotConfig.roundId || "round_1",
           selectedRank,
           status: "revealed",
+          spinTriggerId,
           totalTicketsCount: poolTokens.length,
           poolTokens,
           winnerToken: chosen.token,
