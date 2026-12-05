@@ -755,7 +755,7 @@
         });
     </script>
 
-    <!-- ৪. ফায়ারবেস ডাইনামিক নোটিশ বোর্ড সেকশন (পপআপ মডাল স্টাইল ও সঠিক পজিশন) -->
+   <!-- ৪. ফায়ারবেস ডাইনামিক নোটিশ বোর্ড সেকশন (পপআপ মডাল স্টাইল ও সঠিক পজিশন) -->
     <div id="notice-board-container" class="tk-notice-wrap">
 
         <!-- নোটিশ লিস্ট হেডার ও কার্ডস -->
@@ -765,7 +765,7 @@
                 <h3>TaskOra জরুরি নোটিশ</h3>
             </div>
 
-            <div id="notice-cards-wrapper" style="display: flex; flex-direction: column; gap: 10px;">
+            <div id="notice-cards-wrapper" style="display: flex; flex-direction: column; gap: 10px; max-height: 275px; overflow-y: auto; padding-right: 4px; -webkit-overflow-scrolling: touch;">
                 <div style="color: #5c6784; font-size: 13px; background: #f8faff; padding: 12px 15px; border-radius: 10px; border: 1px solid #e2e8f0;">নোটিশ লোড হচ্ছে...</div>
             </div>
         </div>
@@ -795,6 +795,72 @@
 
     let fetchedNotices = [];
 
+    function getReadStorageKey() {
+        const uid =
+            window.tkCurrentUser?.uid ||
+            window.currentUser?.uid ||
+            localStorage.getItem("tk_uid") ||
+            "guest";
+        return `tk_read_notices_${uid}`;
+    }
+
+    function getReadNoticeIds() {
+        try {
+            const raw = localStorage.getItem(getReadStorageKey());
+            const parsed = raw ? JSON.parse(raw) : [];
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (_) {
+            return [];
+        }
+    }
+
+    function markNoticeAsRead(id) {
+        const readIds = new Set(getReadNoticeIds());
+        readIds.add(id);
+        try {
+            localStorage.setItem(getReadStorageKey(), JSON.stringify([...readIds]));
+        } catch (_) {}
+    }
+
+    function renderNoticeCards() {
+        const wrapper = document.getElementById('notice-cards-wrapper');
+        if (!wrapper) return;
+
+        wrapper.innerHTML = '';
+
+        if (!fetchedNotices.length) {
+            wrapper.innerHTML = '<div style="color: #5c6784; font-size: 13px; background: #f8faff; padding: 12px; border-radius: 10px; border: 1px solid #e2e8f0;">কোনো নোটিশ পাওয়া যায়নি।</div>';
+            return;
+        }
+
+        const readIds = new Set(getReadNoticeIds());
+
+        fetchedNotices.forEach((notice) => {
+            const isUnread = !readIds.has(notice.id);
+            const card = document.createElement('div');
+            card.className = 'notice-card';
+            if (isUnread) {
+                card.style.borderLeft = '4px solid #e11d48';
+                card.style.background = '#fffafa';
+            }
+
+            const unreadBadge = isUnread
+                ? `<span style="background: #fee2e2; color: #e11d48; font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 999px; white-space: nowrap;">আনরিড</span>`
+                : '';
+
+            card.innerHTML = `
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 5px;">
+                    <div style="font-size: 13.5px; font-weight: 800; color: #18203a;">${notice.title}</div>
+                    ${unreadBadge}
+                </div>
+                <div style="font-size: 11.5px; color: #4f46e5; font-weight: 700;"><i class="fa-regular fa-calendar" style="margin-right: 4px;"></i> তারিখ: ${notice.date}</div>
+            `;
+
+            card.onclick = () => window.openNoticeModal(notice.id);
+            wrapper.appendChild(card);
+        });
+    }
+
     async function loadNoticesFromFirebase() {
         const wrapper = document.getElementById('notice-cards-wrapper');
 
@@ -803,27 +869,11 @@
             const querySnapshot = await getDocs(q);
 
             fetchedNotices = [];
-            wrapper.innerHTML = '';
-
-            if (querySnapshot.empty) {
-                wrapper.innerHTML = '<div style="color: #5c6784; font-size: 13px; background: #f8faff; padding: 12px; border-radius: 10px; border: 1px solid #e2e8f0;">কোনো নোটিশ পাওয়া যায়নি।</div>';
-                return;
-            }
-
             querySnapshot.forEach((doc) => {
-                const notice = { id: doc.id, ...doc.data() };
-                fetchedNotices.push(notice);
-
-                const card = document.createElement('div');
-                card.className = 'notice-card';
-                card.innerHTML = `
-                    <div style="font-size: 13.5px; font-weight: 800; color: #18203a; margin-bottom: 5px;">${notice.title}</div>
-                    <div style="font-size: 11.5px; color: #4f46e5; font-weight: 700;"><i class="fa-regular fa-calendar" style="margin-right: 4px;"></i> তারিখ: ${notice.date}</div>
-                `;
-
-                card.onclick = () => window.openNoticeModal(notice.id);
-                wrapper.appendChild(card);
+                fetchedNotices.push({ id: doc.id, ...doc.data() });
             });
+
+            renderNoticeCards();
         } catch (error) {
             console.error("Notice load error: ", error);
             wrapper.innerHTML = `<div style="color: #e11d48; font-size: 12px; background: #fff1f2; padding: 10px; border-radius: 8px; border: 1px solid #fecdd3;">লোড করতে সমস্যা হয়েছে: ${error.message}</div>`;
@@ -833,6 +883,9 @@
     window.openNoticeModal = function(id) {
         const notice = fetchedNotices.find(n => n.id === id);
         if (!notice) return;
+
+        markNoticeAsRead(id);
+        renderNoticeCards();
 
         document.getElementById('modal-title').innerText = notice.title;
         document.getElementById('modal-date').innerText = "প্রকাশের তারিখ: " + notice.date;
