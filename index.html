@@ -603,15 +603,11 @@
 
 
 
-
-<!-- এডমিন থেকে যুক্ত হওয়া ডাইনামিক বাটনগুলো এখানে বসবে -->
-<div id="tk-dynamic-buttons-container" style="display: contents;"></div>
-
 <script type="module">
   import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
   import { getFirestore, collection, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-  const dynCfg = window.firebaseConfig || {
+  const hbmCfg = window.firebaseConfig || {
     apiKey: "AIzaSyBITIN70jLaM8XCXhCjYKbg2uhdG6yFOS4",
     authDomain: "taskora-b2b29.firebaseapp.com",
     projectId: "taskora-b2b29",
@@ -621,8 +617,8 @@
     measurementId: "G-9803M7DPM5"
   };
 
-  const dynApp = getApps().length ? getApps()[0] : initializeApp(dynCfg);
-  const dynDb = typeof db !== "undefined" ? db : getFirestore(dynApp);
+  const hbmApp = getApps().length ? getApps()[0] : initializeApp(hbmCfg);
+  const hbmDb = typeof db !== "undefined" ? db : getFirestore(hbmApp);
 
   function escapeHtml(str = "") {
     return String(str).replace(/[&<>"']/g, (m) => ({
@@ -630,40 +626,70 @@
     }[m]));
   }
 
-  function renderDynamicButtons(items) {
-    const wrap = document.getElementById("tk-dynamic-buttons-container");
-    if (!wrap) return;
-
-    if (!items.length) {
-      wrap.innerHTML = "";
-      return;
+  function buildButtonElement(btn) {
+    if (btn.customHtml && btn.customHtml.trim()) {
+      const temp = document.createElement("div");
+      temp.innerHTML = btn.customHtml.trim();
+      const el = temp.firstElementChild;
+      if (el) {
+        el.setAttribute("data-tk-dynamic-btn", "1");
+        return el;
+      }
     }
 
-    wrap.innerHTML = items.map((btn) => {
-      const title = escapeHtml(btn.title || "নতুন বাটন");
-      const href = escapeHtml(btn.url || "#");
-      const color = /^#[0-9A-Fa-f]{6}$/.test(btn.color || "") ? btn.color : "#4f46e5";
-      const imageUrl = (btn.imageUrl || "").trim();
-      const firstChar = escapeHtml((btn.title || "T").trim().charAt(0).toUpperCase());
+    const title = escapeHtml(btn.title || "নতুন বাটন");
+    const href = escapeHtml(btn.url || "#");
+    const color = /^#[0-9A-Fa-f]{6}$/.test(btn.color || "") ? btn.color : "#4f46e5";
+    const imageUrl = (btn.imageUrl || "").trim();
+    const firstChar = escapeHtml((btn.title || "T").trim().charAt(0).toUpperCase());
 
-      const badgeContent = imageUrl
-        ? `<img src="${escapeHtml(imageUrl)}" alt="${title}" style="width:100%;height:100%;object-fit:cover;border-radius:10px;display:block;" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';"><span style="display:none;font-weight:900;font-size:15px;">${firstChar}</span>`
-        : `<span style="font-weight:900;font-size:15px;letter-spacing:0.5px;">${firstChar}</span>`;
+    const badgeContent = imageUrl
+      ? `<img src="${escapeHtml(imageUrl)}" alt="${title}" style="width:100%;height:100%;object-fit:cover;border-radius:10px;display:block;" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';"><span style="display:none;font-weight:900;font-size:15px;">${firstChar}</span>`
+      : `<span style="font-weight:900;font-size:15px;letter-spacing:0.5px;">${firstChar}</span>`;
 
-      return `
-        <a href="${href}" class="tk-quick-link">
-          <div class="action-card" style="border-color:${color}33;">
-            <span class="tk-icon-badge" style="background:linear-gradient(135deg, ${color}, ${color}cc); box-shadow:0 5px 12px ${color}40;">
-              ${badgeContent}
-            </span>
-            <span class="tk-card-title">${title}</span>
-          </div>
-        </a>
-      `;
-    }).join("");
+    const link = document.createElement("a");
+    link.href = href;
+    link.className = "tk-quick-link";
+    link.setAttribute("data-tk-dynamic-btn", "1");
+    link.innerHTML = `
+      <div class="action-card" style="border-color:${color}33;">
+        <span class="tk-icon-badge" style="background:linear-gradient(135deg, ${color}, ${color}cc); box-shadow:0 5px 12px ${color}40;">
+          ${badgeContent}
+        </span>
+        <span class="tk-card-title">${title}</span>
+      </div>
+    `;
+    return link;
   }
 
-  const q = query(collection(dynDb, "home_custom_buttons"), orderBy("createdAt", "asc"));
+  function findTargetAfterLink(gridEl, targetLabel) {
+    if (!targetLabel || targetLabel === "__END__") return null;
+    const links = Array.from(gridEl.querySelectorAll(":scope > a.tk-quick-link:not([data-tk-dynamic-btn='1'])"));
+    const match = links.find((a) => {
+      const t = (a.querySelector(".tk-card-title")?.textContent || "").trim();
+      return t === targetLabel.trim();
+    });
+    return match || null;
+  }
+
+  function renderPositionedButtons(items) {
+    const gridEl = document.querySelector("section.quick-actions.tk-actions-grid");
+    if (!gridEl) return;
+
+    gridEl.querySelectorAll("[data-tk-dynamic-btn='1']").forEach((el) => el.remove());
+
+    items.forEach((btn) => {
+      const el = buildButtonElement(btn);
+      const anchor = findTargetAfterLink(gridEl, btn.insertAfter);
+      if (anchor && anchor.parentNode === gridEl) {
+        anchor.insertAdjacentElement("afterend", el);
+      } else {
+        gridEl.appendChild(el);
+      }
+    });
+  }
+
+  const q = query(collection(hbmDb, "home_custom_buttons"), orderBy("createdAt", "asc"));
   onSnapshot(q, (snap) => {
     const list = [];
     snap.forEach((docSnap) => {
@@ -672,10 +698,9 @@
         list.push({ id: docSnap.id, ...d });
       }
     });
-    renderDynamicButtons(list);
+    renderPositionedButtons(list);
   }, () => {});
 </script>
-
 
 
 
