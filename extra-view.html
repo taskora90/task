@@ -266,11 +266,12 @@
         </a>
     </nav>
 
-    <script>
+        <script>
         (async () => {
             const params = new URLSearchParams(window.location.search);
             const rawPage = (params.get("page") || "").trim();
             const title = (params.get("title") || "ফিচার").trim();
+            const forceExtraView = params.get("extraView") === "1";
 
             document.getElementById("tkViewHeaderTitle").textContent = title;
             document.title = `${title} - TaskOra TasK`;
@@ -291,7 +292,7 @@
                 `;
             }
 
-            if (!rawPage || rawPage === "#") {
+            if (forceExtraView || !rawPage || rawPage === "#") {
                 showNotAddedMessage();
                 return;
             }
@@ -319,5 +320,6 @@
             }
         })();
     </script>
+
 </body>
 </html>
