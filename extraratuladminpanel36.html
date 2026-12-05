@@ -597,6 +597,140 @@ async function loadExtraAdminRoom() {
 
 
 
+<!-- ===== ব্লক: এক্সট্রা বাটন ভিউ কন্ট্রোল ===== -->
+<script type="module">
+  import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+  import {
+    getFirestore,
+    doc,
+    getDoc,
+    setDoc,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+  const fallbackConfig = {
+    apiKey: "AIzaSyBITIN70jLaM8XCXhCjYKbg2uhdG6yFOS4",
+    authDomain: "taskora-b2b29.firebaseapp.com",
+    projectId: "taskora-b2b29",
+    storageBucket: "taskora-b2b29.firebasestorage.app",
+    messagingSenderId: "376297360134",
+    appId: "1:376297360134:web:ba6ab17055df42a8e36c87",
+    measurementId: "G-9803M7DPM5"
+  };
+
+  function getExtraBtnDb() {
+    if (window.tkExtraFirebase && window.tkExtraFirebase.db) return window.tkExtraFirebase.db;
+    if (window.tkFirebase && window.tkFirebase.db) return window.tkFirebase.db;
+    if (window.db) return window.db;
+    const app = getApps().length ? getApps()[0] : initializeApp(fallbackConfig);
+    return getFirestore(app);
+  }
+
+  const db = getExtraBtnDb();
+  const extraBtnRef = doc(db, "admin_settings", "extra_buttons");
+
+  let extraBtnDoc = {
+    buttons: []
+  };
+
+  function escapeExtraText(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  async function saveExtraBtnFlags() {
+    try {
+      await setDoc(extraBtnRef, {
+        buttons: extraBtnDoc.buttons || [],
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+    } catch (err) {
+      console.error("Extra button view save error:", err);
+    }
+  }
+
+  async function loadExtraBtnAdminData() {
+    try {
+      const snap = await getDoc(extraBtnRef);
+      if (snap.exists()) {
+        const data = snap.data() || {};
+        extraBtnDoc = {
+          ...data,
+          buttons: Array.isArray(data.buttons) ? data.buttons : []
+        };
+      } else {
+        extraBtnDoc = { buttons: [] };
+      }
+    } catch (err) {
+      console.error("Extra button load error:", err);
+      extraBtnDoc = { buttons: [] };
+    }
+    renderExtraBtnListAdmin();
+  }
+
+  function renderExtraBtnListAdmin() {
+    const box = document.getElementById("tkExtraBtnFlagsList");
+    if (!box) return;
+
+    const list = Array.isArray(extraBtnDoc.buttons) ? extraBtnDoc.buttons : [];
+    if (!list.length) {
+      box.innerHTML = `<div class="tk-ln-card" style="font-size:12.5px;color:var(--muted);">এখনো কোনো এক্সট্রা বাটন তৈরি করা হয়নি।</div>`;
+      return;
+    }
+
+    box.innerHTML = list.map((btn, idx) => {
+      const title = btn.title || `বাটন ${idx + 1}`;
+      const link = btn.link || "#";
+      const isExtraView = Boolean(btn.showExtraView);
+      return `
+        <div class="tk-ln-card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <div style="min-width:0;">
+            <div style="font-weight:800;font-size:13.5px;word-break:break-word;">${escapeExtraText(title)}</div>
+            <div style="font-size:11.5px;color:var(--muted);word-break:break-all;">${escapeExtraText(link)}</div>
+            <label style="display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:12px;font-weight:700;color:#4f46e5;cursor:pointer;">
+              <input type="checkbox" class="tk-extra-view-check" data-idx="${idx}" ${isExtraView ? "checked" : ""} style="width:15px;height:15px;">
+              <span>এক্সট্রা ভিউ দেখান (টিক দিলে কোড/পেজের বদলে স্ট্যাটাস ভিউ দেখাবে)</span>
+            </label>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    box.querySelectorAll(".tk-extra-view-check").forEach((chk) => {
+      chk.addEventListener("change", async () => {
+        const idx = Number(chk.getAttribute("data-idx"));
+        if (!Array.isArray(extraBtnDoc.buttons) || !extraBtnDoc.buttons[idx]) return;
+        extraBtnDoc.buttons[idx] = {
+          ...extraBtnDoc.buttons[idx],
+          showExtraView: chk.checked
+        };
+        await saveExtraBtnFlags();
+      });
+    });
+  }
+  function renderExtraBtnRoom(root) {
+    root.innerHTML = `
+      <div class="tk-ln-card">
+        <div style="font-weight:800;font-size:14px;margin-bottom:4px;">বাটন অনুযায়ী এক্সট্রা ভিউ সেটিংস</div>
+        <div style="font-size:12px;color:var(--muted);">যে বাটনে টিক দেবেন, ক্লিক করলে বসানো কোড/পেজের বদলে এক্সট্রা ভিউ স্ট্যাটাস কার্ড দেখাবে। টিক না থাকলে বসানো কোড/পেজের ডিজাইনই দেখাবে।</div>
+      </div>
+      <div id="tkExtraBtnFlagsList"></div>
+    `;
+    renderExtraBtnListAdmin();
+  }
+
+  window.tkExtraRegisterFeature({
+    id: "extraButtonViewControl",
+    title: "এক্সট্রা বাটন ভিউ",
+    icon: "fa-layer-group",
+    renderRoom: renderExtraBtnRoom,
+    onOpen: loadExtraBtnAdminData
+  });
+</script>
+
 
 
 
