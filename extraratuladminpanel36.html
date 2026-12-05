@@ -1957,13 +1957,14 @@ async function loadExtraAdminRoom() {
 </script>
 
 
-
 <!-- ===== ব্লক: ফ্ল্যাশ স্লট পুল কন্ট্রোল ===== -->
 <script type="module">
   import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
   import {
     getFirestore,
     doc,
+    collection,
+    addDoc,
     getDoc,
     setDoc,
     runTransaction,
@@ -2134,6 +2135,7 @@ async function loadExtraAdminRoom() {
 
     calcAdminProfitPreview();
   }
+
   function paintSlotPoolAdminUI() {
     const elEnabled = document.getElementById("tkSpEnabled");
     if (!elEnabled) return;
@@ -2218,7 +2220,7 @@ async function loadExtraAdminRoom() {
     const statusEl = document.getElementById("tkSpStatusMsg");
     try {
       await saveSlotPoolConfig();
-      await runTransaction(db, async (tx) => {
+      const drawResult = await runTransaction(db, async (tx) => {
         const snap = await tx.get(poolRef);
         if (!snap.exists()) throw new Error("পুল পাওয়া যায়নি।");
         const p = snap.data();
@@ -2263,7 +2265,6 @@ async function loadExtraAdminRoom() {
           }
         }
 
-        // বিজয়ীদের TaskCash-এ পুরস্কার যোগ করা
         for (const uid of Object.keys(userCredits)) {
           const uRef = doc(db, "users", uid);
           const uSnap = await tx.get(uRef);
@@ -2278,7 +2279,24 @@ async function loadExtraAdminRoom() {
           winners: winnersList,
           drawnAt: serverTimestamp()
         }, { merge: true });
+
+        return {
+          roundNumber: Number(p.roundNumber || 1),
+          winnersList
+        };
       });
+
+      for (const w of drawResult.winnersList) {
+        if (w.uid && Number(w.amount || 0) > 0) {
+          await addDoc(collection(db, "users", w.uid, "slotPoolHistory"), {
+            type: "pool_prize",
+            title: `স্লট পুল — ${w.rankLabel}`,
+            desc: `রাউন্ড #${drawResult.roundNumber} — স্লট #${w.slot} বিজয়ী`,
+            amount: Number(w.amount),
+            timestamp: serverTimestamp()
+          });
+        }
+      }
 
       if (statusEl) statusEl.textContent = "ড্র সম্পন্ন হয়েছে এবং বিজয়ীদের পুরস্কার যুক্ত হয়েছে!";
       await loadSlotPoolAdmin();
@@ -2431,7 +2449,6 @@ async function loadExtraAdminRoom() {
     onOpen: loadSlotPoolAdmin
   });
 </script>
-
 
 
 
