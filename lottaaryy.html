@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -869,6 +868,67 @@
         }
     </style>
 </head>
+<body>
+
+<div class="tk-wrap">
+
+    <div class="tk-topbar">
+        <a href="index.html" class="tk-back-btn"><i class="fa-solid fa-arrow-left"></i></a>
+        <div class="tk-topbar-title">
+            <i class="fa-solid fa-trophy" style="color: #f59e0b;"></i>
+            <span>TaskOra লটারি</span>
+        </div>
+        <span id="tkLotteryStatusPill" class="tk-status-pill status-open">
+            <i class="fa-solid fa-circle" style="font-size: 8px;"></i> লটারি চলছে
+        </span>
+    </div>
+
+    <div id="tkResetNoticeBox" class="tk-reset-banner">
+        <h3><i class="fa-solid fa-calendar-check"></i> বর্তমান কোন লটারি নাই</h3>
+        <p id="tkNextLotteryDateText">শীঘ্রই নতুন লটারি দেওয়া হবে।</p>
+    </div>
+
+    <div id="tkMainLotteryContent">
+
+        <div class="tk-hero-card">
+            <span class="tk-hero-badge"><i class="fa-solid fa-crown"></i> মেগা পুরস্কার উৎসব</span>
+            <h1 id="tkLotteryTitle" class="tk-hero-title">লটারি মেগা ড্র</h1>
+            <p class="tk-hero-sub">ড্র ফলাফলের আর মাত্র বাকি</p>
+
+            <div class="tk-countdown-grid">
+                <div class="tk-cd-box">
+                    <span id="cdDays" class="tk-cd-num">০০</span>
+                    <span class="tk-cd-label">দিন</span>
+                </div>
+                <div class="tk-cd-box">
+                    <span id="cdHours" class="tk-cd-num">০০</span>
+                    <span class="tk-cd-label">ঘণ্টা</span>
+                </div>
+                <div class="tk-cd-box">
+                    <span id="cdMins" class="tk-cd-num">০০</span>
+                    <span class="tk-cd-label">মিনিট</span>
+                </div>
+                <div class="tk-cd-box">
+                    <span id="cdSecs" class="tk-cd-num">০০</span>
+                    <span class="tk-cd-label">সেকেন্ড</span>
+                </div>
+            </div>
+
+            <div class="tk-date-strip">
+                <div class="tk-date-item">
+                    <span>শুরুর তারিখ</span>
+                    <strong id="tkStartDateLabel">---</strong>
+                </div>
+                <div class="tk-date-item">
+                    <span>কেনার শেষ তারিখ</span>
+                    <strong id="tkEndDateLabel">---</strong>
+                </div>
+                <div class="tk-date-item">
+                    <span>ড্র-এর তারিখ</span>
+                    <strong id="tkDrawDateLabel">---</strong>
+                </div>
+            </div>
+        </div>
         <div class="tk-sec-head">
             <h2 class="tk-sec-title">
                 <span class="tk-sec-badge"><i class="fa-solid fa-gift"></i></span>
@@ -914,7 +974,6 @@
 
     </div>
 </div>
-
 <div id="tkConfirmBuyModal" class="tk-modal-overlay">
     <div class="tk-modal-box" style="text-align:center;">
         <div style="width:54px; height:54px; border-radius:16px; background:#eef2ff; color:#4f46e5; display:flex; align-items:center; justify-content:center; font-size:24px; margin:0 auto 10px;">
@@ -971,6 +1030,7 @@
         </div>
     </div>
 </div>
+
 <div id="tkWinnerCongratsModal" class="tk-modal-overlay">
     <div class="tk-modal-box" style="text-align:center; border:2px solid #f59e0b; background:linear-gradient(180deg,#ffffff 0%,#fffbeb 100%);">
         <button type="button" id="tkCongratsCloseBtn" class="tk-close-circle">&times;</button>
@@ -983,7 +1043,7 @@
             আপনার লটারি টিকেটটি পুরস্কার জিতেছে!
         </p>
         <div style="background:#fef3c7; border:1px dashed #d97706; border-radius:12px; padding:10px; font-size:12.5px; color:#78350f; font-weight:700; line-height:1.5; margin-bottom:14px;">
-            পুরস্কার বুঝে নিতে আপনার ডাউনলোডকৃত <strong>লটারি টিকেটসহ</strong> ম্যানেজারের সাথে যোগাযোগ করুন।
+            পুরস্কার বুঝে নিতে আপনার ডাউনলোডকৃত <strong>লটারি PDF টিকেটসহ</strong> ম্যানেজারের সাথে যোগাযোগ করুন।
         </div>
         <a href="manager.html" style="display:block; text-decoration:none; background:linear-gradient(135deg,#4f46e5,#7c3aed); color:#ffffff; padding:11px; border-radius:12px; font-size:14px; font-weight:800;">
             <i class="fa-solid fa-headset"></i> ম্যানেজারের সাথে যোগাযোগ করুন
@@ -1106,7 +1166,7 @@
         drawDate: "",
         prizes: [],
         winners: []
-};
+    };
     let myTickets = [];
     let allPoolTokens = [];
     let countdownTimer = null;
@@ -1137,6 +1197,7 @@
         if (clean.length < 7) return clean || "017****000";
         return clean.slice(0, 3) + "****" + clean.slice(-3);
     }
+
     function getOrdinalBn(num) {
         const map = {
             1: "১ম পুরস্কার", 2: "২য় পুরস্কার", 3: "৩য় পুরস্কার", 4: "৪র্থ পুরস্কার",
@@ -1343,6 +1404,7 @@
         document.getElementById("pdfDrawDate").textContent = formatBnDateTime(lotteryConfig.drawDate);
         document.getElementById("tkPdfModal").style.display = "flex";
     }
+
     async function downloadRealPdfTicket() {
         const btn = document.getElementById("tkDownloadPdfActionBtn");
         const area = document.getElementById("tkPdfPrintableArea");
@@ -1620,6 +1682,7 @@
             }, 500);
         }
     }
+
     function checkPersonalWinnerCongrats() {
         if (!currentUser || congratsShownThisVisit) return;
         const winners = Array.isArray(lotteryConfig.winners) ? lotteryConfig.winners : [];
@@ -1766,7 +1829,6 @@
             rollingText.textContent = "#TaskOra-*****";
         }
     }
-
     document.getElementById("tkBuyTicketBtn").addEventListener("click", () => {
         if (lotteryConfig.isReset || isSalesClosed()) {
             alert("লটারি ক্রয়ের ডেট শেষ অথবা লটারি বন্ধ আছে।");
