@@ -211,19 +211,16 @@
 <body>
 
     <div class="work-container">
-        <!-- টপ বার -->
         <div class="header-bar">
             <a href="profile.html"><i class="fa-solid fa-arrow-left"></i></a>
             <h2>সকল আয়ের বিবরণ</h2>
         </div>
 
-        <!-- আয়ের তালিকা এখানে ফায়ারবেস থেকে লোড হবে -->
         <div id="taskListContainer">
             <p class="no-data">লোড হচ্ছে...</p>
         </div>
     </div>
 
-    <!-- Firebase Logic to Fetch All Earning Histories -->
     <script type="module">
       import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
       import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
@@ -243,6 +240,14 @@
       const auth = getAuth(app);
       const db = getFirestore(app);
 
+      const toDateSafe = (ts) => {
+        if (!ts) return null;
+        if (typeof ts.toDate === "function") return ts.toDate();
+        if (ts instanceof Date) return ts;
+        const parsed = new Date(ts);
+        return isNaN(parsed.getTime()) ? null : parsed;
+      };
+
       onAuthStateChanged(auth, async (user) => {
         if (user) {
           const container = document.getElementById("taskListContainer");
@@ -257,7 +262,6 @@
               taskSnap.forEach((docItem) => {
                 const data = docItem.data();
 
-                // টাইপের ওপর ভিত্তি করে সঠিক আইকন ও কালার ক্যাটাগরি নির্ধারণ
                 let itemIcon = 'fa-tasks';
                 let itemClass = 'cat-task';
                 if (data.type === 'package_bonus') {
@@ -351,27 +355,55 @@
               console.log("Investment history not found");
             }
 
-            // যদি কোনো হিস্ট্রি না পাওয়া যায়
+            // ৫. ফ্ল্যাশ স্লট পুল ক্যাশব্যাক ও পুরস্কার হিস্ট্রি ফেচ করা
+            try {
+              const poolRef = collection(db, "users", user.uid, "slotPoolHistory");
+              const poolSnap = await getDocs(poolRef);
+              poolSnap.forEach((docItem) => {
+                const data = docItem.data();
+                const rawTime = data.timestamp || data.createdAt || data.date || null;
+
+                allEarnings.push({
+                  title: data.title || data.poolName || "ফ্ল্যাশ স্লট পুল",
+                  desc: data.desc || data.description || data.note || "স্লট পুল ক্যাশব্যাক / পুরস্কার",
+                  amount: Number(data.amount ?? data.cashback ?? data.prize ?? data.reward ?? 0),
+                  timestamp: rawTime,
+                  icon: 'fa-layer-group',
+                  cardClass: 'cat-bonus'
+                });
+              });
+            } catch (e) {
+              console.log("Slot pool history not found:", e);
+            }
+
             if (allEarnings.length === 0) {
               container.innerHTML = `<p class="no-data">এখনো কোনো আয়ের বিবরণ নেই।</p>`;
               return;
             }
 
-            // সময় অনুযায়ী সোর্ট করা (নতুন গুলো সবার উপরে থাকবে)
             allEarnings.sort((a, b) => {
-              const timeA = a.timestamp && a.timestamp.toDate ? a.timestamp.toDate().getTime() : 0;
-              const timeB = b.timestamp && b.timestamp.toDate ? b.timestamp.toDate().getTime() : 0;
+              const dateA = toDateSafe(a.timestamp);
+              const dateB = toDateSafe(b.timestamp);
+              const timeA = dateA ? dateA.getTime() : 0;
+              const timeB = dateB ? dateB.getTime() : 0;
               return timeB - timeA;
             });
 
             container.innerHTML = "";
 
-            // সুন্দর থিমে লিস্ট রেন্ডার করা
             allEarnings.forEach((item) => {
-              let timeStr = "রিসেন্ট";
-              if (item.timestamp && item.timestamp.toDate) {
-                timeStr = item.timestamp.toDate().toLocaleString('bn-BD');
-              }
+              const validDate = toDateSafe(item.timestamp);
+              const timeStr = validDate
+                ? validDate.toLocaleString('bn-BD', {
+                    timeZone: 'Asia/Dhaka',
+                    year: 'numeric',
+                    month: 'short',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: true
+                  })
+                : "রিসেন্ট";
 
               const itemHTML = `
                 <div class="task-item ${item.cardClass || 'cat-task'}">
