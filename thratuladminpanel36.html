@@ -1615,6 +1615,179 @@
 
 
 
+<!-- ===== পার্ট ৭: পেইড রেফারেল ও মেয়াদ শর্ত ===== -->
+<style>
+  .tk-rc-card {
+    background: #ffffff;
+    border: 1px solid #eceef2;
+    border-radius: 14px;
+    padding: 15px;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.04);
+  }
+  .tk-rc-group {
+    margin-bottom: 12px;
+  }
+  .tk-rc-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: #141517;
+    margin-bottom: 6px;
+  }
+  .tk-rc-input,
+  .tk-rc-select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 9px;
+    font-size: 14px;
+    background: #fafafa;
+    color: #18191b;
+    outline: none;
+    box-sizing: border-box;
+  }
+  .tk-rc-check-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #141517;
+    cursor: pointer;
+    margin-bottom: 12px;
+  }
+  .tk-rc-hint {
+    font-size: 11.5px;
+    color: #6b7280;
+    margin-top: 4px;
+    line-height: 1.4;
+  }
+  .tk-rc-save {
+    width: 100%;
+    background: #141517;
+    color: #f5b942;
+    border: none;
+    padding: 11px 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tk-rc-save:hover {
+    background: #26292e;
+  }
+</style>
+
+<script type="module">
+  import { doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+  const { db } = window.tkFirebase;
+
+  async function loadReferralConditionSettings() {
+    try {
+      const snap = await getDoc(doc(db, "admin_settings", "referral_conditions"));
+      if (!snap.exists()) return;
+      const data = snap.data();
+
+      const enabledEl = document.getElementById("tkRcEnabled");
+      const daysEl = document.getElementById("tkRcDeadlineDays");
+      const reqRefEl = document.getElementById("tkRcRequiredPaidRefs");
+      const modeEl = document.getElementById("tkRcActionMode");
+      const rateEl = document.getElementById("tkRcReducedReward");
+
+      if (enabledEl && data.enabled !== undefined) enabledEl.checked = Boolean(data.enabled);
+      if (daysEl && data.deadlineDays !== undefined) daysEl.value = data.deadlineDays;
+      if (reqRefEl && data.requiredPaidReferrals !== undefined) reqRefEl.value = data.requiredPaidReferrals;
+      if (modeEl && data.actionMode) modeEl.value = data.actionMode;
+      if (rateEl && data.reducedTaskReward !== undefined) rateEl.value = data.reducedTaskReward;
+    } catch (e) {
+      console.error("Referral condition settings load error:", e);
+    }
+  }
+
+  window.tkRegisterFeature({
+    id: "referralConditions",
+    title: "পেইড রেফারেল ও মেয়াদ শর্ত",
+    icon: "fa-user-check",
+    badgeText: "নতুন",
+    renderRoom: (root) => {
+      root.innerHTML = `
+        <div class="tk-rc-card">
+          <label class="tk-rc-check-row">
+            <input type="checkbox" id="tkRcEnabled" checked>
+            <span>পেইড রেফারেল ও সময়সীমা শর্ত চালু রাখুন</span>
+          </label>
+
+          <div class="tk-rc-group">
+            <label for="tkRcDeadlineDays" class="tk-rc-label">প্যাকেজ কেনার কত দিন পর শর্ত যাচাই হবে (দিন)</label>
+            <input type="number" id="tkRcDeadlineDays" class="tk-rc-input" min="1" value="15" placeholder="যেমন: 15 বা 30">
+            <div class="tk-rc-hint">এই দিনের আগে রেফারেল না থাকলেও স্বাভাবিক সুবিধা থাকবে; এই দিন পার হলে নিচের রেফারেল সংখ্যা যাচাই হবে।</div>
+          </div>
+
+          <div class="tk-rc-group">
+            <label for="tkRcRequiredPaidRefs" class="tk-rc-label">কয়জন রেফার করা ইউজারকে প্যাকেজ কিনতে হবে</label>
+            <input type="number" id="tkRcRequiredPaidRefs" class="tk-rc-input" min="0" value="1" placeholder="যেমন: 1 বা 2">
+            <div class="tk-rc-hint">শুধু অ্যাকাউন্ট খুললে হবে না—রেফার করা ইউজারকে প্যাকেজ কিনতে হবে।</div>
+          </div>
+
+          <div class="tk-rc-group">
+            <label for="tkRcActionMode" class="tk-rc-label">নির্ধারিত দিনে শর্ত পূরণ না হলে কী হবে?</label>
+            <select id="tkRcActionMode" class="tk-rc-select">
+              <option value="reduce_rate">কাজের রেট কমানো (টাস্ক চালু থাকবে, রেট কমবে)</option>
+              <option value="lock_withdraw">শুধু উইথড্র বন্ধ থাকবে</option>
+              <option value="lock_both">কাজ ও উইথড্র উভয়ই বন্ধ থাকবে</option>
+            </select>
+          </div>
+
+          <div class="tk-rc-group">
+            <label for="tkRcReducedReward" class="tk-rc-label">শর্ত পূরণ না হলে প্রতি কাজের রেট (৳)</label>
+            <input type="number" id="tkRcReducedReward" class="tk-rc-input" min="0" step="any" value="4" placeholder="যেমন: 4 বা 5">
+            <div class="tk-rc-hint">রেফার করা ইউজার প্যাকেজ কিনলেই স্বয়ংক্রিয়ভাবে প্যাকেজের মূল রেট ও সুবিধা ফিরে আসবে।</div>
+          </div>
+
+          <button type="button" id="tkRcSaveBtn" class="tk-rc-save">
+            <i class="fa-solid fa-floppy-disk"></i> শর্তাবলি সেভ করুন
+          </button>
+        </div>
+      `;
+
+      document.getElementById("tkRcSaveBtn").addEventListener("click", async () => {
+        const enabled = Boolean(document.getElementById("tkRcEnabled")?.checked);
+        const deadlineDays = Number(document.getElementById("tkRcDeadlineDays")?.value);
+        const requiredPaidReferrals = Number(document.getElementById("tkRcRequiredPaidRefs")?.value);
+        const actionMode = document.getElementById("tkRcActionMode")?.value || "reduce_rate";
+        const reducedTaskReward = Number(document.getElementById("tkRcReducedReward")?.value);
+
+        if (
+          Number.isNaN(deadlineDays) || deadlineDays < 1 ||
+          Number.isNaN(requiredPaidReferrals) || requiredPaidReferrals < 0 ||
+          Number.isNaN(reducedTaskReward) || reducedTaskReward < 0
+        ) {
+          alert("অনুগ্রহ করে দিন, রেফার সংখ্যা ও কাজের রেটের সঠিক মান দিন!");
+          return;
+        }
+
+        try {
+          await setDoc(doc(db, "admin_settings", "referral_conditions"), {
+            enabled,
+            deadlineDays,
+            requiredPaidReferrals,
+            actionMode,
+            reducedTaskReward
+          }, { merge: true });
+          alert("✅ পেইড রেফারেল ও মেয়াদ শর্ত সেভ হয়েছে!");
+        } catch (e) {
+          alert("সেভ করতে সমস্যা হয়েছে: " + e.message);
+        }
+      });
+    },
+    onOpen: loadReferralConditionSettings
+  });
+</script>
 
 
 
