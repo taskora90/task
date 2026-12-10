@@ -381,7 +381,6 @@
         .back-profile-link:hover {
             color: var(--purple);
         }
-
         .ads-wrapper,
         .ad-banner-container,
         .taskora-banner-320x50 {
@@ -390,7 +389,6 @@
     </style>
 </head>
 <body>
-
     <div class="withdraw-container">
         <h2 class="header"><i class="fa-solid fa-money-bill-transfer"></i> টাকা উত্তোলন</h2>
 
@@ -556,6 +554,14 @@
         maxPerDay: 1
       };
 
+      let referralConditionConfig = {
+        enabled: true,
+        deadlineDays: 15,
+        requiredPaidReferrals: 1,
+        actionMode: "reduce_rate",
+        reducedTaskReward: 4
+      };
+
       // ডিভাইসের ঘড়ি বদলালে সুরক্ষার জন্য নেটওয়ার্ক/সার্ভার রেফারেন্স সময় সংগ্রহ
       async function getTrustedNowDate() {
         let baseMs = Date.now();
@@ -648,6 +654,22 @@
           console.error("Withdraw schedule load error:", err);
         }
 
+        try {
+          const rcSnap = await getDoc(doc(db, "admin_settings", "referral_conditions"));
+          if (rcSnap.exists() && rcSnap.data()) {
+            const rc = rcSnap.data();
+            referralConditionConfig = {
+              enabled: rc.enabled !== undefined ? Boolean(rc.enabled) : true,
+              deadlineDays: Number(rc.deadlineDays ?? 15),
+              requiredPaidReferrals: Number(rc.requiredPaidReferrals ?? 1),
+              actionMode: rc.actionMode || "reduce_rate",
+              reducedTaskReward: Number(rc.reducedTaskReward ?? 4)
+            };
+          }
+        } catch (err) {
+          console.error("Referral conditions load error:", err);
+        }
+
         const closedNames = DAY_KEYS
           .filter((k) => !withdrawScheduleConfig.openDays.includes(k))
           .map((k) => DAY_BN[k]);
@@ -660,6 +682,49 @@
           const closedText = closedNames.length ? `(${closedNames.join(" ও ")} বন্ধ)` : "(সব দিন চালু)";
           noticeEl.innerHTML = `🔔 নোটিশ: উইথড্র সময় ${formatMinutes12h(startM)} থেকে ${formatMinutes12h(endM)} পর্যন্ত। ${closedText}। প্রতিদিন মাত্র ${maxPerDay} বার উইথড্র করা যাবে।`;
         }
+      }
+
+      function getUserPaidReferralCount(uData) {
+        if (!uData) return 0;
+        const arrLen = Array.isArray(uData.paidReferredUids) ? uData.paidReferredUids.length : 0;
+        const cntVal = Number(uData.paidReferralCount || 0);
+        return Math.max(arrLen, Number.isNaN(cntVal) ? 0 : cntVal);
+      }
+
+      function checkWithdrawReferralLock(uData, nowDate) {
+        if (!referralConditionConfig.enabled) return { locked: false, message: "" };
+        if (referralConditionConfig.actionMode !== "lock_both" && referralConditionConfig.actionMode !== "lock_withdraw") {
+          return { locked: false, message: "" };
+        }
+        if (!uData || !uData.packagePurchasedAt) return { locked: false, message: "" };
+
+        let purchasedDate = null;
+        if (typeof uData.packagePurchasedAt.toDate === "function") {
+          purchasedDate = uData.packagePurchasedAt.toDate();
+        } else {
+          purchasedDate = new Date(uData.packagePurchasedAt);
+        }
+        if (!purchasedDate || Number.isNaN(purchasedDate.getTime())) return { locked: false, message: "" };
+
+        const pInfo = getDhakaScheduleParts(purchasedDate);
+        const nInfo = getDhakaScheduleParts(nowDate);
+        const [py, pm, pd] = pInfo.todayStr.split("-").map(Number);
+        const [ny, nm, nd] = nInfo.todayStr.split("-").map(Number);
+        const elapsedDays = Math.floor((Date.UTC(ny, nm - 1, nd) - Date.UTC(py, pm - 1, pd)) / (1000 * 60 * 60 * 24));
+
+        if (elapsedDays < referralConditionConfig.deadlineDays) {
+          return { locked: false, message: "" };
+        }
+
+        const paidCount = getUserPaidReferralCount(uData);
+        if (paidCount >= referralConditionConfig.requiredPaidReferrals) {
+          return { locked: false, message: "" };
+        }
+
+        return {
+          locked: true,
+          message: `⚠️ প্যাকেজ কেনার ${referralConditionConfig.deadlineDays} দিন পার হয়েছে। উইথড্র চালু রাখতে অন্তত ${referralConditionConfig.requiredPaidReferrals} জন রেফার করা ইউজারকে প্যাকেজ কিনতে হবে (বর্তমান পেইড রেফার: ${paidCount} জন)।`
+        };
       }
 
       window.selectAmount = function(amount, btnEl) {
@@ -848,6 +913,11 @@
             const userPackage = userData.package || 'none';
             if (userPackage === 'none') {
               throw new Error("⚠️ দুঃখিত! উইথড্র করার জন্য আপনাকে অবশ্যই যেকোনো একটি প্যাকেজ কিনতে হবে।");
+            }
+
+            const refLockCheck = checkWithdrawReferralLock(userData, trustedNow);
+            if (refLockCheck.locked) {
+              throw new Error(refLockCheck.message);
             }
 
             const latestTaskCash = userData.taskCash || 0;
