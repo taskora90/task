@@ -371,6 +371,7 @@
             font-weight: 700;
             box-shadow: 0 5px 12px rgba(79, 70, 229, 0.28);
         }
+
     </style>
 </head>
 <body>
@@ -400,7 +401,7 @@
     <script type="module">
       import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
       import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-      import { getFirestore, doc, getDoc, updateDoc, increment, collection, query, where, getDocs, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+      import { getFirestore, doc, getDoc, updateDoc, increment, arrayUnion, collection, query, where, getDocs, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
       const firebaseConfig = {
         apiKey: "AIzaSyBITIN70jLaM8XCXhCjYKbg2uhdG6yFOS4",
@@ -742,7 +743,7 @@
 
           const totalTaskCashBonus = fixedCashBonus + previousPackageRefund;
 
-          await updateDoc(userDocRef, {
+          const userUpdatePayload = {
             previousPackage: currentPkg ? currentPkg : "",
             package: canonicalPkgId,
             firstPackageRefBonusGiven: true,
@@ -750,7 +751,13 @@
             taskCash: increment(totalTaskCashBonus),
             totalEarnings: increment(totalTaskCashBonus),
             luckySpinCount: increment(bonusSpins)
-          });
+          };
+
+          if (!userData.packagePurchasedAt) {
+            userUpdatePayload.packagePurchasedAt = serverTimestamp();
+          }
+
+          await updateDoc(userDocRef, userUpdatePayload);
 
           if (fixedCashBonus > 0) {
             try {
@@ -801,20 +808,28 @@
                 referrerSnap = querySnapshot.docs[0];
               }
             }
-
             if (referrerRef && referrerSnap.exists()) {
               const referrerData = referrerSnap.data();
               const verifiedReferrerPkg = await resolveVerifiedPkgFromDb(referrerData.package, true);
 
               if (verifiedReferrerPkg) {
                 const commissionAmount = verifiedPrice * (packagePercent / 100);
+                const alreadyCountedPaidRef = Array.isArray(referrerData.paidReferredUids) &&
+                  referrerData.paidReferredUids.includes(currentUser.uid);
 
-                await updateDoc(referrerRef, {
+                const referrerUpdatePayload = {
                   teamCommission: increment(commissionAmount),
                   taskCash: increment(commissionAmount),
                   totalEarnings: increment(commissionAmount),
-                  luckySpinCount: increment(bonusSpins)
-                });
+                  luckySpinCount: increment(bonusSpins),
+                  paidReferredUids: arrayUnion(currentUser.uid)
+                };
+
+                if (!alreadyCountedPaidRef) {
+                  referrerUpdatePayload.paidReferralCount = increment(1);
+                }
+
+                await updateDoc(referrerRef, referrerUpdatePayload);
 
                 await addDoc(collection(db, "users", referrerDocId, "referralHistory"), {
                   title: "রেফার কমিশন (প্রথম প্যাকেজ ক্রয়)",
