@@ -75,6 +75,7 @@
             padding-bottom: 12px;
             border-bottom: 1px solid #e0e7ff;
         }
+
         .header-left {
             display: flex;
             align-items: center;
@@ -207,6 +208,7 @@
             gap: 14px;
             transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
         }
+
         .demo-task-card:hover {
             transform: translateY(-2px);
             border-color: #818cf8;
@@ -816,7 +818,6 @@
             <div id="microModalBody"></div>
         </div>
     </div>
-
       <!-- Fixed Bottom Navigation -->
     <nav class="bottom-nav">
         <a href="index.html" class="nav-item">
@@ -941,7 +942,6 @@
         }
       ];
 
-      // প্রতি মডেলে ৫টি করে মোট ২৫টি আলাদা ইউনিক ডিফল্ট প্রশ্ন
       const DEFAULT_TASK_QUESTIONS = {
         ui_ux_feedback: [
           {
@@ -1286,7 +1286,6 @@
       };
       let activeQuestionsByType = JSON.parse(JSON.stringify(DEFAULT_TASK_QUESTIONS));
 
-      // অ্যাডমিন থেকে যুক্ত করা প্রশ্ন আগে বসবে, আর বাকিগুলো ডিফল্ট পুল থেকে যুক্ত হবে
       async function loadAdminMicroTasks() {
         try {
           const snap = await getDoc(doc(db, "admin_settings", "micro_tasks"));
@@ -1297,7 +1296,6 @@
               if (Array.isArray(adminQ[t.key]) && adminQ[t.key].length > 0) {
                 const validAdminItems = adminQ[t.key].filter(item => item && item.question);
                 if (validAdminItems.length > 0) {
-                  // অ্যাডমিনের যুক্ত করা প্রশ্ন আগে থাকবে, এরপর ডিফল্ট পুলের বাকি প্রশ্নগুলো থাকবে
                   const adminQuestionsSet = new Set(validAdminItems.map(i => String(i.question).trim()));
                   const remainingDefaults = defaultList.filter(d => !adminQuestionsSet.has(String(d.question).trim()));
                   activeQuestionsByType[t.key] = [...validAdminItems, ...remainingDefaults];
@@ -1310,11 +1308,9 @@
         }
       }
 
-      // রাউন্ড-রবিন (Round-Robin): ১ থেকে ৫ মডেল একটার পর একটা ঘুরবে, তারপর আবার ১ থেকে শুরু হবে
       function getTaskConfigForSerial(serialIndex) {
         const typeObj = TASK_TYPES[(serialIndex - 1) % TASK_TYPES.length];
         const qList = activeQuestionsByType[typeObj.key] || DEFAULT_TASK_QUESTIONS[typeObj.key] || [];
-        // এই মডেলের কততম রাউন্ড চলছে (যেমন ১০টি কাজে প্রতি মডেল ২ রাউন্ড পায়: ০ ও ১)
         const roundIndex = Math.floor((serialIndex - 1) / TASK_TYPES.length);
         const qIndex = qList.length > 0 ? (roundIndex % qList.length) : 0;
         const defaultList = DEFAULT_TASK_QUESTIONS[typeObj.key] || [];
@@ -1335,6 +1331,9 @@
       let currentUserData = null;
       let currentPackageLabel = "";
       let isHolidayToday = false;
+      let isReferralLockedToday = false;
+      let referralLockMessage = "";
+      let referralRateNotice = "";
       let trustedDayKey = "";
       let trustedDayIndex = 0;
 
@@ -1495,6 +1494,82 @@
         return defaultTrial;
       }
 
+      async function getReferralConditionConfig() {
+        const fallback = {
+          enabled: true,
+          deadlineDays: 15,
+          requiredPaidReferrals: 1,
+          actionMode: "reduce_rate",
+          reducedTaskReward: 4
+        };
+        try {
+          const snap = await getDoc(doc(db, "admin_settings", "referral_conditions"));
+          if (snap.exists() && snap.data()) {
+            const d = snap.data();
+            return {
+              enabled: d.enabled !== undefined ? Boolean(d.enabled) : fallback.enabled,
+              deadlineDays: Number(d.deadlineDays ?? fallback.deadlineDays),
+              requiredPaidReferrals: Number(d.requiredPaidReferrals ?? fallback.requiredPaidReferrals),
+              actionMode: d.actionMode || fallback.actionMode,
+              reducedTaskReward: Number(d.reducedTaskReward ?? fallback.reducedTaskReward)
+            };
+          }
+        } catch (e) {
+          console.error("Referral conditions load error:", e);
+        }
+        return fallback;
+      }
+
+      function getUserPaidReferralCount(uData) {
+        if (!uData) return 0;
+        const arrLen = Array.isArray(uData.paidReferredUids) ? uData.paidReferredUids.length : 0;
+        const cntVal = Number(uData.paidReferralCount || 0);
+        return Math.max(arrLen, Number.isNaN(cntVal) ? 0 : cntVal);
+      }
+
+      function applyReferralConditionToPackage(uData, nowDate, pkgRule, rcCfg) {
+        isReferralLockedToday = false;
+        referralLockMessage = "";
+        referralRateNotice = "";
+
+        if (!rcCfg || !rcCfg.enabled || !pkgRule) return pkgRule;
+        if (!uData || !uData.packagePurchasedAt) return pkgRule;
+
+        let purchasedDate = null;
+        if (typeof uData.packagePurchasedAt.toDate === "function") {
+          purchasedDate = uData.packagePurchasedAt.toDate();
+        } else {
+          purchasedDate = new Date(uData.packagePurchasedAt);
+        }
+        if (!purchasedDate || Number.isNaN(purchasedDate.getTime())) return pkgRule;
+
+        const pInfo = computeDhakaDayInfo(purchasedDate);
+        const nInfo = computeDhakaDayInfo(nowDate);
+        const [py, pm, pd] = pInfo.dayKey.split("-").map(Number);
+        const [ny, nm, nd] = nInfo.dayKey.split("-").map(Number);
+        const elapsedDays = Math.floor((Date.UTC(ny, nm - 1, nd) - Date.UTC(py, pm - 1, pd)) / (1000 * 60 * 60 * 24));
+
+        if (elapsedDays < rcCfg.deadlineDays) return pkgRule;
+
+        const paidCount = getUserPaidReferralCount(uData);
+        if (paidCount >= rcCfg.requiredPaidReferrals) return pkgRule;
+
+        if (rcCfg.actionMode === "lock_both") {
+          isReferralLockedToday = true;
+          referralLockMessage = `প্যাকেজ কেনার ${rcCfg.deadlineDays} দিন পার হয়েছে। কাজ চালু রাখতে অন্তত ${rcCfg.requiredPaidReferrals} জন রেফার করা ইউজারকে প্যাকেজ কিনতে হবে (বর্তমান পেইড রেফার: ${paidCount} জন)।`;
+          return pkgRule;
+        }
+
+        if (rcCfg.actionMode === "reduce_rate") {
+          const reducedReward = Number(rcCfg.reducedTaskReward);
+          const safeReward = (!Number.isNaN(reducedReward) && reducedReward >= 0) ? reducedReward : pkgRule.reward;
+          referralRateNotice = `⚠️ প্যাকেজ কেনার ${rcCfg.deadlineDays} দিন পার হওয়ায় ও ${rcCfg.requiredPaidReferrals} জন পেইড রেফারেল পূর্ণ না হওয়ায় প্রতি কাজের রেট ৳${safeReward} নির্ধারিত হয়েছে। রেফারেল পূর্ণ হলে আবার মূল রেট ফিরে আসবে।`;
+          return Object.assign({}, pkgRule, { reward: safeReward });
+        }
+
+        return pkgRule;
+      }
+
       async function getTaskReferralPercents() {
         const defaultPercents = { taskLevel1Percent: 10, taskLevel2Percent: 4 };
         try {
@@ -1546,6 +1621,13 @@
         const rewardAmount = Number(activePackageRule.reward || 0);
         listEl.innerHTML = "";
 
+        if (referralRateNotice && !isHolidayToday && !isReferralLockedToday) {
+          const noticeBanner = document.createElement('div');
+          noticeBanner.style.cssText = "background:#fffbeb;border:1px solid #fde68a;color:#92400e;padding:10px 12px;border-radius:12px;font-size:12px;font-weight:700;line-height:1.45;margin-bottom:4px;";
+          noticeBanner.innerText = referralRateNotice;
+          listEl.appendChild(noticeBanner);
+        }
+
         if (totalTasks <= 0) {
           listEl.innerHTML = `<div style="text-align:center; padding:16px; color:#5c6578; font-size:13px;">আজকের জন্য কোনো টাস্ক বরাদ্দ নেই।</div>`;
           return;
@@ -1572,6 +1654,13 @@
             iconHtml = `<i class="fa-solid fa-lock"></i>`;
             metaText = "বন্ধ";
             btnHtml = `<button type="button" class="demo-start-btn holiday-btn" disabled>ছুটির দিন</button>`;
+          } else if (isReferralLockedToday) {
+            cardStateClass = "state-holiday";
+            catText = "শর্ত সাপেক্ষে লক";
+            descText = referralLockMessage || "পেইড রেফারেল শর্ত পূরণ না হওয়ায় কাজ সাময়িকভাবে লক আছে।";
+            iconHtml = `<i class="fa-solid fa-lock"></i>`;
+            metaText = "লক";
+            btnHtml = `<button type="button" class="demo-start-btn holiday-btn" disabled>লক</button>`;
           } else if (isDone) {
             cardStateClass = "state-completed";
             catText = `${cfg.typeObj.categoryLabel} • #${toBnNum(i)}`;
@@ -1606,7 +1695,7 @@
             </div>
           `;
 
-          if (!isHolidayToday && !isDone && !isProcessing) {
+          if (!isHolidayToday && !isReferralLockedToday && !isDone && !isProcessing) {
             const actionBtn = card.querySelector(".demo-start-btn");
             if (actionBtn) actionBtn.onclick = () => openMicroTaskModal(i);
             card.onclick = (ev) => {
@@ -1617,7 +1706,6 @@
           listEl.appendChild(card);
         }
       }
-
       function triggerBackendAdOnClick() {
         loadAdminSmartLink();
 
@@ -1725,7 +1813,7 @@
 
 
       function openMicroTaskModal(taskIndex) {
-        if (isHolidayToday || completedTaskNumbers.includes(taskIndex) || processingTasksSet.has(taskIndex)) return;
+        if (isHolidayToday || isReferralLockedToday || completedTaskNumbers.includes(taskIndex) || processingTasksSet.has(taskIndex)) return;
 
         triggerBackendAdOnClick();
 
@@ -2095,6 +2183,11 @@
                 }
               }
 
+              if (hasActivePaidPackage) {
+                const rcCfg = await getReferralConditionConfig();
+                pkgRule = applyReferralConditionToPackage(currentUserData, trustedNow, pkgRule, rcCfg);
+              }
+
               activePackageRule = pkgRule;
               currentPackageLabel = (userPackage === "free_trial") ? trialTextDisplay : displayName;
 
@@ -2152,7 +2245,7 @@
       });
 
       async function claimReward(clickedTaskIndex) {
-        if (completedTaskNumbers.includes(clickedTaskIndex) || processingTasksSet.has(clickedTaskIndex)) return;
+        if (isReferralLockedToday || completedTaskNumbers.includes(clickedTaskIndex) || processingTasksSet.has(clickedTaskIndex)) return;
 
         processingTasksSet.add(clickedTaskIndex);
         renderSerialTaskButtons();
