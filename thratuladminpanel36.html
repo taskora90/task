@@ -1614,7 +1614,6 @@
 </script>
 
 
-
 <!-- ===== পার্ট ৭: পেইড রেফারেল ও মেয়াদ শর্ত ===== -->
 <style>
   .tk-rc-card {
@@ -1680,15 +1679,25 @@
   .tk-rc-save:hover {
     background: #26292e;
   }
+  .tk-rc-save:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+  }
 </style>
 
 <script type="module">
   import { doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-  const { db } = window.tkFirebase;
+  function getDbInstance() {
+    if (window.tkFirebase && window.tkFirebase.db) {
+      return window.tkFirebase.db;
+    }
+    throw new Error("Firebase db পাওয়া যায়নি (window.tkFirebase.db অনুপস্থিত)।");
+  }
 
   async function loadReferralConditionSettings() {
     try {
+      const db = getDbInstance();
       const snap = await getDoc(doc(db, "admin_settings", "referral_conditions"));
       if (!snap.exists()) return;
       const data = snap.data();
@@ -1755,7 +1764,10 @@
         </div>
       `;
 
-      document.getElementById("tkRcSaveBtn").addEventListener("click", async () => {
+      loadReferralConditionSettings();
+
+      const saveBtn = document.getElementById("tkRcSaveBtn");
+      saveBtn.addEventListener("click", async () => {
         const enabled = Boolean(document.getElementById("tkRcEnabled")?.checked);
         const deadlineDays = Number(document.getElementById("tkRcDeadlineDays")?.value);
         const requiredPaidReferrals = Number(document.getElementById("tkRcRequiredPaidRefs")?.value);
@@ -1771,7 +1783,12 @@
           return;
         }
 
+        saveBtn.disabled = true;
+        const prevHtml = saveBtn.innerHTML;
+        saveBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> সেভ হচ্ছে...`;
+
         try {
+          const db = getDbInstance();
           await setDoc(doc(db, "admin_settings", "referral_conditions"), {
             enabled,
             deadlineDays,
@@ -1781,13 +1798,18 @@
           }, { merge: true });
           alert("✅ পেইড রেফারেল ও মেয়াদ শর্ত সেভ হয়েছে!");
         } catch (e) {
+          console.error("Referral condition save error:", e);
           alert("সেভ করতে সমস্যা হয়েছে: " + e.message);
+        } finally {
+          saveBtn.disabled = false;
+          saveBtn.innerHTML = prevHtml;
         }
       });
     },
     onOpen: loadReferralConditionSettings
   });
 </script>
+
 
 
 
