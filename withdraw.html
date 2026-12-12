@@ -693,9 +693,14 @@
 
       function checkWithdrawReferralLock(uData, nowDate) {
         if (!referralConditionConfig.enabled) return { locked: false, message: "" };
-        if (referralConditionConfig.actionMode !== "lock_both" && referralConditionConfig.actionMode !== "lock_withdraw") {
+         if (
+          referralConditionConfig.actionMode !== "lock_both" &&
+          referralConditionConfig.actionMode !== "lock_withdraw" &&
+          referralConditionConfig.actionMode !== "reduce_rate_and_lock_withdraw"
+        ) {
           return { locked: false, message: "" };
         }
+
         if (!uData || !uData.packagePurchasedAt) return { locked: false, message: "" };
 
         let purchasedDate = null;
