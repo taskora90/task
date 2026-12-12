@@ -1573,16 +1573,6 @@
       }
 
 
-        if (rcCfg.actionMode === "reduce_rate") {
-          const reducedReward = Number(rcCfg.reducedTaskReward);
-          const safeReward = (!Number.isNaN(reducedReward) && reducedReward >= 0) ? reducedReward : pkgRule.reward;
-          referralRateNotice = `⚠️ প্যাকেজ কেনার ${rcCfg.deadlineDays} দিন পার হওয়ায় ও ${rcCfg.requiredPaidReferrals} জন পেইড রেফারেল পূর্ণ না হওয়ায় প্রতি কাজের রেট ৳${safeReward} নির্ধারিত হয়েছে। রেফারেল পূর্ণ হলে আবার মূল রেট ফিরে আসবে।`;
-          return Object.assign({}, pkgRule, { reward: safeReward });
-        }
-
-        return pkgRule;
-      }
-
       async function getTaskReferralPercents() {
         const defaultPercents = { taskLevel1Percent: 10, taskLevel2Percent: 4 };
         try {
