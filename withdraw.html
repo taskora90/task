@@ -691,9 +691,50 @@
         return Math.max(arrLen, Number.isNaN(cntVal) ? 0 : cntVal);
       }
 
-      function checkWithdrawReferralLock(uData, nowDate) {
+      async function resolveActualPaidReferralCount(uData, uid) {
+        const docCount = getUserPaidReferralCount(uData);
+        if (docCount > 0) return docCount;
+
+        try {
+          const code = uData && uData.referralCode ? String(uData.referralCode).trim() : "";
+          const candidates = Array.from(new Set([code, uid].filter(Boolean)));
+          if (candidates.length === 0) return 0;
+
+          const matchedUids = new Set();
+          const blockedPkgIds = new Set([
+            "", "none", "free", "free_trial", "freetrial",
+            "null", "undefined", "false", "0", "no_package", "নিষ্ক্রিয়"
+          ]);
+
+          for (const refVal of candidates) {
+            const q = query(collection(db, "users"), where("referredBy", "==", refVal));
+            const snap = await getDocs(q);
+            snap.forEach((d) => {
+              const dData = d.data() || {};
+              const rawPkg = String(dData.package || dData.packageId || dData.activePackage || "").trim().toLowerCase();
+              if (!blockedPkgIds.has(rawPkg)) {
+                matchedUids.add(d.id);
+              }
+            });
+          }
+
+          const foundCount = matchedUids.size;
+          if (foundCount > 0 && uid) {
+            await setDoc(doc(db, "users", uid), {
+              paidReferralCount: foundCount,
+              paidReferredUids: Array.from(matchedUids)
+            }, { merge: true });
+          }
+          return foundCount;
+        } catch (err) {
+          console.error("Actual paid referral resolve error:", err);
+          return docCount;
+        }
+      }
+
+      async function checkWithdrawReferralLock(uData, nowDate) {
         if (!referralConditionConfig.enabled) return { locked: false, message: "" };
-         if (
+        if (
           referralConditionConfig.actionMode !== "lock_both" &&
           referralConditionConfig.actionMode !== "lock_withdraw" &&
           referralConditionConfig.actionMode !== "reduce_rate_and_lock_withdraw"
@@ -721,7 +762,7 @@
           return { locked: false, message: "" };
         }
 
-        const paidCount = getUserPaidReferralCount(uData);
+        const paidCount = await resolveActualPaidReferralCount(uData, currentUser?.uid || "");
         if (paidCount >= referralConditionConfig.requiredPaidReferrals) {
           return { locked: false, message: "" };
         }
@@ -907,6 +948,17 @@
           }
 
           const userDocRef = doc(db, "users", currentUser.uid);
+          const currentUserSnap = await getDoc(userDocRef);
+          const currentUserFreshData = currentUserSnap.exists() ? currentUserSnap.data() : null;
+
+          if (!currentUserFreshData) {
+            throw new Error("ইউজার ডাটা পাওয়া যায়নি!");
+          }
+
+          const refLockCheck = await checkWithdrawReferralLock(currentUserFreshData, trustedNow);
+          if (refLockCheck.locked) {
+            throw new Error(refLockCheck.message);
+          }
 
           await runTransaction(db, async (transaction) => {
             const userDocSnap = await transaction.get(userDocRef);
@@ -918,11 +970,6 @@
             const userPackage = userData.package || 'none';
             if (userPackage === 'none') {
               throw new Error("⚠️ দুঃখিত! উইথড্র করার জন্য আপনাকে অবশ্যই যেকোনো একটি প্যাকেজ কিনতে হবে।");
-            }
-
-            const refLockCheck = checkWithdrawReferralLock(userData, trustedNow);
-            if (refLockCheck.locked) {
-              throw new Error(refLockCheck.message);
             }
 
             const latestTaskCash = userData.taskCash || 0;
