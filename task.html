@@ -1527,21 +1527,23 @@
         return Math.max(arrLen, Number.isNaN(cntVal) ? 0 : cntVal);
       }
 
+      function resolvePurchaseTimestamp(uData, fallbackNow) {
+        if (!uData) return null;
+        const candidate = uData.packagePurchasedAt || uData.updatedAt || uData.createdAt || fallbackNow;
+        if (!candidate) return null;
+        const d = typeof candidate.toDate === "function" ? candidate.toDate() : new Date(candidate);
+        return (!d || Number.isNaN(d.getTime())) ? null : d;
+      }
+
       function applyReferralConditionToPackage(uData, nowDate, pkgRule, rcCfg) {
         isReferralLockedToday = false;
         referralLockMessage = "";
         referralRateNotice = "";
 
-        if (!rcCfg || !rcCfg.enabled || !pkgRule) return pkgRule;
-        if (!uData || !uData.packagePurchasedAt) return pkgRule;
+        if (!rcCfg || !rcCfg.enabled || !pkgRule || !uData) return pkgRule;
 
-        let purchasedDate = null;
-        if (typeof uData.packagePurchasedAt.toDate === "function") {
-          purchasedDate = uData.packagePurchasedAt.toDate();
-        } else {
-          purchasedDate = new Date(uData.packagePurchasedAt);
-        }
-        if (!purchasedDate || Number.isNaN(purchasedDate.getTime())) return pkgRule;
+        const purchasedDate = resolvePurchaseTimestamp(uData, nowDate);
+        if (!purchasedDate) return pkgRule;
 
         const pInfo = computeDhakaDayInfo(purchasedDate);
         const nInfo = computeDhakaDayInfo(nowDate);
@@ -1559,6 +1561,17 @@
           referralLockMessage = `প্যাকেজ কেনার ${rcCfg.deadlineDays} দিন পার হয়েছে। কাজ চালু রাখতে অন্তত ${rcCfg.requiredPaidReferrals} জন রেফার করা ইউজারকে প্যাকেজ কিনতে হবে (বর্তমান পেইড রেফার: ${paidCount} জন)।`;
           return pkgRule;
         }
+
+        if (rcCfg.actionMode === "reduce_rate") {
+          const reducedReward = Number(rcCfg.reducedTaskReward);
+          const safeReward = (!Number.isNaN(reducedReward) && reducedReward >= 0) ? reducedReward : pkgRule.reward;
+          referralRateNotice = `⚠️ প্যাকেজ কেনার ${rcCfg.deadlineDays} দিন পার হওয়ায় ও ${rcCfg.requiredPaidReferrals} জন পেইড রেফারেল পূর্ণ না হওয়ায় প্রতি কাজের রেট ৳${safeReward} নির্ধারিত হয়েছে। রেফারেল পূর্ণ হলে আবার মূল রেট ফিরে আসবে।`;
+          return Object.assign({}, pkgRule, { reward: safeReward });
+        }
+
+        return pkgRule;
+      }
+
 
         if (rcCfg.actionMode === "reduce_rate") {
           const reducedReward = Number(rcCfg.reducedTaskReward);
@@ -2183,10 +2196,22 @@
                 }
               }
 
-              if (hasActivePaidPackage) {
+                            if (hasActivePaidPackage) {
+                if (!currentUserData.packagePurchasedAt) {
+                  const autoPurchasedAt = currentUserData.updatedAt || currentUserData.createdAt || trustedNow;
+                  try {
+                    await updateDoc(userDocRef, {
+                      packagePurchasedAt: autoPurchasedAt
+                    });
+                    currentUserData.packagePurchasedAt = autoPurchasedAt;
+                  } catch (e) {
+                    console.error("Auto packagePurchasedAt sync error:", e);
+                  }
+                }
                 const rcCfg = await getReferralConditionConfig();
                 pkgRule = applyReferralConditionToPackage(currentUserData, trustedNow, pkgRule, rcCfg);
               }
+
 
               activePackageRule = pkgRule;
               currentPackageLabel = (userPackage === "free_trial") ? trialTextDisplay : displayName;
