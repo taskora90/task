@@ -1745,11 +1745,13 @@
 
           <div class="tk-rc-group">
             <label for="tkRcActionMode" class="tk-rc-label">নির্ধারিত দিনে শর্ত পূরণ না হলে কী হবে?</label>
-            <select id="tkRcActionMode" class="tk-rc-select">
+                        <select id="tkRcActionMode" class="tk-rc-select">
               <option value="reduce_rate">কাজের রেট কমানো (টাস্ক চালু থাকবে, রেট কমবে)</option>
+              <option value="reduce_rate_and_lock_withdraw">কাজের রেট কমানো ও উইথড্র বন্ধ থাকবে</option>
               <option value="lock_withdraw">শুধু উইথড্র বন্ধ থাকবে</option>
               <option value="lock_both">কাজ ও উইথড্র উভয়ই বন্ধ থাকবে</option>
             </select>
+
           </div>
 
           <div class="tk-rc-group">
