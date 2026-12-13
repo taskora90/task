@@ -100,21 +100,39 @@
       font-weight: 600;
     }
 
-    /* Total Earnings (Emerald Green) */
+    /* Total Earnings (Dusk Sky & Mountains) */
     .total-card {
-      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #312e81 0%, #9d174d 55%, #ea580c 100%);
       color: #ffffff;
       border-radius: 16px;
       padding: 18px 16px;
       text-align: center;
       margin-bottom: 12px;
-      box-shadow: 0 12px 24px -6px rgba(5, 150, 105, 0.32);
+      box-shadow: 0 12px 24px -6px rgba(79, 70, 229, 0.34);
+    }
+
+    .total-card .dusk-mountain-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .total-card .total-card-content {
+      position: relative;
+      z-index: 1;
     }
 
     .total-card p {
       font-size: 14px;
       font-weight: 600;
-      color: rgba(255, 255, 255, 0.94);
+      color: rgba(255, 255, 255, 0.96);
+      text-shadow: 0 1px 6px rgba(15, 23, 42, 0.55);
     }
 
     .total-card h2 {
@@ -123,6 +141,7 @@
       font-weight: 700;
       letter-spacing: 0.4px;
       color: #ffffff;
+      text-shadow: 0 2px 8px rgba(15, 23, 42, 0.65);
     }
 
     /* Four Stats Cards */
@@ -324,8 +343,37 @@
 
   <!-- Total Income -->
   <div class="total-card">
-    <p>মোট আয়</p>
-    <h2><span id="totalIncome">0.00</span></h2>
+    <svg class="dusk-mountain-bg" viewBox="0 0 800 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="duskSkyGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1e1b4b" />
+          <stop offset="45%" stop-color="#701a75" />
+          <stop offset="80%" stop-color="#c2410c" />
+          <stop offset="100%" stop-color="#fb923c" />
+        </linearGradient>
+        <linearGradient id="duskSunGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#fef08a" />
+          <stop offset="100%" stop-color="#fb923c" />
+        </linearGradient>
+        <linearGradient id="farPeakGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#4c1d95" />
+          <stop offset="100%" stop-color="#2e1065" />
+        </linearGradient>
+        <linearGradient id="nearPeakGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1e1b4b" />
+          <stop offset="100%" stop-color="#090d16" />
+        </linearGradient>
+      </defs>
+      <rect width="800" height="220" fill="url(#duskSkyGrad)" />
+      <circle cx="620" cy="128" r="34" fill="url(#duskSunGrad)" opacity="0.85" />
+      <path d="M0,155 L110,95 L235,148 L365,86 L510,145 L665,92 L800,142 L800,220 L0,220 Z" fill="url(#farPeakGrad)" opacity="0.88" />
+      <path d="M0,175 L155,122 L305,172 L475,114 L635,168 L800,126 L800,220 L0,220 Z" fill="url(#nearPeakGrad)" />
+      <rect width="800" height="220" fill="#090d16" opacity="0.28" />
+    </svg>
+    <div class="total-card-content">
+      <p>মোট আয়</p>
+      <h2><span id="totalIncome">0.00</span></h2>
+    </div>
   </div>
 
   <!-- Four Cards -->
@@ -662,7 +710,7 @@
 
       }
 
-    } else {
+     } else {
 
       window.location.href = "login.html";
 
