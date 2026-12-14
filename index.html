@@ -45,21 +45,51 @@
         }
 
         header.top-banner.tk-banner {
-            width: 100% !important;
-            text-align: center;
-            border-radius: 16px;
-            overflow: hidden;
-            box-shadow: var(--tk-shadow);
-            border: 2px solid #ffffff;
-            margin-bottom: 8px;
-            background: linear-gradient(135deg, var(--tk-indigo), var(--tk-purple));
-        }
+    position: relative;
+    width: 100% !important;
+    text-align: center;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: var(--tk-shadow);
+    border: 2px solid #ffffff;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, var(--tk-indigo), var(--tk-purple));
+}
 
-        header.top-banner.tk-banner img {
-            width: 100% !important;
-            height: auto !important;
-            display: block;
-        }
+/* প্রথম ছবিটি ব্যানারের আসল সাইজ ধরে রাখবে */
+header.top-banner.tk-banner img:first-child {
+    position: relative;
+    width: 100% !important;
+    height: auto !important;
+    display: block;
+}
+
+/* পরের ছবিগুলো বড় হলেও প্রথম ছবির সমান ফ্রেমেই ফিট হবে */
+header.top-banner.tk-banner img:not(:first-child) {
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+}
+
+/* Dream Fade ইফেক্ট (নরম ব্লার + হালকা জুম + স্মুথ ফেড) */
+header.top-banner.tk-banner img {
+    opacity: 0;
+    transform: scale(1.06);
+    filter: blur(4px);
+    transition: opacity 1.1s ease-in-out, transform 1.4s ease-out, filter 1.1s ease-in-out;
+    will-change: opacity, transform, filter;
+}
+
+header.top-banner.tk-banner img.active {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0px);
+    z-index: 2;
+}
 
         .tk-live-ticker {
             display: flex !important;
@@ -367,9 +397,11 @@
 <div class="tk-app-wrap">
 
     <!-- ১. প্রতিষ্ঠানের নাম ও ব্যানার -->
-    <header class="top-banner tk-banner" style="width: 100%; text-align: center;">
-        <img src="https://raw.githubusercontent.com/taskora90/task/main/IMG-20261106-WA0054.jpg" alt="TaskOra Task Point" style="width: 100%; height: auto; display: block;">
-    </header>
+<header class="top-banner tk-banner" id="tkBannerSlider">
+    <img src="https://raw.githubusercontent.com/taskora90/task/main/IMG-20261106-WA0054.jpg" alt="TaskOra Task Point" class="active">
+    <img src="https://raw.githubusercontent.com/taskora90/task/main/IMG-20261214_192313.jpg" alt="TaskOra Banner 2">
+</header>
+
 
     <!-- অতি সরু ও চিকন লাইভ সময়, বার ও তারিখ বার -->
     <div class="tk-live-ticker">
@@ -1234,6 +1266,20 @@
   });
 
   window.addEventListener("DOMContentLoaded", fetchUpdateConfig);
+</script>
+
+<script>
+  (function () {
+    const slides = document.querySelectorAll('#tkBannerSlider img');
+    if (slides.length <= 1) return;
+
+    let currentIndex = 0;
+    setInterval(() => {
+      slides[currentIndex].classList.remove('active');
+      currentIndex = (currentIndex + 1) % slides.length;
+      slides[currentIndex].classList.add('active');
+    }, 3800); // প্রতি ৩.৮ সেকেন্ড পর পর Dream Fade হয়ে পরের ছবি আসবে
+  })();
 </script>
 
 <script type="module" src="./page-popups.js"></script>
