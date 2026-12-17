@@ -1879,73 +1879,85 @@
       };
 
       recStartBtn.addEventListener("click", async () => {
-        ensureRobotAudioCtx();
+  if (tkRecTimer) {
+    clearInterval(tkRecTimer);
+    tkRecTimer = null;
+  }
+  setLvNote("মাইক্রোফোন চালু করা হচ্ছে...");
+  ensureRobotAudioCtx();
+
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setLvNote("এই ব্রাউজার বা WebView-এ মাইক্রোফোন সাপোর্ট পাওয়া যাচ্ছে না।", true);
+      return;
+    }
+
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    tkAudioChunks = [];
+    tkRecSec = 0;
+    timerBadge.textContent = `00s / ${MAX_REC_SECONDS}s`;
+
+    tkMediaRecorder = new MediaRecorder(stream);
+    tkMediaRecorder.ondataavailable = (e) => {
+      if (e.data && e.data.size > 0) tkAudioChunks.push(e.data);
+    };
+    tkMediaRecorder.onstop = () => {
+      stream.getTracks().forEach((t) => t.stop());
+      const blob = new Blob(tkAudioChunks, { type: tkMediaRecorder.mimeType || "audio/webm" });
+      if (!blob.size) {
+        setLvNote("কোনো অডিও রেকর্ড হয়নি।", true);
+        return;
+      }
+      if (blob.size > 750000) {
+        setLvNote("রেকর্ড বড় হয়ে গেছে; ছোট করে রেকর্ড করুন।", true);
+        return;
+      }
+      const reader = new FileReader();
+      reader.onloadend = async () => {
+        const gender = document.getElementById("tkLvGenderSel")?.value || "female";
+        const nextSeq = Number(tkLvState.voiceSeq || 0) + 1;
+        enqueueBroadcastItem({ type: "audio", audioSrc: reader.result, gender, senderRole: "admin1" });
         try {
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          tkAudioChunks = [];
-          tkRecSec = 0;
-          timerBadge.textContent = `00s / ${MAX_REC_SECONDS}s`;
-
-          tkMediaRecorder = new MediaRecorder(stream);
-          tkMediaRecorder.ondataavailable = (e) => {
-            if (e.data && e.data.size > 0) tkAudioChunks.push(e.data);
-          };
-          tkMediaRecorder.onstop = async () => {
-            stream.getTracks().forEach((t) => t.stop());
-            const blob = new Blob(tkAudioChunks, { type: tkMediaRecorder.mimeType || "audio/webm" });
-            if (blob.size > 850000) {
-              setLvNote("ভয়েস ফাইলটি বড় হয়ে গেছে; একটু ছোট করে রেকর্ড করুন।", true);
-              return;
-            }
-            const reader = new FileReader();
-            reader.onloadend = async () => {
-              const gender = document.getElementById("tkLvGenderSel").value || "female";
-              const nextSeq = Number(tkLvState.voiceSeq || 0) + 1;
-
-              enqueueBroadcastItem({
-                type: "audio",
-                audioSrc: reader.result,
-                gender,
-                senderRole: "admin1"
-              });
-
-              await addDoc(QUEUE_COL_REF, {
-                type: "audio",
-                audioSrc: reader.result,
-                gender,
-                senderRole: "admin1",
-                createdAt: serverTimestamp()
-              });
-
-              await patchLiveDoc({
-                isLive: true,
-                activeSpeaker: "অ্যাডমিন ১",
-                voiceGender: gender,
-                voiceSeq: nextSeq
-              });
-
-              setLvNote("রেকর্ড করা ভয়েস কিউতে যুক্ত ও সেন্ড হয়েছে।");
-            };
-            reader.readAsDataURL(blob);
-          };
-
-          tkMediaRecorder.start();
-          recStartBtn.disabled = true;
-          recSendBtn.disabled = false;
-          setLvNote("রেকর্ড চলছে... সর্বোচ্চ ৬০ সেকেন্ড পর্যন্ত রেকর্ড হবে।");
-
-          tkRecTimer = setInterval(() => {
-            tkRecSec += 1;
-            const formatted = String(tkRecSec).padStart(2, "0");
-            timerBadge.textContent = `${formatted}s / ${MAX_REC_SECONDS}s`;
-            if (tkRecSec >= MAX_REC_SECONDS) {
-              stopRecordingAndSend();
-            }
-          }, 1000);
+          await addDoc(QUEUE_COL_REF, {
+            type: "audio",
+            audioSrc: reader.result,
+            gender,
+            senderRole: "admin1",
+            createdAt: serverTimestamp()
+          });
+          await patchLiveDoc({
+            isLive: true,
+            activeSpeaker: "অ্যাডমিন ১",
+            voiceGender: gender,
+            voiceSeq: nextSeq
+          });
+          setLvNote("রেকর্ড করা ভয়েস কিউতে যুক্ত ও সেন্ড হয়েছে।");
         } catch (err) {
-          setLvNote("মাইক্রোফোন চালু করা যায়নি: " + err.message, true);
+          setLvNote("সেন্ড করতে সমস্যা হয়েছে: " + err.message, true);
         }
-      });
+      };
+      reader.readAsDataURL(blob);
+    };
+
+    tkMediaRecorder.start();
+    recStartBtn.disabled = true;
+    recSendBtn.disabled = false;
+    setLvNote("রেকর্ড চলছে... সর্বোচ্চ ৬০ সেকেন্ড।");
+
+    tkRecTimer = setInterval(() => {
+      tkRecSec += 1;
+      timerBadge.textContent = `${String(tkRecSec).padStart(2, "0")}s / ${MAX_REC_SECONDS}s`;
+      if (tkRecSec >= MAX_REC_SECONDS) {
+        stopRecordingAndSend();
+      }
+    }, 1000);
+  } catch (err) {
+    recStartBtn.disabled = false;
+    recSendBtn.disabled = true;
+    setLvNote("মাইক্রোফোন চালু করা যায়নি: " + (err && err.message ? err.message : "Permission error"), true);
+  }
+});
+
 
       recSendBtn.addEventListener("click", stopRecordingAndSend);
 
