@@ -1488,6 +1488,8 @@
 
   let tkLvUnsub = null;
   let tkQueueUnsub = null;
+  let tkCountdownInterval = null;
+  let tkIsCountingDown = false;
   let tkLvState = {
     isLive: false,
     countdown: 0,
@@ -1510,6 +1512,14 @@
   let tkIsPlayingQueue = false;
   let tkSeenQueueIds = new Set();
   let tkQueueInitialized = false;
+
+  function clearCountdownTicker() {
+    if (tkCountdownInterval) {
+      clearInterval(tkCountdownInterval);
+      tkCountdownInterval = null;
+    }
+    tkIsCountingDown = false;
+  }
 
   function ensureRobotAudioCtx() {
     const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -1648,6 +1658,33 @@
     el.textContent = msg;
   }
 
+  function runAdminCountdown(startSec) {
+    clearCountdownTicker();
+    let left = Math.max(0, Number(startSec || 0));
+    const cdInp = document.getElementById("tkLvCountdownInp");
+    if (cdInp) cdInp.value = left;
+    if (left <= 0) return;
+
+    tkIsCountingDown = true;
+    tkCountdownInterval = setInterval(async () => {
+      left -= 1;
+      const box = document.getElementById("tkLvCountdownInp");
+      if (left > 0) {
+        if (box && document.activeElement !== box) box.value = left;
+        try {
+          await setDoc(LIVE_DOC_REF, { isLive: false, countdown: left }, { merge: true });
+        } catch (_) {}
+      } else {
+        clearCountdownTicker();
+        if (box) box.value = 0;
+        try {
+          await setDoc(LIVE_DOC_REF, { isLive: true, countdown: 0, activeSpeaker: "অ্যাডমিন ১" }, { merge: true });
+          setLvNote("কাউন্টডাউন শেষ, লাইভ এখন চালু হয়েছে।");
+        } catch (_) {}
+      }
+    }, 1000);
+  }
+
   function startLiveListeners() {
     if (tkLvUnsub) tkLvUnsub();
     if (tkQueueUnsub) tkQueueUnsub();
@@ -1665,7 +1702,7 @@
       }
 
       const cdInp = document.getElementById("tkLvCountdownInp");
-      if (cdInp && document.activeElement !== cdInp) {
+      if (cdInp && !tkIsCountingDown && document.activeElement !== cdInp) {
         cdInp.value = Number(d.countdown || 0);
       }
 
@@ -1772,12 +1809,14 @@
       `;
 
       document.getElementById("tkLvGoLiveBtn").addEventListener("click", async () => {
+        clearCountdownTicker();
         ensureRobotAudioCtx();
         await patchLiveDoc({ isLive: true, countdown: 0, activeSpeaker: "অ্যাডমিন ১" });
         setLvNote("লাইভ চালু হয়েছে।");
       });
 
       document.getElementById("tkLvEndLiveBtn").addEventListener("click", async () => {
+        clearCountdownTicker();
         await patchLiveDoc({ isLive: false, countdown: 0 });
         setLvNote("লাইভ বন্ধ করা হয়েছে।");
       });
@@ -1785,7 +1824,13 @@
       document.getElementById("tkLvSetCdBtn").addEventListener("click", async () => {
         const sec = Math.max(0, Number(document.getElementById("tkLvCountdownInp").value || 0));
         await patchLiveDoc({ countdown: sec, isLive: sec > 0 ? false : tkLvState.isLive });
-        setLvNote(sec > 0 ? `${sec} সেকেন্ড কাউন্টডাউন সেট হয়েছে।` : "কাউন্টডাউন রিসেট হয়েছে।");
+        if (sec > 0) {
+          setLvNote(`${sec} সেকেন্ড কাউন্টডাউন চালু হয়েছে।`);
+          runAdminCountdown(sec);
+        } else {
+          clearCountdownTicker();
+          setLvNote("কাউন্টডাউন রিসেট হয়েছে।");
+        }
       });
 
       const cSel = document.getElementById("tkLvCommentSel");
@@ -1930,6 +1975,7 @@
     onOpen: () => startLiveListeners()
   });
 </script>
+
 
 
 
