@@ -1379,6 +1379,8 @@
     });
   </script>
 
+
+
 <!-- ===== পার্ট ৫: লাইভ ও রোবটিক ভয়েস ব্রডকাস্ট (মূল অ্যাডমিন ১) ===== -->
 <style>
   .tk-lv-wrap {
@@ -1530,26 +1532,35 @@
   }
 
   function speakRobotText(text, gender = "female", onDone) {
-    if (!("speechSynthesis" in window)) {
-      if (onDone) onDone();
+    const cleanText = String(text || "").trim();
+    if (!cleanText || !("speechSynthesis" in window)) {
+      if (typeof onDone === "function") onDone();
       return;
     }
+
+    let finished = false;
+    const finishOnce = () => {
+      if (finished) return;
+      finished = true;
+      if (typeof onDone === "function") onDone();
+    };
+
     try {
       window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      const voices = window.speechSynthesis.getVoices() || [];
-      const bnList = voices.filter((v) => /bn|bd/i.test(v.lang));
+      const utter = new SpeechSynthesisUtterance(cleanText);
+      const voices = window.speechSynthesis.getVoices ? (window.speechSynthesis.getVoices() || []) : [];
+      const bnList = voices.filter((v) => /bn|bd/i.test(v.lang || ""));
       const pool = bnList.length ? bnList : voices;
       const picked =
         pool.find((v) =>
           gender === "male"
-            ? /male|david|ravi|prabhat|rishikesh/i.test(v.name)
-            : /female|zira|heera|aria|samantha/i.test(v.name)
+            ? /male|david|ravi|prabhat|rishikesh/i.test(v.name || "")
+            : /female|zira|heera|aria|samantha/i.test(v.name || "")
         ) || pool[0];
 
       if (picked) {
         utter.voice = picked;
-        utter.lang = picked.lang;
+        utter.lang = picked.lang || "bn-BD";
       } else {
         utter.lang = "bn-BD";
       }
@@ -1557,12 +1568,14 @@
       utter.pitch = gender === "male" ? 0.65 : 1.25;
       utter.rate = gender === "male" ? 0.92 : 0.96;
       utter.volume = 1.0;
-      utter.onend = () => { if (onDone) onDone(); };
-      utter.onerror = () => { if (onDone) onDone(); };
+
+      utter.onend = finishOnce;
+      utter.onerror = finishOnce;
 
       window.speechSynthesis.speak(utter);
+      setTimeout(finishOnce, Math.max(2500, cleanText.length * 140));
     } catch (_) {
-      if (onDone) onDone();
+      finishOnce();
     }
   }
 
@@ -1632,10 +1645,11 @@
       processNextQueueItem();
     };
 
+    const payloadText = String(item.text || "").trim();
     if (item.type === "audio" && item.audioSrc) {
       playRobotAudioData(item.audioSrc, item.gender || "female", finishOne);
-    } else if (item.type === "text" && item.text) {
-      speakRobotText(item.text, item.gender || "female", finishOne);
+    } else if (item.type === "text" && payloadText) {
+      speakRobotText(payloadText, item.gender || "female", finishOne);
     } else {
       finishOne();
     }
@@ -1738,7 +1752,7 @@
           if (data.senderRole === "admin2") {
             enqueueBroadcastItem({
               type: data.type || "text",
-              text: data.text || "",
+              text: String(data.text || "").trim(),
               audioSrc: data.audioSrc || "",
               gender: data.gender || "male",
               senderRole: "admin2"
@@ -1938,7 +1952,7 @@
       document.getElementById("tkLvSendTextBtn").addEventListener("click", async () => {
         ensureRobotAudioCtx();
         const inp = document.getElementById("tkLvTextInp");
-        const txt = inp.value.trim();
+        const txt = inp ? inp.value.trim() : "";
         if (!txt) {
           setLvNote("আগে ভয়েসের লেখা লিখুন।", true);
           return;
@@ -1949,6 +1963,7 @@
         enqueueBroadcastItem({
           type: "text",
           text: txt,
+          audioSrc: "",
           gender,
           senderRole: "admin1"
         });
@@ -1956,6 +1971,7 @@
         await addDoc(QUEUE_COL_REF, {
           type: "text",
           text: txt,
+          audioSrc: "",
           gender,
           senderRole: "admin1",
           createdAt: serverTimestamp()
@@ -1964,6 +1980,7 @@
         await patchLiveDoc({
           isLive: true,
           activeSpeaker: "অ্যাডমিন ১",
+          voiceText: txt,
           voiceGender: gender,
           voiceSeq: nextSeq
         });
@@ -1975,6 +1992,7 @@
     onOpen: () => startLiveListeners()
   });
 </script>
+
 
 
 
