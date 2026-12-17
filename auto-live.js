@@ -12,6 +12,20 @@
   let uiMounted = false;
   let userTappedAudio = false;
 
+  function unlockAudioOnce() {
+    userTappedAudio = true;
+    const btn = document.getElementById("tkAlAudioBtn");
+    if (btn) btn.textContent = "🔊 অডিও সক্রিয়";
+    if ("speechSynthesis" in window) {
+      try {
+        window.speechSynthesis.getVoices();
+      } catch (_) {}
+    }
+  }
+
+  document.addEventListener("pointerdown", unlockAudioOnce, { passive: true });
+  document.addEventListener("touchstart", unlockAudioOnce, { passive: true });
+
   function getUserProfile() {
     const u =
       window.loggedInUser ||
@@ -55,20 +69,24 @@
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
       const voices = window.speechSynthesis.getVoices() || [];
-      const bnOrEn = voices.filter((v) => /bn|bd|hi|en/i.test(v.lang));
+      const bnVoices = voices.filter((v) => /bn|bd/i.test(v.lang));
+      const pool = bnVoices.length ? bnVoices : voices;
       const picked =
-        bnOrEn.find((v) =>
+        pool.find((v) =>
           gender === "male"
             ? /male|david|ravi|prabhat/i.test(v.name)
             : /female|zira|heera|aria|samantha/i.test(v.name)
-        ) ||
-        bnOrEn[0] ||
-        voices[0];
+        ) || pool[0];
 
-      if (picked) utter.voice = picked;
-      utter.lang = picked?.lang || "bn-BD";
-      utter.pitch = gender === "male" ? 0.72 : 1.18;
-      utter.rate = 0.94;
+      if (picked) {
+        utter.voice = picked;
+        utter.lang = picked.lang;
+      } else {
+        utter.lang = "bn-BD";
+      }
+      utter.pitch = gender === "male" ? 0.75 : 1.15;
+      utter.rate = 0.95;
+      utter.volume = 1.0;
       window.speechSynthesis.speak(utter);
     } catch (_) {}
   }
@@ -197,11 +215,10 @@
     document.body.appendChild(box);
 
     document.getElementById("tkAlAudioBtn").addEventListener("click", () => {
-      userTappedAudio = true;
+      unlockAudioOnce();
       if (lastSpokenText) {
         speakVoice(lastSpokenText, "female");
       }
-      document.getElementById("tkAlAudioBtn").textContent = "🔊 অডিও সক্রিয়";
     });
 
     const sendBtn = document.getElementById("tkAlCommentSend");
@@ -274,13 +291,13 @@
     if (voiceText && voiceSeq !== lastVoiceSeq) {
       lastVoiceSeq = voiceSeq;
       lastSpokenText = voiceText;
-      if (userTappedAudio) speakVoice(voiceText, voiceGender);
+      speakVoice(voiceText, voiceGender);
     }
 
     if (live2Active && live2Text && live2Seq !== lastLive2Seq) {
       lastLive2Seq = live2Seq;
       lastSpokenText = live2Text;
-      if (userTappedAudio) speakVoice(live2Text, live2Gender);
+      speakVoice(live2Text, live2Gender);
     }
   }
 
