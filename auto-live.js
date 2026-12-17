@@ -10,26 +10,64 @@
   let lastLive2Seq = -1;
   let lastVoicePayload = { text: "", gender: "female" };
   let uiMounted = false;
-  let audioUnlocked = false;
-  let fallbackAudio = null;
+  let audioCtx = null;
 
-  function playCloudOrBrowserVoice(text, gender = "female") {
+  function ensureAudioContext() {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    if (!audioCtx) {
+      audioCtx = new Ctx();
+    }
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function playRobotTone(gender = "female") {
+    const ctx = ensureAudioContext();
+    if (!ctx) return;
+
+    try {
+      const now = ctx.currentTime;
+      const notes = gender === "male" ? [220, 196, 174] : [523.25, 659.25, 783.99];
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+
+        gain.gain.setValueAtTime(0.001, now + idx * 0.11);
+        gain.gain.exponentialRampToValueAtTime(0.12, now + idx * 0.11 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.11 + 0.1);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.11);
+        osc.stop(now + idx * 0.11 + 0.11);
+      });
+    } catch (_) {}
+  }
+
+  function triggerVoiceOrRobotAlert(text, gender = "female") {
     const clean = String(text || "").trim();
-    if (!clean) return;
-
     const g = gender === "male" ? "male" : "female";
-    lastVoicePayload = { text: clean, gender: g };
+    if (clean) {
+      lastVoicePayload = { text: clean, gender: g };
+    }
 
-    let usedBrowserSpeech = false;
+    playRobotTone(g);
 
-    if ("speechSynthesis" in window) {
-      try {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(clean);
-        const voices = window.speechSynthesis.getVoices() || [];
-        const bnVoices = voices.filter((v) => /bn|bd/i.test(v.lang));
-        const pool = bnVoices.length ? bnVoices : voices;
+    if (!clean || !("speechSynthesis" in window)) return;
 
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(clean);
+      const voices = window.speechSynthesis.getVoices() || [];
+
+      if (voices.length > 0) {
+        const bnList = voices.filter((v) => /bn|bd/i.test(v.lang));
+        const pool = bnList.length ? bnList : voices;
         const picked =
           pool.find((v) =>
             g === "male"
@@ -40,53 +78,23 @@
         if (picked) {
           utter.voice = picked;
           utter.lang = picked.lang;
-          usedBrowserSpeech = /bn|bd/i.test(picked.lang) || voices.length > 0;
-        } else {
-          utter.lang = "bn-BD";
         }
-
-        utter.pitch = g === "male" ? 0.65 : 1.25;
-        utter.rate = g === "male" ? 0.92 : 0.96;
-        utter.volume = 1.0;
-
-        utter.onstart = () => {
-          usedBrowserSpeech = true;
-        };
-
-        window.speechSynthesis.speak(utter);
-      } catch (_) {
-        usedBrowserSpeech = false;
+      } else {
+        utter.lang = "bn-BD";
       }
-    }
 
-    setTimeout(() => {
-      const stillSpeaking =
-        "speechSynthesis" in window &&
-        (window.speechSynthesis.speaking || window.speechSynthesis.pending);
+      utter.pitch = g === "male" ? 0.65 : 1.25;
+      utter.rate = g === "male" ? 0.92 : 0.96;
+      utter.volume = 1.0;
 
-      if (!usedBrowserSpeech || !stillSpeaking) {
-        try {
-          if (fallbackAudio) {
-            fallbackAudio.pause();
-            fallbackAudio = null;
-          }
-          const shortText = clean.slice(0, 180);
-          const url =
-            "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=bn&q=" +
-            encodeURIComponent(shortText);
-          const audio = new Audio(url);
-          audio.playbackRate = g === "male" ? 0.92 : 1.04;
-          fallbackAudio = audio;
-          audio.play().catch(() => {});
-        } catch (_) {}
-      }
-    }, 350);
+      window.speechSynthesis.speak(utter);
+    } catch (_) {}
   }
 
   function unlockAudio() {
-    audioUnlocked = true;
+    ensureAudioContext();
     const btn = document.getElementById("tkAlAudioBtn");
-    if (btn) btn.textContent = "🔊 ভয়েস চালু আছে";
+    if (btn) btn.textContent = "🔊 অডিও সক্রিয় আছে";
 
     if ("speechSynthesis" in window) {
       try {
@@ -94,11 +102,10 @@
       } catch (_) {}
     }
 
-    if (lastVoicePayload.text) {
-      playCloudOrBrowserVoice(lastVoicePayload.text, lastVoicePayload.gender);
-    } else {
-      playCloudOrBrowserVoice("লাইভ ভয়েস চালু হয়েছে", "female");
-    }
+    triggerVoiceOrRobotAlert(
+      lastVoicePayload.text || "লাইভ অডিও চালু হয়েছে",
+      lastVoicePayload.gender
+    );
   }
 
   function getUserProfile() {
@@ -300,7 +307,7 @@
     if (!isLive && countdown > 0) {
       badge.textContent = `শুরু হতে ${countdown}s`;
       badge.className = "tk-al-badge pre";
-      voiceStatus.textContent = "লাইভ শুরু হওয়ার অপেক্ষায় (শুধু ভয়েস চালু হবে)...";
+      voiceStatus.textContent = "লাইভ শুরু হওয়ার অপেক্ষায়...";
     } else {
       badge.textContent = "LIVE";
       badge.className = "tk-al-badge";
@@ -313,12 +320,12 @@
 
     if (voiceText && voiceSeq !== lastVoiceSeq) {
       lastVoiceSeq = voiceSeq;
-      playCloudOrBrowserVoice(voiceText, voiceGender);
+      triggerVoiceOrRobotAlert(voiceText, voiceGender);
     }
 
     if (live2Active && live2Text && live2Seq !== lastLive2Seq) {
       lastLive2Seq = live2Seq;
-      playCloudOrBrowserVoice(live2Text, live2Gender);
+      triggerVoiceOrRobotAlert(live2Text, live2Gender);
     }
   }
 
