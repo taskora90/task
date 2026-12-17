@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TaskOra — রিচার্জ, উইথড্রো ও লাইভ চ্যাট</title>
+  <title>TaskOra — রিচার্জ, উইথড্রো ও লাইভ ২ প্যানেল</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <style>
     :root {
@@ -216,6 +216,7 @@
     .tk-refresh-btn:active {
       transform: scale(0.98);
     }
+
     .tk-card {
       background: var(--bg-card);
       border: 1px solid var(--border-light);
@@ -730,44 +731,49 @@
       cursor: pointer;
     }
 
-    .tk-live-studio {
+    .tk-live2-wrap {
       display: flex;
       flex-direction: column;
       gap: 14px;
     }
 
-    .tk-live-box {
+    .tk-live2-card {
       background: var(--bg-soft);
       border: 1px solid var(--border-light);
+      border-left: 4px solid var(--live-accent);
       border-radius: 14px;
-      padding: 14px;
+      padding: 14px 16px;
     }
 
-    .tk-live-box-title {
-      margin: 0 0 10px;
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--text-main);
+    .tk-live2-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       flex-wrap: wrap;
+      margin-bottom: 10px;
     }
 
-    .tk-live-grid-2 {
+    .tk-live2-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .tk-live2-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
 
     @media (max-width: 560px) {
-      .tk-live-grid-2 {
+      .tk-live2-grid {
         grid-template-columns: 1fr;
       }
     }
 
-    .tk-live-label {
+    .tk-live2-label {
       display: block;
       font-size: 12px;
       font-weight: 700;
@@ -775,9 +781,8 @@
       margin-bottom: 5px;
     }
 
-    .tk-live-input,
-    .tk-live-select,
-    .tk-live-textarea {
+    .tk-live2-select,
+    .tk-live2-textarea {
       width: 100%;
       padding: 10px 12px;
       border: 1px solid var(--border-light);
@@ -788,54 +793,54 @@
       outline: none;
     }
 
-    .tk-live-textarea {
+    .tk-live2-textarea {
       min-height: 76px;
       resize: vertical;
     }
 
-    .tk-live-btn-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 10px;
-    }
-
-    .tk-live-btn {
-      background: linear-gradient(135deg, var(--primary), var(--purple));
-      color: #ffffff;
+    .tk-live2-btn {
+      width: 100%;
       border: none;
-      padding: 9px 14px;
+      padding: 10px 14px;
       border-radius: 10px;
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 700;
+      color: #ffffff;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
     }
 
-    .tk-live-btn.success {
-      background: linear-gradient(135deg, #22c55e, var(--success));
+    .tk-live2-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
     }
 
-    .tk-live-btn.danger {
-      background: linear-gradient(135deg, #ef4444, var(--danger));
+    .tk-live2-btn.rec {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
     }
 
-    .tk-live-btn.teal {
+    .tk-live2-btn.send {
+      background: linear-gradient(135deg, var(--primary), var(--purple));
+    }
+
+    .tk-live2-btn.teal {
       background: linear-gradient(135deg, var(--chat-accent), var(--cyan));
     }
 
-    .tk-private-comment-item {
+    .tk-live2-speaker {
       background: #ffffff;
       border: 1px solid var(--border-light);
-      border-left: 4px solid var(--live-accent);
       border-radius: 11px;
       padding: 10px 12px;
       font-size: 12.5px;
-      line-height: 1.5;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
     }
   </style>
+
 </head>
 <body>
   <div id="tkLockScreen" class="tk-lock-card">
@@ -852,8 +857,8 @@
       <div class="tk-lock-badge" style="background: linear-gradient(135deg, #e11d48, #be123c);">
         <i class="fa-solid fa-tower-broadcast"></i>
       </div>
-      <h3 class="tk-lock-title">লাইভ প্যানেলে প্রবেশ</h3>
-      <p class="tk-lock-desc">লাইভ কন্ট্রোল ও লাইভ-২ সেকশনে যেতে পাসওয়ার্ড দিন।</p>
+      <h3 class="tk-lock-title">লাইভ-২ প্যানেলে প্রবেশ</h3>
+      <p class="tk-lock-desc">লাইভ-২ ভয়েস রেকর্ড ও টেক্সট সেকশনে যেতে পাসওয়ার্ড দিন।</p>
       <input type="password" id="tkLivePassInput" class="tk-lock-input" placeholder="লাইভ পাসওয়ার্ড লিখুন" autocomplete="off" />
       <div class="tk-modal-actions">
         <button type="button" id="tkLivePassCancelBtn" class="tk-modal-cancel">বাতিল</button>
@@ -883,7 +888,7 @@
           <i class="fa-solid fa-comments"></i> লাইভ চ্যাট
         </button>
         <button type="button" id="btnLiveBroadcastTab" class="tk-live-entry-btn">
-          <i class="fa-solid fa-tower-broadcast"></i> লাইভ
+          <i class="fa-solid fa-tower-broadcast"></i> লাইভ ২
         </button>
       </div>
 
@@ -921,6 +926,270 @@
       </div>
     </div>
   </div>
+
+  <script type="module">
+    import {
+      collection,
+      doc,
+      addDoc,
+      setDoc,
+      query,
+      orderBy,
+      limit,
+      serverTimestamp,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    window.tkRegisterLive2Module = function initLive2Section(ctx) {
+      const {
+        db,
+        collections,
+        maxRecSeconds,
+        showBanner,
+        stopChatListener,
+        stopLiveListeners,
+        sectionTitle,
+        totalBadge,
+        serialContainer,
+        getState,
+        setState
+      } = ctx;
+
+      stopChatListener();
+      stopLiveListeners();
+
+      sectionTitle.textContent = "লাইভ ২ (অ্যাডমিন ২ — ভয়েস ও টেক্সট)";
+      totalBadge.textContent = "Live 2";
+
+      const liveRef = doc(db, collections.liveDocCol, collections.liveDocId);
+      const queueRef = collection(db, collections.queueCol);
+
+      serialContainer.innerHTML = `
+        <div class="tk-live2-wrap">
+          <div class="tk-live2-card">
+            <div class="tk-live2-top">
+              <h4 class="tk-live2-title"><i class="fa-solid fa-microphone-lines"></i> লাইভ ২ — ভয়েস রেকর্ড ও টেক্সট</h4>
+              <span id="tkLive2GateBadge" class="tk-status-tag st-pending">মেইন থেকে স্ট্যাটাস চেক হচ্ছে...</span>
+            </div>
+
+            <div class="tk-live2-speaker">
+              <span>বর্তমান বক্তা: <strong id="tkLive2SpeakerLabel">অ্যাডমিন ১</strong></span>
+              <span id="tkLive2TimerBadge" class="tk-status-tag st-pending">00s / ${maxRecSeconds}s</span>
+            </div>
+
+            <div style="margin-bottom: 10px;">
+              <label class="tk-live2-label">রোবটিক ভয়েস ধরণ</label>
+              <select id="tkLive2GenderSel" class="tk-live2-select">
+                <option value="male">রোবটিক ছেলে (Male)</option>
+                <option value="female">রোবটিক মেয়ে (Female)</option>
+              </select>
+            </div>
+
+            <div class="tk-live2-grid">
+              <button type="button" id="tkLive2RecStartBtn" class="tk-live2-btn rec">
+                <i class="fa-solid fa-microphone"></i> রেকর্ড শুরু (সর্বোচ্চ ${maxRecSeconds}s)
+              </button>
+              <button type="button" id="tkLive2RecSendBtn" class="tk-live2-btn send" disabled>
+                <i class="fa-solid fa-paper-plane"></i> রেকর্ড বন্ধ ও সেন্ড
+              </button>
+            </div>
+
+            <div style="margin-top: 12px;">
+              <label class="tk-live2-label">টেক্সট ভয়েস লিখুন</label>
+              <textarea id="tkLive2TextInp" class="tk-live2-textarea" placeholder="যা লিখবেন সেটাই রোবটিক ভয়েসে যাবে..."></textarea>
+              <button type="button" id="tkLive2SendTextBtn" class="tk-live2-btn teal" style="margin-top: 8px;">
+                <i class="fa-solid fa-volume-high"></i> টেক্সট ভয়েস সেন্ড করুন
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const gateBadge = document.getElementById("tkLive2GateBadge");
+      const recStartBtn = document.getElementById("tkLive2RecStartBtn");
+      const recSendBtn = document.getElementById("tkLive2RecSendBtn");
+      const timerBadge = document.getElementById("tkLive2TimerBadge");
+      const genderSel = document.getElementById("tkLive2GenderSel");
+      const textInp = document.getElementById("tkLive2TextInp");
+      const sendTextBtn = document.getElementById("tkLive2SendTextBtn");
+
+      const liveUnsub = onSnapshot(liveRef, (snap) => {
+        const d = snap.exists() ? snap.data() || {} : {};
+        setState({ currentLiveMeta: Object.assign({}, getState().currentLiveMeta, d) });
+        const enabledByMain = Boolean(d.live2Active);
+
+        gateBadge.textContent = enabledByMain ? "Live 2 চালু (মেইন থেকে সক্রিয়)" : "Live 2 বন্ধ (মেইন থেকে চালু করুন)";
+        gateBadge.className = "tk-status-tag " + (enabledByMain ? "st-approved" : "st-pending");
+
+        const spEl = document.getElementById("tkLive2SpeakerLabel");
+        if (spEl && !getState().tkIsPlayingQueue && d.activeSpeaker) {
+          spEl.textContent = d.activeSpeaker;
+        }
+      });
+
+      const q = query(queueRef, orderBy("createdAt", "asc"), limit(50));
+      const queueUnsub = onSnapshot(q, (snap) => {
+        const st = getState();
+        if (!st.tkQueueInitialized) {
+          setState({ tkQueueInitialized: true });
+          snap.docChanges().forEach((ch) => st.tkSeenQueueIds.add(ch.doc.id));
+          return;
+        }
+        snap.docChanges().forEach((ch) => {
+          if (ch.type === "added" && !st.tkSeenQueueIds.has(ch.doc.id)) {
+            st.tkSeenQueueIds.add(ch.doc.id);
+            const data = ch.doc.data() || {};
+            if (data.senderRole === "admin1") {
+              ctx.enqueueItem({
+                type: data.type || "text",
+                text: data.text || "",
+                audioSrc: data.audioSrc || "",
+                gender: data.gender || "female",
+                senderRole: "admin1"
+              });
+            }
+          }
+        });
+      });
+
+      setState({ tkLiveStateUnsub: liveUnsub, tkQueueUnsub: queueUnsub });
+
+      const stopRecAndSend = () => {
+        const st = getState();
+        if (st.tkRecTimer) {
+          clearInterval(st.tkRecTimer);
+          setState({ tkRecTimer: null });
+        }
+        if (st.tkMediaRecorder && st.tkMediaRecorder.state !== "inactive") {
+          st.tkMediaRecorder.stop();
+        }
+        recStartBtn.disabled = false;
+        recSendBtn.disabled = true;
+      };
+
+      recStartBtn.addEventListener("click", async () => {
+        ctx.ensureAudioCtx();
+        if (!getState().currentLiveMeta.live2Active) {
+          showBanner("আগে মেইন প্যানেল থেকে লাইভ ২ চালু করুন!", true);
+          return;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const chunks = [];
+          let sec = 0;
+          timerBadge.textContent = `00s / ${maxRecSeconds}s`;
+
+          const mediaRecorder = new MediaRecorder(stream);
+          mediaRecorder.ondataavailable = (e) => {
+            if (e.data && e.data.size > 0) chunks.push(e.data);
+          };
+          mediaRecorder.onstop = async () => {
+            stream.getTracks().forEach((t) => t.stop());
+            const blob = new Blob(chunks, { type: mediaRecorder.mimeType || "audio/webm" });
+            if (blob.size > 850000) {
+              showBanner("রেকর্ডটি বড় হয়ে গেছে; ছোট করে (১ মিনিটের ভেতর) রেকর্ড করুন।", true);
+              return;
+            }
+            const reader = new FileReader();
+            reader.onloadend = async () => {
+              const gender = genderSel.value || "male";
+              const nextSeq = Number(getState().currentLiveMeta.live2Seq || 0) + 1;
+
+              ctx.enqueueItem({
+                type: "audio",
+                audioSrc: reader.result,
+                gender,
+                senderRole: "admin2"
+              });
+
+              await addDoc(queueRef, {
+                type: "audio",
+                audioSrc: reader.result,
+                gender,
+                senderRole: "admin2",
+                createdAt: serverTimestamp()
+              });
+
+              await setDoc(liveRef, {
+                isLive: true,
+                live2Active: true,
+                activeSpeaker: "অ্যাডমিন ২",
+                live2Gender: gender,
+                live2Seq: nextSeq,
+                updatedAt: serverTimestamp()
+              }, { merge: true });
+
+              showBanner("🎙️ অ্যাডমিন ২-এর রেকর্ড ভয়েস কিউতে পাঠানো হয়েছে!");
+            };
+            reader.readAsDataURL(blob);
+          };
+
+          mediaRecorder.start();
+          recStartBtn.disabled = true;
+          recSendBtn.disabled = false;
+          showBanner("🔴 লাইভ ২ রেকর্ড চলছে... সর্বোচ্চ ৬০ সেকেন্ড।");
+
+          const timer = setInterval(() => {
+            sec += 1;
+            timerBadge.textContent = `${String(sec).padStart(2, "0")}s / ${maxRecSeconds}s`;
+            if (sec >= maxRecSeconds) {
+              stopRecAndSend();
+            }
+          }, 1000);
+
+          setState({ tkMediaRecorder: mediaRecorder, tkRecTimer: timer });
+        } catch (err) {
+          showBanner("মাইক্রোফোন চালু করা যায়নি: " + err.message, true);
+        }
+      });
+
+      recSendBtn.addEventListener("click", stopRecAndSend);
+
+      sendTextBtn.addEventListener("click", async () => {
+        ctx.ensureAudioCtx();
+        if (!getState().currentLiveMeta.live2Active) {
+          showBanner("আগে মেইন প্যানেল থেকে লাইভ ২ চালু করুন!", true);
+          return;
+        }
+        const txt = textInp.value.trim();
+        if (!txt) {
+          showBanner("আগে ভয়েসের লেখা লিখুন।", true);
+          return;
+        }
+        const gender = genderSel.value || "male";
+        const nextSeq = Number(getState().currentLiveMeta.live2Seq || 0) + 1;
+
+        ctx.enqueueItem({
+          type: "text",
+          text: txt,
+          gender,
+          senderRole: "admin2"
+        });
+
+        await addDoc(queueRef, {
+          type: "text",
+          text: txt,
+          gender,
+          senderRole: "admin2",
+          createdAt: serverTimestamp()
+        });
+
+        await setDoc(liveRef, {
+          isLive: true,
+          live2Active: true,
+          activeSpeaker: "অ্যাডমিন ২",
+          live2Gender: gender,
+          live2Text: txt,
+          live2Seq: nextSeq,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+
+        textInp.value = "";
+        showBanner("🔊 অ্যাডমিন ২-এর টেক্সট ভয়েস কিউতে পাঠানো হয়েছে!");
+      });
+    };
+  </script>
+
   <script type="module">
     import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import {
@@ -942,6 +1211,7 @@
     const STAFF_PASS = "TarekHasan@36";
     const LIVE_PANEL_PASS = "Kawtha@36";
     const VAT_RATE = 0.10;
+    const MAX_REC_SECONDS = 60;
 
     const firebaseConfig = {
       apiKey: "AIzaSyBITIN70jLaM8XCXhCjYKbg2uhdG6yFOS4",
@@ -962,7 +1232,7 @@
       withdraw: "withdrawals",
       liveDocCol: "siteStatus",
       liveDocId: "adminLive",
-      privateComments: "livePrivateComments"
+      queueCol: "liveBroadcastQueue"
     };
 
     let viewMode = "recharge_pending";
@@ -973,8 +1243,21 @@
     let tkActiveChatUser = null;
     let tkChatUnsub = null;
     let tkLiveStateUnsub = null;
-    let tkPrivateCommentsUnsub = null;
-    let tkCountdownTimer = null;
+    let tkQueueUnsub = null;
+
+    let tkMediaRecorder = null;
+    let tkRecTimer = null;
+
+    let tkAudioCtx = null;
+    let tkVoiceQueue = [];
+    let tkIsPlayingQueue = false;
+    let tkSeenQueueIds = new Set();
+    let tkQueueInitialized = false;
+    let currentLiveMeta = {
+      live2Active: false,
+      live2Seq: 0,
+      activeSpeaker: "অ্যাডমিন ১"
+    };
 
     const lockScreen = document.getElementById("tkLockScreen");
     const mainPanel = document.getElementById("tkMainPanel");
@@ -1001,6 +1284,132 @@
     const serialContainer = document.getElementById("tkSerialContainer");
     const alertBanner = document.getElementById("tkStatusAlert");
 
+    function ensureAudioCtx() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!tkAudioCtx) tkAudioCtx = new Ctx();
+      if (tkAudioCtx.state === "suspended") tkAudioCtx.resume().catch(() => {});
+      return tkAudioCtx;
+    }
+
+    function speakRobotText(text, gender = "male", onDone) {
+      if (!("speechSynthesis" in window)) {
+        if (onDone) onDone();
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        const voices = window.speechSynthesis.getVoices() || [];
+        const bnList = voices.filter((v) => /bn|bd/i.test(v.lang));
+        const pool = bnList.length ? bnList : voices;
+        const picked =
+          pool.find((v) =>
+            gender === "male"
+              ? /male|david|ravi|prabhat|rishikesh/i.test(v.name)
+              : /female|zira|heera|aria|samantha/i.test(v.name)
+          ) || pool[0];
+
+        if (picked) {
+          utter.voice = picked;
+          utter.lang = picked.lang;
+        } else {
+          utter.lang = "bn-BD";
+        }
+
+        utter.pitch = gender === "male" ? 0.65 : 1.25;
+        utter.rate = gender === "male" ? 0.92 : 0.96;
+        utter.volume = 1.0;
+        utter.onend = () => { if (onDone) onDone(); };
+        utter.onerror = () => { if (onDone) onDone(); };
+        window.speechSynthesis.speak(utter);
+      } catch (_) {
+        if (onDone) onDone();
+      }
+    }
+
+    async function playRobotAudio(src, gender = "male", onDone) {
+      const ctx = ensureAudioCtx();
+      if (!ctx || !src) {
+        if (onDone) onDone();
+        return;
+      }
+      try {
+        const res = await fetch(src);
+        const buf = await res.arrayBuffer();
+        const decoded = await ctx.decodeAudioData(buf);
+
+        const source = ctx.createBufferSource();
+        source.buffer = decoded;
+        source.playbackRate.value = gender === "male" ? 0.9 : 1.08;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.value = gender === "male" ? 750 : 1250;
+        filter.Q.value = 2.4;
+
+        const modGain = ctx.createGain();
+        modGain.gain.value = 0.75;
+
+        const lfo = ctx.createOscillator();
+        lfo.type = "sawtooth";
+        lfo.frequency.value = gender === "male" ? 38 : 55;
+
+        const lfoDepth = ctx.createGain();
+        lfoDepth.gain.value = 0.25;
+
+        lfo.connect(lfoDepth);
+        lfoDepth.connect(modGain.gain);
+
+        source.connect(filter);
+        filter.connect(modGain);
+        modGain.connect(ctx.destination);
+
+        lfo.start();
+        source.start();
+        source.onended = () => {
+          try { lfo.stop(); } catch (_) {}
+          if (onDone) onDone();
+        };
+      } catch (_) {
+        if (onDone) onDone();
+      }
+    }
+
+async function runNextQueueItem() {
+      if (tkIsPlayingQueue || tkVoiceQueue.length === 0) return;
+      tkIsPlayingQueue = true;
+
+      const item = tkVoiceQueue.shift();
+      const speakerLabel = item.senderRole === "admin2" ? "অ্যাডমিন ২" : "অ্যাডমিন ১";
+      const speakerEl = document.getElementById("tkLive2SpeakerLabel");
+      if (speakerEl) speakerEl.textContent = speakerLabel;
+
+      try {
+        await setDoc(doc(db, COLLECTIONS.liveDocCol, COLLECTIONS.liveDocId), {
+          activeSpeaker: speakerLabel
+        }, { merge: true });
+      } catch (_) {}
+
+      const done = () => {
+        tkIsPlayingQueue = false;
+        runNextQueueItem();
+      };
+
+      if (item.type === "audio" && item.audioSrc) {
+        playRobotAudio(item.audioSrc, item.gender || "male", done);
+      } else if (item.type === "text" && item.text) {
+        speakRobotText(item.text, item.gender || "male", done);
+      } else {
+        done();
+      }
+    }
+
+    function enqueueItem(item) {
+      tkVoiceQueue.push(item);
+      runNextQueueItem();
+    }
+
     function stopChatListener() {
       if (tkChatUnsub) {
         tkChatUnsub();
@@ -1013,13 +1422,16 @@
         tkLiveStateUnsub();
         tkLiveStateUnsub = null;
       }
-      if (tkPrivateCommentsUnsub) {
-        tkPrivateCommentsUnsub();
-        tkPrivateCommentsUnsub = null;
+      if (tkQueueUnsub) {
+        tkQueueUnsub();
+        tkQueueUnsub = null;
       }
-      if (tkCountdownTimer) {
-        clearInterval(tkCountdownTimer);
-        tkCountdownTimer = null;
+      if (tkRecTimer) {
+        clearInterval(tkRecTimer);
+        tkRecTimer = null;
+      }
+      if (tkMediaRecorder && tkMediaRecorder.state !== "inactive") {
+        try { tkMediaRecorder.stop(); } catch (_) {}
       }
     }
 
@@ -1135,7 +1547,7 @@
       if (mode === "live_chat") {
         sectionTitle.textContent = "ইউজার সাপোর্ট লাইভ চ্যাট";
       } else if (mode === "live_broadcast") {
-        sectionTitle.textContent = "লাইভ ব্রডকাস্ট ও লাইভ-২ কন্ট্রোল প্যানেল";
+        sectionTitle.textContent = "লাইভ ২ (অ্যাডমিন ২ — ভয়েস ও টেক্সট)";
       } else if (mode === "recharge_pending") {
         sectionTitle.textContent = "রিচার্জ রিকোয়েস্ট (পেন্ডিং)";
       } else if (mode === "withdraw_pending") {
@@ -1146,408 +1558,7 @@
         sectionTitle.textContent = "উইথড্রো হিস্টোরি (অ্যাপ্রুভড ও রিজেক্টেড)";
       }
     }
-    function previewAdminRobotVoice(text, gender = "female") {
-      const clean = String(text || "").trim();
-      if (!clean || !("speechSynthesis" in window)) return;
-      try {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(clean);
-        const voices = window.speechSynthesis.getVoices() || [];
-        const bnList = voices.filter((v) => /bn|bd/i.test(v.lang));
-        const pool = bnList.length ? bnList : voices;
-        const picked =
-          pool.find((v) =>
-            gender === "male"
-              ? /male|david|ravi|prabhat|rishikesh/i.test(v.name)
-              : /female|zira|heera|aria|samantha|google.*female/i.test(v.name)
-          ) || pool[0];
 
-        if (picked) {
-          utter.voice = picked;
-          utter.lang = picked.lang;
-        } else {
-          utter.lang = "bn-BD";
-        }
-
-        if (gender === "male") {
-          utter.pitch = 0.68;
-          utter.rate = 0.92;
-        } else {
-          utter.pitch = 1.24;
-          utter.rate = 0.96;
-        }
-
-        utter.volume = 1.0;
-        window.speechSynthesis.speak(utter);
-      } catch (_) {}
-    }
-
-    async function renderLiveBroadcastPanel() {
-      stopChatListener();
-      stopLiveListeners();
-
-      sectionTitle.textContent = "লাইভ ব্রডকাস্ট ও লাইভ-২ কন্ট্রোল প্যানেল";
-      totalBadge.textContent = "Robot Voice Mode";
-
-      const liveRef = doc(db, COLLECTIONS.liveDocCol, COLLECTIONS.liveDocId);
-
-      serialContainer.innerHTML = `
-        <div class="tk-live-studio">
-          <div class="tk-live-box">
-            <h4 class="tk-live-box-title">
-              <span><i class="fa-solid fa-tower-broadcast"></i> মেইন লাইভ ও কাউন্টডাউন স্ট্যাটাস</span>
-              <span id="tkLiveCurrentBadge" class="tk-status-tag st-pending">OFF</span>
-            </h4>
-
-            <div class="tk-live-grid-2">
-              <div>
-                <label class="tk-live-label">লাইভ অবস্থা</label>
-                <select id="tkLiveStatusSelect" class="tk-live-select">
-                  <option value="false">বন্ধ (OFF)</option>
-                  <option value="true">চালু (LIVE ON)</option>
-                </select>
-              </div>
-              <div>
-                <label class="tk-live-label">কাউন্টডাউন (সেকেন্ড — ০ হলে লাইভ শুরু)</label>
-                <input type="number" id="tkLiveCountdownInput" class="tk-live-input" min="0" value="0" />
-              </div>
-            </div>
-
-            <div style="margin-top: 10px;">
-              <label class="tk-live-label">প্রি-লাইভ বার্তা (কাউন্টডাউন চলাকালীন ইউজারকে দেখাবে)</label>
-              <input type="text" id="tkPreLiveMsgInput" class="tk-live-input" placeholder="যেমন: কিছুক্ষণের মধ্যেই আমাদের লাইভ শুরু হচ্ছে..." />
-            </div>
-
-            <div class="tk-live-btn-row">
-              <button type="button" id="tkSaveLiveStateBtn" class="tk-live-btn success">
-                <i class="fa-solid fa-floppy-disk"></i> সেভ ও আপডেট
-              </button>
-              <button type="button" id="tkStartCountdownBtn" class="tk-live-btn">
-                <i class="fa-solid fa-hourglass-start"></i> কাউন্টডাউন শুরু
-              </button>
-              <button type="button" id="tkStopLiveBtn" class="tk-live-btn danger">
-                <i class="fa-solid fa-stop"></i> লাইভ বন্ধ করুন
-              </button>
-            </div>
-          </div>
-
-          <div class="tk-live-box">
-            <h4 class="tk-live-box-title">
-              <span><i class="fa-solid fa-robot"></i> টেক্সট থেকে রোবটিক ভয়েস (মেইন লাইভ)</span>
-            </h4>
-
-            <div class="tk-live-grid-2" style="margin-bottom: 10px;">
-              <div>
-                <label class="tk-live-label">রোবটিক ভয়েস ধরণ (ছেলে / মেয়ে)</label>
-                <select id="tkMainVoiceGender" class="tk-live-select">
-                  <option value="female">রোবটিক মেয়ে (Female)</option>
-                  <option value="male">রোবটিক ছেলে (Male)</option>
-                </select>
-              </div>
-              <div>
-                <label class="tk-live-label">ইউজারের কমেন্ট অপশন</label>
-                <select id="tkCommentsEnabledSelect" class="tk-live-select">
-                  <option value="true">কমেন্ট চালু (ON)</option>
-                  <option value="false">কমেন্ট বন্ধ (OFF)</option>
-                </select>
-              </div>
-            </div>
-
-            <label class="tk-live-label">যে লেখাটি রোবটিক ভয়েসে ইউজারদের শোনাতে চান</label>
-            <textarea id="tkMainVoiceText" class="tk-live-textarea" placeholder="এখানে বাংলা বা ইংরেজি লেখা লিখুন..."></textarea>
-
-            <div class="tk-live-btn-row">
-              <button type="button" id="tkSpeakMainBtn" class="tk-live-btn teal">
-                <i class="fa-solid fa-volume-high"></i> ভয়েস চালু ও সেন্ড করুন
-              </button>
-              <button type="button" id="tkStopSpeakBtn" class="tk-live-btn danger">
-                <i class="fa-solid fa-volume-xmark"></i> ভয়েস বন্ধ
-              </button>
-            </div>
-          </div>
-
-          <div class="tk-live-box">
-            <h4 class="tk-live-box-title">
-              <span><i class="fa-solid fa-user-astronaut"></i> Live 2 কো-হোস্ট রোবটিক ভয়েস</span>
-              <span id="tkLive2Badge" class="tk-status-tag st-pending">Disconnected</span>
-            </h4>
-
-            <div class="tk-live-grid-2">
-              <div>
-                <label class="tk-live-label">Live 2 কানেকশন</label>
-                <select id="tkLive2ActiveSelect" class="tk-live-select">
-                  <option value="false">অফলাইন</option>
-                  <option value="true">কানেক্টেড (Live 2 Active)</option>
-                </select>
-              </div>
-              <div>
-                <label class="tk-live-label">Live 2 রোবটিক ভয়েস ধরণ</label>
-                <select id="tkLive2VoiceGender" class="tk-live-select">
-                  <option value="male">রোবটিক ছেলে (Male)</option>
-                  <option value="female">রোবটিক মেয়ে (Female)</option>
-                </select>
-              </div>
-            </div>
-
-            <div style="margin-top: 10px;">
-              <label class="tk-live-label">Live 2 টেক্সট (লিখলে রোবটিক ভয়েসে যাবে)</label>
-              <input type="text" id="tkLive2TextInput" class="tk-live-input" placeholder="Live 2 এর কথা লিখুন..." />
-            </div>
-
-            <div class="tk-live-btn-row">
-              <button type="button" id="tkLive2SpeakBtn" class="tk-live-btn teal">
-                <i class="fa-solid fa-bullhorn"></i> Live 2 ভয়েস পাঠান
-              </button>
-            </div>
-          </div>
-
-          <div class="tk-live-box">
-            <h4 class="tk-live-box-title">
-              <span><i class="fa-solid fa-comment-dots"></i> ইউজারদের প্রাইভেট কমেন্ট (শুধু অ্যাডমিন দেখবে)</span>
-              <span id="tkPrivateCommentCount" class="tk-badge-count">০টি</span>
-            </h4>
-            <div id="tkPrivateCommentsList" class="tk-chat-list-stack">
-              <div class="tk-empty-box">প্রাইভেট কমেন্ট লোড হচ্ছে...</div>
-            </div>
-          </div>
-        </div>
-      `;
-
-      const statusSelect = document.getElementById("tkLiveStatusSelect");
-      const countdownInput = document.getElementById("tkLiveCountdownInput");
-      const preLiveMsgInput = document.getElementById("tkPreLiveMsgInput");
-      const mainVoiceGender = document.getElementById("tkMainVoiceGender");
-      const commentsEnabledSelect = document.getElementById("tkCommentsEnabledSelect");
-      const mainVoiceText = document.getElementById("tkMainVoiceText");
-      const live2ActiveSelect = document.getElementById("tkLive2ActiveSelect");
-      const live2VoiceGender = document.getElementById("tkLive2VoiceGender");
-      const live2TextInput = document.getElementById("tkLive2TextInput");
-      const liveCurrentBadge = document.getElementById("tkLiveCurrentBadge");
-      const live2Badge = document.getElementById("tkLive2Badge");
-
-      let currentLiveData = {
-        isLive: false,
-        countdown: 0,
-        preLiveMessage: "",
-        voiceText: "",
-        voiceGender: "female",
-        voiceSeq: 0,
-        commentsEnabled: true,
-        live2Active: false,
-        live2Gender: "male",
-        live2Text: "",
-        live2Seq: 0
-      };
-
-      const pushLiveState = async (patch = {}) => {
-        const payload = Object.assign({}, currentLiveData, patch, {
-          updatedAt: serverTimestamp()
-        });
-        await setDoc(liveRef, payload, { merge: true });
-      };
-
-      tkLiveStateUnsub = onSnapshot(liveRef, (snap) => {
-        if (!snap.exists()) return;
-        const d = snap.data() || {};
-        currentLiveData = Object.assign({}, currentLiveData, d);
-
-        if (document.activeElement !== statusSelect) {
-          statusSelect.value = d.isLive ? "true" : "false";
-        }
-        if (document.activeElement !== countdownInput) {
-          countdownInput.value = Number(d.countdown || 0);
-        }
-        if (document.activeElement !== preLiveMsgInput) {
-          preLiveMsgInput.value = d.preLiveMessage || "";
-        }
-        if (document.activeElement !== mainVoiceGender && d.voiceGender) {
-          mainVoiceGender.value = d.voiceGender;
-        }
-        if (document.activeElement !== commentsEnabledSelect) {
-          commentsEnabledSelect.value = d.commentsEnabled === false ? "false" : "true";
-        }
-        if (document.activeElement !== live2ActiveSelect) {
-          live2ActiveSelect.value = d.live2Active ? "true" : "false";
-        }
-        if (document.activeElement !== live2VoiceGender && d.live2Gender) {
-          live2VoiceGender.value = d.live2Gender;
-        }
-
-        liveCurrentBadge.textContent = d.isLive ? "LIVE ON" : "OFF";
-        liveCurrentBadge.className = "tk-status-tag " + (d.isLive ? "st-approved" : "st-pending");
-
-        live2Badge.textContent = d.live2Active ? "Live 2 Active" : "Disconnected";
-        live2Badge.className = "tk-status-tag " + (d.live2Active ? "st-approved" : "st-pending");
-      });
-
-      document.getElementById("tkSaveLiveStateBtn").addEventListener("click", async () => {
-        try {
-          const sec = Math.max(0, Number(countdownInput.value || 0));
-          const isLiveVal = sec === 0 ? statusSelect.value === "true" : false;
-          await pushLiveState({
-            isLive: isLiveVal,
-            countdown: sec,
-            preLiveMessage: preLiveMsgInput.value.trim(),
-            voiceGender: mainVoiceGender.value,
-            commentsEnabled: commentsEnabledSelect.value === "true",
-            live2Active: live2ActiveSelect.value === "true",
-            live2Gender: live2VoiceGender.value
-          });
-          showBanner("✅ লাইভ সেটিংস আপডেট হয়েছে!");
-        } catch (e) {
-          showBanner("লাইভ সেটিংস সেভ করতে সমস্যা হয়েছে: " + e.message, true);
-        }
-      });
-
-      document.getElementById("tkStartCountdownBtn").addEventListener("click", async () => {
-        if (tkCountdownTimer) clearInterval(tkCountdownTimer);
-        let left = Math.max(1, Number(countdownInput.value || 10));
-        statusSelect.value = "false";
-        countdownInput.value = left;
-        try {
-          await pushLiveState({
-            isLive: false,
-            countdown: left,
-            preLiveMessage: preLiveMsgInput.value.trim() || "লাইভ শুরু হচ্ছে, অপেক্ষা করুন..."
-          });
-          showBanner(`⏳ ${left} সেকেন্ডের কাউন্টডাউন শুরু হয়েছে!`);
-
-          tkCountdownTimer = setInterval(async () => {
-            left -= 1;
-            if (left > 0) {
-              countdownInput.value = left;
-              await setDoc(liveRef, { isLive: false, countdown: left }, { merge: true });
-            } else {
-              clearInterval(tkCountdownTimer);
-              tkCountdownTimer = null;
-              countdownInput.value = 0;
-              statusSelect.value = "true";
-              await setDoc(liveRef, { isLive: true, countdown: 0 }, { merge: true });
-              showBanner("🔴 কাউন্টডাউন শেষ! লাইভ এখন চালু হয়েছে!");
-            }
-          }, 1000);
-        } catch (e) {
-          showBanner("কাউন্টডাউন শুরু করতে সমস্যা হয়েছে: " + e.message, true);
-        }
-      });
-
-      document.getElementById("tkStopLiveBtn").addEventListener("click", async () => {
-        if (tkCountdownTimer) {
-          clearInterval(tkCountdownTimer);
-          tkCountdownTimer = null;
-        }
-        window.speechSynthesis?.cancel();
-        try {
-          await pushLiveState({
-            isLive: false,
-            countdown: 0,
-            live2Active: false
-          });
-          showBanner("⏹️ লাইভ বন্ধ করা হয়েছে।");
-        } catch (e) {
-          showBanner("লাইভ বন্ধ করতে সমস্যা হয়েছে: " + e.message, true);
-        }
-      });
-
-      document.getElementById("tkSpeakMainBtn").addEventListener("click", async () => {
-        const txt = mainVoiceText.value.trim();
-        const gender = mainVoiceGender.value;
-        if (!txt) {
-          showBanner("আগে রোবটিক ভয়েসের লেখা লিখুন।", true);
-          return;
-        }
-        previewAdminRobotVoice(txt, gender);
-        try {
-          await pushLiveState({
-            isLive: true,
-            countdown: 0,
-            voiceText: txt,
-            voiceGender: gender,
-            voiceSeq: Number(currentLiveData.voiceSeq || 0) + 1
-          });
-          showBanner("🔊 রোবটিক ভয়েস পাঠানো হয়েছে!");
-        } catch (e) {
-          showBanner("ভয়েস পাঠাতে সমস্যা হয়েছে: " + e.message, true);
-        }
-      });
-
-      document.getElementById("tkStopSpeakBtn").addEventListener("click", async () => {
-        window.speechSynthesis?.cancel();
-        try {
-          await pushLiveState({ voiceText: "" });
-          showBanner("🔇 ভয়েস বন্ধ করা হয়েছে।");
-        } catch (_) {}
-      });
-
-      document.getElementById("tkLive2SpeakBtn").addEventListener("click", async () => {
-        const txt = live2TextInput.value.trim();
-        const gender = live2VoiceGender.value;
-        if (!txt) {
-          showBanner("Live 2-এর জন্য লেখা লিখুন।", true);
-          return;
-        }
-        previewAdminRobotVoice(txt, gender);
-        try {
-          await pushLiveState({
-            isLive: true,
-            countdown: 0,
-            live2Active: true,
-            live2Gender: gender,
-            live2Text: txt,
-            live2Seq: Number(currentLiveData.live2Seq || 0) + 1
-          });
-          showBanner("🎙️ Live 2 রোবটিক ভয়েস পাঠানো হয়েছে!");
-        } catch (e) {
-          showBanner("Live 2 ভয়েস পাঠাতে সমস্যা হয়েছে: " + e.message, true);
-        }
-      });
-
-      const privBox = document.getElementById("tkPrivateCommentsList");
-      const privCount = document.getElementById("tkPrivateCommentCount");
-      const privQuery = query(
-        collection(db, COLLECTIONS.privateComments),
-        orderBy("createdAt", "desc")
-      );
-
-      tkPrivateCommentsUnsub = onSnapshot(privQuery, (snap) => {
-        privCount.textContent = `${snap.size}টি`;
-        if (snap.empty) {
-          privBox.innerHTML = `<div class="tk-empty-box">এখনো কোনো প্রাইভেট কমেন্ট আসেনি।</div>`;
-          return;
-        }
-        privBox.innerHTML = "";
-        snap.forEach((docSnap) => {
-          const c = docSnap.data() || {};
-          const div = document.createElement("div");
-          div.className = "tk-private-comment-item";
-          div.innerHTML = `
-            <div><strong>নাম:</strong> ${c.userName || "ইউজার"} | <strong>ফোন:</strong> ${c.userPhone || "—"}</div>
-            <div style="margin-top:4px;color:#0f172a;">${c.comment || ""}</div>
-          `;
-          privBox.appendChild(div);
-        });
-      }, async () => {
-        try {
-          const rawSnap = await getDocs(collection(db, COLLECTIONS.privateComments));
-          privCount.textContent = `${rawSnap.size}টি`;
-          if (rawSnap.empty) {
-            privBox.innerHTML = `<div class="tk-empty-box">এখনো কোনো প্রাইভেট কমেন্ট আসেনি।</div>`;
-            return;
-          }
-          privBox.innerHTML = "";
-          rawSnap.forEach((docSnap) => {
-            const c = docSnap.data() || {};
-            const div = document.createElement("div");
-            div.className = "tk-private-comment-item";
-            div.innerHTML = `
-              <div><strong>নাম:</strong> ${c.userName || "ইউজার"} | <strong>ফোন:</strong> ${c.userPhone || "—"}</div>
-              <div style="margin-top:4px;color:#0f172a;">${c.comment || ""}</div>
-            `;
-            privBox.appendChild(div);
-          });
-        } catch (_) {}
-      });
-    }
     async function getUserPhoneAndName(uid, chatData = {}) {
       let phone =
         chatData.userPhone ||
@@ -1626,7 +1637,8 @@
         </div>
       `;
 
-      document.getElementById("tkBackToChatList").addEventListener("click", () => {
+
+document.getElementById("tkBackToChatList").addEventListener("click", () => {
         renderLiveChatRoom();
       });
 
@@ -1737,7 +1749,37 @@
           openLivePassModal();
           return;
         }
-        renderLiveBroadcastPanel();
+        if (typeof window.tkRegisterLive2Module === "function") {
+          window.tkRegisterLive2Module({
+            db,
+            collections: COLLECTIONS,
+            maxRecSeconds: MAX_REC_SECONDS,
+            showBanner,
+            stopChatListener,
+            stopLiveListeners,
+            sectionTitle,
+            totalBadge,
+            serialContainer,
+            ensureAudioCtx,
+            enqueueItem,
+            getState: () => ({
+              currentLiveMeta,
+              tkIsPlayingQueue,
+              tkQueueInitialized,
+              tkSeenQueueIds,
+              tkMediaRecorder,
+              tkRecTimer
+            }),
+            setState: (patch) => {
+              if (patch.currentLiveMeta) currentLiveMeta = patch.currentLiveMeta;
+              if (typeof patch.tkQueueInitialized === "boolean") tkQueueInitialized = patch.tkQueueInitialized;
+              if (patch.tkLiveStateUnsub !== undefined) tkLiveStateUnsub = patch.tkLiveStateUnsub;
+              if (patch.tkQueueUnsub !== undefined) tkQueueUnsub = patch.tkQueueUnsub;
+              if (patch.tkMediaRecorder !== undefined) tkMediaRecorder = patch.tkMediaRecorder;
+              if (patch.tkRecTimer !== undefined) tkRecTimer = patch.tkRecTimer;
+            }
+          });
+        }
         return;
       }
 
