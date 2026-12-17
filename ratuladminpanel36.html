@@ -216,7 +216,6 @@
     .tk-refresh-btn:active {
       transform: scale(0.98);
     }
-
     .tk-card {
       background: var(--bg-card);
       border: 1px solid var(--border-light);
@@ -427,6 +426,7 @@
       padding: 4px 10px;
       border-radius: 999px;
     }
+
     .st-pending {
       background: #fef3c7;
       color: #92400e;
@@ -517,7 +517,7 @@
       font-size: 13px;
       font-weight: 700;
     }
-    /* চ্যাট লিস্ট ও আলাদা চ্যাট পেজ স্টাইল */
+
     .tk-chat-list-stack {
       display: flex;
       flex-direction: column;
@@ -685,7 +685,6 @@
       cursor: pointer;
     }
 
-    /* লাইভ পাসওয়ার্ড মডাল ও লাইভ কন্ট্রোল স্টাইল */
     .tk-modal-backdrop {
       position: fixed;
       inset: 0;
@@ -848,7 +847,6 @@
     <div id="tkStaffPassErr" class="tk-lock-err"></div>
   </div>
 
-  <!-- লাইভ পাসওয়ার্ড মডাল -->
   <div id="tkLivePassModal" class="tk-modal-backdrop" aria-hidden="true">
     <div class="tk-modal-box">
       <div class="tk-lock-badge" style="background: linear-gradient(135deg, #e11d48, #be123c);">
@@ -977,7 +975,6 @@
     let tkLiveStateUnsub = null;
     let tkPrivateCommentsUnsub = null;
     let tkCountdownTimer = null;
-    let tkLive2Recognition = null;
 
     const lockScreen = document.getElementById("tkLockScreen");
     const mainPanel = document.getElementById("tkMainPanel");
@@ -1023,10 +1020,6 @@
       if (tkCountdownTimer) {
         clearInterval(tkCountdownTimer);
         tkCountdownTimer = null;
-      }
-      if (tkLive2Recognition) {
-        try { tkLive2Recognition.stop(); } catch (_) {}
-        tkLive2Recognition = null;
       }
     }
 
@@ -1153,30 +1146,40 @@
         sectionTitle.textContent = "উইথড্রো হিস্টোরি (অ্যাপ্রুভড ও রিজেক্টেড)";
       }
     }
-
-    function speakRoboticVoice(text, gender = "female") {
-      if (!text || !("speechSynthesis" in window)) return;
+    function previewAdminRobotVoice(text, gender = "female") {
+      const clean = String(text || "").trim();
+      if (!clean || !("speechSynthesis" in window)) return;
       try {
         window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
+        const utter = new SpeechSynthesisUtterance(clean);
         const voices = window.speechSynthesis.getVoices() || [];
-        const bnOrEnVoices = voices.filter((v) =>
-          /bn|bd|hi|en/i.test(v.lang)
-        );
-        const preferred = bnOrEnVoices.find((v) =>
-          gender === "male"
-            ? /male|david|ravi|prabhat|google uk english male/i.test(v.name)
-            : /female|zira|heera|aria|samantha|google uk english female/i.test(v.name)
-        ) || bnOrEnVoices[0] || voices[0];
+        const bnList = voices.filter((v) => /bn|bd/i.test(v.lang));
+        const pool = bnList.length ? bnList : voices;
+        const picked =
+          pool.find((v) =>
+            gender === "male"
+              ? /male|david|ravi|prabhat|rishikesh/i.test(v.name)
+              : /female|zira|heera|aria|samantha|google.*female/i.test(v.name)
+          ) || pool[0];
 
-        if (preferred) utter.voice = preferred;
-        utter.lang = preferred?.lang || "bn-BD";
-        utter.pitch = gender === "male" ? 0.72 : 1.18;
-        utter.rate = 0.94;
+        if (picked) {
+          utter.voice = picked;
+          utter.lang = picked.lang;
+        } else {
+          utter.lang = "bn-BD";
+        }
+
+        if (gender === "male") {
+          utter.pitch = 0.68;
+          utter.rate = 0.92;
+        } else {
+          utter.pitch = 1.24;
+          utter.rate = 0.96;
+        }
+
+        utter.volume = 1.0;
         window.speechSynthesis.speak(utter);
-      } catch (err) {
-        console.error("TTS error:", err);
-      }
+      } catch (_) {}
     }
 
     async function renderLiveBroadcastPanel() {
@@ -1184,7 +1187,7 @@
       stopLiveListeners();
 
       sectionTitle.textContent = "লাইভ ব্রডকাস্ট ও লাইভ-২ কন্ট্রোল প্যানেল";
-      totalBadge.textContent = "Live Control";
+      totalBadge.textContent = "Robot Voice Mode";
 
       const liveRef = doc(db, COLLECTIONS.liveDocCol, COLLECTIONS.liveDocId);
 
@@ -1230,15 +1233,15 @@
 
           <div class="tk-live-box">
             <h4 class="tk-live-box-title">
-              <span><i class="fa-solid fa-robot"></i> AI রোবটিক ভয়েস ব্রডকাস্ট (অ্যাডমিন)</span>
+              <span><i class="fa-solid fa-robot"></i> টেক্সট থেকে রোবটিক ভয়েস (মেইন লাইভ)</span>
             </h4>
 
             <div class="tk-live-grid-2" style="margin-bottom: 10px;">
               <div>
-                <label class="tk-live-label">ভয়েস ধরণ (ছেলে / মেয়ে)</label>
+                <label class="tk-live-label">রোবটিক ভয়েস ধরণ (ছেলে / মেয়ে)</label>
                 <select id="tkMainVoiceGender" class="tk-live-select">
-                  <option value="female">মেয়ে রোবটিক ভয়েস</option>
-                  <option value="male">ছেলে রোবটিক ভয়েস</option>
+                  <option value="female">রোবটিক মেয়ে (Female)</option>
+                  <option value="male">রোবটিক ছেলে (Male)</option>
                 </select>
               </div>
               <div>
@@ -1250,8 +1253,8 @@
               </div>
             </div>
 
-            <label class="tk-live-label">লাইভ ভয়েস মেসেজ লিখুন</label>
-            <textarea id="tkMainVoiceText" class="tk-live-textarea" placeholder="যে কথাটি রোবটিক ভয়েসে ইউজারদের শোনাতে চান তা লিখুন..."></textarea>
+            <label class="tk-live-label">যে লেখাটি রোবটিক ভয়েসে ইউজারদের শোনাতে চান</label>
+            <textarea id="tkMainVoiceText" class="tk-live-textarea" placeholder="এখানে বাংলা বা ইংরেজি লেখা লিখুন..."></textarea>
 
             <div class="tk-live-btn-row">
               <button type="button" id="tkSpeakMainBtn" class="tk-live-btn teal">
@@ -1265,7 +1268,7 @@
 
           <div class="tk-live-box">
             <h4 class="tk-live-box-title">
-              <span><i class="fa-solid fa-microphone-lines"></i> Live 2 (কো-হোস্ট / দ্বিতীয় স্পিকার)</span>
+              <span><i class="fa-solid fa-user-astronaut"></i> Live 2 কো-হোস্ট রোবটিক ভয়েস</span>
               <span id="tkLive2Badge" class="tk-status-tag st-pending">Disconnected</span>
             </h4>
 
@@ -1278,25 +1281,22 @@
                 </select>
               </div>
               <div>
-                <label class="tk-live-label">Live 2 ভয়েস ধরণ</label>
+                <label class="tk-live-label">Live 2 রোবটিক ভয়েস ধরণ</label>
                 <select id="tkLive2VoiceGender" class="tk-live-select">
-                  <option value="male">ছেলে রোবটিক ভয়েস</option>
-                  <option value="female">মেয়ে রোবটিক ভয়েস</option>
+                  <option value="male">রোবটিক ছেলে (Male)</option>
+                  <option value="female">রোবটিক মেয়ে (Female)</option>
                 </select>
               </div>
             </div>
 
             <div style="margin-top: 10px;">
-              <label class="tk-live-label">Live 2 স্পিক টেক্সট (অথবা মাইক থেকে অটো টাইপ)</label>
-              <input type="text" id="tkLive2TextInput" class="tk-live-input" placeholder="Live 2 এর কথা লিখুন বা মাইক অন করুন..." />
+              <label class="tk-live-label">Live 2 টেক্সট (লিখলে রোবটিক ভয়েসে যাবে)</label>
+              <input type="text" id="tkLive2TextInput" class="tk-live-input" placeholder="Live 2 এর কথা লিখুন..." />
             </div>
 
             <div class="tk-live-btn-row">
               <button type="button" id="tkLive2SpeakBtn" class="tk-live-btn teal">
                 <i class="fa-solid fa-bullhorn"></i> Live 2 ভয়েস পাঠান
-              </button>
-              <button type="button" id="tkLive2MicBtn" class="tk-live-btn">
-                <i class="fa-solid fa-microphone"></i> Live 2 মাইক অন/অফ
               </button>
             </div>
           </div>
@@ -1453,10 +1453,10 @@
         const txt = mainVoiceText.value.trim();
         const gender = mainVoiceGender.value;
         if (!txt) {
-          showBanner("আগে ভয়েস মেসেজ লিখুন।", true);
+          showBanner("আগে রোবটিক ভয়েসের লেখা লিখুন।", true);
           return;
         }
-        speakRoboticVoice(txt, gender);
+        previewAdminRobotVoice(txt, gender);
         try {
           await pushLiveState({
             isLive: true,
@@ -1465,9 +1465,9 @@
             voiceGender: gender,
             voiceSeq: Number(currentLiveData.voiceSeq || 0) + 1
           });
-          showBanner("🔊 রোবটিক ভয়েস ব্রডকাস্ট পাঠানো হয়েছে!");
+          showBanner("🔊 রোবটিক ভয়েস পাঠানো হয়েছে!");
         } catch (e) {
-          showBanner("ভয়েস ব্রডকাস্ট পাঠাতে সমস্যা হয়েছে: " + e.message, true);
+          showBanner("ভয়েস পাঠাতে সমস্যা হয়েছে: " + e.message, true);
         }
       });
 
@@ -1483,10 +1483,10 @@
         const txt = live2TextInput.value.trim();
         const gender = live2VoiceGender.value;
         if (!txt) {
-          showBanner("Live 2-এর জন্য মেসেজ লিখুন।", true);
+          showBanner("Live 2-এর জন্য লেখা লিখুন।", true);
           return;
         }
-        speakRoboticVoice(txt, gender);
+        previewAdminRobotVoice(txt, gender);
         try {
           await pushLiveState({
             isLive: true,
@@ -1496,43 +1496,10 @@
             live2Text: txt,
             live2Seq: Number(currentLiveData.live2Seq || 0) + 1
           });
-          showBanner("🎙️ Live 2 ভয়েস কানেক্ট ও সেন্ড হয়েছে!");
+          showBanner("🎙️ Live 2 রোবটিক ভয়েস পাঠানো হয়েছে!");
         } catch (e) {
           showBanner("Live 2 ভয়েস পাঠাতে সমস্যা হয়েছে: " + e.message, true);
         }
-      });
-
-      document.getElementById("tkLive2MicBtn").addEventListener("click", () => {
-        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SpeechRec) {
-          showBanner("এই ব্রাউজারে মাইক স্পিচ সাপোর্ট নেই; টেক্সট লিখে পাঠান।", true);
-          return;
-        }
-        if (tkLive2Recognition) {
-          try { tkLive2Recognition.stop(); } catch (_) {}
-          tkLive2Recognition = null;
-          showBanner("🎤 Live 2 মাইক বন্ধ করা হয়েছে।");
-          return;
-        }
-        const rec = new SpeechRec();
-        rec.lang = "bn-BD";
-        rec.interimResults = false;
-        rec.onresult = (ev) => {
-          const spoken = ev.results?.[0]?.[0]?.transcript || "";
-          if (spoken) {
-            live2TextInput.value = spoken;
-            speakRoboticVoice(spoken, live2VoiceGender.value);
-          }
-        };
-        rec.onerror = () => {
-          tkLive2Recognition = null;
-        };
-        rec.onend = () => {
-          tkLive2Recognition = null;
-        };
-        tkLive2Recognition = rec;
-        rec.start();
-        showBanner("🎤 Live 2 মাইক চালু হয়েছে — কথা বলুন...");
       });
 
       const privBox = document.getElementById("tkPrivateCommentsList");
@@ -1581,7 +1548,6 @@
         } catch (_) {}
       });
     }
-
     async function getUserPhoneAndName(uid, chatData = {}) {
       let phone =
         chatData.userPhone ||
