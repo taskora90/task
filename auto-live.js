@@ -8,63 +8,85 @@
 
   let lastVoiceSeq = -1;
   let lastLive2Seq = -1;
-  let lastSpokenText = "";
-  let lastSpokenGender = "female";
+  let lastVoicePayload = { text: "", gender: "female" };
   let uiMounted = false;
   let audioUnlocked = false;
+  let fallbackAudio = null;
 
-  function speakNow(text, gender = "female") {
+  function playCloudOrBrowserVoice(text, gender = "female") {
     const clean = String(text || "").trim();
     if (!clean) return;
 
-    lastSpokenText = clean;
-    lastSpokenGender = gender === "male" ? "male" : "female";
+    const g = gender === "male" ? "male" : "female";
+    lastVoicePayload = { text: clean, gender: g };
 
-    if (!("speechSynthesis" in window)) return;
+    let usedBrowserSpeech = false;
 
-    try {
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(clean);
-      const voices = window.speechSynthesis.getVoices() || [];
-      const bnVoices = voices.filter((v) => /bn|bd/i.test(v.lang));
-      const pool = bnVoices.length ? bnVoices : voices;
+    if ("speechSynthesis" in window) {
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(clean);
+        const voices = window.speechSynthesis.getVoices() || [];
+        const bnVoices = voices.filter((v) => /bn|bd/i.test(v.lang));
+        const pool = bnVoices.length ? bnVoices : voices;
 
-      const picked =
-        pool.find((v) =>
-          lastSpokenGender === "male"
-            ? /male|david|ravi|prabhat|rishikesh/i.test(v.name)
-            : /female|zira|heera|aria|samantha|google.*female/i.test(v.name)
-        ) || pool[0];
+        const picked =
+          pool.find((v) =>
+            g === "male"
+              ? /male|david|ravi|prabhat|rishikesh/i.test(v.name)
+              : /female|zira|heera|aria|samantha|google.*female/i.test(v.name)
+          ) || pool[0];
 
-      if (picked) {
-        utter.voice = picked;
-        utter.lang = picked.lang;
-      } else {
-        utter.lang = "bn-BD";
+        if (picked) {
+          utter.voice = picked;
+          utter.lang = picked.lang;
+          usedBrowserSpeech = /bn|bd/i.test(picked.lang) || voices.length > 0;
+        } else {
+          utter.lang = "bn-BD";
+        }
+
+        utter.pitch = g === "male" ? 0.65 : 1.25;
+        utter.rate = g === "male" ? 0.92 : 0.96;
+        utter.volume = 1.0;
+
+        utter.onstart = () => {
+          usedBrowserSpeech = true;
+        };
+
+        window.speechSynthesis.speak(utter);
+      } catch (_) {
+        usedBrowserSpeech = false;
       }
+    }
 
-      if (lastSpokenGender === "male") {
-        utter.pitch = 0.68;
-        utter.rate = 0.92;
-      } else {
-        utter.pitch = 1.24;
-        utter.rate = 0.96;
-      }
+    setTimeout(() => {
+      const stillSpeaking =
+        "speechSynthesis" in window &&
+        (window.speechSynthesis.speaking || window.speechSynthesis.pending);
 
-      utter.volume = 1.0;
-
-      setTimeout(() => {
+      if (!usedBrowserSpeech || !stillSpeaking) {
         try {
-          window.speechSynthesis.speak(utter);
+          if (fallbackAudio) {
+            fallbackAudio.pause();
+            fallbackAudio = null;
+          }
+          const shortText = clean.slice(0, 180);
+          const url =
+            "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=bn&q=" +
+            encodeURIComponent(shortText);
+          const audio = new Audio(url);
+          audio.playbackRate = g === "male" ? 0.92 : 1.04;
+          fallbackAudio = audio;
+          audio.play().catch(() => {});
         } catch (_) {}
-      }, 50);
-    } catch (_) {}
+      }
+    }, 350);
   }
 
-  function unlockAudioWithTest() {
+  function unlockAudio() {
     audioUnlocked = true;
     const btn = document.getElementById("tkAlAudioBtn");
-    if (btn) btn.textContent = "🔊 অডিও সক্রিয়";
+    if (btn) btn.textContent = "🔊 ভয়েস চালু আছে";
 
     if ("speechSynthesis" in window) {
       try {
@@ -72,7 +94,11 @@
       } catch (_) {}
     }
 
-    speakNow(lastSpokenText || "অডিও সক্রিয় হয়েছে", lastSpokenGender);
+    if (lastVoicePayload.text) {
+      playCloudOrBrowserVoice(lastVoicePayload.text, lastVoicePayload.gender);
+    } else {
+      playCloudOrBrowserVoice("লাইভ ভয়েস চালু হয়েছে", "female");
+    }
   }
 
   function getUserProfile() {
@@ -142,7 +168,6 @@
         align-items: center;
         justify-content: space-between;
         gap: 8px;
-        margin-bottom: 8px;
       }
       .tk-al-badge {
         font-size: 11.5px;
@@ -161,31 +186,20 @@
         color: #fff;
         border: none;
         border-radius: 8px;
-        padding: 5px 10px;
+        padding: 6px 11px;
         font-size: 12px;
         font-weight: 700;
         cursor: pointer;
       }
-      .tk-al-msg {
-        font-size: 13px;
-        line-height: 1.5;
-        color: #e2e8f0;
-        margin-bottom: 8px;
-      }
-      .tk-al-live2 {
-        font-size: 12px;
-        background: rgba(14, 165, 233, 0.16);
-        border: 1px solid rgba(56, 189, 248, 0.35);
-        color: #bae6fd;
-        padding: 7px 10px;
-        border-radius: 10px;
-        margin-bottom: 8px;
-        display: none;
+      .tk-al-voice-status {
+        font-size: 12.5px;
+        color: #cbd5e1;
+        margin-top: 8px;
       }
       .tk-al-comment-wrap {
         display: flex;
         gap: 6px;
-        margin-top: 6px;
+        margin-top: 10px;
       }
       .tk-al-comment-input {
         flex: 1;
@@ -221,11 +235,10 @@
     box.innerHTML = `
       <div class="tk-al-top">
         <span id="tkAlBadge" class="tk-al-badge">LIVE</span>
-        <button type="button" id="tkAlAudioBtn" class="tk-al-audio-btn">🔊 কথা শুনতে ট্যাপ করুন</button>
+        <button type="button" id="tkAlAudioBtn" class="tk-al-audio-btn">🔊 ভয়েস শুনতে ট্যাপ করুন</button>
       </div>
-      <div id="tkAlMsg" class="tk-al-msg">লাইভ সম্প্রচার চলছে...</div>
-      <div id="tkAlLive2Box" class="tk-al-live2"></div>
-      <div id="tkAlCommentArea">
+      <div id="tkAlVoiceStatus" class="tk-al-voice-status">শুধু ভয়েস সম্প্রচার চলছে...</div>
+      <div id="tkAlCommentArea" style="display:none;">
         <div class="tk-al-comment-wrap">
           <input type="text" id="tkAlCommentInput" class="tk-al-comment-input" placeholder="অ্যাডমিনকে প্রাইভেট কমেন্ট লিখুন..." />
           <button type="button" id="tkAlCommentSend" class="tk-al-comment-btn">পাঠান</button>
@@ -235,7 +248,7 @@
     `;
     document.body.appendChild(box);
 
-    document.getElementById("tkAlAudioBtn").addEventListener("click", unlockAudioWithTest);
+    document.getElementById("tkAlAudioBtn").addEventListener("click", unlockAudio);
 
     const sendBtn = document.getElementById("tkAlCommentSend");
     const inp = document.getElementById("tkAlCommentInput");
@@ -260,23 +273,22 @@
 
   function handleLiveData(data, onSubmitComment) {
     ensurePopupUI(onSubmitComment);
+
     const box = document.getElementById("tkAutoLiveBox");
     const badge = document.getElementById("tkAlBadge");
-    const msgEl = document.getElementById("tkAlMsg");
-    const live2Box = document.getElementById("tkAlLive2Box");
+    const voiceStatus = document.getElementById("tkAlVoiceStatus");
     const commentArea = document.getElementById("tkAlCommentArea");
 
     const isLive = Boolean(data && data.isLive);
     const countdown = Number((data && data.countdown) || 0);
-    const preMsg = (data && data.preLiveMessage) || "কিছুক্ষণের মধ্যেই লাইভ শুরু হচ্ছে...";
-    const voiceText = (data && data.voiceText) || "";
+    const voiceText = String((data && data.voiceText) || "").trim();
     const voiceGender = (data && data.voiceGender) || "female";
     const voiceSeq = Number((data && data.voiceSeq) || 0);
     const live2Active = Boolean(data && data.live2Active);
-    const live2Text = (data && data.live2Text) || "";
+    const live2Text = String((data && data.live2Text) || "").trim();
     const live2Gender = (data && data.live2Gender) || "male";
     const live2Seq = Number((data && data.live2Seq) || 0);
-    const commentsEnabled = data ? data.commentsEnabled !== false : true;
+    const commentsEnabled = Boolean(data && data.commentsEnabled === true);
 
     if (!isLive && countdown <= 0) {
       box.classList.remove("show");
@@ -288,34 +300,25 @@
     if (!isLive && countdown > 0) {
       badge.textContent = `শুরু হতে ${countdown}s`;
       badge.className = "tk-al-badge pre";
-      msgEl.textContent = preMsg;
+      voiceStatus.textContent = "লাইভ শুরু হওয়ার অপেক্ষায় (শুধু ভয়েস চালু হবে)...";
     } else {
       badge.textContent = "LIVE";
       badge.className = "tk-al-badge";
-      msgEl.textContent = voiceText || "অ্যাডমিন লাইভে আছেন।";
-    }
-
-    if (live2Active) {
-      live2Box.style.display = "block";
-      live2Box.textContent = "🎙️ Live 2 কানেক্টেড" + (live2Text ? `: ${live2Text}` : "");
-    } else {
-      live2Box.style.display = "none";
+      voiceStatus.textContent = live2Active
+        ? "🎙️ লাইভ ও Live 2 ভয়েস সম্প্রচার চলছে"
+        : "🔊 লাইভ ভয়েস সম্প্রচার চলছে";
     }
 
     commentArea.style.display = commentsEnabled ? "block" : "none";
 
     if (voiceText && voiceSeq !== lastVoiceSeq) {
       lastVoiceSeq = voiceSeq;
-      lastSpokenText = voiceText;
-      lastSpokenGender = voiceGender;
-      if (audioUnlocked || isLive) speakNow(voiceText, voiceGender);
+      playCloudOrBrowserVoice(voiceText, voiceGender);
     }
 
     if (live2Active && live2Text && live2Seq !== lastLive2Seq) {
       lastLive2Seq = live2Seq;
-      lastSpokenText = live2Text;
-      lastSpokenGender = live2Gender;
-      if (audioUnlocked || isLive) speakNow(live2Text, live2Gender);
+      playCloudOrBrowserVoice(live2Text, live2Gender);
     }
   }
 
@@ -353,7 +356,7 @@
             createdAt: mod.serverTimestamp()
           });
           setNote("✔ প্রাইভেট কমেন্ট অ্যাডমিনের কাছে পাঠানো হয়েছে।", false);
-        } catch (err) {
+        } catch (_) {
           setNote("কমেন্ট পাঠাতে সমস্যা হয়েছে।", true);
         }
       };
