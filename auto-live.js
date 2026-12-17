@@ -1,367 +1,373 @@
-(function () {
-  if (window.__taskoraAutoLiveLoaded) return;
-  window.__taskoraAutoLiveLoaded = true;
+import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import {
+  getFirestore,
+  doc,
+  collection,
+  addDoc,
+  query,
+  orderBy,
+  limit,
+  onSnapshot,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-  const LIVE_DOC_COL = "siteStatus";
-  const LIVE_DOC_ID = "adminLive";
-  const PRIVATE_COMMENTS_COL = "livePrivateComments";
+const firebaseConfig = {
+  apiKey: "AIzaSyBITIN70jLaM8XCXhCjYKbg2uhdG6yFOS4",
+  authDomain: "taskora-b2b29.firebaseapp.com",
+  projectId: "taskora-b2b29",
+  storageBucket: "taskora-b2b29.firebasestorage.app",
+  messagingSenderId: "376297360134",
+  appId: "1:376297360134:web:ba6ab17055df42a8e36c87",
+  measurementId: "G-9803M7DPM5"
+};
 
-  let lastVoiceSeq = -1;
-  let lastLive2Seq = -1;
-  let lastVoicePayload = { text: "", gender: "female" };
-  let uiMounted = false;
-  let voicesReady = false;
+const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+const db = (window.tkFirebase && window.tkFirebase.db) ? window.tkFirebase.db : getFirestore(app);
+window.tkFirebase = Object.assign({}, window.tkFirebase || {}, { app, db });
 
-  if ("speechSynthesis" in window) {
-    try {
-      window.speechSynthesis.getVoices();
-      window.speechSynthesis.onvoiceschanged = () => {
-        voicesReady = true;
-        window.speechSynthesis.getVoices();
-      };
-    } catch (_) {}
+const LIVE_DOC_REF = doc(db, "siteStatus", "adminLive");
+const QUEUE_COL_REF = collection(db, "liveBroadcastQueue");
+const PRIVATE_COMMENTS_REF = collection(db, "livePrivateComments");
+
+let tkAudioCtx = null;
+let tkVoiceQueue = [];
+let tkIsPlayingQueue = false;
+let tkSeenQueueIds = new Set();
+let tkQueueInitialized = false;
+let tkCommentsEnabledState = true;
+let tkLocalCommentLock = false;
+let tkLiveCountdownInterval = null;
+
+function ensureAudioContext() {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return null;
+  if (!tkAudioCtx) {
+    tkAudioCtx = new AudioCtx();
   }
-
-  function speakBrowserRobot(text, gender = "female") {
-    const clean = String(text || "").trim();
-    if (!clean) return;
-
-    const g = gender === "male" ? "male" : "female";
-    lastVoicePayload = { text: clean, gender: g };
-
-    if (!("speechSynthesis" in window)) return;
-
-    try {
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(clean);
-      const voices = window.speechSynthesis.getVoices() || [];
-
-      const bnVoices = voices.filter((v) => /bn|bd/i.test(v.lang));
-      const pool = bnVoices.length ? bnVoices : voices;
-
-      const picked =
-        pool.find((v) =>
-          g === "male"
-            ? /male|david|ravi|prabhat|rishikesh|google uk english male/i.test(v.name)
-            : /female|zira|heera|aria|samantha|google uk english female/i.test(v.name)
-        ) || pool[0];
-
-      if (picked) {
-        utter.voice = picked;
-        utter.lang = picked.lang;
-      } else {
-        utter.lang = "bn-BD";
-      }
-
-      if (g === "male") {
-        utter.pitch = 0.65;
-        utter.rate = 0.92;
-      } else {
-        utter.pitch = 1.25;
-        utter.rate = 0.96;
-      }
-
-      utter.volume = 1.0;
-
-      setTimeout(() => {
-        try {
-          window.speechSynthesis.resume();
-          window.speechSynthesis.speak(utter);
-        } catch (_) {}
-      }, 60);
-    } catch (_) {}
+  if (tkAudioCtx.state === "suspended") {
+    tkAudioCtx.resume().catch(() => {});
   }
+  return tkAudioCtx;
+}
 
-  function unlockBrowserAudio() {
-    const btn = document.getElementById("tkAlAudioBtn");
-    if (btn) btn.textContent = "🔊 ব্রাউজার ভয়েস চালু আছে";
+function getOrCreateLivePopup() {
+  let popup = document.getElementById("tkUserLivePopup");
+  if (popup) return popup;
 
-    if ("speechSynthesis" in window) {
-      try {
-        window.speechSynthesis.getVoices();
-        window.speechSynthesis.resume();
-      } catch (_) {}
+  popup = document.createElement("div");
+  popup.id = "tkUserLivePopup";
+  popup.style.cssText = [
+    "position:fixed",
+    "left:12px",
+    "right:12px",
+    "bottom:14px",
+    "z-index:99999",
+    "display:none",
+    "background:#0f172a",
+    "color:#ffffff",
+    "border:1px solid rgba(255,255,255,0.16)",
+    "border-radius:16px",
+    "padding:14px 16px",
+    "box-shadow:0 16px 36px rgba(15,23,42,0.35)",
+    "font-family:system-ui,-apple-system,sans-serif"
+  ].join(";");
+
+  popup.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span style="display:inline-block;width:9px;height:9px;border-radius:999px;background:#ef4444;"></span>
+        <strong style="font-size:13.5px;">TASKORA LIVE</strong>
+        <span id="tkUserLiveSpeakerBadge" style="background:rgba(255,255,255,0.14);padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;">অ্যাডমিন ১</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button type="button" id="tkUserEnableAudioBtn" style="background:#16a34a;color:#fff;border:none;padding:5px 10px;border-radius:8px;font-size:11.5px;font-weight:700;cursor:pointer;">🔊 ভয়েস চালু</button>
+        <button type="button" id="tkUserHidePopupBtn" style="background:rgba(255,255,255,0.14);color:#fff;border:none;padding:5px 9px;border-radius:8px;font-size:11.5px;font-weight:700;cursor:pointer;">✕</button>
+      </div>
+    </div>
+
+    <div id="tkUserCountdownArea" style="display:none;margin-top:10px;font-size:13px;font-weight:700;color:#fde68a;"></div>
+
+    <div id="tkUserCommentSection" style="margin-top:10px;display:flex;gap:8px;align-items:center;">
+      <input type="text" id="tkUserPrivateCommentInp" placeholder="লাইভ কমেন্ট লিখুন (শুধু অ্যাডমিন দেখবে)..." style="flex:1;padding:9px 11px;border-radius:10px;border:1px solid rgba(255,255,255,0.22);background:rgba(255,255,255,0.08);color:#ffffff;font-size:12.5px;outline:none;" />
+      <button type="button" id="tkUserSendCommentBtn" style="background:#2563eb;color:#ffffff;border:none;padding:9px 13px;border-radius:10px;font-size:12.5px;font-weight:700;cursor:pointer;">পাঠান</button>
+    </div>
+    <div id="tkUserCommentDisabledNote" style="display:none;margin-top:8px;font-size:12px;color:#fca5a5;font-weight:600;">এই মুহূর্তে কমেন্ট বন্ধ আছে।</div>
+  `;
+
+  document.body.appendChild(popup);
+
+  document.getElementById("tkUserEnableAudioBtn").addEventListener("click", () => {
+    ensureAudioContext();
+    if (!tkIsPlayingQueue && tkVoiceQueue.length > 0) {
+      processNextQueueItem();
     }
+  });
 
-    speakBrowserRobot(
-      lastVoicePayload.text || "ব্রাউজার লাইভ ভয়েস চালু হয়েছে",
-      lastVoicePayload.gender
-    );
-  }
+  document.getElementById("tkUserHidePopupBtn").addEventListener("click", () => {
+    popup.style.display = "none";
+  });
 
-  function getUserProfile() {
-    const u =
-      window.loggedInUser ||
-      window.currentUser ||
-      window.tkUser ||
-      {};
-    let saved = {};
+  const sendComment = async () => {
+    if (!tkCommentsEnabledState) return;
+    const inp = document.getElementById("tkUserPrivateCommentInp");
+    const txt = inp ? inp.value.trim() : "";
+    if (!txt) return;
+
+    tkLocalCommentLock = true;
     try {
-      saved =
-        JSON.parse(localStorage.getItem("taskoraUser") || "null") ||
-        JSON.parse(localStorage.getItem("userProfile") || "null") ||
-        {};
-    } catch (_) {}
-
-    const name =
-      u.name ||
-      u.userName ||
-      u.fullName ||
-      saved.name ||
-      saved.userName ||
-      "User";
-    const phone =
-      u.phone ||
-      u.userPhone ||
-      u.phoneNumber ||
-      u.mobile ||
-      saved.phone ||
-      saved.userPhone ||
-      saved.phoneNumber ||
-      "";
-
-    return {
-      name: String(name || "User").trim(),
-      phone: String(phone || "").trim()
-    };
-  }
-
-  function ensurePopupUI(onSubmitComment) {
-    if (uiMounted) return;
-    uiMounted = true;
-
-    const style = document.createElement("style");
-    style.textContent = `
-      #tkAutoLiveBox {
-        position: fixed;
-        bottom: 14px;
-        left: 14px;
-        right: 14px;
-        max-width: 440px;
-        margin: 0 auto;
-        background: #0f172a;
-        color: #f8fafc;
-        border: 1px solid rgba(255,255,255,0.16);
-        border-top: 4px solid #e11d48;
-        border-radius: 16px;
-        padding: 14px;
-        box-shadow: 0 18px 38px rgba(2, 6, 23, 0.55);
-        z-index: 99999;
-        display: none;
-        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      }
-      #tkAutoLiveBox.show { display: block; }
-      .tk-al-top {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-      }
-      .tk-al-badge {
-        font-size: 11.5px;
-        font-weight: 800;
-        padding: 3px 10px;
-        border-radius: 999px;
-        background: #e11d48;
-        color: #fff;
-      }
-      .tk-al-badge.pre {
-        background: #f59e0b;
-        color: #0f172a;
-      }
-      .tk-al-audio-btn {
-        background: #10b981;
-        color: #fff;
-        border: none;
-        border-radius: 8px;
-        padding: 6px 11px;
-        font-size: 12px;
-        font-weight: 700;
-        cursor: pointer;
-      }
-      .tk-al-voice-status {
-        font-size: 12.5px;
-        color: #cbd5e1;
-        margin-top: 8px;
-      }
-      .tk-al-comment-wrap {
-        display: flex;
-        gap: 6px;
-        margin-top: 10px;
-      }
-      .tk-al-comment-input {
-        flex: 1;
-        padding: 8px 10px;
-        border-radius: 9px;
-        border: 1px solid #334155;
-        background: #1e293b;
-        color: #fff;
-        font-size: 12.5px;
-        outline: none;
-      }
-      .tk-al-comment-btn {
-        background: #4f46e5;
-        color: #fff;
-        border: none;
-        border-radius: 9px;
-        padding: 8px 12px;
-        font-size: 12.5px;
-        font-weight: 700;
-        cursor: pointer;
-      }
-      .tk-al-status-note {
-        font-size: 11.5px;
-        color: #86efac;
-        margin-top: 5px;
-        min-height: 16px;
-      }
-    `;
-    document.head.appendChild(style);
-
-    const box = document.createElement("div");
-    box.id = "tkAutoLiveBox";
-    box.innerHTML = `
-      <div class="tk-al-top">
-        <span id="tkAlBadge" class="tk-al-badge">LIVE</span>
-        <button type="button" id="tkAlAudioBtn" class="tk-al-audio-btn">🔊 ভয়েস শুনতে ট্যাপ করুন</button>
-      </div>
-      <div id="tkAlVoiceStatus" class="tk-al-voice-status">শুধু ভয়েস সম্প্রচার চলছে...</div>
-      <div id="tkAlCommentArea" style="display:none;">
-        <div class="tk-al-comment-wrap">
-          <input type="text" id="tkAlCommentInput" class="tk-al-comment-input" placeholder="অ্যাডমিনকে প্রাইভেট কমেন্ট লিখুন..." />
-          <button type="button" id="tkAlCommentSend" class="tk-al-comment-btn">পাঠান</button>
-        </div>
-        <div id="tkAlCommentNote" class="tk-al-status-note"></div>
-      </div>
-    `;
-    document.body.appendChild(box);
-
-    document.getElementById("tkAlAudioBtn").addEventListener("click", unlockBrowserAudio);
-
-    const sendBtn = document.getElementById("tkAlCommentSend");
-    const inp = document.getElementById("tkAlCommentInput");
-    const submitHandler = async () => {
-      const txt = inp.value.trim();
-      if (!txt) return;
-      sendBtn.disabled = true;
-      await onSubmitComment(txt, (noteText, isErr) => {
-        const note = document.getElementById("tkAlCommentNote");
-        note.style.color = isErr ? "#fca5a5" : "#86efac";
-        note.textContent = noteText;
+      await addDoc(PRIVATE_COMMENTS_REF, {
+        comment: txt,
+        userName: window.tkCurrentUserName || "ইউজার",
+        userPhone: window.tkCurrentUserPhone || "",
+        createdAt: serverTimestamp()
       });
       inp.value = "";
-      sendBtn.disabled = false;
-    };
+    } catch (_) {
+    } finally {
+      setTimeout(() => {
+        tkLocalCommentLock = false;
+      }, 250);
+    }
+  };
 
-    sendBtn.addEventListener("click", submitHandler);
-    inp.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") submitHandler();
-    });
+  document.getElementById("tkUserSendCommentBtn").addEventListener("click", sendComment);
+  document.getElementById("tkUserPrivateCommentInp").addEventListener("keypress", (e) => {
+    if (e.key === "Enter") sendComment();
+  });
+
+  return popup;
+}
+
+function applyCommentsState(enabled) {
+  if (tkLocalCommentLock) return;
+  tkCommentsEnabledState = enabled !== false;
+  getOrCreateLivePopup();
+
+  const sec = document.getElementById("tkUserCommentSection");
+  const note = document.getElementById("tkUserCommentDisabledNote");
+  const inp = document.getElementById("tkUserPrivateCommentInp");
+  const btn = document.getElementById("tkUserSendCommentBtn");
+
+  if (sec) sec.style.display = tkCommentsEnabledState ? "flex" : "none";
+  if (note) note.style.display = tkCommentsEnabledState ? "none" : "block";
+  if (inp) inp.disabled = !tkCommentsEnabledState;
+  if (btn) btn.disabled = !tkCommentsEnabledState;
+}
+
+function startUserCountdown(seconds) {
+  if (tkLiveCountdownInterval) {
+    clearInterval(tkLiveCountdownInterval);
+    tkLiveCountdownInterval = null;
+  }
+  const popup = getOrCreateLivePopup();
+  const cdArea = document.getElementById("tkUserCountdownArea");
+  let left = Number(seconds || 0);
+
+  if (!cdArea) return;
+  if (left <= 0) {
+    cdArea.style.display = "none";
+    cdArea.textContent = "";
+    return;
   }
 
-  function handleLiveData(data, onSubmitComment) {
-    ensurePopupUI(onSubmitComment);
+  popup.style.display = "block";
+  cdArea.style.display = "block";
+  cdArea.textContent = `লাইভ শুরু হতে বাকি: ${left} সেকেন্ড`;
 
-    const box = document.getElementById("tkAutoLiveBox");
-    const badge = document.getElementById("tkAlBadge");
-    const voiceStatus = document.getElementById("tkAlVoiceStatus");
-    const commentArea = document.getElementById("tkAlCommentArea");
+  tkLiveCountdownInterval = setInterval(() => {
+    left -= 1;
+    if (left > 0) {
+      cdArea.textContent = `লাইভ শুরু হতে বাকি: ${left} সেকেন্ড`;
+    } else {
+      clearInterval(tkLiveCountdownInterval);
+      tkLiveCountdownInterval = null;
+      cdArea.style.display = "none";
+      cdArea.textContent = "";
+    }
+  }, 1000);
+}
 
-    const isLive = Boolean(data && data.isLive);
-    const countdown = Number((data && data.countdown) || 0);
-    const voiceText = String((data && data.voiceText) || "").trim();
-    const voiceGender = (data && data.voiceGender) || "female";
-    const voiceSeq = Number((data && data.voiceSeq) || 0);
-    const live2Active = Boolean(data && data.live2Active);
-    const live2Text = String((data && data.live2Text) || "").trim();
-    const live2Gender = (data && data.live2Gender) || "male";
-    const live2Seq = Number((data && data.live2Seq) || 0);
-    const commentsEnabled = Boolean(data && data.commentsEnabled === true);
+function speakRoboticUtterance(text, gender = "female", onComplete) {
+  if (!("speechSynthesis" in window) || !text) {
+    if (onComplete) onComplete();
+    return;
+  }
+  try {
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    const voices = window.speechSynthesis.getVoices() || [];
+    const bnVoices = voices.filter((v) => /bn|bd/i.test(v.lang));
+    const pool = bnVoices.length ? bnVoices : voices;
+    const matched =
+      pool.find((v) =>
+        gender === "male"
+          ? /male|david|ravi|prabhat|rishikesh/i.test(v.name)
+          : /female|zira|heera|aria|samantha/i.test(v.name)
+      ) || pool[0];
 
-    if (!isLive && countdown <= 0) {
-      box.classList.remove("show");
+    if (matched) {
+      utter.voice = matched;
+      utter.lang = matched.lang;
+    } else {
+      utter.lang = "bn-BD";
+    }
+
+    utter.pitch = gender === "male" ? 0.65 : 1.25;
+    utter.rate = gender === "male" ? 0.92 : 0.96;
+    utter.volume = 1.0;
+
+    utter.onend = () => { if (onComplete) onComplete(); };
+    utter.onerror = () => { if (onComplete) onComplete(); };
+
+    window.speechSynthesis.speak(utter);
+  } catch (_) {
+    if (onComplete) onComplete();
+  }
+}
+
+async function playRoboticRecordedAudio(audioSrc, gender = "female", onComplete) {
+  const ctx = ensureAudioContext();
+  if (!ctx || !audioSrc) {
+    if (onComplete) onComplete();
+    return;
+  }
+  try {
+    const res = await fetch(audioSrc);
+    const arrBuf = await res.arrayBuffer();
+    const decoded = await ctx.decodeAudioData(arrBuf);
+
+    const srcNode = ctx.createBufferSource();
+    srcNode.buffer = decoded;
+    srcNode.playbackRate.value = gender === "male" ? 0.9 : 1.08;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.value = gender === "male" ? 750 : 1250;
+    filter.Q.value = 2.4;
+
+    const modGain = ctx.createGain();
+    modGain.gain.value = 0.75;
+
+    const lfo = ctx.createOscillator();
+    lfo.type = "sawtooth";
+    lfo.frequency.value = gender === "male" ? 38 : 55;
+
+    const lfoDepth = ctx.createGain();
+    lfoDepth.gain.value = 0.25;
+
+    lfo.connect(lfoDepth);
+    lfoDepth.connect(modGain.gain);
+
+    srcNode.connect(filter);
+    filter.connect(modGain);
+    modGain.connect(ctx.destination);
+
+    lfo.start();
+    srcNode.start();
+    srcNode.onended = () => {
+      try { lfo.stop(); } catch (_) {}
+      if (onComplete) onComplete();
+    };
+  } catch (_) {
+    if (onComplete) onComplete();
+  }
+}
+
+function processNextQueueItem() {
+  if (tkIsPlayingQueue || tkVoiceQueue.length === 0) return;
+  tkIsPlayingQueue = true;
+
+  const popup = getOrCreateLivePopup();
+  popup.style.display = "block";
+
+  const nextItem = tkVoiceQueue.shift();
+  const speakerName = nextItem.senderRole === "admin2" ? "অ্যাডমিন ২" : "অ্যাডমিন ১";
+  const badge = document.getElementById("tkUserLiveSpeakerBadge");
+  if (badge) badge.textContent = speakerName;
+
+  const done = () => {
+    tkIsPlayingQueue = false;
+    processNextQueueItem();
+  };
+
+  if (nextItem.type === "audio" && nextItem.audioSrc) {
+    playRoboticRecordedAudio(nextItem.audioSrc, nextItem.gender || "female", done);
+  } else if (nextItem.type === "text" && nextItem.text) {
+    speakRoboticUtterance(nextItem.text, nextItem.gender || "female", done);
+  } else {
+    done();
+  }
+}
+
+function enqueueVoiceItem(item) {
+  tkVoiceQueue.push(item);
+  processNextQueueItem();
+}
+
+function initAutoLive() {
+  getOrCreateLivePopup();
+
+  onSnapshot(LIVE_DOC_REF, (snap) => {
+    if (!snap.exists()) return;
+    const data = snap.data() || {};
+    const popup = getOrCreateLivePopup();
+
+    applyCommentsState(data.commentsEnabled !== false);
+
+    if (data.activeSpeaker) {
+      const badge = document.getElementById("tkUserLiveSpeakerBadge");
+      if (badge && !tkIsPlayingQueue) {
+        badge.textContent = data.activeSpeaker;
+      }
+    }
+
+    const cd = Number(data.countdown || 0);
+    if (cd > 0 && !data.isLive) {
+      startUserCountdown(cd);
+      return;
+    } else if (tkLiveCountdownInterval) {
+      clearInterval(tkLiveCountdownInterval);
+      tkLiveCountdownInterval = null;
+      const cdArea = document.getElementById("tkUserCountdownArea");
+      if (cdArea) cdArea.style.display = "none";
+    }
+
+    if (data.isLive) {
+      popup.style.display = "block";
+    } else {
+      popup.style.display = "none";
+      tkVoiceQueue = [];
+      tkIsPlayingQueue = false;
+      try { window.speechSynthesis?.cancel(); } catch (_) {}
+    }
+  });
+
+  const q = query(QUEUE_COL_REF, orderBy("createdAt", "asc"), limit(50));
+  onSnapshot(q, (snap) => {
+    if (!tkQueueInitialized) {
+      tkQueueInitialized = true;
+      snap.docChanges().forEach((ch) => tkSeenQueueIds.add(ch.doc.id));
       return;
     }
 
-    box.classList.add("show");
+    snap.docChanges().forEach((ch) => {
+      if (ch.type === "added" && !tkSeenQueueIds.has(ch.doc.id)) {
+        tkSeenQueueIds.add(ch.doc.id);
+        const item = ch.doc.data() || {};
+        enqueueVoiceItem({
+          type: item.type || "text",
+          text: item.text || "",
+          audioSrc: item.audioSrc || "",
+          gender: item.gender || "female",
+          senderRole: item.senderRole || "admin1"
+        });
+      }
+    });
+  });
+}
 
-    if (!isLive && countdown > 0) {
-      badge.textContent = `শুরু হতে ${countdown}s`;
-      badge.className = "tk-al-badge pre";
-      voiceStatus.textContent = "লাইভ শুরু হওয়ার অপেক্ষায়...";
-    } else {
-      badge.textContent = "LIVE";
-      badge.className = "tk-al-badge";
-      voiceStatus.textContent = live2Active
-        ? "🎙️ লাইভ ও Live 2 ভয়েস সম্প্রচার চলছে"
-        : "🔊 লাইভ ভয়েস সম্প্রচার চলছে";
-    }
-
-    commentArea.style.display = commentsEnabled ? "block" : "none";
-
-    if (voiceText && voiceSeq !== lastVoiceSeq) {
-      lastVoiceSeq = voiceSeq;
-      speakBrowserRobot(voiceText, voiceGender);
-    }
-
-    if (live2Active && live2Text && live2Seq !== lastLive2Seq) {
-      lastLive2Seq = live2Seq;
-      speakBrowserRobot(live2Text, live2Gender);
-    }
-  }
-
-  async function initAutoLive() {
-    try {
-      const mod = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js");
-      const { initializeApp, getApps } = await import("https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js");
-
-      const app =
-        getApps().length
-          ? getApps()[0]
-          : window.tkFirebase?.app ||
-            initializeApp(
-              window.firebaseConfig || {
-                apiKey: "AIzaSyBITIN70jLaM8XCXhCjYKbg2uhdG6yFOS4",
-                authDomain: "taskora-b2b29.firebaseapp.com",
-                projectId: "taskora-b2b29",
-                storageBucket: "taskora-b2b29.firebasestorage.app",
-                messagingSenderId: "376297360134",
-                appId: "1:376297360134:web:ba6ab17055df42a8e36c87",
-                measurementId: "G-9803M7DPM5"
-              }
-            );
-
-      const db = window.tkFirebase?.db || mod.getFirestore(app);
-      window.tkFirebase = Object.assign({}, window.tkFirebase || {}, { app, db });
-
-      const submitPrivateComment = async (commentText, setNote) => {
-        const profile = getUserProfile();
-        try {
-          await mod.addDoc(mod.collection(db, PRIVATE_COMMENTS_COL), {
-            userName: profile.name,
-            userPhone: profile.phone,
-            comment: commentText,
-            createdAt: mod.serverTimestamp()
-          });
-          setNote("✔ প্রাইভেট কমেন্ট অ্যাডমিনের কাছে পাঠানো হয়েছে।", false);
-        } catch (_) {
-          setNote("কমেন্ট পাঠাতে সমস্যা হয়েছে।", true);
-        }
-      };
-
-      const liveRef = mod.doc(db, LIVE_DOC_COL, LIVE_DOC_ID);
-      mod.onSnapshot(liveRef, (snap) => {
-        const data = snap.exists() ? snap.data() : { isLive: false, countdown: 0 };
-        handleLiveData(data, submitPrivateComment);
-      });
-    } catch (err) {
-      console.error("Auto-Live init error:", err);
-    }
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initAutoLive);
-  } else {
-    initAutoLive();
-  }
-})();
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initAutoLive);
+} else {
+  initAutoLive();
+}
