@@ -148,6 +148,10 @@
       background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
     }
 
+    .email-btn {
+      background: linear-gradient(135deg, #ea580c 0%, #db2777 100%);
+    }
+
     .chat-btn {
       background: linear-gradient(135deg, var(--indigo) 0%, var(--purple) 100%);
     }
@@ -162,6 +166,58 @@
       text-align: left;
       display: none;
       box-shadow: 0 6px 16px rgba(79, 70, 229, 0.06);
+    }
+
+    .email-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 11px;
+      flex-wrap: wrap;
+    }
+
+    .email-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .email-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .email-addr {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink);
+      text-decoration: none;
+      word-break: break-all;
+    }
+
+    .email-addr:hover {
+      color: var(--indigo);
+    }
+
+    .copy-email-btn {
+      background: #eef2ff;
+      color: var(--indigo);
+      border: 1px solid #c7d2fe;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .copy-email-btn:hover {
+      background: #e0e7ff;
     }
 
     .sub-link {
@@ -378,14 +434,28 @@
       <a href="https://chat.whatsapp.com/your_group_link" target="_blank" class="sub-link">👥 হোয়াটসঅ্যাপ গ্রুপ</a>
     </div>
 
-    <!-- ৩. সরাসরি কথোপকথন বাটন ও চ্যাট বক্স -->
+    <!-- ৩. ইমেইল বাটন ও ঠিকানা বক্স (সরাসরি কথোপকথন / Live Chat-এর ঠিক আগে) -->
+    <button class="btn email-btn" onclick="toggleSubmenu('emailSub')">
+      <i class="fa-solid fa-envelope fa-lg"></i> ইমেইল
+    </button>
+    <div id="emailSub" class="submenu-box">
+      <div class="email-row">
+        <div class="email-meta">
+          <span class="email-label">ম্যানেজার ইমেইল</span>
+          <a href="mailto:manager@task-or-a.xyz" class="email-addr">manager@task-or-a.xyz</a>
+        </div>
+        <button type="button" class="copy-email-btn" onclick="copySupportEmail('manager@task-or-a.xyz', this)">কপি</button>
+      </div>
+    </div>
+
+    <!-- ৪. সরাসরি কথোপকথন বাটন ও চ্যাট বক্স -->
     <button class="btn chat-btn" onclick="toggleDirectChatBox()">
       <i class="fa-solid fa-comments fa-lg"></i> সরাসরি কথোপকথন
     </button>
 
     <div id="directChatContainer" class="chat-box-container">
       <div id="chatMessagesArea" class="chat-messages-area">
-        <div style="text-align: center; color: #888; font-size: 12px; margin-top: auto;">কথোপকথন শুরু করুন...</div>
+        <div style="text-align: center; color: #888; font-size: 12px; margin: auto;">কথোপকথন শুরু করুন...</div>
       </div>
       <div class="chat-input-row">
         <input type="text" id="chatMessageInput" placeholder="আপনার মেসেজ লিখুন..." onkeypress="handleChatKeypress(event)">
@@ -468,15 +538,49 @@
 
     window.toggleSubmenu = function(id) {
       const box = document.getElementById(id);
-      const otherId = id === 'telegramSub' ? 'whatsappSub' : 'telegramSub';
-      document.getElementById(otherId).style.display = 'none';
+      const subIds = ['telegramSub', 'whatsappSub', 'emailSub'];
+      subIds.forEach((otherId) => {
+        if (otherId !== id) {
+          const otherEl = document.getElementById(otherId);
+          if (otherEl) otherEl.style.display = 'none';
+        }
+      });
       box.style.display = box.style.display === 'block' ? 'none' : 'block';
+    }
+
+    window.copySupportEmail = function(emailText, btnEl) {
+      const finishCopy = () => {
+        const prev = btnEl.textContent;
+        btnEl.textContent = "কপি হয়েছে";
+        setTimeout(() => { btnEl.textContent = prev; }, 1500);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(emailText).then(finishCopy).catch(() => {
+          const inp = document.createElement("input");
+          inp.value = emailText;
+          document.body.appendChild(inp);
+          inp.select();
+          document.execCommand("copy");
+          document.body.removeChild(inp);
+          finishCopy();
+        });
+      } else {
+        const inp = document.createElement("input");
+        inp.value = emailText;
+        document.body.appendChild(inp);
+        inp.select();
+        document.execCommand("copy");
+        document.body.removeChild(inp);
+        finishCopy();
+      }
     }
 
     window.toggleDirectChatBox = function() {
       const container = document.getElementById('directChatContainer');
       document.getElementById('telegramSub').style.display = 'none';
       document.getElementById('whatsappSub').style.display = 'none';
+      document.getElementById('emailSub').style.display = 'none';
 
       if (container.style.display === 'block') {
         container.style.display = 'none';
