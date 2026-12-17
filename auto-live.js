@@ -6,14 +6,51 @@
   const LIVE_DOC_ID = "adminLive";
   const PRIVATE_COMMENTS_COL = "livePrivateComments";
 
-  let lastVoiceSeq = 0;
-  let lastLive2Seq = 0;
+  let lastVoiceSeq = -1;
+  let lastLive2Seq = -1;
   let lastSpokenText = "";
   let uiMounted = false;
-  let userTappedAudio = false;
+  let audioUnlocked = false;
 
-  function unlockAudioOnce() {
-    userTappedAudio = true;
+  function speakNow(text, gender = "female") {
+    if (!text) return;
+    lastSpokenText = text;
+    if (!("speechSynthesis" in window)) return;
+
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(String(text));
+      const voices = window.speechSynthesis.getVoices() || [];
+      const bnVoices = voices.filter((v) => /bn|bd/i.test(v.lang));
+      const pool = bnVoices.length ? bnVoices : voices;
+      const picked =
+        pool.find((v) =>
+          gender === "male"
+            ? /male|david|ravi|prabhat/i.test(v.name)
+            : /female|zira|heera|aria|samantha/i.test(v.name)
+        ) || pool[0];
+
+      if (picked) {
+        utter.voice = picked;
+        utter.lang = picked.lang;
+      } else {
+        utter.lang = "bn-BD";
+      }
+
+      utter.pitch = gender === "male" ? 0.75 : 1.15;
+      utter.rate = 0.95;
+      utter.volume = 1.0;
+
+      setTimeout(() => {
+        try {
+          window.speechSynthesis.speak(utter);
+        } catch (_) {}
+      }, 40);
+    } catch (_) {}
+  }
+
+  function unlockAudioWithTest() {
+    audioUnlocked = true;
     const btn = document.getElementById("tkAlAudioBtn");
     if (btn) btn.textContent = "🔊 অডিও সক্রিয়";
     if ("speechSynthesis" in window) {
@@ -21,10 +58,8 @@
         window.speechSynthesis.getVoices();
       } catch (_) {}
     }
+    speakNow(lastSpokenText || "অডিও সক্রিয় হয়েছে", "female");
   }
-
-  document.addEventListener("pointerdown", unlockAudioOnce, { passive: true });
-  document.addEventListener("touchstart", unlockAudioOnce, { passive: true });
 
   function getUserProfile() {
     const u =
@@ -61,34 +96,6 @@
       name: String(name || "User").trim(),
       phone: String(phone || "").trim()
     };
-  }
-
-  function speakVoice(text, gender) {
-    if (!text || !("speechSynthesis" in window)) return;
-    try {
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      const voices = window.speechSynthesis.getVoices() || [];
-      const bnVoices = voices.filter((v) => /bn|bd/i.test(v.lang));
-      const pool = bnVoices.length ? bnVoices : voices;
-      const picked =
-        pool.find((v) =>
-          gender === "male"
-            ? /male|david|ravi|prabhat/i.test(v.name)
-            : /female|zira|heera|aria|samantha/i.test(v.name)
-        ) || pool[0];
-
-      if (picked) {
-        utter.voice = picked;
-        utter.lang = picked.lang;
-      } else {
-        utter.lang = "bn-BD";
-      }
-      utter.pitch = gender === "male" ? 0.75 : 1.15;
-      utter.rate = 0.95;
-      utter.volume = 1.0;
-      window.speechSynthesis.speak(utter);
-    } catch (_) {}
   }
 
   function ensurePopupUI(onSubmitComment) {
@@ -214,12 +221,7 @@
     `;
     document.body.appendChild(box);
 
-    document.getElementById("tkAlAudioBtn").addEventListener("click", () => {
-      unlockAudioOnce();
-      if (lastSpokenText) {
-        speakVoice(lastSpokenText, "female");
-      }
-    });
+    document.getElementById("tkAlAudioBtn").addEventListener("click", unlockAudioWithTest);
 
     const sendBtn = document.getElementById("tkAlCommentSend");
     const inp = document.getElementById("tkAlCommentInput");
@@ -291,13 +293,13 @@
     if (voiceText && voiceSeq !== lastVoiceSeq) {
       lastVoiceSeq = voiceSeq;
       lastSpokenText = voiceText;
-      speakVoice(voiceText, voiceGender);
+      if (audioUnlocked || isLive) speakNow(voiceText, voiceGender);
     }
 
     if (live2Active && live2Text && live2Seq !== lastLive2Seq) {
       lastLive2Seq = live2Seq;
       lastSpokenText = live2Text;
-      speakVoice(live2Text, live2Gender);
+      if (audioUnlocked || isLive) speakNow(live2Text, live2Gender);
     }
   }
 
