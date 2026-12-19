@@ -1248,6 +1248,30 @@
     justify-content: space-between;
     gap: 8px;
   }
+  .tk-lv-comments-list {
+    max-height: 260px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .tk-lv-comment-item {
+    padding: 8px 10px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background: #f9fafb;
+  }
+  .tk-lv-comment-meta {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #111827;
+  }
+  .tk-lv-comment-body {
+    font-size: 12.5px;
+    color: #374151;
+    margin-top: 2px;
+    word-break: break-word;
+  }
 </style>
 
 <script type="module">
@@ -1263,12 +1287,14 @@
     return {
       db,
       liveDoc: doc(db, "siteStatus", "adminLive"),
-      queueCol: collection(db, "liveBroadcastQueue")
+      queueCol: collection(db, "liveBroadcastQueue"),
+      commentsCol: collection(db, "livePrivateComments")
     };
   }
 
   let tkLvUnsub = null;
   let tkQueueUnsub = null;
+  let tkCommentsUnsub = null;
   let tkCountdownInterval = null;
   let tkIsCountingDown = false;
   let tkLvState = {
@@ -1277,6 +1303,7 @@
     commentsEnabled: true,
     live2Active: false,
     activeSpeaker: "অ্যাডমিন ১",
+    bannerText: "",
     voiceGender: "female",
     voiceSeq: 0
   };
@@ -1294,6 +1321,14 @@
   let tkIsPlayingQueue = false;
   let tkSeenQueueIds = new Set();
   let tkQueueInitialized = false;
+
+  function escapeHtml(val) {
+    return String(val || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
 
   function clearCountdownTicker() {
     if (tkCountdownInterval) {
@@ -1462,6 +1497,38 @@
     el.textContent = msg;
   }
 
+  function renderPrivateCommentsBox(items, errMsg = "") {
+    const box = document.getElementById("tkLvPrivateCommentsList");
+    const countEl = document.getElementById("tkLvCommentsCount");
+    if (!box) return;
+
+    if (errMsg) {
+      if (countEl) countEl.textContent = "Error";
+      box.innerHTML = `<div style="font-size:12px;color:#dc2626;">কমেন্ট লোড হচ্ছে না: ${escapeHtml(errMsg)}</div>`;
+      return;
+    }
+
+    if (countEl) countEl.textContent = `${items.length}টি`;
+    if (!items.length) {
+      box.innerHTML = `<div style="font-size:12px;color:#6b7280;">এখনো কোনো প্রাইভেট কমেন্ট আসেনি।</div>`;
+      return;
+    }
+
+    box.innerHTML = items
+      .map(({ d }) => {
+        const name = escapeHtml(d.userName || "ইউজার");
+        const phone = d.userPhone ? ` (${escapeHtml(d.userPhone)})` : "";
+        const comment = escapeHtml(d.comment || "");
+        return `
+          <div class="tk-lv-comment-item">
+            <div class="tk-lv-comment-meta">${name}${phone}</div>
+            <div class="tk-lv-comment-body">${comment}</div>
+          </div>
+        `;
+      })
+      .join("");
+  }
+
   function runAdminCountdown(startSec) {
     clearCountdownTicker();
     let left = Math.max(0, Number(startSec || 0));
@@ -1498,11 +1565,13 @@
     const refs = getLiveRefs();
     if (!refs) {
       setLvNote("Firebase DB সংযোগ পাওয়া যায়নি; window.tkFirebase চেক করুন।", true);
+      renderPrivateCommentsBox([], "Firebase DB সংযোগ পাওয়া যায়নি");
       return;
     }
 
     if (tkLvUnsub) tkLvUnsub();
     if (tkQueueUnsub) tkQueueUnsub();
+    if (tkCommentsUnsub) tkCommentsUnsub();
 
     tkLvUnsub = onSnapshot(
       refs.liveDoc,
@@ -1521,6 +1590,11 @@
         const cdInp = document.getElementById("tkLvCountdownInp");
         if (cdInp && !tkIsCountingDown && document.activeElement !== cdInp) {
           cdInp.value = Number(d.countdown || 0);
+        }
+
+        const bannerInp = document.getElementById("tkLvBannerInp");
+        if (bannerInp && document.activeElement !== bannerInp) {
+          bannerInp.value = String(d.bannerText || "");
         }
 
         const cSel = document.getElementById("tkLvCommentSel");
@@ -1579,6 +1653,25 @@
         setLvNote("কিউ পড়া যাচ্ছে না: " + (err && err.message ? err.message : "Error"), true);
       }
     );
+
+    const commentsQuery = query(refs.commentsCol, limit(30));
+    tkCommentsUnsub = onSnapshot(
+      commentsQuery,
+      (snap) => {
+        const items = [];
+        snap.forEach((docSnap) => {
+          const d = docSnap.data() || {};
+          const ms = d.createdAt && typeof d.createdAt.toMillis === "function" ? d.createdAt.toMillis() : 0;
+          items.push({ ms, d });
+        });
+        items.sort((a, b) => b.ms - a.ms);
+        renderPrivateCommentsBox(items);
+      },
+      (err) => {
+        console.warn("admin1 COMMENTS_COL_REF error:", err);
+        renderPrivateCommentsBox([], err && err.message ? err.message : "Permission error");
+      }
+    );
   }
 
   window.tkRegisterFeature({
@@ -1610,6 +1703,13 @@
               </select>
               <button type="button" id="tkLvToggleLive2Btn" class="tk-lv-btn tk-lv-btn-on">লাইভ ২ চালু করুন</button>
             </div>
+            <div style="margin-top:8px;">
+              <input type="text" id="tkLvBannerInp" class="tk-lv-input" maxlength="160" placeholder="ঐচ্ছিক ছোট্ট বার্তা (খালি রাখলে দেখাবে না)..." />
+              <div class="tk-lv-grid-2" style="margin-top:6px;">
+                <button type="button" id="tkLvSaveBannerBtn" class="tk-lv-btn tk-lv-btn-send">বার্তা দেখান</button>
+                <button type="button" id="tkLvClearBannerBtn" class="tk-lv-btn tk-lv-btn-off">বার্তা মুছুন</button>
+              </div>
+            </div>
           </div>
 
           <div class="tk-lv-card">
@@ -1637,8 +1737,18 @@
 
             <div id="tkLvNote" class="tk-lv-note"></div>
           </div>
+
+          <div class="tk-lv-card">
+            <div class="tk-lv-title">
+              <span>৩. ইউজার প্রাইভেট কমেন্ট</span>
+              <span id="tkLvCommentsCount" class="tk-lv-status-pill">0টি</span>
+            </div>
+            <div id="tkLvPrivateCommentsList" class="tk-lv-comments-list">লোড হচ্ছে...</div>
+          </div>
         </div>
       `;
+
+      startLiveListeners();
 
       document.getElementById("tkLvGoLiveBtn").addEventListener("click", async () => {
         clearCountdownTicker();
@@ -1675,6 +1785,20 @@
         const ok = await patchLiveDoc({ commentsEnabled: enabled });
         if (ok) setLvNote(enabled ? "ইউজার কমেন্ট চালু (ON) করা হয়েছে।" : "ইউজার কমেন্ট বন্ধ (OFF) করা হয়েছে।");
         setTimeout(() => { tkLockComments = false; }, 300);
+      });
+
+      document.getElementById("tkLvSaveBannerBtn").addEventListener("click", async () => {
+        const inp = document.getElementById("tkLvBannerInp");
+        const txt = inp ? inp.value.trim().slice(0, 160) : "";
+        const ok = await patchLiveDoc({ bannerText: txt });
+        if (ok) setLvNote(txt ? "ছোট্ট বার্তা লাইভে যুক্ত হয়েছে।" : "বার্তা খালি থাকায় লুকানো হয়েছে।");
+      });
+
+      document.getElementById("tkLvClearBannerBtn").addEventListener("click", async () => {
+        const inp = document.getElementById("tkLvBannerInp");
+        if (inp) inp.value = "";
+        const ok = await patchLiveDoc({ bannerText: "" });
+        if (ok) setLvNote("লাইভ বার্তা মুছে ফেলা হয়েছে।");
       });
 
       document.getElementById("tkLvToggleLive2Btn").addEventListener("click", async () => {
@@ -1858,7 +1982,6 @@
     onOpen: () => startLiveListeners()
   });
 </script>
-
 
 
 
