@@ -29,6 +29,8 @@ const LIVE_DOC_REF = doc(db, "siteStatus", "adminLive");
 const QUEUE_COL_REF = collection(db, "liveBroadcastQueue");
 const PRIVATE_COMMENTS_REF = collection(db, "livePrivateComments");
 
+const AUTO_VOICE_STORAGE_KEY = "tkAutoLiveVoiceEnabled";
+
 let tkAudioCtx = null;
 let tkVoiceQueue = [];
 let tkIsPlayingQueue = false;
@@ -38,6 +40,42 @@ let tkCommentsEnabledState = true;
 let tkLocalCommentLock = false;
 let tkLiveCountdownInterval = null;
 let tkAudioUnlocked = false;
+let tkVoiceEnabled = readSavedVoicePref();
+
+function readSavedVoicePref() {
+  try {
+    const saved = localStorage.getItem(AUTO_VOICE_STORAGE_KEY);
+    return saved === null ? true : saved === "true";
+  } catch (_) {
+    return true;
+  }
+}
+
+function saveVoicePref(enabled) {
+  try {
+    localStorage.setItem(AUTO_VOICE_STORAGE_KEY, String(Boolean(enabled)));
+  } catch (_) {}
+}
+
+function stopVoicePlayback(clearQueue = false) {
+  if (clearQueue) tkVoiceQueue = [];
+  tkIsPlayingQueue = false;
+  try {
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  } catch (_) {}
+}
+
+function syncVoiceToggleUi() {
+  const btn = document.getElementById("tkUserEnableAudioBtn");
+  if (!btn) return;
+  if (tkVoiceEnabled) {
+    btn.textContent = tkAudioUnlocked ? "🔊 অটো ভয়েস ON" : "🔊 ভয়েস চালু";
+    btn.style.background = "#16a34a";
+  } else {
+    btn.textContent = "🔇 ভয়েস OFF";
+    btn.style.background = "#dc2626";
+  }
+}
 
 function ensureAudioContext() {
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -48,9 +86,11 @@ function ensureAudioContext() {
   if (tkAudioCtx.state === "suspended") {
     tkAudioCtx.resume().then(() => {
       tkAudioUnlocked = true;
+      syncVoiceToggleUi();
     }).catch(() => {});
   } else if (tkAudioCtx.state === "running") {
     tkAudioUnlocked = true;
+    syncVoiceToggleUi();
   }
   return tkAudioCtx;
 }
@@ -85,10 +125,12 @@ function getOrCreateLivePopup() {
         <span id="tkUserLiveSpeakerBadge" style="background:rgba(255,255,255,0.14);padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700;">অ্যাডমিন ১</span>
       </div>
       <div style="display:flex;align-items:center;gap:6px;">
-        <button type="button" id="tkUserEnableAudioBtn" style="background:#16a34a;color:#fff;border:none;padding:5px 10px;border-radius:8px;font-size:11.5px;font-weight:700;cursor:pointer;">🔊 ভয়েস চালু</button>
+        <button type="button" id="tkUserEnableAudioBtn" style="background:#16a34a;color:#fff;border:none;padding:5px 10px;border-radius:8px;font-size:11.5px;font-weight:700;cursor:pointer;">🔊 ভয়েস চালু</button>
         <button type="button" id="tkUserHidePopupBtn" style="background:rgba(255,255,255,0.14);color:#fff;border:none;padding:5px 9px;border-radius:8px;font-size:11.5px;font-weight:700;cursor:pointer;">✕</button>
       </div>
     </div>
+
+    <div id="tkUserBannerArea" style="display:none;margin-top:9px;padding:8px 11px;border-radius:10px;background:rgba(255,255,255,0.09);border-left:3px solid #38bdf8;font-size:12.5px;color:#e2e8f0;word-break:break-word;"></div>
 
     <div id="tkUserCountdownArea" style="display:none;margin-top:10px;font-size:13px;font-weight:700;color:#fde68a;"></div>
 
@@ -100,15 +142,25 @@ function getOrCreateLivePopup() {
   `;
 
   document.body.appendChild(popup);
+  syncVoiceToggleUi();
 
   document.getElementById("tkUserEnableAudioBtn").addEventListener("click", () => {
+    tkVoiceEnabled = !tkVoiceEnabled;
+    saveVoicePref(tkVoiceEnabled);
+
+    if (!tkVoiceEnabled) {
+      stopVoicePlayback(false);
+      syncVoiceToggleUi();
+      return;
+    }
+
     const ctx = ensureAudioContext();
     if (ctx && ctx.state === "suspended") {
       ctx.resume().catch(() => {});
     }
     tkAudioUnlocked = true;
-    const btn = document.getElementById("tkUserEnableAudioBtn");
-    if (btn) btn.textContent = "🔊 চালু আছে";
+    syncVoiceToggleUi();
+
     if (!tkIsPlayingQueue && tkVoiceQueue.length > 0) {
       processNextQueueItem();
     }
@@ -147,6 +199,20 @@ function getOrCreateLivePopup() {
   });
 
   return popup;
+}
+
+function applyBannerText(bannerText) {
+  getOrCreateLivePopup();
+  const area = document.getElementById("tkUserBannerArea");
+  if (!area) return;
+  const clean = String(bannerText || "").trim();
+  if (!clean) {
+    area.style.display = "none";
+    area.textContent = "";
+    return;
+  }
+  area.style.display = "block";
+  area.textContent = clean;
 }
 
 function applyCommentsState(enabled) {
@@ -199,7 +265,7 @@ function startUserCountdown(seconds) {
 }
 
 function speakRoboticUtterance(text, gender = "female", onComplete) {
-  if (!("speechSynthesis" in window) || !text) {
+  if (!tkVoiceEnabled || !("speechSynthesis" in window) || !text) {
     if (onComplete) onComplete();
     return;
   }
@@ -249,6 +315,10 @@ function speakRoboticUtterance(text, gender = "female", onComplete) {
 }
 
 async function playRoboticRecordedAudio(audioSrc, gender = "female", onComplete) {
+  if (!tkVoiceEnabled) {
+    if (onComplete) onComplete();
+    return;
+  }
   const ctx = ensureAudioContext();
   if (!ctx || !audioSrc) {
     if (onComplete) onComplete();
@@ -261,6 +331,11 @@ async function playRoboticRecordedAudio(audioSrc, gender = "female", onComplete)
     const res = await fetch(audioSrc);
     const arrBuf = await res.arrayBuffer();
     const decoded = await ctx.decodeAudioData(arrBuf);
+
+    if (!tkVoiceEnabled) {
+      if (onComplete) onComplete();
+      return;
+    }
 
     const srcNode = ctx.createBufferSource();
     srcNode.buffer = decoded;
@@ -300,7 +375,7 @@ async function playRoboticRecordedAudio(audioSrc, gender = "female", onComplete)
 }
 
 function processNextQueueItem() {
-  if (tkIsPlayingQueue || tkVoiceQueue.length === 0) return;
+  if (!tkVoiceEnabled || tkIsPlayingQueue || tkVoiceQueue.length === 0) return;
   tkIsPlayingQueue = true;
 
   const popup = getOrCreateLivePopup();
@@ -327,14 +402,16 @@ function processNextQueueItem() {
 
 function enqueueVoiceItem(item) {
   tkVoiceQueue.push(item);
-  processNextQueueItem();
+  if (tkVoiceEnabled) {
+    processNextQueueItem();
+  }
 }
 
 function initAutoLive() {
   getOrCreateLivePopup();
 
   const unlockOnce = () => {
-    ensureAudioContext();
+    if (tkVoiceEnabled) ensureAudioContext();
     document.removeEventListener("touchstart", unlockOnce);
     document.removeEventListener("click", unlockOnce);
   };
@@ -348,6 +425,7 @@ function initAutoLive() {
       const data = snap.data() || {};
       const popup = getOrCreateLivePopup();
 
+      applyBannerText(data.bannerText || "");
       applyCommentsState(data.commentsEnabled !== false);
 
       if (data.activeSpeaker) {
@@ -370,11 +448,12 @@ function initAutoLive() {
 
       if (data.isLive) {
         popup.style.display = "block";
+        if (tkVoiceEnabled && !tkIsPlayingQueue && tkVoiceQueue.length > 0) {
+          processNextQueueItem();
+        }
       } else {
         popup.style.display = "none";
-        tkVoiceQueue = [];
-        tkIsPlayingQueue = false;
-        try { window.speechSynthesis?.cancel(); } catch (_) {}
+        stopVoicePlayback(true);
       }
     },
     (err) => {
