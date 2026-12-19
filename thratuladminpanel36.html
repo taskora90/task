@@ -1152,8 +1152,6 @@
 
 
 
-
-
 <!-- ===== পার্ট ৫: লাইভ ও রোবটিক ভয়েস ব্রডকাস্ট (মূল অ্যাডমিন ১) ===== -->
 <style>
   .tk-lv-wrap {
@@ -1257,9 +1255,17 @@
     doc, setDoc, onSnapshot, collection, addDoc, query, orderBy, limit, serverTimestamp
   } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-  const db = window.tkFirebase && window.tkFirebase.db ? window.tkFirebase.db : null;
-  const LIVE_DOC_REF = db ? doc(db, "siteStatus", "adminLive") : null;
-  const QUEUE_COL_REF = db ? collection(db, "liveBroadcastQueue") : null;
+  const initialDb = window.tkFirebase && window.tkFirebase.db ? window.tkFirebase.db : null;
+
+  function getLiveRefs() {
+    const db = (window.tkFirebase && window.tkFirebase.db) ? window.tkFirebase.db : initialDb;
+    if (!db) return null;
+    return {
+      db,
+      liveDoc: doc(db, "siteStatus", "adminLive"),
+      queueCol: collection(db, "liveBroadcastQueue")
+    };
+  }
 
   let tkLvUnsub = null;
   let tkQueueUnsub = null;
@@ -1280,6 +1286,7 @@
   let tkRecTimer = null;
   let tkRecSec = 0;
   const MAX_REC_SECONDS = 60;
+  const MAX_AUDIO_DATA_URL_LEN = 1000000;
 
   let tkLockComments = false;
   let tkAudioCtx = null;
@@ -1359,6 +1366,7 @@
       return;
     }
     try {
+      if (ctx.state === "suspended") await ctx.resume().catch(() => {});
       const res = await fetch(src);
       const buf = await res.arrayBuffer();
       const decoded = await ctx.decodeAudioData(buf);
@@ -1409,9 +1417,10 @@
     const speakerEl = document.getElementById("tkLvCurrentSpeaker");
     if (speakerEl) speakerEl.textContent = speakerLabel;
 
-    if (LIVE_DOC_REF) {
+    const refs = getLiveRefs();
+    if (refs) {
       try {
-        await setDoc(LIVE_DOC_REF, { activeSpeaker: speakerLabel }, { merge: true });
+        await setDoc(refs.liveDoc, { activeSpeaker: speakerLabel }, { merge: true });
       } catch (_) {}
     }
 
@@ -1437,8 +1446,13 @@
 
   async function patchLiveDoc(patch) {
     tkLvState = Object.assign({}, tkLvState, patch);
-    if (!LIVE_DOC_REF) return;
-    await setDoc(LIVE_DOC_REF, tkLvState, { merge: true });
+    const refs = getLiveRefs();
+    if (!refs) {
+      setLvNote("Firebase DB সংযোগ পাওয়া যায়নি; window.tkFirebase চেক করুন।", true);
+      return false;
+    }
+    await setDoc(refs.liveDoc, tkLvState, { merge: true });
+    return true;
   }
 
   function setLvNote(msg, isErr = false) {
@@ -1459,19 +1473,20 @@
     tkCountdownInterval = setInterval(async () => {
       left -= 1;
       const box = document.getElementById("tkLvCountdownInp");
+      const refs = getLiveRefs();
       if (left > 0) {
         if (box && document.activeElement !== box) box.value = left;
-        if (LIVE_DOC_REF) {
+        if (refs) {
           try {
-            await setDoc(LIVE_DOC_REF, { isLive: false, countdown: left }, { merge: true });
+            await setDoc(refs.liveDoc, { isLive: false, countdown: left }, { merge: true });
           } catch (_) {}
         }
       } else {
         clearCountdownTicker();
         if (box) box.value = 0;
-        if (LIVE_DOC_REF) {
+        if (refs) {
           try {
-            await setDoc(LIVE_DOC_REF, { isLive: true, countdown: 0, activeSpeaker: "অ্যাডমিন ১" }, { merge: true });
+            await setDoc(refs.liveDoc, { isLive: true, countdown: 0, activeSpeaker: "অ্যাডমিন ১" }, { merge: true });
           } catch (_) {}
         }
         setLvNote("কাউন্টডাউন শেষ, লাইভ এখন চালু হয়েছে।");
@@ -1480,7 +1495,8 @@
   }
 
   function startLiveListeners() {
-    if (!LIVE_DOC_REF || !QUEUE_COL_REF) {
+    const refs = getLiveRefs();
+    if (!refs) {
       setLvNote("Firebase DB সংযোগ পাওয়া যায়নি; window.tkFirebase চেক করুন।", true);
       return;
     }
@@ -1488,50 +1504,63 @@
     if (tkLvUnsub) tkLvUnsub();
     if (tkQueueUnsub) tkQueueUnsub();
 
-    tkLvUnsub = onSnapshot(LIVE_DOC_REF, (snap) => {
-      if (!snap.exists()) return;
-      const d = snap.data();
-      tkLvState = Object.assign({}, tkLvState, d);
+    tkLvUnsub = onSnapshot(
+      refs.liveDoc,
+      (snap) => {
+        if (!snap.exists()) return;
+        const d = snap.data();
+        tkLvState = Object.assign({}, tkLvState, d);
 
-      const pill = document.getElementById("tkLvPill");
-      if (pill) {
-        const active = Boolean(d.isLive);
-        pill.textContent = active ? "LIVE ON" : "OFFLINE";
-        pill.className = "tk-lv-status-pill" + (active ? " live" : "");
-      }
+        const pill = document.getElementById("tkLvPill");
+        if (pill) {
+          const active = Boolean(d.isLive);
+          pill.textContent = active ? "LIVE ON" : "OFFLINE";
+          pill.className = "tk-lv-status-pill" + (active ? " live" : "");
+        }
 
-      const cdInp = document.getElementById("tkLvCountdownInp");
-      if (cdInp && !tkIsCountingDown && document.activeElement !== cdInp) {
-        cdInp.value = Number(d.countdown || 0);
-      }
+        const cdInp = document.getElementById("tkLvCountdownInp");
+        if (cdInp && !tkIsCountingDown && document.activeElement !== cdInp) {
+          cdInp.value = Number(d.countdown || 0);
+        }
 
-      const cSel = document.getElementById("tkLvCommentSel");
-      if (cSel && !tkLockComments && document.activeElement !== cSel) {
-        cSel.value = d.commentsEnabled === false ? "false" : "true";
-      }
+        const cSel = document.getElementById("tkLvCommentSel");
+        if (cSel && !tkLockComments && document.activeElement !== cSel) {
+          cSel.value = d.commentsEnabled === false ? "false" : "true";
+        }
 
-      const l2Btn = document.getElementById("tkLvToggleLive2Btn");
-      if (l2Btn) {
-        const isL2 = Boolean(d.live2Active);
-        l2Btn.textContent = isL2 ? "লাইভ ২ চালু আছে (বন্ধ করুন)" : "লাইভ ২ চালু করুন";
-        l2Btn.className = "tk-lv-btn " + (isL2 ? "tk-lv-btn-off" : "tk-lv-btn-on");
-      }
+        const l2Btn = document.getElementById("tkLvToggleLive2Btn");
+        if (l2Btn) {
+          const isL2 = Boolean(d.live2Active);
+          l2Btn.textContent = isL2 ? "লাইভ ২ চালু আছে (বন্ধ করুন)" : "লাইভ ২ চালু করুন";
+          l2Btn.className = "tk-lv-btn " + (isL2 ? "tk-lv-btn-off" : "tk-lv-btn-on");
+        }
 
-      const spEl = document.getElementById("tkLvCurrentSpeaker");
-      if (spEl && !tkIsPlayingQueue && d.activeSpeaker) {
-        spEl.textContent = d.activeSpeaker;
+        const spEl = document.getElementById("tkLvCurrentSpeaker");
+        if (spEl && !tkIsPlayingQueue && d.activeSpeaker) {
+          spEl.textContent = d.activeSpeaker;
+        }
+      },
+      (err) => {
+        console.warn("admin1 LIVE_DOC_REF error:", err);
+        setLvNote("লাইভ স্ট্যাটাস পড়া যাচ্ছে না: " + (err && err.message ? err.message : "Error"), true);
       }
-    });
+    );
 
-    const q = query(QUEUE_COL_REF, orderBy("createdAt", "asc"), limit(50));
-    tkQueueUnsub = onSnapshot(q, (snap) => {
-      if (!tkQueueInitialized) {
-        tkQueueInitialized = true;
-        snap.docChanges().forEach((ch) => tkSeenQueueIds.add(ch.doc.id));
-        return;
-      }
-      snap.docChanges().forEach((ch) => {
-        if (ch.type === "added" && !tkSeenQueueIds.has(ch.doc.id)) {
+    const q = query(refs.queueCol, orderBy("createdAt", "desc"), limit(20));
+    tkQueueUnsub = onSnapshot(
+      q,
+      (snap) => {
+        if (!tkQueueInitialized) {
+          tkQueueInitialized = true;
+          snap.docChanges().forEach((ch) => tkSeenQueueIds.add(ch.doc.id));
+          return;
+        }
+        const fresh = snap
+          .docChanges()
+          .filter((ch) => ch.type === "added" && !ch.doc.metadata.hasPendingWrites && !tkSeenQueueIds.has(ch.doc.id))
+          .reverse();
+
+        fresh.forEach((ch) => {
           tkSeenQueueIds.add(ch.doc.id);
           const data = ch.doc.data() || {};
           if (data.senderRole === "admin2") {
@@ -1543,9 +1572,13 @@
               senderRole: "admin2"
             });
           }
-        }
-      });
-    });
+        });
+      },
+      (err) => {
+        console.warn("admin1 QUEUE_COL_REF error:", err);
+        setLvNote("কিউ পড়া যাচ্ছে না: " + (err && err.message ? err.message : "Error"), true);
+      }
+    );
   }
 
   window.tkRegisterFeature({
@@ -1610,19 +1643,20 @@
       document.getElementById("tkLvGoLiveBtn").addEventListener("click", async () => {
         clearCountdownTicker();
         ensureRobotAudioCtx();
-        await patchLiveDoc({ isLive: true, countdown: 0, activeSpeaker: "অ্যাডমিন ১" });
-        setLvNote("লাইভ চালু হয়েছে।");
+        const ok = await patchLiveDoc({ isLive: true, countdown: 0, activeSpeaker: "অ্যাডমিন ১" });
+        if (ok) setLvNote("লাইভ চালু হয়েছে।");
       });
 
       document.getElementById("tkLvEndLiveBtn").addEventListener("click", async () => {
         clearCountdownTicker();
-        await patchLiveDoc({ isLive: false, countdown: 0 });
-        setLvNote("লাইভ বন্ধ করা হয়েছে।");
+        const ok = await patchLiveDoc({ isLive: false, countdown: 0 });
+        if (ok) setLvNote("লাইভ বন্ধ করা হয়েছে।");
       });
 
       document.getElementById("tkLvSetCdBtn").addEventListener("click", async () => {
         const sec = Math.max(0, Number(document.getElementById("tkLvCountdownInp").value || 0));
-        await patchLiveDoc({ countdown: sec, isLive: sec > 0 ? false : tkLvState.isLive });
+        const ok = await patchLiveDoc({ countdown: sec, isLive: sec > 0 ? false : tkLvState.isLive });
+        if (!ok) return;
         if (sec > 0) {
           setLvNote(`${sec} সেকেন্ড কাউন্টডাউন চালু হয়েছে।`);
           runAdminCountdown(sec);
@@ -1638,15 +1672,15 @@
       cSel.addEventListener("change", async () => {
         tkLockComments = true;
         const enabled = cSel.value === "true";
-        await patchLiveDoc({ commentsEnabled: enabled });
-        setLvNote(enabled ? "ইউজার কমেন্ট চালু (ON) করা হয়েছে।" : "ইউজার কমেন্ট বন্ধ (OFF) করা হয়েছে।");
+        const ok = await patchLiveDoc({ commentsEnabled: enabled });
+        if (ok) setLvNote(enabled ? "ইউজার কমেন্ট চালু (ON) করা হয়েছে।" : "ইউজার কমেন্ট বন্ধ (OFF) করা হয়েছে।");
         setTimeout(() => { tkLockComments = false; }, 300);
       });
 
       document.getElementById("tkLvToggleLive2Btn").addEventListener("click", async () => {
         const nextL2 = !Boolean(tkLvState.live2Active);
-        await patchLiveDoc({ live2Active: nextL2 });
-        setLvNote(nextL2 ? "লাইভ ২ চালু করা হয়েছে (অ্যাডমিন ২ প্যানেলে কাজ করবে)।" : "লাইভ ২ বন্ধ করা হয়েছে।");
+        const ok = await patchLiveDoc({ live2Active: nextL2 });
+        if (ok) setLvNote(nextL2 ? "লাইভ ২ চালু করা হয়েছে (অ্যাডমিন ২ প্যানেলে কাজ করবে)।" : "লাইভ ২ বন্ধ করা হয়েছে।");
       });
 
       const recStartBtn = document.getElementById("tkLvRecStartBtn");
@@ -1678,7 +1712,6 @@
             setLvNote("এই ব্রাউজার বা WebView-এ মাইক্রোফোন সাপোর্ট পাওয়া যাচ্ছে না।", true);
             return;
           }
-
           const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
           tkAudioChunks = [];
           tkRecSec = 0;
@@ -1705,25 +1738,32 @@
               setLvNote("রেকর্ড করা অডিও ফাইল পড়া যায়নি।", true);
             };
             reader.onloadend = async () => {
+              const audioUrl = String(reader.result || "");
+              if (!audioUrl || audioUrl.length > MAX_AUDIO_DATA_URL_LEN) {
+                setLvNote("রেকর্ড করা অডিও Firestore সীমা ছাড়িয়ে গেছে; ছোট করে রেকর্ড করুন।", true);
+                return;
+              }
+
               const gender = document.getElementById("tkLvGenderSel")?.value || "female";
               const nextSeq = Number(tkLvState.voiceSeq || 0) + 1;
 
               enqueueBroadcastItem({
                 type: "audio",
-                audioSrc: reader.result,
+                audioSrc: audioUrl,
                 gender,
                 senderRole: "admin1"
               });
 
-              if (!QUEUE_COL_REF) {
+              const refs = getLiveRefs();
+              if (!refs) {
                 setLvNote("Firebase কিউ সংযোগ পাওয়া যায়নি।", true);
                 return;
               }
 
               try {
-                await addDoc(QUEUE_COL_REF, {
+                await addDoc(refs.queueCol, {
                   type: "audio",
-                  audioSrc: reader.result,
+                  audioSrc: audioUrl,
                   gender,
                   senderRole: "admin1",
                   createdAt: serverTimestamp()
@@ -1784,13 +1824,14 @@
           senderRole: "admin1"
         });
 
-        if (!QUEUE_COL_REF) {
+        const refs = getLiveRefs();
+        if (!refs) {
           setLvNote("Firebase কিউ সংযোগ পাওয়া যায়নি।", true);
           return;
         }
 
         try {
-          await addDoc(QUEUE_COL_REF, {
+          await addDoc(refs.queueCol, {
             type: "text",
             text: txt,
             audioSrc: "",
