@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TaskOra — রিচার্জ, উইথড্রো ও লাইভ ২ প্যানেল</title>
+  <title>TaskOra — এডমিন প্যানেল</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <style>
     :root {
@@ -29,9 +29,7 @@
       --shadow-card: 0 12px 26px -8px rgba(79, 70, 229, 0.14), 0 4px 12px -3px rgba(15, 23, 42, 0.06);
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -42,10 +40,7 @@
       min-height: 100vh;
     }
 
-    .tk-wrap {
-      max-width: 760px;
-      margin: 0 auto;
-    }
+    .tk-wrap { max-width: 760px; margin: 0 auto; }
 
     .tk-lock-card {
       max-width: 420px;
@@ -73,19 +68,8 @@
       box-shadow: 0 8px 18px rgba(79, 70, 229, 0.28);
     }
 
-    .tk-lock-title {
-      margin: 0 0 6px;
-      font-size: 19px;
-      font-weight: 800;
-      color: var(--text-main);
-    }
-
-    .tk-lock-desc {
-      margin: 0 0 16px;
-      font-size: 13px;
-      color: var(--text-muted);
-      line-height: 1.5;
-    }
+    .tk-lock-title { margin: 0 0 6px; font-size: 19px; font-weight: 800; color: var(--text-main); }
+    .tk-lock-desc { margin: 0 0 16px; font-size: 13px; color: var(--text-muted); line-height: 1.5; }
 
     .tk-lock-input {
       width: 100%;
@@ -120,21 +104,9 @@
       transition: transform 0.14s ease, opacity 0.2s ease;
     }
 
-    .tk-lock-btn:hover {
-      opacity: 0.96;
-    }
-
-    .tk-lock-btn:active {
-      transform: scale(0.99);
-    }
-
-    .tk-lock-err {
-      min-height: 18px;
-      margin-top: 10px;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--danger);
-    }
+    .tk-lock-btn:hover { opacity: 0.96; }
+    .tk-lock-btn:active { transform: scale(0.99); }
+    .tk-lock-err { min-height: 18px; margin-top: 10px; font-size: 12.5px; font-weight: 700; color: var(--danger); }
 
     .tk-banner {
       background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #0891b2 100%);
@@ -178,21 +150,8 @@
       margin-bottom: 6px;
     }
 
-    .tk-banner-title {
-      margin: 0;
-      font-size: 19px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      gap: 9px;
-    }
-
-    .tk-banner-sub {
-      margin: 4px 0 0;
-      font-size: 12.5px;
-      color: rgba(255, 255, 255, 0.9);
-      font-weight: 500;
-    }
+    .tk-banner-title { margin: 0; font-size: 19px; font-weight: 800; display: flex; align-items: center; gap: 9px; }
+    .tk-banner-sub { margin: 4px 0 0; font-size: 12.5px; color: rgba(255, 255, 255, 0.9); font-weight: 500; }
 
     .tk-refresh-btn {
       background: rgba(255, 255, 255, 0.2);
@@ -209,14 +168,21 @@
       z-index: 1;
     }
 
-    .tk-refresh-btn:hover {
-      background: rgba(255, 255, 255, 0.3);
-    }
+    .tk-refresh-btn:hover { background: rgba(255, 255, 255, 0.3); }
+    .tk-refresh-btn:active { transform: scale(0.98); }
+  </style>
+</head>
+<body>
+  <div id="tkLockScreen" class="tk-lock-card">
+    <div class="tk-lock-badge"><i class="fa-solid fa-shield-halved"></i></div>
+    <h2 class="tk-lock-title">TaskOra রিকোয়েস্ট প্যানেল লক</h2>
+    <p class="tk-lock-desc">পেন্ডিং রিকোয়েস্ট, লাইভ চ্যাট ও লাইভ ২ ম্যানেজ করতে পাসওয়ার্ড দিন।</p>
+    <input type="password" id="tkStaffPassInput" class="tk-lock-input" placeholder="পাসওয়ার্ড লিখুন" autocomplete="off" />
+    <button type="button" id="tkStaffUnlockBtn" class="tk-lock-btn">প্রবেশ করুন</button>
+    <div id="tkStaffPassErr" class="tk-lock-err"></div>
+  </div>
 
-    .tk-refresh-btn:active {
-      transform: scale(0.98);
-    }
-
+  <style>
     .tk-card {
       background: var(--bg-card);
       border: 1px solid var(--border-light);
@@ -226,14 +192,7 @@
       margin-bottom: 16px;
     }
 
-    .tk-chat-top-row {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
+    .tk-chat-top-row { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
 
     .tk-livechat-btn {
       background: linear-gradient(135deg, #f0fdfa, #ccfbf1);
@@ -251,10 +210,7 @@
       transition: all 0.2s ease;
     }
 
-    .tk-livechat-btn:hover {
-      background: #ccfbf1;
-    }
-
+    .tk-livechat-btn:hover { background: #ccfbf1; }
     .tk-livechat-btn.active {
       background: linear-gradient(135deg, var(--chat-accent), var(--cyan));
       border-color: var(--chat-accent);
@@ -278,10 +234,7 @@
       transition: all 0.2s ease;
     }
 
-    .tk-live-entry-btn:hover {
-      background: #ffe4e6;
-    }
-
+    .tk-live-entry-btn:hover { background: #ffe4e6; }
     .tk-live-entry-btn.active {
       background: linear-gradient(135deg, var(--live-accent), #be123c);
       border-color: var(--live-accent);
@@ -289,18 +242,8 @@
       box-shadow: 0 8px 18px rgba(225, 29, 72, 0.28);
     }
 
-    .tk-tabs-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-    }
-
-    .tk-tab-col {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      align-items: stretch;
-    }
+    .tk-tabs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .tk-tab-col { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
 
     .tk-tab-btn {
       width: 100%;
@@ -319,11 +262,7 @@
       transition: all 0.2s ease;
     }
 
-    .tk-tab-btn:hover {
-      background: #eef2ff;
-      border-color: #c7d2fe;
-    }
-
+    .tk-tab-btn:hover { background: #eef2ff; border-color: #c7d2fe; }
     .tk-tab-btn.active {
       background: linear-gradient(135deg, var(--primary), var(--purple));
       border-color: var(--primary);
@@ -347,16 +286,8 @@
       transition: all 0.18s ease;
     }
 
-    .tk-history-btn:hover {
-      background: #f1f5f9;
-      color: var(--text-main);
-    }
-
-    .tk-history-btn.active {
-      background: linear-gradient(135deg, #1e1b4b, #312e81);
-      border-color: #1e1b4b;
-      color: #ffffff;
-    }
+    .tk-history-btn:hover { background: #f1f5f9; color: var(--text-main); }
+    .tk-history-btn.active { background: linear-gradient(135deg, #1e1b4b, #312e81); border-color: #1e1b4b; color: #ffffff; }
 
     .tk-list-header {
       display: flex;
@@ -369,12 +300,7 @@
       flex-wrap: wrap;
     }
 
-    .tk-list-title {
-      margin: 0;
-      font-size: 15.5px;
-      font-weight: 800;
-      color: var(--text-main);
-    }
+    .tk-list-title { margin: 0; font-size: 15.5px; font-weight: 800; color: var(--text-main); }
 
     .tk-badge-count {
       background: linear-gradient(135deg, #eef2ff, #e0e7ff);
@@ -386,11 +312,7 @@
       border-radius: 999px;
     }
 
-    .tk-serial-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
+    .tk-serial-stack { display: flex; flex-direction: column; gap: 12px; }
 
     .tk-req-row {
       background: var(--bg-soft);
@@ -401,69 +323,16 @@
       transition: transform 0.15s ease, box-shadow 0.18s ease;
     }
 
-    .tk-req-row:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.05);
-    }
-
-    .tk-req-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-      flex-wrap: wrap;
-    }
-
-    .tk-serial-num {
-      font-weight: 800;
-      font-size: 14px;
-      color: var(--text-main);
-    }
-
-    .tk-status-tag {
-      font-size: 11.5px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-
-    .st-pending {
-      background: #fef3c7;
-      color: #92400e;
-    }
-
-    .st-approved {
-      background: #dcfce7;
-      color: #15803d;
-    }
-
-    .st-rejected {
-      background: #fee2e2;
-      color: #b91c1c;
-    }
-
-    .tk-req-details {
-      font-size: 13px;
-      line-height: 1.7;
-      color: #334155;
-      margin-bottom: 12px;
-      word-break: break-word;
-    }
-
-    .tk-req-details code {
-      background: #e2e8f0;
-      padding: 2px 6px;
-      border-radius: 6px;
-      font-size: 12px;
-      color: #0f172a;
-    }
-
-    .tk-btn-pair {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
+    .tk-req-row:hover { transform: translateY(-1px); box-shadow: 0 6px 14px rgba(15, 23, 42, 0.05); }
+    .tk-req-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .tk-serial-num { font-weight: 800; font-size: 14px; color: var(--text-main); }
+    .tk-status-tag { font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+    .st-pending { background: #fef3c7; color: #92400e; }
+    .st-approved { background: #dcfce7; color: #15803d; }
+    .st-rejected { background: #fee2e2; color: #b91c1c; }
+    .tk-req-details { font-size: 13px; line-height: 1.7; color: #334155; margin-bottom: 12px; word-break: break-word; }
+    .tk-req-details code { background: #e2e8f0; padding: 2px 6px; border-radius: 6px; font-size: 12px; color: #0f172a; }
+    .tk-btn-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
     .tk-btn-approve {
       background: linear-gradient(135deg, #22c55e, var(--success));
@@ -477,9 +346,7 @@
       box-shadow: 0 6px 14px rgba(22, 163, 74, 0.22);
     }
 
-    .tk-btn-approve:hover:not(:disabled) {
-      background: linear-gradient(135deg, var(--success), var(--success-hover));
-    }
+    .tk-btn-approve:hover:not(:disabled) { background: linear-gradient(135deg, var(--success), var(--success-hover)); }
 
     .tk-btn-reject {
       background: linear-gradient(135deg, #ef4444, var(--danger));
@@ -493,37 +360,12 @@
       box-shadow: 0 6px 14px rgba(220, 38, 38, 0.22);
     }
 
-    .tk-btn-reject:hover:not(:disabled) {
-      background: linear-gradient(135deg, var(--danger), var(--danger-hover));
-    }
+    .tk-btn-reject:hover:not(:disabled) { background: linear-gradient(135deg, var(--danger), var(--danger-hover)); }
+    .tk-btn-approve:disabled, .tk-btn-reject:disabled { opacity: 0.55; cursor: not-allowed; }
+    .tk-empty-box { text-align: center; padding: 30px 14px; font-size: 13.5px; color: var(--text-muted); }
+    .tk-alert-banner { display: none; margin-bottom: 14px; padding: 11px 15px; border-radius: 12px; font-size: 13px; font-weight: 700; }
 
-    .tk-btn-approve:disabled,
-    .tk-btn-reject:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    .tk-empty-box {
-      text-align: center;
-      padding: 30px 14px;
-      font-size: 13.5px;
-      color: var(--text-muted);
-    }
-
-    .tk-alert-banner {
-      display: none;
-      margin-bottom: 14px;
-      padding: 11px 15px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .tk-chat-list-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    .tk-chat-list-stack { display: flex; flex-direction: column; gap: 10px; }
 
     .tk-chat-user-card {
       background: var(--bg-soft);
@@ -539,54 +381,13 @@
       transition: all 0.16s ease;
     }
 
-    .tk-chat-user-card:hover {
-      background: #f0fdfa;
-      border-color: #99f6e4;
-      transform: translateY(-1px);
-    }
+    .tk-chat-user-card:hover { background: #f0fdfa; border-color: #99f6e4; transform: translateY(-1px); }
+    .tk-chat-user-phone { font-size: 14.5px; font-weight: 800; color: var(--text-main); display: flex; align-items: center; gap: 7px; }
+    .tk-chat-user-name { font-size: 13px; font-weight: 600; color: #334155; margin-top: 3px; }
+    .tk-chat-open-arrow { color: var(--chat-accent); font-size: 14px; font-weight: 700; }
 
-    .tk-chat-user-phone {
-      font-size: 14.5px;
-      font-weight: 800;
-      color: var(--text-main);
-      display: flex;
-      align-items: center;
-      gap: 7px;
-    }
-
-    .tk-chat-user-name {
-      font-size: 13px;
-      font-weight: 600;
-      color: #334155;
-      margin-top: 3px;
-    }
-
-    .tk-chat-open-arrow {
-      color: var(--chat-accent);
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    .tk-chat-page {
-      background: #ffffff;
-      border: 1px solid var(--border-light);
-      border-radius: 15px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      height: 460px;
-    }
-
-    .tk-chat-page-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding-bottom: 10px;
-      margin-bottom: 10px;
-      border-bottom: 1px solid var(--border-light);
-      flex-wrap: wrap;
-    }
+    .tk-chat-page { background: #ffffff; border: 1px solid var(--border-light); border-radius: 15px; padding: 14px; display: flex; flex-direction: column; height: 460px; }
+    .tk-chat-page-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--border-light); flex-wrap: wrap; }
 
     .tk-chat-back-btn {
       background: var(--bg-soft);
@@ -602,229 +403,35 @@
       gap: 6px;
     }
 
-    .tk-chat-back-btn:hover {
-      background: #e2e8f0;
-    }
+    .tk-chat-back-btn:hover { background: #e2e8f0; }
+    .tk-chat-user-meta { text-align: right; }
+    .tk-chat-meta-phone { font-size: 14px; font-weight: 800; color: var(--text-main); }
+    .tk-chat-meta-name { font-size: 12px; color: var(--text-muted); font-weight: 600; }
 
-    .tk-chat-user-meta {
-      text-align: right;
-    }
+    .tk-sc-msgs { flex: 1; overflow-y: auto; background: var(--bg-soft); border: 1px solid var(--border-light); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+    .tk-sc-bubble { padding: 8px 12px; border-radius: 12px; max-width: 82%; word-break: break-word; line-height: 1.45; }
+    .tk-sc-bubble.admin { align-self: flex-end; background: linear-gradient(135deg, var(--primary), var(--purple)); color: #ffffff; }
+    .tk-sc-bubble.user { align-self: flex-start; background: #ffffff; color: var(--text-main); border: 1px solid var(--border-light); }
+    .tk-sc-bar { display: flex; gap: 8px; margin-top: 10px; }
+    .tk-sc-input { flex: 1; padding: 10px 12px; border: 1px solid var(--border-light); border-radius: 10px; font-size: 13px; outline: none; }
+    .tk-sc-input:focus { border-color: var(--chat-accent); }
+    .tk-sc-send { background: linear-gradient(135deg, var(--chat-accent), var(--cyan)); color: #ffffff; border: none; padding: 10px 16px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; }
 
-    .tk-chat-meta-phone {
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--text-main);
-    }
+    .tk-live2-wrap { display: flex; flex-direction: column; gap: 14px; }
+    .tk-live2-card { background: var(--bg-soft); border: 1px solid var(--border-light); border-left: 4px solid var(--live-accent); border-radius: 14px; padding: 14px 16px; }
+    .tk-live2-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .tk-live2-title { margin: 0; font-size: 14.5px; font-weight: 800; color: var(--text-main); }
+    .tk-live2-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 560px) { .tk-live2-grid { grid-template-columns: 1fr; } }
 
-    .tk-chat-meta-name {
-      font-size: 12px;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
-    .tk-sc-msgs {
-      flex: 1;
-      overflow-y: auto;
-      background: var(--bg-soft);
-      border: 1px solid var(--border-light);
-      border-radius: 12px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      font-size: 13px;
-    }
-
-    .tk-sc-bubble {
-      padding: 8px 12px;
-      border-radius: 12px;
-      max-width: 82%;
-      word-break: break-word;
-      line-height: 1.45;
-    }
-
-    .tk-sc-bubble.admin {
-      align-self: flex-end;
-      background: linear-gradient(135deg, var(--primary), var(--purple));
-      color: #ffffff;
-    }
-
-    .tk-sc-bubble.user {
-      align-self: flex-start;
-      background: #ffffff;
-      color: var(--text-main);
-      border: 1px solid var(--border-light);
-    }
-
-    .tk-sc-bar {
-      display: flex;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .tk-sc-input {
-      flex: 1;
-      padding: 10px 12px;
-      border: 1px solid var(--border-light);
-      border-radius: 10px;
-      font-size: 13px;
-      outline: none;
-    }
-
-    .tk-sc-input:focus {
-      border-color: var(--chat-accent);
-    }
-
-    .tk-sc-send {
-      background: linear-gradient(135deg, var(--chat-accent), var(--cyan));
-      color: #ffffff;
-      border: none;
-      padding: 10px 16px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-    }
-
-    .tk-modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      backdrop-filter: blur(4px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 9999;
-    }
-
-    .tk-modal-backdrop.open {
-      display: flex;
-    }
-
-    .tk-modal-box {
-      width: 100%;
-      max-width: 400px;
-      background: #ffffff;
-      border: 1px solid var(--border-light);
-      border-top: 4px solid var(--live-accent);
-      border-radius: 18px;
-      padding: 22px 18px;
-      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
-      text-align: center;
-    }
-
-    .tk-modal-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .tk-modal-cancel {
-      background: #f1f5f9;
-      color: var(--text-main);
-      border: 1px solid var(--border-light);
-      padding: 11px 14px;
-      border-radius: 11px;
-      font-size: 13.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .tk-live2-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .tk-live2-card {
-      background: var(--bg-soft);
-      border: 1px solid var(--border-light);
-      border-left: 4px solid var(--live-accent);
-      border-radius: 14px;
-      padding: 14px 16px;
-    }
-
-    .tk-live2-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-    }
-
-    .tk-live2-title {
-      margin: 0;
-      font-size: 14.5px;
-      font-weight: 800;
-      color: var(--text-main);
-    }
-
-    .tk-live2-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    @media (max-width: 560px) {
-      .tk-live2-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .tk-live2-label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      color: #334155;
-      margin-bottom: 5px;
-    }
-
-    .tk-live2-select,
-    .tk-live2-textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border-light);
-      border-radius: 10px;
-      font-size: 13px;
-      background: #ffffff;
-      color: var(--text-main);
-      outline: none;
-    }
-
-    .tk-live2-textarea {
-      min-height: 76px;
-      resize: vertical;
-    }
-
-    .tk-live2-btn {
-      width: 100%;
-      border: none;
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 700;
-      color: #ffffff;
-      cursor: pointer;
-    }
-
-    .tk-live2-btn:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    .tk-live2-btn.rec {
-      background: linear-gradient(135deg, #f59e0b, #d97706);
-    }
-
-    .tk-live2-btn.send {
-      background: linear-gradient(135deg, var(--primary), var(--purple));
-    }
-
-    .tk-live2-btn.teal {
-      background: linear-gradient(135deg, var(--chat-accent), var(--cyan));
-    }
+    .tk-live2-label { display: block; font-size: 12px; font-weight: 700; color: #334155; margin-bottom: 5px; }
+    .tk-live2-select, .tk-live2-textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border-light); border-radius: 10px; font-size: 13px; background: #ffffff; color: var(--text-main); outline: none; }
+    .tk-live2-textarea { min-height: 76px; resize: vertical; }
+    .tk-live2-btn { width: 100%; border: none; padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; color: #ffffff; cursor: pointer; }
+    .tk-live2-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .tk-live2-btn.rec { background: linear-gradient(135deg, #f59e0b, #d97706); }
+    .tk-live2-btn.send { background: linear-gradient(135deg, var(--primary), var(--purple)); }
+    .tk-live2-btn.teal { background: linear-gradient(135deg, var(--chat-accent), var(--cyan)); }
 
     .tk-live2-speaker {
       background: #ffffff;
@@ -839,34 +446,12 @@
       gap: 8px;
       margin-bottom: 10px;
     }
+
+    .tk-live2-comments-list { max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+    .tk-live2-comment-item { background: #ffffff; border: 1px solid var(--border-light); border-radius: 10px; padding: 9px 12px; }
+    .tk-live2-comment-meta { font-size: 11.5px; font-weight: 700; color: var(--text-main); }
+    .tk-live2-comment-body { font-size: 12.5px; color: #334155; margin-top: 2px; word-break: break-word; }
   </style>
-
-</head>
-<body>
-  <div id="tkLockScreen" class="tk-lock-card">
-    <div class="tk-lock-badge"><i class="fa-solid fa-shield-halved"></i></div>
-    <h2 class="tk-lock-title">TaskOra রিকোয়েস্ট প্যানেল লক</h2>
-    <p class="tk-lock-desc">পেন্ডিং রিকোয়েস্ট ও লাইভ চ্যাট ম্যানেজ করতে পাসওয়ার্ড দিন।</p>
-    <input type="password" id="tkStaffPassInput" class="tk-lock-input" placeholder="পাসওয়ার্ড লিখুন" autocomplete="off" />
-    <button type="button" id="tkStaffUnlockBtn" class="tk-lock-btn">প্রবেশ করুন</button>
-    <div id="tkStaffPassErr" class="tk-lock-err"></div>
-  </div>
-
-  <div id="tkLivePassModal" class="tk-modal-backdrop" aria-hidden="true">
-    <div class="tk-modal-box">
-      <div class="tk-lock-badge" style="background: linear-gradient(135deg, #e11d48, #be123c);">
-        <i class="fa-solid fa-tower-broadcast"></i>
-      </div>
-      <h3 class="tk-lock-title">লাইভ-২ প্যানেলে প্রবেশ</h3>
-      <p class="tk-lock-desc">লাইভ-২ ভয়েস রেকর্ড ও টেক্সট সেকশনে যেতে পাসওয়ার্ড দিন।</p>
-      <input type="password" id="tkLivePassInput" class="tk-lock-input" placeholder="লাইভ পাসওয়ার্ড লিখুন" autocomplete="off" />
-      <div class="tk-modal-actions">
-        <button type="button" id="tkLivePassCancelBtn" class="tk-modal-cancel">বাতিল</button>
-        <button type="button" id="tkLivePassSubmitBtn" class="tk-lock-btn" style="background: linear-gradient(135deg, #e11d48, #be123c);">প্রবেশ</button>
-      </div>
-      <div id="tkLivePassErr" class="tk-lock-err"></div>
-    </div>
-  </div>
 
   <div id="tkMainPanel" class="tk-wrap" style="display: none;">
     <div class="tk-banner">
@@ -927,6 +512,7 @@
     </div>
   </div>
 
+
   <script type="module">
     import {
       collection,
@@ -939,6 +525,14 @@
       serverTimestamp,
       onSnapshot
     } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    function escapeLive2Html(val) {
+      return String(val || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
     window.tkRegisterLive2Module = function initLive2Section(ctx) {
       const {
@@ -963,6 +557,7 @@
 
       const liveRef = doc(db, collections.liveDocCol, collections.liveDocId);
       const queueRef = collection(db, collections.queueCol);
+      const commentsRef = collection(db, collections.commentsCol || "livePrivateComments");
 
       serialContainer.innerHTML = `
         <div class="tk-live2-wrap">
@@ -1002,6 +597,16 @@
               </button>
             </div>
           </div>
+
+          <div class="tk-live2-card">
+            <div class="tk-live2-top">
+              <h4 class="tk-live2-title"><i class="fa-solid fa-comment-dots"></i> ইউজার প্রাইভেট কমেন্ট</h4>
+              <span id="tkLive2CommentsCount" class="tk-status-tag st-pending">0টি</span>
+            </div>
+            <div id="tkLive2CommentsList" class="tk-live2-comments-list">
+              <div class="tk-empty-box" style="padding:12px;">লোড হচ্ছে...</div>
+            </div>
+          </div>
         </div>
       `;
 
@@ -1012,6 +617,35 @@
       const genderSel = document.getElementById("tkLive2GenderSel");
       const textInp = document.getElementById("tkLive2TextInp");
       const sendTextBtn = document.getElementById("tkLive2SendTextBtn");
+      const commentsListEl = document.getElementById("tkLive2CommentsList");
+      const commentsCountEl = document.getElementById("tkLive2CommentsCount");
+
+      function renderComments(items, errMsg = "") {
+        if (!commentsListEl) return;
+        if (errMsg) {
+          if (commentsCountEl) commentsCountEl.textContent = "Error";
+          commentsListEl.innerHTML = `<div style="font-size:12px;color:#dc2626;">কমেন্ট লোড হচ্ছে না: ${escapeLive2Html(errMsg)}</div>`;
+          return;
+        }
+        if (commentsCountEl) commentsCountEl.textContent = `${items.length}টি`;
+        if (!items.length) {
+          commentsListEl.innerHTML = `<div style="font-size:12px;color:#64748b;">এখনো কোনো প্রাইভেট কমেন্ট আসেনি।</div>`;
+          return;
+        }
+        commentsListEl.innerHTML = items
+          .map(({ d }) => {
+            const name = escapeLive2Html(d.userName || "ইউজার");
+            const phone = d.userPhone ? ` (${escapeLive2Html(d.userPhone)})` : "";
+            const comment = escapeLive2Html(d.comment || "");
+            return `
+              <div class="tk-live2-comment-item">
+                <div class="tk-live2-comment-meta">${name}${phone}</div>
+                <div class="tk-live2-comment-body">${comment}</div>
+              </div>
+            `;
+          })
+          .join("");
+      }
 
       const liveUnsub = onSnapshot(liveRef, (snap) => {
         const d = snap.exists() ? snap.data() || {} : {};
@@ -1052,7 +686,24 @@
         });
       });
 
-      setState({ tkLiveStateUnsub: liveUnsub, tkQueueUnsub: queueUnsub });
+      const commentsUnsub = onSnapshot(
+        query(commentsRef, limit(30)),
+        (snap) => {
+          const items = [];
+          snap.forEach((docSnap) => {
+            const d = docSnap.data() || {};
+            const ms = d.createdAt && typeof d.createdAt.toMillis === "function" ? d.createdAt.toMillis() : 0;
+            items.push({ ms, d });
+          });
+          items.sort((a, b) => b.ms - a.ms);
+          renderComments(items);
+        },
+        (err) => {
+          renderComments([], err && err.message ? err.message : "Permission error");
+        }
+      );
+
+      setState({ tkLiveStateUnsub: liveUnsub, tkQueueUnsub: queueUnsub, tkCommentsUnsub: commentsUnsub });
 
       const stopRecAndSend = () => {
         const st = getState();
@@ -1095,12 +746,7 @@
               const gender = genderSel.value || "male";
               const nextSeq = Number(getState().currentLiveMeta.live2Seq || 0) + 1;
 
-              ctx.enqueueItem({
-                type: "audio",
-                audioSrc: reader.result,
-                gender,
-                senderRole: "admin2"
-              });
+              ctx.enqueueItem({ type: "audio", audioSrc: reader.result, gender, senderRole: "admin2" });
 
               await addDoc(queueRef, {
                 type: "audio",
@@ -1132,9 +778,7 @@
           const timer = setInterval(() => {
             sec += 1;
             timerBadge.textContent = `${String(sec).padStart(2, "0")}s / ${maxRecSeconds}s`;
-            if (sec >= maxRecSeconds) {
-              stopRecAndSend();
-            }
+            if (sec >= maxRecSeconds) stopRecAndSend();
           }, 1000);
 
           setState({ tkMediaRecorder: mediaRecorder, tkRecTimer: timer });
@@ -1159,12 +803,7 @@
         const gender = genderSel.value || "male";
         const nextSeq = Number(getState().currentLiveMeta.live2Seq || 0) + 1;
 
-        ctx.enqueueItem({
-          type: "text",
-          text: txt,
-          gender,
-          senderRole: "admin2"
-        });
+        ctx.enqueueItem({ type: "text", text: txt, gender, senderRole: "admin2" });
 
         await addDoc(queueRef, {
           type: "text",
@@ -1209,7 +848,6 @@
     } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
     const STAFF_PASS = "TarekHasan@36";
-    const LIVE_PANEL_PASS = "Kawtha@36";
     const VAT_RATE = 0.10;
     const MAX_REC_SECONDS = 60;
 
@@ -1232,18 +870,19 @@
       withdraw: "withdrawals",
       liveDocCol: "siteStatus",
       liveDocId: "adminLive",
-      queueCol: "liveBroadcastQueue"
+      queueCol: "liveBroadcastQueue",
+      commentsCol: "livePrivateComments"
     };
 
     let viewMode = "recharge_pending";
     let cachedItems = [];
     let isUnlocked = false;
-    let isLiveAuthenticated = false;
 
     let tkActiveChatUser = null;
     let tkChatUnsub = null;
     let tkLiveStateUnsub = null;
     let tkQueueUnsub = null;
+    let tkCommentsUnsub = null;
 
     let tkMediaRecorder = null;
     let tkRecTimer = null;
@@ -1253,23 +892,13 @@
     let tkIsPlayingQueue = false;
     let tkSeenQueueIds = new Set();
     let tkQueueInitialized = false;
-    let currentLiveMeta = {
-      live2Active: false,
-      live2Seq: 0,
-      activeSpeaker: "অ্যাডমিন ১"
-    };
+    let currentLiveMeta = { live2Active: false, live2Seq: 0, activeSpeaker: "অ্যাডমিন ১" };
 
     const lockScreen = document.getElementById("tkLockScreen");
     const mainPanel = document.getElementById("tkMainPanel");
     const passInput = document.getElementById("tkStaffPassInput");
     const unlockBtn = document.getElementById("tkStaffUnlockBtn");
     const passErr = document.getElementById("tkStaffPassErr");
-
-    const livePassModal = document.getElementById("tkLivePassModal");
-    const livePassInput = document.getElementById("tkLivePassInput");
-    const livePassSubmitBtn = document.getElementById("tkLivePassSubmitBtn");
-    const livePassCancelBtn = document.getElementById("tkLivePassCancelBtn");
-    const livePassErr = document.getElementById("tkLivePassErr");
 
     const btnLiveChatTab = document.getElementById("btnLiveChatTab");
     const btnLiveBroadcastTab = document.getElementById("btnLiveBroadcastTab");
@@ -1376,7 +1005,7 @@
       }
     }
 
-async function runNextQueueItem() {
+    async function runNextQueueItem() {
       if (tkIsPlayingQueue || tkVoiceQueue.length === 0) return;
       tkIsPlayingQueue = true;
 
@@ -1411,25 +1040,14 @@ async function runNextQueueItem() {
     }
 
     function stopChatListener() {
-      if (tkChatUnsub) {
-        tkChatUnsub();
-        tkChatUnsub = null;
-      }
+      if (tkChatUnsub) { tkChatUnsub(); tkChatUnsub = null; }
     }
 
     function stopLiveListeners() {
-      if (tkLiveStateUnsub) {
-        tkLiveStateUnsub();
-        tkLiveStateUnsub = null;
-      }
-      if (tkQueueUnsub) {
-        tkQueueUnsub();
-        tkQueueUnsub = null;
-      }
-      if (tkRecTimer) {
-        clearInterval(tkRecTimer);
-        tkRecTimer = null;
-      }
+      if (tkLiveStateUnsub) { tkLiveStateUnsub(); tkLiveStateUnsub = null; }
+      if (tkQueueUnsub) { tkQueueUnsub(); tkQueueUnsub = null; }
+      if (tkCommentsUnsub) { tkCommentsUnsub(); tkCommentsUnsub = null; }
+      if (tkRecTimer) { clearInterval(tkRecTimer); tkRecTimer = null; }
       if (tkMediaRecorder && tkMediaRecorder.state !== "inactive") {
         try { tkMediaRecorder.stop(); } catch (_) {}
       }
@@ -1446,44 +1064,7 @@ async function runNextQueueItem() {
       }
     }
     unlockBtn.addEventListener("click", unlockPanel);
-    passInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") unlockPanel();
-    });
-
-    function openLivePassModal() {
-      if (isLiveAuthenticated) {
-        loadViewData("live_broadcast");
-        return;
-      }
-      livePassErr.textContent = "";
-      livePassInput.value = "";
-      livePassModal.classList.add("open");
-      livePassModal.setAttribute("aria-hidden", "false");
-      setTimeout(() => livePassInput.focus(), 60);
-    }
-
-    function closeLivePassModal() {
-      livePassModal.classList.remove("open");
-      livePassModal.setAttribute("aria-hidden", "true");
-      livePassErr.textContent = "";
-    }
-
-    function verifyLivePassword() {
-      if (livePassInput.value === LIVE_PANEL_PASS) {
-        isLiveAuthenticated = true;
-        closeLivePassModal();
-        loadViewData("live_broadcast");
-      } else {
-        livePassErr.textContent = "ভুল পাসওয়ার্ড! সঠিক পাসওয়ার্ড দিন।";
-      }
-    }
-
-    btnLiveBroadcastTab.addEventListener("click", openLivePassModal);
-    livePassCancelBtn.addEventListener("click", closeLivePassModal);
-    livePassSubmitBtn.addEventListener("click", verifyLivePassword);
-    livePassInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") verifyLivePassword();
-    });
+    passInput.addEventListener("keydown", (e) => { if (e.key === "Enter") unlockPanel(); });
 
     function showBanner(msg, isError = false) {
       alertBanner.style.display = "block";
@@ -1495,22 +1076,14 @@ async function runNextQueueItem() {
 
     function normalizeStatus(raw) {
       const s = String(raw || "pending").toLowerCase();
-      if (s === "approved" || s === "approve" || s === "completed" || s === "success") {
-        return "approved";
-      }
-      if (s === "rejected" || s === "reject" || s === "cancelled" || s === "failed") {
-        return "rejected";
-      }
+      if (s === "approved" || s === "approve" || s === "completed" || s === "success") return "approved";
+      if (s === "rejected" || s === "reject" || s === "cancelled" || s === "failed") return "rejected";
       return "pending";
     }
 
     function renderStatusBadge(status) {
-      if (status === "approved") {
-        return `<span class="tk-status-tag st-approved">অ্যাপ্রুভড</span>`;
-      }
-      if (status === "rejected") {
-        return `<span class="tk-status-tag st-rejected">রিজেক্টেড</span>`;
-      }
+      if (status === "approved") return `<span class="tk-status-tag st-approved">অ্যাপ্রুভড</span>`;
+      if (status === "rejected") return `<span class="tk-status-tag st-rejected">রিজেক্টেড</span>`;
       return `<span class="tk-status-tag st-pending">পেন্ডিং / ওয়েটিং</span>`;
     }
 
@@ -1526,12 +1099,8 @@ async function runNextQueueItem() {
     function getWithdrawAmounts(item) {
       const hasDeducted = item.deductedAmount !== undefined && item.deductedAmount !== null;
       const rawAmt = Number(item.amount || 0);
-      const deducted = hasDeducted
-        ? Number(item.deductedAmount)
-        : Number((rawAmt / (1 - VAT_RATE)).toFixed(2));
-      const payable = hasDeducted
-        ? rawAmt
-        : Number((deducted * (1 - VAT_RATE)).toFixed(2));
+      const deducted = hasDeducted ? Number(item.deductedAmount) : Number((rawAmt / (1 - VAT_RATE)).toFixed(2));
+      const payable = hasDeducted ? rawAmt : Number((deducted * (1 - VAT_RATE)).toFixed(2));
       const vatCut = Number((deducted - payable).toFixed(2));
       return { deducted, payable, vatCut };
     }
@@ -1544,44 +1113,24 @@ async function runNextQueueItem() {
       btnRechargeHistory.classList.toggle("active", mode === "recharge_history");
       btnWithdrawHistory.classList.toggle("active", mode === "withdraw_history");
 
-      if (mode === "live_chat") {
-        sectionTitle.textContent = "ইউজার সাপোর্ট লাইভ চ্যাট";
-      } else if (mode === "live_broadcast") {
-        sectionTitle.textContent = "লাইভ ২ (অ্যাডমিন ২ — ভয়েস ও টেক্সট)";
-      } else if (mode === "recharge_pending") {
-        sectionTitle.textContent = "রিচার্জ রিকোয়েস্ট (পেন্ডিং)";
-      } else if (mode === "withdraw_pending") {
-        sectionTitle.textContent = "উইথড্রো রিকোয়েস্ট (পেন্ডিং)";
-      } else if (mode === "recharge_history") {
-        sectionTitle.textContent = "রিচার্জ হিস্টোরি (অ্যাপ্রুভড ও রিজেক্টেড)";
-      } else {
-        sectionTitle.textContent = "উইথড্রো হিস্টোরি (অ্যাপ্রুভড ও রিজেক্টেড)";
-      }
+      if (mode === "live_chat") sectionTitle.textContent = "ইউজার সাপোর্ট লাইভ চ্যাট";
+      else if (mode === "live_broadcast") sectionTitle.textContent = "লাইভ ২ (অ্যাডমিন ২ — ভয়েস ও টেক্সট)";
+      else if (mode === "recharge_pending") sectionTitle.textContent = "রিচার্জ রিকোয়েস্ট (পেন্ডিং)";
+      else if (mode === "withdraw_pending") sectionTitle.textContent = "উইথড্রো রিকোয়েস্ট (পেন্ডিং)";
+      else if (mode === "recharge_history") sectionTitle.textContent = "রিচার্জ হিস্টোরি (অ্যাপ্রুভড ও রিজেক্টেড)";
+      else sectionTitle.textContent = "উইথড্রো হিস্টোরি (অ্যাপ্রুভড ও রিজেক্টেড)";
     }
 
     async function getUserPhoneAndName(uid, chatData = {}) {
-      let phone =
-        chatData.userPhone ||
-        chatData.phone ||
-        chatData.phoneNumber ||
-        chatData.mobile ||
-        "";
-      let name =
-        chatData.userName ||
-        chatData.name ||
-        chatData.fullName ||
-        "";
+      let phone = chatData.userPhone || chatData.phone || chatData.phoneNumber || chatData.mobile || "";
+      let name = chatData.userName || chatData.name || chatData.fullName || "";
 
       try {
         const userSnap = await getDoc(doc(db, "users", uid));
         if (userSnap.exists()) {
           const u = userSnap.data() || {};
-          if (!String(phone).trim()) {
-            phone = u.phone || u.userPhone || u.phoneNumber || u.mobile || "";
-          }
-          if (!String(name).trim()) {
-            name = u.name || u.userName || u.fullName || "";
-          }
+          if (!String(phone).trim()) phone = u.phone || u.userPhone || u.phoneNumber || u.mobile || "";
+          if (!String(name).trim()) name = u.name || u.userName || u.fullName || "";
         }
       } catch (err) {
         console.error("User lookup failed:", err);
@@ -1589,22 +1138,14 @@ async function runNextQueueItem() {
 
       if (!String(phone).trim() && chatData.userEmail) {
         const prefix = String(chatData.userEmail).split("@")[0];
-        if (/^\d{10,15}$/.test(prefix)) {
-          phone = prefix;
-        }
+        if (/^\d{10,15}$/.test(prefix)) phone = prefix;
       }
 
       const cleanPhone = String(phone || "").trim();
       const cleanName = String(name || "").trim();
-      const fallbackId = chatData.userEmail
-        ? String(chatData.userEmail).split("@")[0]
-        : uid.substring(0, 10);
+      const fallbackId = chatData.userEmail ? String(chatData.userEmail).split("@")[0] : uid.substring(0, 10);
 
-      return {
-        uid,
-        phone: cleanPhone || ("গেস্ট আইডি: " + fallbackId),
-        name: cleanName || "রেজিস্টার্ড নাম নেই"
-      };
+      return { uid, phone: cleanPhone || ("গেস্ট আইডি: " + fallbackId), name: cleanName || "রেজিস্টার্ড নাম নেই" };
     }
 
     function openChatPage(userInfo) {
@@ -1637,10 +1178,7 @@ async function runNextQueueItem() {
         </div>
       `;
 
-
-document.getElementById("tkBackToChatList").addEventListener("click", () => {
-        renderLiveChatRoom();
-      });
+      document.getElementById("tkBackToChatList").addEventListener("click", () => renderLiveChatRoom());
 
       const msgsBox = document.getElementById("tkScMessages");
       const q = query(collection(db, "support_chats", userInfo.uid, "messages"), orderBy("timestamp", "asc"));
@@ -1683,11 +1221,7 @@ document.getElementById("tkBackToChatList").addEventListener("click", () => {
       const sendBtn = document.getElementById("tkScSendBtn");
       const replyInp = document.getElementById("tkScReplyInput");
       if (sendBtn) sendBtn.addEventListener("click", sendMsg);
-      if (replyInp) {
-        replyInp.addEventListener("keypress", (e) => {
-          if (e.key === "Enter") sendMsg();
-        });
-      }
+      if (replyInp) replyInp.addEventListener("keypress", (e) => { if (e.key === "Enter") sendMsg(); });
     }
 
     async function renderLiveChatRoom() {
@@ -1700,21 +1234,16 @@ document.getElementById("tkBackToChatList").addEventListener("click", () => {
       try {
         const snap = await getDocs(collection(db, "support_chats"));
         totalBadge.textContent = `${snap.size}টি চ্যাট`;
-
         if (snap.empty) {
           serialContainer.innerHTML = `<div class="tk-empty-box">কোনো চ্যাট রিকোয়েস্ট নেই।</div>`;
           return;
         }
-
         const usersList = [];
         for (const docSnap of snap.docs) {
-          const info = await getUserPhoneAndName(docSnap.id, docSnap.data() || {});
-          usersList.push(info);
+          usersList.push(await getUserPhoneAndName(docSnap.id, docSnap.data() || {}));
         }
-
         serialContainer.innerHTML = `<div id="tkChatUsersList" class="tk-chat-list-stack"></div>`;
         const listBox = document.getElementById("tkChatUsersList");
-
         usersList.forEach((uInfo) => {
           const card = document.createElement("div");
           card.className = "tk-chat-user-card";
@@ -1728,7 +1257,7 @@ document.getElementById("tkBackToChatList").addEventListener("click", () => {
           card.addEventListener("click", () => openChatPage(uInfo));
           listBox.appendChild(card);
         });
-      } catch (e) {
+      } catch (_) {
         totalBadge.textContent = "০টি চ্যাট";
         serialContainer.innerHTML = `<div class="tk-empty-box" style="color:#dc2626;">চ্যাট লিস্ট লোড করতে সমস্যা হয়েছে।</div>`;
       }
@@ -1739,16 +1268,9 @@ document.getElementById("tkBackToChatList").addEventListener("click", () => {
       viewMode = mode;
       updateModeUI(mode);
 
-      if (mode === "live_chat") {
-        renderLiveChatRoom();
-        return;
-      }
+      if (mode === "live_chat") { renderLiveChatRoom(); return; }
 
       if (mode === "live_broadcast") {
-        if (!isLiveAuthenticated) {
-          openLivePassModal();
-          return;
-        }
         if (typeof window.tkRegisterLive2Module === "function") {
           window.tkRegisterLive2Module({
             db,
@@ -1762,19 +1284,13 @@ document.getElementById("tkBackToChatList").addEventListener("click", () => {
             serialContainer,
             ensureAudioCtx,
             enqueueItem,
-            getState: () => ({
-              currentLiveMeta,
-              tkIsPlayingQueue,
-              tkQueueInitialized,
-              tkSeenQueueIds,
-              tkMediaRecorder,
-              tkRecTimer
-            }),
+            getState: () => ({ currentLiveMeta, tkIsPlayingQueue, tkQueueInitialized, tkSeenQueueIds, tkMediaRecorder, tkRecTimer }),
             setState: (patch) => {
               if (patch.currentLiveMeta) currentLiveMeta = patch.currentLiveMeta;
               if (typeof patch.tkQueueInitialized === "boolean") tkQueueInitialized = patch.tkQueueInitialized;
               if (patch.tkLiveStateUnsub !== undefined) tkLiveStateUnsub = patch.tkLiveStateUnsub;
               if (patch.tkQueueUnsub !== undefined) tkQueueUnsub = patch.tkQueueUnsub;
+              if (patch.tkCommentsUnsub !== undefined) tkCommentsUnsub = patch.tkCommentsUnsub;
               if (patch.tkMediaRecorder !== undefined) tkMediaRecorder = patch.tkMediaRecorder;
               if (patch.tkRecTimer !== undefined) tkRecTimer = patch.tkRecTimer;
             }
@@ -1795,17 +1311,10 @@ document.getElementById("tkBackToChatList").addEventListener("click", () => {
       try {
         const snap = await getDocs(collection(db, colName));
         const list = [];
-
         snap.forEach((docSnap) => {
           const data = docSnap.data() || {};
           const status = normalizeStatus(data.status);
-          const matchesMode = isHistory ? status !== "pending" : status === "pending";
-          if (matchesMode) {
-            list.push({
-              id: docSnap.id,
-              ...data
-            });
-          }
+          if (isHistory ? status !== "pending" : status === "pending") list.push({ id: docSnap.id, ...data });
         });
 
         list.sort((a, b) => getTimestampMs(b) - getTimestampMs(a));
@@ -1847,20 +1356,10 @@ document.getElementById("tkBackToChatList").addEventListener("click", () => {
           const actionButtons = !isHistory
             ? `
               <div class="tk-btn-pair">
-                <button
-                  type="button"
-                  class="tk-btn-approve"
-                  data-decision="approved"
-                  data-doc-id="${item.id}"
-                >
+                <button type="button" class="tk-btn-approve" data-decision="approved" data-doc-id="${item.id}">
                   <i class="fa-solid fa-check"></i> অ্যাপ্রুভ
                 </button>
-                <button
-                  type="button"
-                  class="tk-btn-reject"
-                  data-decision="rejected"
-                  data-doc-id="${item.id}"
-                >
+                <button type="button" class="tk-btn-reject" data-decision="rejected" data-doc-id="${item.id}">
                   <i class="fa-solid fa-xmark"></i> রিজেক্ট
                 </button>
               </div>
@@ -1904,32 +1403,19 @@ document.getElementById("tkBackToChatList").addEventListener("click", () => {
 
       try {
         if (isRecharge) {
-          await updateDoc(doc(db, COLLECTIONS.recharge, docId), {
-            status: decision,
-            reviewedAt: new Date().toISOString()
-          });
-
+          await updateDoc(doc(db, COLLECTIONS.recharge, docId), { status: decision, reviewedAt: new Date().toISOString() });
           if (decision === "approved" && item.userId) {
             const userRef = doc(db, "users", item.userId);
             await runTransaction(db, async (tx) => {
               const uSnap = await tx.get(userRef);
               if (uSnap.exists()) {
                 const uData = uSnap.data() || {};
-                const addAmt = Number(item.amount || 0);
-                const prevMyCash = Number(uData.myCash || 0);
-
-                tx.update(userRef, {
-                  myCash: prevMyCash + addAmt
-                });
+                tx.update(userRef, { myCash: Number(uData.myCash || 0) + Number(item.amount || 0) });
               }
             });
           }
         } else {
-          await updateDoc(doc(db, COLLECTIONS.withdraw, docId), {
-            status: decision,
-            reviewedAt: new Date().toISOString()
-          });
-
+          await updateDoc(doc(db, COLLECTIONS.withdraw, docId), { status: decision, reviewedAt: new Date().toISOString() });
           if (decision === "rejected" && item.userId) {
             const { deducted } = getWithdrawAmounts(item);
             const userRef = doc(db, "users", item.userId);
@@ -1937,29 +1423,18 @@ document.getElementById("tkBackToChatList").addEventListener("click", () => {
               const uSnap = await tx.get(userRef);
               if (uSnap.exists() && deducted > 0) {
                 const uData = uSnap.data() || {};
-                const prevTaskCash = Number(uData.taskCash || 0);
-                tx.update(userRef, {
-                  taskCash: Number((prevTaskCash + deducted).toFixed(2))
-                });
+                tx.update(userRef, { taskCash: Number((Number(uData.taskCash || 0) + deducted).toFixed(2)) });
               }
             });
           }
         }
 
         cachedItems = cachedItems.filter((r) => r.id !== docId);
-        if (rowEl) {
-          rowEl.remove();
-        }
+        if (rowEl) rowEl.remove();
         totalBadge.textContent = `${cachedItems.length}টি রিকোয়েস্ট`;
-        if (!cachedItems.length) {
-          serialContainer.innerHTML = `<div class="tk-empty-box">কোনো পেন্ডিং রিকোয়েস্ট নেই।</div>`;
-        }
+        if (!cachedItems.length) serialContainer.innerHTML = `<div class="tk-empty-box">কোনো পেন্ডিং রিকোয়েস্ট নেই।</div>`;
 
-        showBanner(
-          decision === "approved"
-            ? "✅ রিকোয়েস্টটি সফলভাবে অ্যাপ্রুভ করা হয়েছে!"
-            : "❌ রিকোয়েস্টটি রিজেক্ট করা হয়েছে!"
-        );
+        showBanner(decision === "approved" ? "✅ রিকোয়েস্টটি সফলভাবে অ্যাপ্রুভ করা হয়েছে!" : "❌ রিকোয়েস্টটি রিজেক্ট করা হয়েছে!");
       } catch (err) {
         showBanner("আপডেট করতে সমস্যা হয়েছে: " + err.message, true);
         rowBtns.forEach((b) => (b.disabled = false));
@@ -1967,6 +1442,7 @@ document.getElementById("tkBackToChatList").addEventListener("click", () => {
     });
 
     btnLiveChatTab.addEventListener("click", () => loadViewData("live_chat"));
+    btnLiveBroadcastTab.addEventListener("click", () => loadViewData("live_broadcast"));
     btnRechargeTab.addEventListener("click", () => loadViewData("recharge_pending"));
     btnWithdrawTab.addEventListener("click", () => loadViewData("withdraw_pending"));
     btnRechargeHistory.addEventListener("click", () => loadViewData("recharge_history"));
@@ -1975,3 +1451,4 @@ document.getElementById("tkBackToChatList").addEventListener("click", () => {
   </script>
 </body>
 </html>
+
