@@ -2450,6 +2450,252 @@ async function loadExtraAdminRoom() {
   });
 </script>
 
+<!-- ===== ব্লক: রিভিউ মডারেশন কন্ট্রোল ===== -->
+<script type="module">
+  import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+  import {
+    getFirestore,
+    collection,
+    doc,
+    getDocs,
+    updateDoc,
+    deleteDoc,
+    query,
+    orderBy,
+    serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+  const fallbackConfig = {
+    apiKey: "AIzaSyBITIN70jLaM8XCXhCjYKbg2uhdG6yFOS4",
+    authDomain: "taskora-b2b29.firebaseapp.com",
+    projectId: "taskora-b2b29",
+    storageBucket: "taskora-b2b29.firebasestorage.app",
+    messagingSenderId: "376297360134",
+    appId: "1:376297360134:web:ba6ab17055df42a8e36c87",
+    measurementId: "G-9803M7DPM5"
+  };
+
+  function getReviewAdminDb() {
+    if (window.tkExtraFirebase && window.tkExtraFirebase.db) return window.tkExtraFirebase.db;
+    if (window.tkFirebase && window.tkFirebase.db) return window.tkFirebase.db;
+    if (window.db) return window.db;
+    const app = getApps().length ? getApps()[0] : initializeApp(fallbackConfig);
+    return getFirestore(app);
+  }
+
+  const db = getReviewAdminDb();
+  const reviewsCol = collection(db, "reviews");
+
+  let adminReviews = [];
+  let adminReviewTab = "pending"; // "pending" | "decided"
+  let adminReviewRoot = null;
+
+  function escRevAdmin(s) {
+    return String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function setRevStatusMsg(msg, isErr = false) {
+    const el = document.getElementById("tkRevAdminStatus");
+    if (!el) return;
+    el.textContent = msg || "";
+    el.style.color = isErr ? "#dc2626" : "#059669";
+  }
+
+  async function loadReviewsAdmin() {
+    setRevStatusMsg("লোড হচ্ছে...");
+    try {
+      let snap;
+      try {
+        snap = await getDocs(query(reviewsCol, orderBy("createdAt", "desc")));
+      } catch (_) {
+        snap = await getDocs(reviewsCol);
+      }
+      adminReviews = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      setRevStatusMsg("");
+    } catch (e) {
+      console.error("Load reviews admin error:", e);
+      setRevStatusMsg("রিভিউ লোড করতে সমস্যা হয়েছে: " + e.message, true);
+    }
+    paintReviewsAdminUI();
+  }
+
+  async function approveReviewDoc(id) {
+    try {
+      await updateDoc(doc(db, "reviews", id), {
+        status: "approved",
+        rejectReason: "",
+        reviewedAt: serverTimestamp()
+      });
+      setRevStatusMsg("রিভিউ অ্যাপ্রুভ হয়েছে এবং গ্লোবাল রিভিউতে গেছে।");
+      await loadReviewsAdmin();
+    } catch (e) {
+      setRevStatusMsg("অ্যাপ্রুভ সমস্যা: " + e.message, true);
+    }
+  }
+
+  async function rejectReviewDoc(id) {
+    const reasonInput = document.getElementById(`tkRevReason_${id}`);
+    const reason = (reasonInput ? reasonInput.value : "").trim() || "নিয়ম অনুযায়ী অনুমোদিত নয়।";
+    try {
+      await updateDoc(doc(db, "reviews", id), {
+        status: "rejected",
+        rejectReason: reason,
+        reviewedAt: serverTimestamp()
+      });
+      setRevStatusMsg("রিভিউ রিজেক্ট হয়েছে (কারণ ইউজার দেখতে পাবে)।");
+      await loadReviewsAdmin();
+    } catch (e) {
+      setRevStatusMsg("রিজেক্ট সমস্যা: " + e.message, true);
+    }
+  }
+
+  async function deleteReviewDoc(id) {
+    if (!confirm("এই রিভিউ পোস্টটি স্থায়ীভাবে ডিলিট করবেন?")) return;
+    try {
+      await deleteDoc(doc(db, "reviews", id));
+      setRevStatusMsg("রিভিউ ডিলিট করা হয়েছে।");
+      await loadReviewsAdmin();
+    } catch (e) {
+      setRevStatusMsg("ডিলিট সমস্যা: " + e.message, true);
+    }
+  }
+
+  function paintReviewsAdminUI() {
+    const listBox = document.getElementById("tkRevAdminList");
+    const pendingBadge = document.getElementById("tkRevPendingCount");
+    const decidedBadge = document.getElementById("tkRevDecidedCount");
+    if (!listBox) return;
+
+    const pendingItems = adminReviews.filter((r) => (r.status || "pending") === "pending");
+    const decidedItems = adminReviews.filter((r) => r.status === "approved" || r.status === "rejected");
+
+    if (pendingBadge) pendingBadge.textContent = pendingItems.length;
+    if (decidedBadge) decidedBadge.textContent = decidedItems.length;
+
+    document.querySelectorAll(".tk-rev-tab").forEach((btn) => {
+      const isActive = btn.getAttribute("data-tab") === adminReviewTab;
+      btn.style.background = isActive ? "#4f46e5" : "#e2e8f0";
+      btn.style.color = isActive ? "#fff" : "#1e293b";
+    });
+
+    const items = adminReviewTab === "pending" ? pendingItems : decidedItems;
+
+    if (!items.length) {
+      listBox.innerHTML = `<div style="font-size:12.5px;color:var(--muted);padding:10px 0;">এই ট্যাবে কোনো রিভিউ নেই।</div>`;
+      return;
+    }
+
+    listBox.innerHTML = items.map((r) => {
+      const status = r.status || "pending";
+      const statusLabel =
+        status === "approved" ? "অ্যাপ্রুভড" : status === "rejected" ? "রিজেক্টেড" : "পেন্ডিং";
+      const statusColor =
+        status === "approved" ? "#059669" : status === "rejected" ? "#dc2626" : "#d97706";
+
+      const authorName = escRevAdmin(r.userName || r.name || "ইউজার");
+      const authorPhone = escRevAdmin(r.userPhone || r.phone || "নেই");
+      const text = escRevAdmin(r.text || "");
+      const imgUrl = r.imageUrl || r.image || "";
+      const reason = escRevAdmin(r.rejectReason || "");
+
+      return `
+        <div class="tk-ln-card" style="padding:10px;margin-bottom:10px;background:#f8fafc;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px;">
+            <div>
+              <div style="font-weight:800;font-size:13.5px;color:#0f172a;">${authorName}</div>
+              <div style="font-size:12px;font-weight:700;color:#4f46e5;">ফোন: ${authorPhone}</div>
+            </div>
+            <span style="font-size:11.5px;font-weight:800;color:${statusColor};">${statusLabel}</span>
+          </div>
+
+          ${text ? `<div style="font-size:12.5px;color:#1e293b;margin-bottom:8px;white-space:pre-wrap;">${text}</div>` : ""}
+          ${imgUrl ? `<img src="${escRevAdmin(imgUrl)}" alt="রিভিউ ছবি" style="width:100%;max-height:220px;object-fit:cover;border-radius:8px;margin-bottom:8px;border:1px solid #cbd5e1;">` : ""}
+
+          ${status === "rejected" && reason ? `
+            <div style="font-size:12px;background:#fee2e2;color:#991b1b;padding:6px 8px;border-radius:8px;margin-bottom:8px;">
+              <b>রিজেক্টের কারণ:</b> ${reason}
+            </div>
+          ` : ""}
+
+          <div style="margin-bottom:8px;">
+            <input
+              type="text"
+              id="tkRevReason_${escRevAdmin(r.id)}"
+              class="tk-ln-input"
+              value="${reason}"
+              placeholder="রিজেক্ট করলে কারণ লিখুন (ইউজার দেখবে)..."
+            >
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:6px;">
+            <button type="button" class="tk-ln-btn tk-rev-approve" data-id="${escRevAdmin(r.id)}" style="background:#10b981;color:#fff;padding:7px 8px;font-size:12px;">অ্যাপ্রুভ</button>
+            <button type="button" class="tk-ln-btn tk-rev-reject" data-id="${escRevAdmin(r.id)}" style="background:#f59e0b;color:#fff;padding:7px 8px;font-size:12px;">রিজেক্ট</button>
+            <button type="button" class="tk-ln-btn tk-rev-delete" data-id="${escRevAdmin(r.id)}" style="background:#ef4444;color:#fff;padding:7px 10px;font-size:12px;">ডিলিট</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    listBox.querySelectorAll(".tk-rev-approve").forEach((btn) => {
+      btn.addEventListener("click", () => approveReviewDoc(btn.getAttribute("data-id")));
+    });
+    listBox.querySelectorAll(".tk-rev-reject").forEach((btn) => {
+      btn.addEventListener("click", () => rejectReviewDoc(btn.getAttribute("data-id")));
+    });
+    listBox.querySelectorAll(".tk-rev-delete").forEach((btn) => {
+      btn.addEventListener("click", () => deleteReviewDoc(btn.getAttribute("data-id")));
+    });
+  }
+
+  function renderReviewsAdminRoom(root) {
+    adminReviewRoot = root;
+    root.innerHTML = `
+      <div class="tk-ln-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+          <div style="font-weight:800;font-size:14.5px;">রিভিউ মডারেশন</div>
+          <button type="button" id="tkRevRefreshBtn" class="tk-ln-btn" style="background:#4f46e5;color:#fff;padding:6px 10px;font-size:12px;">রিফ্রেশ</button>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+          <button type="button" class="tk-ln-btn tk-rev-tab" data-tab="pending" style="padding:8px;font-size:12.5px;">
+            পেন্ডিং (<span id="tkRevPendingCount">0</span>)
+          </button>
+          <button type="button" class="tk-ln-btn tk-rev-tab" data-tab="decided" style="padding:8px;font-size:12.5px;">
+            সব পোস্ট (<span id="tkRevDecidedCount">0</span>)
+          </button>
+        </div>
+
+        <div id="tkRevAdminStatus" style="font-size:12px;font-weight:700;min-height:18px;"></div>
+      </div>
+
+      <div class="tk-ln-card">
+        <div id="tkRevAdminList"></div>
+      </div>
+    `;
+
+    root.querySelectorAll(".tk-rev-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        adminReviewTab = btn.getAttribute("data-tab") || "pending";
+        paintReviewsAdminUI();
+      });
+    });
+
+    document.getElementById("tkRevRefreshBtn").addEventListener("click", loadReviewsAdmin);
+    paintReviewsAdminUI();
+  }
+
+  window.tkExtraRegisterFeature({
+    id: "reviewsModerationControl",
+    title: "রিভিউ মডারেশন",
+    icon: "fa-comments",
+    renderRoom: renderReviewsAdminRoom,
+    onOpen: loadReviewsAdmin
+  });
+</script>
 
 
 
