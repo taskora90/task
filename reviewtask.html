@@ -23,7 +23,7 @@
     }
 
     * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-    body { margin: 0; background: var(--bg-page); color: var(--text); min-height: 100vh; padding: 14px 14px 86px; }
+    body { margin: 0; background: var(--bg-page); color: var(--text); min-height: 100vh; padding: 14px 14px 92px; }
     .wrap { max-width: 680px; margin: 0 auto; }
 
     .hero-banner {
@@ -76,31 +76,17 @@
     .reason-box { background: #fef2f2; border: 1px solid #fecaca; border-left: 4px solid #ef4444; color: #991b1b; border-radius: 12px; padding: 10px 12px; font-size: 13px; margin-top: 6px; }
     .empty-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; padding: 28px 16px; text-align: center; color: var(--muted); font-size: 14px; }
 
-    /* Mobile-safe Modal (no backdrop-filter blur bug) */
+    /* Mobile-safe Modal */
     .backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(17, 24, 39, 0.68);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      overflow-y: auto;
-      z-index: 9999;
+      position: fixed; inset: 0; background: rgba(17, 24, 39, 0.68);
+      display: none; align-items: center; justify-content: center;
+      padding: 16px; overflow-y: auto; z-index: 9999;
     }
     .backdrop.open { display: flex; }
     .modal {
-      width: 100%;
-      max-width: 430px;
-      max-height: 90vh;
-      overflow-y: auto;
-      margin: auto;
-      background: #ffffff;
-      border-radius: 20px;
-      padding: 20px;
-      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.3);
-      position: relative;
-      z-index: 10000;
+      width: 100%; max-width: 430px; max-height: 90vh; overflow-y: auto;
+      margin: auto; background: #ffffff; border-radius: 20px; padding: 20px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.3); position: relative; z-index: 10000;
     }
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .modal-head h3 { margin: 0; font-size: 18px; font-weight: 800; }
@@ -111,12 +97,21 @@
     .file-box input { width: 100%; }
     .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 
+    /* Bottom Nav matching TaskOra home */
     .bottom-nav {
-      position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid #e5e7eb;
-      display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 6px; z-index: 40;
+      position: fixed; left: 0; right: 0; bottom: 0;
+      background: #ffffff; border-top: 1px solid #e5e7eb;
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px; z-index: 40;
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
     }
-    .nav-item { text-align: center; font-size: 11px; font-weight: 700; color: #6b7280; text-decoration: none; padding: 4px 2px; border-radius: 10px; }
-    .nav-item.active { color: #4f46e5; background: #eef2ff; }
+    .nav-item {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; font-size: 11px; font-weight: 700; color: #6b7280;
+      text-decoration: none; padding: 5px 2px; border-radius: 12px;
+    }
+    .nav-item svg { width: 20px; height: 20px; fill: currentColor; }
+    .nav-item.active { color: #ffffff; background: #5b46e8; }
   </style>
 </head>
 <body>
@@ -169,11 +164,26 @@
   </div>
 
   <nav class="bottom-nav">
-    <a class="nav-item" href="index.html">হোম</a>
-    <a class="nav-item" href="tasks.html">টাস্ক</a>
-    <a class="nav-item active" href="reviewtask.html">রিভিউ</a>
-    <a class="nav-item" href="packages.html">প্যাকেজ</a>
-    <a class="nav-item" href="profile.html">প্রোফাইল</a>
+    <a class="nav-item" href="index.html">
+      <svg viewBox="0 0 24 24"><path d="M12 3l9 8h-2v9h-5v-6h-4v6H5v-9H3l9-8z"/></svg>
+      <span>হোম</span>
+    </a>
+    <a class="nav-item" href="tasks.html">
+      <svg viewBox="0 0 24 24"><path d="M7 6h14v2H7V6zm0 5h14v2H7v-2zm0 5h14v2H7v-2zM3 6h2v2H3V6zm0 5h2v2H3v-2zm0 5h2v2H3v-2z"/></svg>
+      <span>টাস্ক</span>
+    </a>
+    <a class="nav-item" href="team.html">
+      <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+      <span>টিম</span>
+    </a>
+    <a class="nav-item" href="packages.html">
+      <svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8zm-9-2.7L18.4 8.5 12 12 5.6 8.5 12 5.3zM5 10.3l6 3.3v5.7l-6-3.3v-5.7zm8 9v-5.7l6-3.3v5.7l-6 3.3z"/></svg>
+      <span>প্যাকেজ</span>
+    </a>
+    <a class="nav-item" href="profile.html">
+      <svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8V22h19.2v-2.8c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+      <span>প্রোফাইল</span>
+    </a>
   </nav>
 
   <script type="module">
