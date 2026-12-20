@@ -37,10 +37,12 @@
     .hero-banner p { margin: 4px 0 0; font-size: 13px; color: rgba(255, 255, 255, 0.92); }
 
     .status-strip {
+      display: none;
       background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 9px 14px; font-size: 12.5px; font-weight: 700; color: #4f46e5;
-      margin-bottom: 12px; min-height: 36px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      padding: 9px 14px; font-size: 12.5px; font-weight: 700; color: #dc2626;
+      margin-bottom: 12px; word-break: break-word;
     }
+    .status-strip.show { display: block; }
 
     .btn { border: 0; border-radius: 12px; padding: 9px 14px; font-size: 13px; font-weight: 700; cursor: pointer; }
     .btn-post { background: #fff; color: #4f46e5; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12); }
@@ -74,18 +76,39 @@
     .reason-box { background: #fef2f2; border: 1px solid #fecaca; border-left: 4px solid #ef4444; color: #991b1b; border-radius: 12px; padding: 10px 12px; font-size: 13px; margin-top: 6px; }
     .empty-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; padding: 28px 16px; text-align: center; color: var(--muted); font-size: 14px; }
 
+    /* Mobile-safe Modal (no backdrop-filter blur bug) */
     .backdrop {
-      position: fixed; inset: 0; background: rgba(17, 24, 39, 0.55); backdrop-filter: blur(3px);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60;
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.68);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+      z-index: 9999;
     }
     .backdrop.open { display: flex; }
-    .modal { width: 100%; max-width: 430px; background: #fff; border-radius: 20px; padding: 20px; box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25); }
+    .modal {
+      width: 100%;
+      max-width: 430px;
+      max-height: 90vh;
+      overflow-y: auto;
+      margin: auto;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.3);
+      position: relative;
+      z-index: 10000;
+    }
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .modal-head h3 { margin: 0; font-size: 18px; font-weight: 800; }
     .x-btn { width: 32px; height: 32px; border-radius: 10px; border: 0; background: #f3f4f6; color: #374151; font-size: 18px; cursor: pointer; }
     label { display: block; font-size: 13px; font-weight: 700; color: #374151; margin: 12px 0 6px; }
     textarea { width: 100%; min-height: 105px; border-radius: 12px; border: 1px solid #d1d5db; padding: 11px; font-size: 14px; resize: vertical; outline: none; }
     .file-box { border: 1px dashed #cbd5e1; background: #f9fafb; border-radius: 12px; padding: 10px; }
+    .file-box input { width: 100%; }
     .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 
     .bottom-nav {
@@ -109,28 +132,25 @@
           <h1>TaskOra রিভিউ পেজ</h1>
           <p>কাজের অভিজ্ঞতা ও স্ক্রিনশট শেয়ার করুন</p>
         </div>
-        <button class="btn btn-post" id="openPostBtn">+ পোস্ট করুন</button>
+        <button class="btn btn-post" id="openPostBtn" type="button">+ পোস্ট করুন</button>
       </div>
     </div>
 
-    <div class="status-strip">
-      <span id="userBindingText">অ্যাকাউন্ট লোড হচ্ছে...</span>
-      <span id="statusMsg"></span>
-    </div>
+    <div class="status-strip" id="statusMsg"></div>
 
     <div class="tabs">
-      <button class="tab active" id="tabGlobal">গ্লোবাল রিভিউ</button>
-      <button class="tab" id="tabMine">আমার রিভিউ</button>
+      <button class="tab active" id="tabGlobal" type="button">গ্লোবাল রিভিউ</button>
+      <button class="tab" id="tabMine" type="button">আমার রিভিউ</button>
     </div>
 
     <div class="feed" id="feed"></div>
   </div>
 
-  <div class="backdrop" id="postModal">
+  <div class="backdrop" id="postModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal">
       <div class="modal-head">
-        <h3>নতুন রিভিউ পোস্ট</h3>
-        <button class="x-btn" id="closePostBtn">×</button>
+        <h3 id="modalTitle">নতুন রিভিউ পোস্ট</h3>
+        <button class="x-btn" id="closePostBtn" type="button">×</button>
       </div>
 
       <label for="reviewText">আপনার অভিজ্ঞতা লিখুন</label>
@@ -142,8 +162,8 @@
       </div>
 
       <div class="modal-foot">
-        <button class="btn btn-cancel" id="cancelPostBtn">বাতিল</button>
-        <button class="btn btn-warn" id="submitReviewBtn">পোস্ট পাঠান</button>
+        <button class="btn btn-cancel" id="cancelPostBtn" type="button">বাতিল</button>
+        <button class="btn btn-warn" id="submitReviewBtn" type="button">পোস্ট পাঠান</button>
       </div>
     </div>
   </div>
@@ -167,7 +187,6 @@
       addDoc,
       query,
       where,
-      orderBy,
       onSnapshot,
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
@@ -199,8 +218,21 @@
 
     const setStatus = (msg, err = false) => {
       const el = document.getElementById("statusMsg");
-      el.textContent = msg || "";
+      if (!msg) {
+        el.textContent = "";
+        el.classList.remove("show");
+        return;
+      }
+      el.textContent = msg;
       el.style.color = err ? "#dc2626" : "#059669";
+      el.classList.add("show");
+    };
+
+    const toMillis = (ts) => {
+      if (!ts) return 0;
+      if (typeof ts.toMillis === "function") return ts.toMillis();
+      if (typeof ts.seconds === "number") return ts.seconds * 1000;
+      return new Date(ts).getTime() || 0;
     };
 
     function clearListeners() {
@@ -240,8 +272,6 @@
         name: data.name || data.fullName || currentUser?.displayName || "ইউজার",
         phone: data.phone || data.mobile || phoneFromEmail || ""
       };
-
-      document.getElementById("userBindingText").textContent = `লগইন: ${userProfile.name}`;
     }
 
     function subscribeFeeds() {
@@ -249,9 +279,12 @@
       const reviewsCol = collection(db, "reviews");
 
       unsubs.push(onSnapshot(
-        query(reviewsCol, where("status", "==", "approved"), orderBy("createdAt", "desc")),
+        query(reviewsCol, where("status", "==", "approved")),
         (snap) => {
-          globalPosts = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          globalPosts = snap.docs
+            .map((d) => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => toMillis(b.createdAt) - toMillis(a.createdAt));
+          setStatus("");
           render();
         },
         (err) => setStatus("গ্লোবাল রিভিউ লোড হয়নি: " + err.message, true)
@@ -260,13 +293,27 @@
       if (!currentUser) return;
 
       unsubs.push(onSnapshot(
-        query(reviewsCol, where("uid", "==", currentUser.uid), orderBy("createdAt", "desc")),
+        query(reviewsCol, where("uid", "==", currentUser.uid)),
         (snap) => {
-          minePosts = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          minePosts = snap.docs
+            .map((d) => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => toMillis(b.createdAt) - toMillis(a.createdAt));
           render();
         },
-        () => {}
+        (err) => setStatus("আমার রিভিউ লোড হয়নি: " + err.message, true)
       ));
+    }
+
+    function openModal() {
+      const modal = document.getElementById("postModal");
+      modal.classList.add("open");
+      modal.scrollTop = 0;
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeModal() {
+      document.getElementById("postModal").classList.remove("open");
+      document.body.style.overflow = "";
     }
 
     async function submitReview() {
@@ -277,7 +324,7 @@
 
       const btn = document.getElementById("submitReviewBtn");
       btn.disabled = true;
-      setStatus("পোস্ট পাঠানো হচ্ছে...");
+      setStatus("পোস্ট পাঠানো হচ্ছে...", false);
 
       try {
         let imageUrl = "";
@@ -296,9 +343,9 @@
 
         document.getElementById("reviewText").value = "";
         document.getElementById("reviewImage").value = "";
-        document.getElementById("postModal").classList.remove("open");
+        closeModal();
         activeTab = "mine";
-        setStatus("পেন্ডিংয়ে পাঠানো হয়েছে।");
+        setStatus("পেন্ডিংয়ে পাঠানো হয়েছে।", false);
         render();
       } catch (e) {
         setStatus("পোস্ট পাঠানো যায়নি: " + e.message, true);
@@ -350,9 +397,12 @@
 
     document.getElementById("tabGlobal").onclick = () => { activeTab = "global"; render(); };
     document.getElementById("tabMine").onclick = () => { activeTab = "mine"; render(); };
-    document.getElementById("openPostBtn").onclick = () => document.getElementById("postModal").classList.add("open");
-    document.getElementById("closePostBtn").onclick = () => document.getElementById("postModal").classList.remove("open");
-    document.getElementById("cancelPostBtn").onclick = () => document.getElementById("postModal").classList.remove("open");
+    document.getElementById("openPostBtn").onclick = openModal;
+    document.getElementById("closePostBtn").onclick = closeModal;
+    document.getElementById("cancelPostBtn").onclick = closeModal;
+    document.getElementById("postModal").onclick = (e) => {
+      if (e.target.id === "postModal") closeModal();
+    };
     document.getElementById("submitReviewBtn").onclick = submitReview;
 
     onAuthStateChanged(auth, async (user) => {
@@ -361,7 +411,6 @@
         await loadUserProfile(user.uid);
       } else {
         userProfile = { name: "", phone: "" };
-        document.getElementById("userBindingText").textContent = "গেস্ট ভিউ (পোস্ট করতে লগইন করুন)";
       }
       subscribeFeeds();
       render();
