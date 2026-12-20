@@ -10,6 +10,7 @@ import {
   onSnapshot,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+import { getAuth } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBITIN70jLaM8XCXhCjYKbg2uhdG6yFOS4",
@@ -23,7 +24,8 @@ const firebaseConfig = {
 
 const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
 const db = (window.tkFirebase && window.tkFirebase.db) ? window.tkFirebase.db : getFirestore(app);
-window.tkFirebase = Object.assign({}, window.tkFirebase || {}, { app, db });
+const auth = getAuth(app);
+window.tkFirebase = Object.assign({}, window.tkFirebase || {}, { app, db, auth });
 
 const LIVE_DOC_REF = doc(db, "siteStatus", "adminLive");
 const QUEUE_COL_REF = collection(db, "liveBroadcastQueue");
@@ -56,6 +58,46 @@ function saveVoicePref(enabled) {
   try {
     localStorage.setItem(AUTO_VOICE_STORAGE_KEY, String(Boolean(enabled)));
   } catch (_) {}
+}
+
+function resolveCurrentUserInfo() {
+  let name = String(window.tkCurrentUserName || window.tkUserName || "").trim();
+  let phone = String(window.tkCurrentUserPhone || window.tkUserPhone || "").trim();
+
+  const keys = [
+    "tkUserName", "userName", "currentUserName", "tk_user_name",
+    "tkUserPhone", "userPhone", "currentUserPhone", "tk_user_phone",
+    "tkCurrentUser", "currentUser", "taskoraUser", "loggedInUser", "user"
+  ];
+
+  for (const k of keys) {
+    try {
+      const raw = localStorage.getItem(k);
+      if (!raw) continue;
+      if (raw.trim().startsWith("{")) {
+        const obj = JSON.parse(raw);
+        if (!name) name = String(obj.name || obj.fullName || obj.userName || obj.displayName || "").trim();
+        if (!phone) phone = String(obj.phone || obj.mobile || obj.phoneNumber || obj.userPhone || "").trim();
+      } else {
+        if (k.toLowerCase().includes("name") && !name) name = raw.trim();
+        if (k.toLowerCase().includes("phone") && !phone) phone = raw.trim();
+      }
+    } catch (_) {}
+  }
+
+  try {
+    const u = auth && auth.currentUser;
+    if (u) {
+      if (!name && u.displayName) name = String(u.displayName).trim();
+      if (!phone && u.phoneNumber) phone = String(u.phoneNumber).trim();
+      if (!phone && u.email && u.email.endsWith("@taskora.app")) {
+        phone = u.email.replace("@taskora.app", "").trim();
+      }
+    }
+  } catch (_) {}
+
+  if (!name) name = "ইউজার";
+  return { userName: name, userPhone: phone };
 }
 
 function callNativeTtsSpeak(text, gender = "female") {
@@ -230,12 +272,14 @@ function getOrCreateLivePopup() {
     const txt = inp ? inp.value.trim() : "";
     if (!txt) return;
 
+    const { userName, userPhone } = resolveCurrentUserInfo();
+
     tkLocalCommentLock = true;
     try {
       await addDoc(PRIVATE_COMMENTS_REF, {
         comment: txt,
-        userName: window.tkCurrentUserName || "ইউজার",
-        userPhone: window.tkCurrentUserPhone || "",
+        userName,
+        userPhone,
         createdAt: serverTimestamp()
       });
       inp.value = "";
@@ -385,7 +429,7 @@ function speakRoboticUtterance(text, gender = "female", onComplete) {
 
     utter.pitch = gender === "male" ? 0.65 : 1.25;
     utter.rate = gender === "male" ? 0.92 : 0.96;
-    utter.volume = 1.0;
+    utter.volume = 0.78;
 
     utter.onstart = () => {
       started = true;
@@ -434,29 +478,37 @@ async function playRoboticRecordedAudio(audioSrc, gender = "female", onComplete)
 
     const srcNode = ctx.createBufferSource();
     srcNode.buffer = decoded;
-    srcNode.playbackRate.value = gender === "male" ? 0.9 : 1.08;
+    srcNode.playbackRate.value = gender === "male" ? 0.92 : 1.05;
 
-    const filter = ctx.createBiquadFilter();
-    filter.type = "bandpass";
-    filter.frequency.value = gender === "male" ? 750 : 1250;
-    filter.Q.value = 2.4;
+    const shelf = ctx.createBiquadFilter();
+    shelf.type = "highshelf";
+    shelf.frequency.value = 1800;
+    shelf.gain.value = 4.5;
 
     const modGain = ctx.createGain();
-    modGain.gain.value = 0.75;
+    modGain.gain.value = 2.0;
 
     const lfo = ctx.createOscillator();
-    lfo.type = "sawtooth";
-    lfo.frequency.value = gender === "male" ? 38 : 55;
+    lfo.type = "sine";
+    lfo.frequency.value = gender === "male" ? 32 : 44;
 
     const lfoDepth = ctx.createGain();
-    lfoDepth.gain.value = 0.25;
+    lfoDepth.gain.value = 0.08;
+
+    const compressor = ctx.createDynamicsCompressor();
+    compressor.threshold.value = -14;
+    compressor.knee.value = 18;
+    compressor.ratio.value = 4;
+    compressor.attack.value = 0.005;
+    compressor.release.value = 0.15;
 
     lfo.connect(lfoDepth);
     lfoDepth.connect(modGain.gain);
 
-    srcNode.connect(filter);
-    filter.connect(modGain);
-    modGain.connect(ctx.destination);
+    srcNode.connect(shelf);
+    shelf.connect(modGain);
+    modGain.connect(compressor);
+    compressor.connect(ctx.destination);
 
     setVoiceStatusNote("🔊 রেকর্ড ভয়েস চলছে...");
     lfo.start();
