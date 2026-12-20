@@ -39,14 +39,12 @@
     .status-strip {
       background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px;
       padding: 9px 14px; font-size: 12.5px; font-weight: 700; color: #4f46e5;
-      margin-bottom: 12px; min-height: 36px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 12px; min-height: 36px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
     }
 
     .btn { border: 0; border-radius: 12px; padding: 9px 14px; font-size: 13px; font-weight: 700; cursor: pointer; }
     .btn-post { background: #fff; color: #4f46e5; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12); }
-    .btn-ok { background: #16a34a; color: #fff; }
     .btn-warn { background: #ea580c; color: #fff; }
-    .btn-del { background: #ef4444; color: #fff; }
     .btn-cancel { background: #e5e7eb; color: #374151; }
 
     .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
@@ -58,14 +56,13 @@
 
     .feed { display: flex; flex-direction: column; gap: 12px; }
     .post-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; padding: 15px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05); }
-    .post-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+    .post-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
     .author-row { display: flex; align-items: center; gap: 10px; }
     .avatar-badge {
       width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
       font-weight: 800; color: #fff; background: linear-gradient(135deg, #3b82f6, #8b5cf6); flex-shrink: 0;
     }
     .author-name { font-size: 14.5px; font-weight: 800; color: var(--text); }
-    .author-phone { font-size: 12px; font-weight: 700; color: #4f46e5; margin-top: 2px; }
 
     .pill { font-size: 11.5px; font-weight: 800; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
     .pill-approved { background: var(--ok-bg); color: var(--ok-text); }
@@ -75,7 +72,6 @@
     .post-text { margin: 0 0 10px; font-size: 14px; line-height: 1.55; color: #1f2937; white-space: pre-wrap; }
     .post-img { width: 100%; max-height: 300px; object-fit: cover; border-radius: 14px; border: 1px solid var(--border); margin-bottom: 10px; }
     .reason-box { background: #fef2f2; border: 1px solid #fecaca; border-left: 4px solid #ef4444; color: #991b1b; border-radius: 12px; padding: 10px 12px; font-size: 13px; margin-top: 6px; }
-    .post-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
     .empty-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; padding: 28px 16px; text-align: center; color: var(--muted); font-size: 14px; }
 
     .backdrop {
@@ -122,7 +118,11 @@
       <span id="statusMsg"></span>
     </div>
 
-    <div class="tabs" id="tabs"></div>
+    <div class="tabs">
+      <button class="tab active" id="tabGlobal">গ্লোবাল রিভিউ</button>
+      <button class="tab" id="tabMine">আমার রিভিউ</button>
+    </div>
+
     <div class="feed" id="feed"></div>
   </div>
 
@@ -151,7 +151,7 @@
   <nav class="bottom-nav">
     <a class="nav-item" href="index.html">হোম</a>
     <a class="nav-item" href="tasks.html">টাস্ক</a>
-    <a class="nav-item active" href="review.html">রিভিউ</a>
+    <a class="nav-item active" href="reviewtask.html">রিভিউ</a>
     <a class="nav-item" href="packages.html">প্যাকেজ</a>
     <a class="nav-item" href="profile.html">প্রোফাইল</a>
   </nav>
@@ -165,8 +165,6 @@
       doc,
       getDoc,
       addDoc,
-      updateDoc,
-      deleteDoc,
       query,
       where,
       orderBy,
@@ -189,12 +187,10 @@
     const db = getFirestore(app);
 
     let currentUser = null;
-    let userProfile = { name: "", phone: "", isAdmin: false };
+    let userProfile = { name: "", phone: "" };
     let activeTab = "global";
     let globalPosts = [];
     let minePosts = [];
-    let adminPendingPosts = [];
-    let adminDecidedPosts = [];
     let unsubs = [];
 
     const esc = (s) => String(s || "").replace(/[&<>"']/g, (m) => ({
@@ -212,7 +208,6 @@
       unsubs = [];
     }
 
-    // ছবি ছোট করে Data URL বানানো (Storage না থাকলেও Firestore-এ হালকাভাবে সেভ করার জন্য; চাইলে Storage URL বসাতে পারেন)
     function compressImageToDataUrl(file, maxW = 900, quality = 0.72) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -243,31 +238,27 @@
 
       userProfile = {
         name: data.name || data.fullName || currentUser?.displayName || "ইউজার",
-        phone: data.phone || data.mobile || phoneFromEmail || "",
-        isAdmin: Boolean(data.isAdmin || data.role === "admin")
+        phone: data.phone || data.mobile || phoneFromEmail || ""
       };
 
-      document.getElementById("userBindingText").textContent =
-        `লগইন: ${userProfile.name}${userProfile.phone ? ` (${userProfile.phone})` : ""}`;
+      document.getElementById("userBindingText").textContent = `লগইন: ${userProfile.name}`;
     }
 
     function subscribeFeeds() {
       clearListeners();
       const reviewsCol = collection(db, "reviews");
 
-      // গ্লোবাল রিভিউ (শুধু approved)
       unsubs.push(onSnapshot(
         query(reviewsCol, where("status", "==", "approved"), orderBy("createdAt", "desc")),
         (snap) => {
           globalPosts = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
           render();
         },
-        () => {}
+        (err) => setStatus("গ্লোবাল রিভিউ লোড হয়নি: " + err.message, true)
       ));
 
       if (!currentUser) return;
 
-      // আমার রিভিউ
       unsubs.push(onSnapshot(
         query(reviewsCol, where("uid", "==", currentUser.uid), orderBy("createdAt", "desc")),
         (snap) => {
@@ -276,28 +267,6 @@
         },
         () => {}
       ));
-
-      if (userProfile.isAdmin) {
-        // অ্যাডমিন: পেন্ডিং
-        unsubs.push(onSnapshot(
-          query(reviewsCol, where("status", "==", "pending"), orderBy("createdAt", "desc")),
-          (snap) => {
-            adminPendingPosts = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-            render();
-          },
-          () => {}
-        ));
-
-        // অ্যাডমিন: সব পোস্ট (শুধু approved ও rejected; pending নয়)
-        unsubs.push(onSnapshot(
-          query(reviewsCol, where("status", "in", ["approved", "rejected"]), orderBy("createdAt", "desc")),
-          (snap) => {
-            adminDecidedPosts = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-            render();
-          },
-          () => {}
-        ));
-      }
     }
 
     async function submitReview() {
@@ -338,94 +307,49 @@
       }
     }
 
-    window.approveReview = async (id) => {
-      await updateDoc(doc(db, "reviews", id), { status: "approved", rejectReason: "", reviewedAt: serverTimestamp() });
-      setStatus("অ্যাপ্রুভ হয়েছে।");
-    };
-
-    window.rejectReview = async (id) => {
-      const reason = prompt("রিজেক্ট করার কারণ লিখুন:");
-      if (reason === null) return;
-      await updateDoc(doc(db, "reviews", id), {
-        status: "rejected",
-        rejectReason: reason.trim() || "নিয়ম অনুযায়ী অনুমোদিত নয়।",
-        reviewedAt: serverTimestamp()
-      });
-      setStatus("রিজেক্ট হয়েছে।");
-    };
-
-    window.deleteReview = async (id) => {
-      if (!confirm("পোস্টটি ডিলিট করবেন?")) return;
-      await deleteDoc(doc(db, "reviews", id));
-      setStatus("ডিলিট হয়েছে।");
-    };
-
     function render() {
-      const tabsEl = document.getElementById("tabs");
-      if (userProfile.isAdmin) {
-        tabsEl.innerHTML = `
-          <button class="tab ${activeTab === "pending" ? "active" : ""}" data-t="pending">পেন্ডিং (${adminPendingPosts.length})</button>
-          <button class="tab ${activeTab === "decided" ? "active" : ""}" data-t="decided">সব পোস্ট (${adminDecidedPosts.length})</button>
-        `;
-      } else {
-        tabsEl.innerHTML = `
-          <button class="tab ${activeTab === "global" ? "active" : ""}" data-t="global">গ্লোবাল রিভিউ</button>
-          <button class="tab ${activeTab === "mine" ? "active" : ""}" data-t="mine">আমার রিভিউ</button>
-        `;
-      }
+      document.getElementById("tabGlobal").classList.toggle("active", activeTab === "global");
+      document.getElementById("tabMine").classList.toggle("active", activeTab === "mine");
 
-      tabsEl.querySelectorAll(".tab").forEach((b) => {
-        b.onclick = () => { activeTab = b.dataset.t; render(); };
-      });
-
-      const list = userProfile.isAdmin
-        ? (activeTab === "decided" ? adminDecidedPosts : adminPendingPosts)
-        : (activeTab === "mine" ? minePosts : globalPosts);
-
+      const list = activeTab === "mine" ? minePosts : globalPosts;
       const feedEl = document.getElementById("feed");
+
       if (!list.length) {
-        feedEl.innerHTML = `<div class="empty-card">এই ট্যাবে কোনো পোস্ট নেই।</div>`;
+        feedEl.innerHTML = `<div class="empty-card">এই ট্যাবে কোনো রিভিউ নেই।</div>`;
         return;
       }
 
       feedEl.innerHTML = list.map((p) => {
         const name = p.userName || p.name || "ইউজার";
-        const phone = p.userPhone || p.phone || "";
-        const pill = p.status === "approved"
-          ? `<span class="pill pill-approved">অ্যাপ্রুভড</span>`
-          : p.status === "rejected"
-          ? `<span class="pill pill-rejected">রিজেক্টেড</span>`
-          : `<span class="pill pill-pending">পেন্ডিং</span>`;
-
-        const adminBtns = userProfile.isAdmin ? `
-          <div class="post-actions">
-            ${p.status !== "approved" ? `<button class="btn btn-ok" onclick="approveReview('${p.id}')">অ্যাপ্রুভ</button>` : ""}
-            ${p.status !== "rejected" ? `<button class="btn btn-warn" onclick="rejectReview('${p.id}')">রিজেক্ট</button>` : ""}
-            <button class="btn btn-del" onclick="deleteReview('${p.id}')">ডিলিট</button>
-          </div>
-        ` : "";
+        const pill = activeTab === "mine"
+          ? (p.status === "approved"
+            ? `<span class="pill pill-approved">অ্যাপ্রুভড</span>`
+            : p.status === "rejected"
+            ? `<span class="pill pill-rejected">রিজেক্টেড</span>`
+            : `<span class="pill pill-pending">পেন্ডিং</span>`)
+          : `<span class="pill pill-approved">ভেরিফায়েড</span>`;
 
         return `
           <article class="post-card">
             <div class="post-top">
               <div class="author-row">
                 <div class="avatar-badge">${esc(name.trim().charAt(0) || "U")}</div>
-                <div>
-                  <div class="author-name">${esc(name)}</div>
-                  ${userProfile.isAdmin && phone ? `<div class="author-phone">ফোন: ${esc(phone)}</div>` : ""}
-                </div>
+                <div class="author-name">${esc(name)}</div>
               </div>
               ${pill}
             </div>
             ${p.text ? `<p class="post-text">${esc(p.text)}</p>` : ""}
             ${p.imageUrl ? `<img class="post-img" src="${esc(p.imageUrl)}" alt="রিভিউ স্ক্রিনশট" />` : ""}
-            ${p.status === "rejected" && p.rejectReason ? `<div class="reason-box"><b>রিজেক্টের কারণ:</b> ${esc(p.rejectReason)}</div>` : ""}
-            ${adminBtns}
+            ${activeTab === "mine" && p.status === "rejected" && p.rejectReason
+              ? `<div class="reason-box"><b>রিজেক্টের কারণ:</b> ${esc(p.rejectReason)}</div>`
+              : ""}
           </article>
         `;
       }).join("");
     }
 
+    document.getElementById("tabGlobal").onclick = () => { activeTab = "global"; render(); };
+    document.getElementById("tabMine").onclick = () => { activeTab = "mine"; render(); };
     document.getElementById("openPostBtn").onclick = () => document.getElementById("postModal").classList.add("open");
     document.getElementById("closePostBtn").onclick = () => document.getElementById("postModal").classList.remove("open");
     document.getElementById("cancelPostBtn").onclick = () => document.getElementById("postModal").classList.remove("open");
@@ -435,11 +359,9 @@
       currentUser = user;
       if (user) {
         await loadUserProfile(user.uid);
-        activeTab = userProfile.isAdmin ? "pending" : "global";
       } else {
-        userProfile = { name: "", phone: "", isAdmin: false };
+        userProfile = { name: "", phone: "" };
         document.getElementById("userBindingText").textContent = "গেস্ট ভিউ (পোস্ট করতে লগইন করুন)";
-        activeTab = "global";
       }
       subscribeFeeds();
       render();
