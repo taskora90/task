@@ -1,4 +1,3 @@
-
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 import {
   getFirestore,
@@ -59,9 +58,28 @@ function saveVoicePref(enabled) {
   } catch (_) {}
 }
 
+function callNativeTtsSpeak(text, gender = "female") {
+  try {
+    if (window.AndroidTTS && typeof window.AndroidTTS.speak === "function") {
+      window.AndroidTTS.speak(String(text), String(gender || "female"));
+      return true;
+    }
+  } catch (_) {}
+  return false;
+}
+
+function callNativeTtsStop() {
+  try {
+    if (window.AndroidTTS && typeof window.AndroidTTS.stop === "function") {
+      window.AndroidTTS.stop();
+    }
+  } catch (_) {}
+}
+
 function stopVoicePlayback(clearQueue = false) {
   if (clearQueue) tkVoiceQueue = [];
   tkIsPlayingQueue = false;
+  callNativeTtsStop();
   try {
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   } catch (_) {}
@@ -310,25 +328,40 @@ function speakRoboticUtterance(text, gender = "female", onComplete) {
     return;
   }
 
-  if (!("speechSynthesis" in window)) {
-    setVoiceStatusNote(`🎙️ ${cleanText}`);
-    setTimeout(() => {
-      if (onComplete) onComplete();
-    }, 3500);
-    return;
-  }
-
   let finished = false;
   let started = false;
+  let nativeTriggered = false;
   const finishOnce = () => {
     if (finished) return;
     finished = true;
     clearTimeout(fallbackTimer);
+    clearTimeout(nativeCheckTimer);
     if (onComplete) onComplete();
   };
 
   const estimatedMs = Math.min(25000, Math.max(4000, cleanText.length * 140));
   const fallbackTimer = setTimeout(finishOnce, estimatedMs);
+
+  const triggerNativeFallback = () => {
+    if (nativeTriggered) return;
+    nativeTriggered = true;
+    if (callNativeTtsSpeak(cleanText, gender)) {
+      setVoiceStatusNote("🔊 অ্যাপ ভয়েস চলছে...");
+    } else {
+      setVoiceStatusNote(`🎙️ ${cleanText}`);
+    }
+  };
+
+  const nativeCheckTimer = setTimeout(() => {
+    if (!finished && !started) {
+      triggerNativeFallback();
+    }
+  }, 1200);
+
+  if (!("speechSynthesis" in window)) {
+    triggerNativeFallback();
+    return;
+  }
 
   try {
     window.speechSynthesis.cancel();
@@ -356,6 +389,7 @@ function speakRoboticUtterance(text, gender = "female", onComplete) {
 
     utter.onstart = () => {
       started = true;
+      clearTimeout(nativeCheckTimer);
       setVoiceStatusNote("🔊 ভয়েস চলছে...");
     };
     utter.onend = () => {
@@ -363,20 +397,14 @@ function speakRoboticUtterance(text, gender = "female", onComplete) {
       finishOnce();
     };
     utter.onerror = () => {
-      if (!started) setVoiceStatusNote(`🎙️ ${cleanText}`);
+      if (!started) triggerNativeFallback();
       finishOnce();
     };
 
     window.speechSynthesis.speak(utter);
-
-    setTimeout(() => {
-      if (!finished && !started) {
-        setVoiceStatusNote(`🎙️ ${cleanText}`);
-      }
-    }, 1500);
   } catch (err) {
     console.warn("auto-live speechSynthesis error:", err);
-    setVoiceStatusNote(`🎙️ ${cleanText}`);
+    triggerNativeFallback();
     finishOnce();
   }
 }
