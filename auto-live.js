@@ -202,16 +202,6 @@ function ensureAudioContext() {
   return tkAudioCtx;
 }
 
-// রোবটিক ভয়েসের জন্য হালকা বিট-শেপার কার্ভ
-function makeRoboticCurve(samples = 256, amount = 18) {
-  const curve = new Float32Array(samples);
-  for (let i = 0; i < samples; i++) {
-    const x = (i * 2) / samples - 1;
-    curve[i] = ((Math.PI + amount) * x) / (Math.PI + amount * Math.abs(x));
-  }
-  return curve;
-}
-
 function getOrCreateLivePopup() {
   let popup = document.getElementById("tkUserLivePopup");
   if (popup) return popup;
@@ -500,7 +490,6 @@ function speakRoboticUtterance(text, gender = "female", onComplete) {
     finishOnce();
   }
 }
-
 async function playRoboticRecordedAudio(audioSrc, gender = "female", onComplete) {
   const sessionAtStart = tkPlaybackSessionId;
   if (!tkIsLiveActive || !tkVoiceEnabled || !audioSrc) {
@@ -530,59 +519,58 @@ async function playRoboticRecordedAudio(audioSrc, gender = "female", onComplete)
 
     const srcNode = ctx.createBufferSource();
     srcNode.buffer = decoded;
-    srcNode.playbackRate.value = gender === "male" ? 0.84 : 1.14;
+    srcNode.playbackRate.value = gender === "male" ? 0.90 : 1.08;
 
-    const bandpass = ctx.createBiquadFilter();
-    bandpass.type = "bandpass";
-    bandpass.frequency.value = gender === "male" ? 950 : 1450;
-    bandpass.Q.value = 1.6;
+    // নয়েজ কাটার জন্য Highpass ফিল্টার
+    const highpass = ctx.createBiquadFilter();
+    highpass.type = "highpass";
+    highpass.frequency.value = 160;
 
-    const shaper = ctx.createWaveShaper();
-    shaper.curve = makeRoboticCurve(256, 22);
-    shaper.oversample = "2x";
+    // শব্দ না ভেঙে হালকা রোবটিক রেজোন্যান্স
+    const bodyFilter = ctx.createBiquadFilter();
+    bodyFilter.type = "peaking";
+    bodyFilter.frequency.value = gender === "male" ? 1100 : 1650;
+    bodyFilter.Q.value = 0.85;
+    bodyFilter.gain.value = 3.5;
 
-    const ringCarrier = ctx.createOscillator();
-    ringCarrier.type = "square";
-    ringCarrier.frequency.value = gender === "male" ? 58 : 88;
+    const airShelf = ctx.createBiquadFilter();
+    airShelf.type = "highshelf";
+    airShelf.frequency.value = 2600;
+    airShelf.gain.value = 2.0;
 
-    const ringDepth = ctx.createGain();
-    ringDepth.gain.value = 0.55;
+    // হালকা Sine Tremolo (আগের স্কয়ার রিং-মডের বদলে)
+    const tremoloGain = ctx.createGain();
+    tremoloGain.gain.value = 0.92;
 
-    const ringNode = ctx.createGain();
-    ringNode.gain.value = 0.45;
+    const lfo = ctx.createOscillator();
+    lfo.type = "sine";
+    lfo.frequency.value = gender === "male" ? 18 : 24;
 
-    ringCarrier.connect(ringDepth);
-    ringDepth.connect(ringNode.gain);
-
-    const wetGain = ctx.createGain();
-    wetGain.gain.value = 0.82;
-
-    const dryGain = ctx.createGain();
-    dryGain.gain.value = 0.22;
+    const lfoDepth = ctx.createGain();
+    lfoDepth.gain.value = 0.06;
 
     const compressor = ctx.createDynamicsCompressor();
-    compressor.threshold.value = -16;
-    compressor.knee.value = 12;
-    compressor.ratio.value = 6;
-    compressor.attack.value = 0.004;
-    compressor.release.value = 0.12;
+    compressor.threshold.value = -18;
+    compressor.knee.value = 20;
+    compressor.ratio.value = 3;
+    compressor.attack.value = 0.008;
+    compressor.release.value = 0.2;
 
-    srcNode.connect(dryGain);
-    dryGain.connect(compressor);
+    lfo.connect(lfoDepth);
+    lfoDepth.connect(tremoloGain.gain);
 
-    srcNode.connect(bandpass);
-    bandpass.connect(shaper);
-    shaper.connect(ringNode);
-    ringNode.connect(wetGain);
-    wetGain.connect(compressor);
-
+    srcNode.connect(highpass);
+    highpass.connect(bodyFilter);
+    bodyFilter.connect(airShelf);
+    airShelf.connect(tremoloGain);
+    tremoloGain.connect(compressor);
     compressor.connect(ctx.destination);
 
     tkActiveAudioSource = srcNode;
-    tkActiveLfo = ringCarrier;
+    tkActiveLfo = lfo;
 
     setVoiceStatusNote("🤖 রোবটিক রেকর্ড ভয়েস চলছে...");
-    ringCarrier.start();
+    lfo.start();
     srcNode.start();
 
     srcNode.onended = () => {
