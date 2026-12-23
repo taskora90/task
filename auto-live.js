@@ -45,6 +45,12 @@ let tkAudioUnlocked = false;
 let tkVoiceEnabled = readSavedVoicePref();
 let tkFallbackUnsub = null;
 
+// লাইভ স্টেট ও অ্যাক্টিভ অডিও ট্র্যাকিং
+let tkIsLiveActive = false;
+let tkActiveAudioSource = null;
+let tkActiveLfo = null;
+let tkPlaybackSessionId = 0;
+
 function readSavedVoicePref() {
   try {
     const saved = localStorage.getItem(AUTO_VOICE_STORAGE_KEY);
@@ -101,6 +107,7 @@ function resolveCurrentUserInfo() {
 }
 
 function callNativeTtsSpeak(text, gender = "female") {
+  if (!tkIsLiveActive || !tkVoiceEnabled) return false;
   try {
     if (window.AndroidTTS && typeof window.AndroidTTS.speak === "function") {
       window.AndroidTTS.speak(String(text), String(gender || "female"));
@@ -118,13 +125,38 @@ function callNativeTtsStop() {
   } catch (_) {}
 }
 
+function stopActiveDecodedAudio() {
+  if (tkActiveAudioSource) {
+    try { tkActiveAudioSource.onended = null; } catch (_) {}
+    try { tkActiveAudioSource.stop(); } catch (_) {}
+    try { tkActiveAudioSource.disconnect(); } catch (_) {}
+    tkActiveAudioSource = null;
+  }
+  if (tkActiveLfo) {
+    try { tkActiveLfo.stop(); } catch (_) {}
+    try { tkActiveLfo.disconnect(); } catch (_) {}
+    tkActiveLfo = null;
+  }
+}
+
 function stopVoicePlayback(clearQueue = false) {
+  tkPlaybackSessionId += 1;
   if (clearQueue) tkVoiceQueue = [];
   tkIsPlayingQueue = false;
+  stopActiveDecodedAudio();
   callNativeTtsStop();
   try {
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   } catch (_) {}
+  try {
+    document.querySelectorAll("audio, video").forEach((el) => {
+      try {
+        el.pause();
+        el.currentTime = 0;
+      } catch (_) {}
+    });
+  } catch (_) {}
+  setVoiceStatusNote("");
 }
 
 function syncVoiceToggleUi() {
@@ -168,6 +200,16 @@ function ensureAudioContext() {
     syncVoiceToggleUi();
   }
   return tkAudioCtx;
+}
+
+// রোবটিক ভয়েসের জন্য হালকা বিট-শেপার কার্ভ
+function makeRoboticCurve(samples = 256, amount = 18) {
+  const curve = new Float32Array(samples);
+  for (let i = 0; i < samples; i++) {
+    const x = (i * 2) / samples - 1;
+    curve[i] = ((Math.PI + amount) * x) / (Math.PI + amount * Math.abs(x));
+  }
+  return curve;
 }
 
 function getOrCreateLivePopup() {
@@ -249,7 +291,7 @@ function getOrCreateLivePopup() {
     } catch (_) {}
 
     setVoiceStatusNote("ভয়েস চালু হয়েছে।");
-    if (!tkIsPlayingQueue && tkVoiceQueue.length > 0) {
+    if (tkIsLiveActive && !tkIsPlayingQueue && tkVoiceQueue.length > 0) {
       processNextQueueItem();
     }
   });
@@ -367,7 +409,8 @@ function startUserCountdown(seconds) {
 
 function speakRoboticUtterance(text, gender = "female", onComplete) {
   const cleanText = String(text || "").trim();
-  if (!tkVoiceEnabled || !cleanText) {
+  const sessionAtStart = tkPlaybackSessionId;
+  if (!tkIsLiveActive || !tkVoiceEnabled || !cleanText) {
     if (onComplete) onComplete();
     return;
   }
@@ -387,7 +430,7 @@ function speakRoboticUtterance(text, gender = "female", onComplete) {
   const fallbackTimer = setTimeout(finishOnce, estimatedMs);
 
   const triggerNativeFallback = () => {
-    if (nativeTriggered) return;
+    if (nativeTriggered || !tkIsLiveActive || sessionAtStart !== tkPlaybackSessionId) return;
     nativeTriggered = true;
     if (callNativeTtsSpeak(cleanText, gender)) {
       setVoiceStatusNote("🔊 অ্যাপ ভয়েস চলছে...");
@@ -432,6 +475,11 @@ function speakRoboticUtterance(text, gender = "female", onComplete) {
     utter.volume = 0.78;
 
     utter.onstart = () => {
+      if (!tkIsLiveActive || sessionAtStart !== tkPlaybackSessionId) {
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+        finishOnce();
+        return;
+      }
       started = true;
       clearTimeout(nativeCheckTimer);
       setVoiceStatusNote("🔊 ভয়েস চলছে...");
@@ -454,78 +502,104 @@ function speakRoboticUtterance(text, gender = "female", onComplete) {
 }
 
 async function playRoboticRecordedAudio(audioSrc, gender = "female", onComplete) {
-  if (!tkVoiceEnabled) {
+  const sessionAtStart = tkPlaybackSessionId;
+  if (!tkIsLiveActive || !tkVoiceEnabled || !audioSrc) {
     if (onComplete) onComplete();
     return;
   }
   const ctx = ensureAudioContext();
-  if (!ctx || !audioSrc) {
+  if (!ctx) {
     if (onComplete) onComplete();
     return;
   }
+
   try {
     if (ctx.state === "suspended") {
       await ctx.resume().catch(() => {});
     }
-    const res = await fetch(audioSrc);
+    const res = await fetch(audioSrc, { cache: "no-store" });
     const arrBuf = await res.arrayBuffer();
     const decoded = await ctx.decodeAudioData(arrBuf);
 
-    if (!tkVoiceEnabled) {
+    if (!tkIsLiveActive || !tkVoiceEnabled || sessionAtStart !== tkPlaybackSessionId) {
       if (onComplete) onComplete();
       return;
     }
 
+    stopActiveDecodedAudio();
+
     const srcNode = ctx.createBufferSource();
     srcNode.buffer = decoded;
-    srcNode.playbackRate.value = gender === "male" ? 0.92 : 1.05;
+    srcNode.playbackRate.value = gender === "male" ? 0.84 : 1.14;
 
-    const shelf = ctx.createBiquadFilter();
-    shelf.type = "highshelf";
-    shelf.frequency.value = 1800;
-    shelf.gain.value = 4.5;
+    const bandpass = ctx.createBiquadFilter();
+    bandpass.type = "bandpass";
+    bandpass.frequency.value = gender === "male" ? 950 : 1450;
+    bandpass.Q.value = 1.6;
 
-    const modGain = ctx.createGain();
-    modGain.gain.value = 2.0;
+    const shaper = ctx.createWaveShaper();
+    shaper.curve = makeRoboticCurve(256, 22);
+    shaper.oversample = "2x";
 
-    const lfo = ctx.createOscillator();
-    lfo.type = "sine";
-    lfo.frequency.value = gender === "male" ? 32 : 44;
+    const ringCarrier = ctx.createOscillator();
+    ringCarrier.type = "square";
+    ringCarrier.frequency.value = gender === "male" ? 58 : 88;
 
-    const lfoDepth = ctx.createGain();
-    lfoDepth.gain.value = 0.08;
+    const ringDepth = ctx.createGain();
+    ringDepth.gain.value = 0.55;
+
+    const ringNode = ctx.createGain();
+    ringNode.gain.value = 0.45;
+
+    ringCarrier.connect(ringDepth);
+    ringDepth.connect(ringNode.gain);
+
+    const wetGain = ctx.createGain();
+    wetGain.gain.value = 0.82;
+
+    const dryGain = ctx.createGain();
+    dryGain.gain.value = 0.22;
 
     const compressor = ctx.createDynamicsCompressor();
-    compressor.threshold.value = -14;
-    compressor.knee.value = 18;
-    compressor.ratio.value = 4;
-    compressor.attack.value = 0.005;
-    compressor.release.value = 0.15;
+    compressor.threshold.value = -16;
+    compressor.knee.value = 12;
+    compressor.ratio.value = 6;
+    compressor.attack.value = 0.004;
+    compressor.release.value = 0.12;
 
-    lfo.connect(lfoDepth);
-    lfoDepth.connect(modGain.gain);
+    srcNode.connect(dryGain);
+    dryGain.connect(compressor);
 
-    srcNode.connect(shelf);
-    shelf.connect(modGain);
-    modGain.connect(compressor);
+    srcNode.connect(bandpass);
+    bandpass.connect(shaper);
+    shaper.connect(ringNode);
+    ringNode.connect(wetGain);
+    wetGain.connect(compressor);
+
     compressor.connect(ctx.destination);
 
-    setVoiceStatusNote("🔊 রেকর্ড ভয়েস চলছে...");
-    lfo.start();
+    tkActiveAudioSource = srcNode;
+    tkActiveLfo = ringCarrier;
+
+    setVoiceStatusNote("🤖 রোবটিক রেকর্ড ভয়েস চলছে...");
+    ringCarrier.start();
     srcNode.start();
+
     srcNode.onended = () => {
-      try { lfo.stop(); } catch (_) {}
+      stopActiveDecodedAudio();
       setVoiceStatusNote("");
       if (onComplete) onComplete();
     };
   } catch (err) {
     console.warn("auto-live audio decode/play error:", err);
+    stopActiveDecodedAudio();
+    setVoiceStatusNote("");
     if (onComplete) onComplete();
   }
 }
 
 function processNextQueueItem() {
-  if (!tkVoiceEnabled || tkIsPlayingQueue || tkVoiceQueue.length === 0) return;
+  if (!tkIsLiveActive || !tkVoiceEnabled || tkIsPlayingQueue || tkVoiceQueue.length === 0) return;
   tkIsPlayingQueue = true;
 
   const popup = getOrCreateLivePopup();
@@ -536,9 +610,12 @@ function processNextQueueItem() {
   const badge = document.getElementById("tkUserLiveSpeakerBadge");
   if (badge) badge.textContent = speakerName;
 
+  const sessionAtStart = tkPlaybackSessionId;
   const done = () => {
     tkIsPlayingQueue = false;
-    processNextQueueItem();
+    if (tkIsLiveActive && tkVoiceEnabled && sessionAtStart === tkPlaybackSessionId) {
+      processNextQueueItem();
+    }
   };
 
   if (nextItem.type === "audio" && nextItem.audioSrc) {
@@ -551,6 +628,7 @@ function processNextQueueItem() {
 }
 
 function enqueueVoiceItem(item) {
+  if (!tkIsLiveActive) return;
   tkVoiceQueue.push(item);
   if (tkVoiceEnabled) {
     processNextQueueItem();
@@ -570,6 +648,7 @@ function handleQueueSnapshot(snap) {
 
   freshDocs.forEach((d) => {
     tkSeenQueueIds.add(d.id);
+    if (!tkIsLiveActive) return;
     const item = d.data() || {};
     enqueueVoiceItem({
       type: item.type || "text",
@@ -584,6 +663,20 @@ function handleQueueSnapshot(snap) {
 function initAutoLive() {
   getOrCreateLivePopup();
 
+  const handleExternalLiveStop = () => {
+    tkIsLiveActive = false;
+    stopVoicePlayback(true);
+    const popup = document.getElementById("tkUserLivePopup");
+    if (popup) popup.style.display = "none";
+  };
+  window.addEventListener("taskora:adminLiveStop", handleExternalLiveStop);
+  window.addEventListener("taskora:adminLiveSync", (e) => {
+    if (e && e.detail && e.detail.isLive === false) {
+      handleExternalLiveStop();
+    }
+  });
+  window.__TK_STOP_LIVE__ = handleExternalLiveStop;
+
   if ("speechSynthesis" in window && typeof window.speechSynthesis.getVoices === "function") {
     try { window.speechSynthesis.getVoices(); } catch (_) {}
     window.speechSynthesis.onvoiceschanged = () => {
@@ -592,7 +685,7 @@ function initAutoLive() {
   }
 
   const unlockOnce = () => {
-    if (tkVoiceEnabled) ensureAudioContext();
+    if (tkVoiceEnabled && tkIsLiveActive) ensureAudioContext();
     document.removeEventListener("touchstart", unlockOnce);
     document.removeEventListener("click", unlockOnce);
   };
@@ -618,6 +711,8 @@ function initAutoLive() {
 
       const cd = Number(data.countdown || 0);
       if (cd > 0 && !data.isLive) {
+        tkIsLiveActive = false;
+        stopVoicePlayback(true);
         startUserCountdown(cd);
         return;
       } else if (tkLiveCountdownInterval) {
@@ -628,11 +723,13 @@ function initAutoLive() {
       }
 
       if (data.isLive) {
+        tkIsLiveActive = true;
         popup.style.display = "block";
         if (tkVoiceEnabled && !tkIsPlayingQueue && tkVoiceQueue.length > 0) {
           processNextQueueItem();
         }
       } else {
+        tkIsLiveActive = false;
         popup.style.display = "none";
         stopVoicePlayback(true);
       }
