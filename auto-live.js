@@ -7,7 +7,6 @@ import {
   addDoc,
   query,
   where,
-  orderBy,
   limit,
   getDocs,
   onSnapshot,
@@ -27,7 +26,7 @@ const firebaseConfig = {
 
 const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
 const db = (window.tkFirebase && window.tkFirebase.db) ? window.tkFirebase.db : getFirestore(app);
-const auth = getAuth(app);
+const auth = (window.tkFirebase && window.tkFirebase.auth) ? window.tkFirebase.auth : getAuth(app);
 window.tkFirebase = Object.assign({}, window.tkFirebase || {}, { app, db, auth });
 
 const LIVE_DOC_REF = doc(db, "siteStatus", "adminLive");
@@ -35,6 +34,8 @@ const QUEUE_COL_REF = collection(db, "liveBroadcastQueue");
 const PRIVATE_COMMENTS_REF = collection(db, "livePrivateComments");
 
 const AUTO_VOICE_STORAGE_KEY = "tkAutoLiveVoiceEnabled";
+const USER_NAME_CACHE_KEY = "tkUserName";
+const USER_PHONE_CACHE_KEY = "tkUserPhone";
 
 let tkAudioCtx = null;
 let tkVoiceQueue = [];
@@ -54,6 +55,7 @@ let tkActiveAudioSource = null;
 let tkActiveLfo = null;
 let tkPlaybackSessionId = 0;
 let tkCachedUserProfile = null;
+let tkProfileFetchPromise = null;
 
 function readSavedVoicePref() {
   try {
@@ -70,6 +72,38 @@ function saveVoicePref(enabled) {
   } catch (_) {}
 }
 
+function isPlaceholderName(val) {
+  const s = String(val || "").trim();
+  return !s || s === "ইউজার" || s === "User" || s === "লোড হচ্ছে..." || s === "---";
+}
+
+function persistUserCache(name, phone, uid = "") {
+  const cleanName = isPlaceholderName(name) ? "" : String(name).trim();
+  const cleanPhone = String(phone || "").trim();
+  const cleanUid = String(uid || "").trim();
+
+  if (cleanName || cleanPhone || cleanUid) {
+    tkCachedUserProfile = {
+      userName: cleanName || (tkCachedUserProfile && tkCachedUserProfile.userName) || "",
+      userPhone: cleanPhone || (tkCachedUserProfile && tkCachedUserProfile.userPhone) || "",
+      userId: cleanUid || (tkCachedUserProfile && tkCachedUserProfile.userId) || ""
+    };
+  }
+
+  try {
+    if (cleanName) {
+      localStorage.setItem(USER_NAME_CACHE_KEY, cleanName);
+      window.tkCurrentUserName = cleanName;
+      window.tkUserName = cleanName;
+    }
+    if (cleanPhone) {
+      localStorage.setItem(USER_PHONE_CACHE_KEY, cleanPhone);
+      window.tkCurrentUserPhone = cleanPhone;
+      window.tkUserPhone = cleanPhone;
+    }
+  } catch (_) {}
+}
+
 function normalizePhoneVariants(rawPhone) {
   const digits = String(rawPhone || "").replace(/\D/g, "");
   if (!digits) return [];
@@ -79,7 +113,7 @@ function normalizePhoneVariants(rawPhone) {
     variants.add("+" + digits);
   } else if (digits.startsWith("0") && digits.length === 11) {
     variants.add("880" + digits.slice(1));
-    variants.add("+880" + digits.slice(1));
+    variants.add("+" + digits.slice(1));
   }
   return Array.from(variants).filter(Boolean);
 }
@@ -87,12 +121,15 @@ function normalizePhoneVariants(rawPhone) {
 function resolveCurrentUserInfo() {
   let name = String(window.tkCurrentUserName || window.tkUserName || "").trim();
   let phone = String(window.tkCurrentUserPhone || window.tkUserPhone || "").trim();
+  let uid = String((tkCachedUserProfile && tkCachedUserProfile.userId) || "").trim();
+
+  if (isPlaceholderName(name)) name = "";
 
   const domNameEl = document.getElementById("userName");
   const domPhoneEl = document.getElementById("userPhone");
   if (!name && domNameEl && domNameEl.textContent) {
     const t = domNameEl.textContent.trim();
-    if (t && t !== "লোড হচ্ছে..." && t !== "ইউজার") name = t;
+    if (!isPlaceholderName(t)) name = t;
   }
   if (!phone && domPhoneEl && domPhoneEl.textContent) {
     const p = domPhoneEl.textContent.trim();
@@ -111,10 +148,12 @@ function resolveCurrentUserInfo() {
       if (!raw) continue;
       if (raw.trim().startsWith("{")) {
         const obj = JSON.parse(raw);
-        if (!name) name = String(obj.name || obj.fullName || obj.userName || obj.displayName || "").trim();
+        const candidateName = String(obj.name || obj.fullName || obj.userName || obj.displayName || "").trim();
+        if (!name && !isPlaceholderName(candidateName)) name = candidateName;
         if (!phone) phone = String(obj.phone || obj.mobile || obj.phoneNumber || obj.userPhone || "").trim();
+        if (!uid) uid = String(obj.uid || obj.userId || "").trim();
       } else {
-        if (k.toLowerCase().includes("name") && !name) name = raw.trim();
+        if (k.toLowerCase().includes("name") && !name && !isPlaceholderName(raw)) name = raw.trim();
         if (k.toLowerCase().includes("phone") && !phone) phone = raw.trim();
       }
     } catch (_) {}
@@ -123,7 +162,8 @@ function resolveCurrentUserInfo() {
   try {
     const u = auth && auth.currentUser;
     if (u) {
-      if (!name && u.displayName) name = String(u.displayName).trim();
+      if (!uid && u.uid) uid = String(u.uid).trim();
+      if (!name && u.displayName && !isPlaceholderName(u.displayName)) name = String(u.displayName).trim();
       if (!phone && u.phoneNumber) phone = String(u.phoneNumber).trim();
       if (!phone && u.email && u.email.endsWith("@taskora.app")) {
         phone = u.email.replace("@taskora.app", "").trim();
@@ -131,54 +171,69 @@ function resolveCurrentUserInfo() {
     }
   } catch (_) {}
 
-  if ((!name || name === "ইউজার") && tkCachedUserProfile && tkCachedUserProfile.userName && tkCachedUserProfile.userName !== "ইউজার") {
+  if (!name && tkCachedUserProfile && !isPlaceholderName(tkCachedUserProfile.userName)) {
     name = tkCachedUserProfile.userName;
   }
   if (!phone && tkCachedUserProfile && tkCachedUserProfile.userPhone) {
     phone = tkCachedUserProfile.userPhone;
   }
 
-  if (!name) name = "ইউজার";
-  return { userName: name, userPhone: phone };
+  if (isPlaceholderName(name)) name = "ইউজার";
+  return { userName: name, userPhone: phone, userId: uid };
 }
 
 async function fetchUserNameFromFirestore(fallbackPhone = "", authUser = null) {
-  try {
-    const u = authUser || (auth && auth.currentUser);
-    if (u && u.uid) {
-      const snap = await getDoc(doc(db, "users", u.uid));
-      if (snap.exists()) {
-        const d = snap.data() || {};
-        const name = String(d.name || d.fullName || d.userName || d.displayName || "").trim();
-        const phone = String(d.phone || d.mobile || d.phoneNumber || u.phoneNumber || fallbackPhone || "").trim();
-        if (name) {
-          tkCachedUserProfile = { userName: name, userPhone: phone };
-          try { localStorage.setItem("tkUserName", name); } catch (_) {}
-          return tkCachedUserProfile;
-        }
-      }
-    }
+  if (tkProfileFetchPromise) return tkProfileFetchPromise;
 
-    const candidates = normalizePhoneVariants(fallbackPhone || (tkCachedUserProfile && tkCachedUserProfile.userPhone) || "");
-    for (const field of ["phone", "mobile", "phoneNumber"]) {
-      for (const val of candidates) {
-        const qSnap = await getDocs(query(collection(db, "users"), where(field, "==", val), limit(1)));
-        if (!qSnap.empty) {
-          const d = qSnap.docs[0].data() || {};
+  tkProfileFetchPromise = (async () => {
+    try {
+      const u = authUser || (auth && auth.currentUser);
+      const uid = u && u.uid ? u.uid : (tkCachedUserProfile && tkCachedUserProfile.userId) || "";
+
+      if (uid) {
+        const snap = await getDoc(doc(db, "users", uid));
+        if (snap.exists()) {
+          const d = snap.data() || {};
           const name = String(d.name || d.fullName || d.userName || d.displayName || "").trim();
-          const phone = String(d.phone || d.mobile || d.phoneNumber || val).trim();
-          if (name) {
-            tkCachedUserProfile = { userName: name, userPhone: phone };
-            try { localStorage.setItem("tkUserName", name); } catch (_) {}
-            return tkCachedUserProfile;
+          const phone = String(d.phone || d.mobile || d.phoneNumber || (u && u.phoneNumber) || fallbackPhone || "").trim();
+          if (!isPlaceholderName(name)) {
+            persistUserCache(name, phone, uid);
+            return { userName: name, userPhone: phone, userId: uid };
           }
         }
       }
+
+      const candidates = normalizePhoneVariants(
+        fallbackPhone ||
+        (tkCachedUserProfile && tkCachedUserProfile.userPhone) ||
+        resolveCurrentUserInfo().userPhone
+      );
+
+      for (const field of ["phone", "mobile", "phoneNumber"]) {
+        for (const val of candidates) {
+          const qSnap = await getDocs(query(collection(db, "users"), where(field, "==", val), limit(1)));
+          if (!qSnap.empty) {
+            const docSnap = qSnap.docs[0];
+            const d = docSnap.data() || {};
+            const name = String(d.name || d.fullName || d.userName || d.displayName || "").trim();
+            const phone = String(d.phone || d.mobile || d.phoneNumber || val).trim();
+            if (!isPlaceholderName(name)) {
+              persistUserCache(name, phone, docSnap.id);
+              return { userName: name, userPhone: phone, userId: docSnap.id };
+            }
+          }
+        }
+      }
+    } catch (err) {
+      console.warn("auto-live user lookup error:", err);
+    } finally {
+      tkProfileFetchPromise = null;
     }
-  } catch (err) {
-    console.warn("auto-live user lookup error:", err);
-  }
-  return { userName: "ইউজার", userPhone: fallbackPhone };
+
+    return { userName: "ইউজার", userPhone: fallbackPhone, userId: "" };
+  })();
+
+  return tkProfileFetchPromise;
 }
 
 function callNativeTtsSpeak(text, gender = "female") {
@@ -379,19 +434,21 @@ function getOrCreateLivePopup() {
     const txt = inp ? inp.value.trim() : "";
     if (!txt) return;
 
-    let { userName, userPhone } = resolveCurrentUserInfo();
-    if (!userName || userName === "ইউজার") {
+    let { userName, userPhone, userId } = resolveCurrentUserInfo();
+    if (isPlaceholderName(userName)) {
       const fetched = await fetchUserNameFromFirestore(userPhone);
-      if (fetched.userName && fetched.userName !== "ইউজার") userName = fetched.userName;
+      if (!isPlaceholderName(fetched.userName)) userName = fetched.userName;
       if (!userPhone && fetched.userPhone) userPhone = fetched.userPhone;
+      if (!userId && fetched.userId) userId = fetched.userId;
     }
 
     tkLocalCommentLock = true;
     try {
       await addDoc(PRIVATE_COMMENTS_REF, {
         comment: txt,
-        userName,
+        userName: isPlaceholderName(userName) ? "ইউজার" : userName,
         userPhone,
+        userId,
         createdAt: serverTimestamp()
       });
       inp.value = "";
@@ -570,6 +627,7 @@ function speakRoboticUtterance(text, gender = "female", onComplete) {
     finishOnce();
   }
 }
+
 async function playRoboticRecordedAudio(audioSrc, gender = "female", onComplete) {
   const sessionAtStart = tkPlaybackSessionId;
   if (!tkIsLiveActive || !tkVoiceEnabled || !audioSrc) {
@@ -601,12 +659,10 @@ async function playRoboticRecordedAudio(audioSrc, gender = "female", onComplete)
     srcNode.buffer = decoded;
     srcNode.playbackRate.value = gender === "male" ? 0.90 : 1.08;
 
-    // নয়েজ কাটার জন্য Highpass ফিল্টার
     const highpass = ctx.createBiquadFilter();
     highpass.type = "highpass";
     highpass.frequency.value = 160;
 
-    // শব্দ না ভেঙে হালকা রোবটিক রেজোন্যান্স
     const bodyFilter = ctx.createBiquadFilter();
     bodyFilter.type = "peaking";
     bodyFilter.frequency.value = gender === "male" ? 1100 : 1650;
@@ -618,7 +674,6 @@ async function playRoboticRecordedAudio(audioSrc, gender = "female", onComplete)
     airShelf.frequency.value = 2600;
     airShelf.gain.value = 2.0;
 
-    // হালকা Sine Tremolo
     const tremoloGain = ctx.createGain();
     tremoloGain.gain.value = 0.92;
 
@@ -731,6 +786,16 @@ function handleQueueSnapshot(snap) {
 function initAutoLive() {
   getOrCreateLivePopup();
 
+  // শুরুতেই ক্যাশ থেকে প্রোফাইল তুলে রাখা
+  const initialInfo = resolveCurrentUserInfo();
+  if (!isPlaceholderName(initialInfo.userName) || initialInfo.userPhone) {
+    persistUserCache(
+      isPlaceholderName(initialInfo.userName) ? "" : initialInfo.userName,
+      initialInfo.userPhone,
+      initialInfo.userId
+    );
+  }
+
   onAuthStateChanged(auth, (user) => {
     if (!user) {
       tkCachedUserProfile = null;
@@ -741,6 +806,7 @@ function initAutoLive() {
       (user.email && user.email.endsWith("@taskora.app")
         ? user.email.replace("@taskora.app", "").trim()
         : "");
+    persistUserCache(user.displayName || "", fallbackPhone, user.uid);
     fetchUserNameFromFirestore(fallbackPhone, user);
   });
 
@@ -820,19 +886,12 @@ function initAutoLive() {
     }
   );
 
-  const q = query(QUEUE_COL_REF, orderBy("createdAt", "desc"), limit(20));
+  const q = query(QUEUE_COL_REF, limit(20));
   onSnapshot(
     q,
     handleQueueSnapshot,
     (err) => {
-      console.warn("auto-live QUEUE_COL_REF ordered error, fallback:", err);
-      if (!tkFallbackUnsub) {
-        tkFallbackUnsub = onSnapshot(
-          query(QUEUE_COL_REF, limit(20)),
-          handleQueueSnapshot,
-          (err2) => console.warn("auto-live QUEUE_COL_REF fallback error:", err2)
-        );
-      }
+      console.warn("auto-live QUEUE_COL_REF error:", err);
     }
   );
 }
@@ -842,3 +901,4 @@ if (document.readyState === "loading") {
 } else {
   initAutoLive();
 }
+
