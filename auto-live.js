@@ -2,6 +2,7 @@ import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/10.8.
 import {
   getFirestore,
   doc,
+  getDoc,
   collection,
   addDoc,
   query,
@@ -50,6 +51,7 @@ let tkIsLiveActive = false;
 let tkActiveAudioSource = null;
 let tkActiveLfo = null;
 let tkPlaybackSessionId = 0;
+let tkCachedUserProfile = null;
 
 function readSavedVoicePref() {
   try {
@@ -69,6 +71,17 @@ function saveVoicePref(enabled) {
 function resolveCurrentUserInfo() {
   let name = String(window.tkCurrentUserName || window.tkUserName || "").trim();
   let phone = String(window.tkCurrentUserPhone || window.tkUserPhone || "").trim();
+
+  const domNameEl = document.getElementById("userName");
+  const domPhoneEl = document.getElementById("userPhone");
+  if (!name && domNameEl && domNameEl.textContent) {
+    const t = domNameEl.textContent.trim();
+    if (t && t !== "লোড হচ্ছে..." && t !== "ইউজার") name = t;
+  }
+  if (!phone && domPhoneEl && domPhoneEl.textContent) {
+    const p = domPhoneEl.textContent.trim();
+    if (p && p !== "---") phone = p;
+  }
 
   const keys = [
     "tkUserName", "userName", "currentUserName", "tk_user_name",
@@ -102,8 +115,37 @@ function resolveCurrentUserInfo() {
     }
   } catch (_) {}
 
+  if (!name && tkCachedUserProfile && tkCachedUserProfile.userName) {
+    name = tkCachedUserProfile.userName;
+  }
+  if (!phone && tkCachedUserProfile && tkCachedUserProfile.userPhone) {
+    phone = tkCachedUserProfile.userPhone;
+  }
+
   if (!name) name = "ইউজার";
   return { userName: name, userPhone: phone };
+}
+
+async function fetchUserNameFromFirestore(fallbackPhone = "") {
+  try {
+    const u = auth && auth.currentUser;
+    if (u && u.uid) {
+      const snap = await getDoc(doc(db, "users", u.uid));
+      if (snap.exists()) {
+        const d = snap.data() || {};
+        const name = String(d.name || d.fullName || "").trim();
+        const phone = String(d.phone || d.mobile || u.phoneNumber || fallbackPhone || "").trim();
+        if (name || phone) {
+          tkCachedUserProfile = {
+            userName: name || "ইউজার",
+            userPhone: phone
+          };
+          return tkCachedUserProfile;
+        }
+      }
+    }
+  } catch (_) {}
+  return { userName: "ইউজার", userPhone: fallbackPhone };
 }
 
 function callNativeTtsSpeak(text, gender = "female") {
@@ -304,7 +346,12 @@ function getOrCreateLivePopup() {
     const txt = inp ? inp.value.trim() : "";
     if (!txt) return;
 
-    const { userName, userPhone } = resolveCurrentUserInfo();
+    let { userName, userPhone } = resolveCurrentUserInfo();
+    if (!userName || userName === "ইউজার") {
+      const fetched = await fetchUserNameFromFirestore(userPhone);
+      if (fetched.userName && fetched.userName !== "ইউজার") userName = fetched.userName;
+      if (!userPhone && fetched.userPhone) userPhone = fetched.userPhone;
+    }
 
     tkLocalCommentLock = true;
     try {
@@ -490,6 +537,7 @@ function speakRoboticUtterance(text, gender = "female", onComplete) {
     finishOnce();
   }
 }
+
 async function playRoboticRecordedAudio(audioSrc, gender = "female", onComplete) {
   const sessionAtStart = tkPlaybackSessionId;
   if (!tkIsLiveActive || !tkVoiceEnabled || !audioSrc) {
@@ -538,7 +586,7 @@ async function playRoboticRecordedAudio(audioSrc, gender = "female", onComplete)
     airShelf.frequency.value = 2600;
     airShelf.gain.value = 2.0;
 
-    // হালকা Sine Tremolo (আগের স্কয়ার রিং-মডের বদলে)
+    // হালকা Sine Tremolo
     const tremoloGain = ctx.createGain();
     tremoloGain.gain.value = 0.92;
 
@@ -650,6 +698,7 @@ function handleQueueSnapshot(snap) {
 
 function initAutoLive() {
   getOrCreateLivePopup();
+  fetchUserNameFromFirestore();
 
   const handleExternalLiveStop = () => {
     tkIsLiveActive = false;
